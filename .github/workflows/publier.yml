@@ -1,0 +1,30 @@
+# Publie le site sur https://qg-sparta.web.app à chaque changement de la branche main.
+# Aucune clé secrète : Google reconnaît directement ce dépôt (voir .github/autoriser-publication.sh).
+name: Publier le site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: publication
+  cancel-in-progress: false
+jobs:
+  publier:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/211292780171/locations/global/workloadIdentityPools/github/providers/qg-sparta
+          service_account: publication-github@qg-sparta.iam.gserviceaccount.com
+      # gha-creds-*.json est un fichier temporaire de l'étape précédente : il ne doit jamais être mis en ligne.
+      - run: npx -y firebase-tools@16.0.1 deploy --only hosting --project qg-sparta --non-interactive
