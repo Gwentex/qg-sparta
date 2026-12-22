@@ -383,7 +383,7 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
 .adm-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}@media(max-width:900px){.adm-grid{grid-template-columns:1fr}}.lvtab,.logtab{width:100%;border-collapse:collapse;font-size:14px}.lvtab th,.lvtab td,.logtab th,.logtab td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}.lvtab td:not(:first-child),.lvtab th:not(:first-child){text-align:center;width:90px}.lvtab td:not(:first-child){color:#ff9b4a;font-weight:700}.logtab td:first-child{white-space:nowrap;color:var(--mute)}.logtab .who{display:flex;align-items:center;gap:8px;white-space:nowrap}.logtab .who img{width:24px;height:24px;border-radius:50%}.logtab .op{display:inline-block;font-size:11px;border-radius:99px;padding:1px 8px;margin-right:6px;background:rgba(143,208,245,.14)}.logtab .op.del{background:rgba(255,107,90,.2);color:#ff9a8f}.lvbadge{display:inline-block;border-radius:99px;padding:2px 10px;font-weight:700;background:#ff9b4a;color:#1a0f05}
 .adm-grid>.panel,#v-admin>.panel{background:rgba(13,24,35,.58);backdrop-filter:blur(4px);border:1px solid var(--line);border-radius:14px;padding:18px 20px}#v-admin .panel h3:first-child{margin-top:0}.logbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}.logbar .tools{display:flex;gap:8px;align-items:center}.logbar select{width:auto;min-width:180px}
 .rstbar{display:flex;justify-content:flex-end;margin:-6px 0 12px}.rsopt{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}.rsopt:has(input:checked){border-color:#ff9b4a;background:rgba(255,155,74,.1)}.rsopt input{width:auto;margin-top:4px}.rsopt small{display:block;color:var(--mute);font-weight:400;margin-top:2px}
-.credit{border-top:1px solid var(--line);margin-top:40px;padding:18px 0 26px;text-align:center;color:var(--mute);font-size:13px}.credit b{color:#c9a35b;font-weight:600}
+.credit{border-top:1px solid var(--line);margin-top:40px;padding:18px 0 26px;text-align:center;color:var(--mute);font-size:13px}.credit .mark{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#c9a35b;margin-bottom:4px}.credit sup{font-size:11px;margin-left:2px}.credit small{display:block;margin-top:4px;font-size:12px;opacity:.8}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="hero">
@@ -744,7 +744,7 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
     </div>
   </section>
 </main>
-<footer class="credit"><div class="wrap">QG de [GRC] SPARTA · État 782 — site créé et géré par <b>El cafard</b></div></footer>
+<footer class="credit"><div class="wrap"><div class="mark">El cafard<sup>™</sup></div>QG de [GRC] SPARTA · État 782 · site créé et géré par El cafard<br><small>© 2026 El cafard. Tous droits réservés.</small></div></footer>
 
 <dialog id="rsDlg"><form id="rsForm" method="dialog">
   <h3 id="rsTitle">Nouvelle bataille</h3>
