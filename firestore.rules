@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function P(p) { return /databases/$(database)/documents/$(p); }
+    function hasSess() { return request.auth != null && exists(/databases/$(database)/documents/sessions/$(request.auth.uid)); }
+    function sess() { return get(/databases/$(database)/documents/sessions/$(request.auth.uid)).data; }
+    function ok() { return hasSess() && get(/databases/$(database)/documents/officers/$(sess().oid)).data.active == true; }
+    function chef() { return ok() && sess().role == 'chef'; }
+    function initing() { return !exists(/databases/$(database)/documents/meta/init) && existsAfter(/databases/$(database)/documents/meta/init); }
+    function notDel() { return request.resource.data.get('_del', false) == false; }
+
+    // Codes officiers : lisibles seulement si on connait le code, jamais listables
+    match /keys/{k} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if chef() || initing();
+      allow update, delete: if false;
+    }
+    match /officers/{o} {
+      allow read: if true;
+      allow create: if chef() || initing();
+      allow update: if chef();
+    }
+    match /meta/{m} {
+      allow read: if true;
+      allow create: if !exists(/databases/$(database)/documents/meta/init);
+    }
+    // Session d'un appareil connecte avec un code
+    match /sessions/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && exists(/databases/$(database)/documents/keys/$(request.resource.data.code))
+        && request.resource.data.oid == get(/databases/$(database)/documents/keys/$(request.resource.data.code)).data.oid
+        && request.resource.data.role == get(/databases/$(database)/documents/keys/$(request.resource.data.code)).data.role;
+    }
+    // Membres : officiers ; seul le chef retire un membre
+    match /members/{id} {
+      allow read: if true;
+      allow create, update: if ok() && (notDel() || chef());
+    }
+    // Journal : ecrit par les officiers, a leur nom
+    match /log/{id} {
+      allow read: if ok();
+      allow create, update: if ok() && request.resource.data.by == 'o_' + sess().oid;
+    }
+    // Inscriptions : les joueurs s'inscrivent sans code, seuls les officiers placent sur un poste
+    match /fonderie/{id} {
+      allow read: if true;
+      allow create, update: if ok()
+        || (notDel() && request.resource.data.get('post', '') == (resource == null ? '' : resource.data.get('post', '')));
+    }
+    match /bsign/{id} {
+      allow read: if true;
+      allow create, update: if ok()
+        || (notDel() && request.resource.data.get('post', '') == (resource == null ? '' : resource.data.get('post', '')));
+    }
+    match /{col}/{id} {
+      allow read: if col in ['events','fplan','bplan','slots','carte','shops','evtplan','fimg'] || (col == 'recrues' && ok());
+      allow create, update: if ok() && col in ['events','fplan','bplan','slots','carte','shops','evtplan','fimg','recrues'];
+    }
+  }
+}
