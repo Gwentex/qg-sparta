@@ -7,6 +7,7 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<script src="i18n.js?v=1"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) à l'heure de Paris avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -379,7 +380,7 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
 .adm-grid>.panel,#v-admin>.panel{background:rgba(13,24,35,.58);backdrop-filter:blur(4px);border:1px solid var(--line);border-radius:14px;padding:18px 20px}#v-admin .panel h3:first-child{margin-top:0}.logbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}.logbar .tools{display:flex;gap:8px;align-items:center}.logbar select{width:auto;min-width:180px}
 .rstbar{display:flex;justify-content:flex-end;margin:-6px 0 12px}.rsopt{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}.rsopt:has(input:checked){border-color:#ff9b4a;background:rgba(255,155,74,.1)}.rsopt input{width:auto;margin-top:4px}.rsopt small{display:block;color:var(--mute);font-weight:400;margin-top:2px}
 .credit{border-top:1px solid var(--line);margin-top:40px;padding:18px 0 26px;text-align:center;color:var(--mute);font-size:13px}.credit .mark{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.06em;color:#c9a35b;margin-bottom:4px}.credit sup{font-size:11px;margin-left:2px}.credit small{display:block;margin-top:4px;font-size:12px;opacity:.8}
-.offbar{margin-top:6px;font-size:13px;display:flex;gap:8px;justify-content:flex-end;align-items:center}.offbar button{min-height:0;padding:4px 10px;font-size:13px}.offbar b{color:#ff9b4a}.newcode{background:rgba(255,155,74,.12);border:1px solid #ff9b4a;border-radius:10px;padding:12px 14px;font-size:15px}.newcode code{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:#ff9b4a;user-select:all}#offList button{min-height:0;padding:4px 10px;font-size:13px}.offoff{opacity:.5}
+.langs{margin-top:8px;display:flex;gap:4px;justify-content:flex-end}.langs button{min-height:32px;min-width:40px;padding:4px 8px;font-size:13px;background:transparent;border:1px solid var(--line);color:var(--mute)}.langs button[aria-pressed=true]{color:#ff9b4a;border-color:#ff9b4a}.offbar{margin-top:6px;font-size:13px;display:flex;gap:8px;justify-content:flex-end;align-items:center}.offbar button{min-height:0;padding:4px 10px;font-size:13px}.offbar b{color:#ff9b4a}.newcode{background:rgba(255,155,74,.12);border:1px solid #ff9b4a;border-radius:10px;padding:12px 14px;font-size:15px}.newcode code{font:700 20px 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:#ff9b4a;user-select:all}#offList button{min-height:0;padding:4px 10px;font-size:13px}.offoff{opacity:.5}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="hero">
@@ -393,6 +394,7 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
         <div class="clock" id="clock">Paris --:--</div>
         <div class="status" id="sync">Connexion…</div>
         <div class="offbar" id="offBar" hidden></div>
+        <div class="langs" id="langs" role="group" aria-label="Langue / Language / Sprache"><button type="button" data-lang="fr" lang="fr" title="Français">FR</button><button type="button" data-lang="en" lang="en" title="English">EN</button><button type="button" data-lang="de" lang="de" title="Deutsch">DE</button></div>
       </div>
     </div>
     <div class="next">
