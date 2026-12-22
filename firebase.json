@@ -2,6 +2,7 @@
   "hosting": {
     "public": ".",
     "ignore": [
+      ".github/**",
       "firebase.json",
       "firestore.rules",
       "README.md",
