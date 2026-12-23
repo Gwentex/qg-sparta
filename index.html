@@ -351,6 +351,19 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
 @media(prefers-reduced-motion:reduce){#nextBox.swap #nxT,#nextBox.swap #nxC,#nextBox.swap #nxW{animation:none}}
 
 #nextBox{display:flex;flex-direction:column;min-height:0;padding:16px 20px}
+#nextBox>.k,#nextBox>.t,#nextBox>.cd,#nextBox>.w,#nextBox>.nxdots{position:relative;z-index:1;max-width:62%}
+.nxart{position:absolute;right:3%;top:0;bottom:0;width:34%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.nxart img{max-height:88%;max-width:100%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));animation:nxfloat 5s ease-in-out infinite}
+.nxglow{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--gc,#ff9b4a) 0%,transparent 65%);opacity:.28;animation:nxpulse 3.2s ease-in-out infinite}
+#nextBox.swap .nxart img{animation:nxpop .6s ease-out,nxfloat 5s ease-in-out .6s infinite}
+@keyframes nxfloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+@keyframes nxpulse{0%,100%{opacity:.18;transform:scale(.92)}50%{opacity:.34;transform:scale(1.05)}}
+@keyframes nxpop{from{opacity:0;transform:translateX(30px) scale(.9)}to{opacity:1;transform:none}}
+.nxart::before,.nxart::after{content:"";position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20% 10%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 30%,#fff,transparent),radial-gradient(2px 2px at 40% 60%,#fff,transparent),radial-gradient(1px 1px at 85% 75%,#fff,transparent),radial-gradient(1.5px 1.5px at 10% 85%,#fff,transparent);opacity:.55;animation:nxsnow 9s linear infinite}
+.nxart::after{animation-duration:14s;animation-delay:-5s;opacity:.35;transform:scale(1.3)}
+@keyframes nxsnow{from{background-position:0 -160px}to{background-position:0 160px}}
+@media(max-width:760px){.nxart{display:none}#nextBox>.k,#nextBox>.t,#nextBox>.cd,#nextBox>.w,#nextBox>.nxdots{max-width:none}}
+@media(prefers-reduced-motion:reduce){.nxart img,.nxglow,.nxart::before,.nxart::after,#nextBox.swap .nxart img{animation:none}}
 @media(min-width:761px){.hero .next{--nw:min(1840px,calc(100vw - 56px));width:var(--nw);margin-left:calc((100% - var(--nw))/2);grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
 .next .big .cd{font-size:clamp(44px,6.5vw,72px)}
 #nextBox.gift .cd{font-size:clamp(36px,5.5vw,60px)}
@@ -414,6 +427,7 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
     <div class="next">
       <div class="big" id="nextBox">
         <svg class="flake" viewBox="0 0 100 100" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"><path d="M50 5v90M11 27.5l78 45M11 72.5l78-45M50 18l-9-9M50 18l9-9M50 82l-9 9M50 82l9 9M22 34l-12 3M22 34l-3-12M78 66l12-3M78 66l3 12M22 66l-12-3M22 66l-3 12M78 34l12 3M78 34l3-12"/></svg>
+        <div class="nxart" aria-hidden="true"><span class="nxglow" id="nxGlow"></span><img id="nxImg" alt="" src="img/casque.webp"></div>
         <div class="k" id="nxK">Prochain événement</div>
         <div class="t" id="nxT">Aucun événement prévu</div>
         <div class="cd" id="nxC">—</div>
@@ -1003,6 +1017,7 @@ function renderHero(){const now=parisNow();{const u=new Date();$('clock').textCo
  const gs=activeCodes().map(c=>({gift:c,e:{id:'gc_'+c.code,name:'Code cadeau'},t:0}));const sl=wk.length+gs.length>1?[...wk.slice(0,1),...gs,...wk.slice(1)]:[];if(sl.length){if(heroPause<Date.now()&&now-heroAt>=5000){heroIdx=(heroIdx+1)%sl.length;heroAt=now}heroIdx%=sl.length}
  const n=sl.length?sl[heroIdx]:first;$('nxK').textContent=n&&n.gift?'Code cadeau · '+(heroIdx+1)+' sur '+sl.length:sl.length?'Cette semaine · '+(heroIdx+1)+' sur '+sl.length+(heroIdx===0?' · le prochain':''):'Prochain événement';
  $('nxDots').innerHTML=sl.map((o,i)=>`<button type="button" data-nx="${i}"${o.gift?' class="gc"':''} aria-label="${esc(o.gift?'Code cadeau '+o.gift.code:evName(o.e))}"${i===heroIdx?' aria-current="true"':''}></button>`).join('');
+ const ART={ours:'ours',joe:'joe',svs:'capitale',chateau:'chateau',fonderie:'fonderie',canyon:'citadelle',mobil:'mobile',forteresse:'forteresse',tyran:'dragonite',autre:'casque'};{const k=n?(n.gift?'cadeau':ART[n.e.type]||'casque'):'casque';const src='img/'+k+'.webp';if($('nxImg').getAttribute('src')!==src)$('nxImg').setAttribute('src',src);$('nxGlow').style.setProperty('--gc',n&&n.gift?'#8fd0f5':(T[n?.e?.type]||T.autre).c)}
  const hk=n?n.e.id+'@'+n.t:'';if(hk!==lastHero){lastHero=hk;$('nextBox').classList.remove('swap');void $('nextBox').offsetWidth;$('nextBox').classList.add('swap')}
  $('nxC').classList.toggle('gcode',!!(n&&n.gift));if(n&&n.gift){const g=n.gift;$('nxT').textContent='Code cadeau à échanger';$('nxT').title='';$('nxT').style.color='#8fd0f5';$('nxC').textContent=g.code;$('nxC').title='Cliquer pour copier';$('nxW').textContent=(g.txt?g.txt+' · ':'')+(g.until?"valable jusqu'au "+dayLabel(wall(g.until,'12:00'))+' · ':'')+'à échanger sur wos-giftcode.centurygame.com'}
  else if(n){$('nxC').title='';const ty=T[n.e.type]||T.autre;const nm=evName(n.e),mm=/^(.*?)\s*\((.*)\)$/.exec(nm);const title=(mm?mm[1]:nm).replace(/\s*:\s*/,' : ');$('nxT').textContent=title;$('nxT').title=nm;$('nxT').style.color=ty.c;$('nxC').textContent=cdTxt(n.t-now);$('nxW').textContent=dayLabel(n.t)+' à '+hm(n.t)+(mm?' · '+mm[2]:'')+(n.e.note?' · '+n.e.note:'')}
