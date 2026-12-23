@@ -181,7 +181,7 @@ h1{font-size:clamp(64px,10vw,124px);line-height:.88;letter-spacing:-.01em;font-w
 .tag{font-family:"Barlow Condensed",sans-serif;background:none;color:var(--brass);border:2px solid var(--brass);border-radius:4px;font-size:.38em;padding:.05em .25em;vertical-align:.95em;margin-right:.18em}
 .top p{color:#c4d6e4;font-size:17px;margin-top:10px}
 .clock{font-size:26px;font-weight:700}
-.next{margin-top:34px;max-width:none;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.next{margin-top:22px;max-width:none;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 @media(max-width:760px){.next{grid-template-columns:minmax(0,1fr)}}
 .big,.soon{background:rgba(13,24,35,.58);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border-radius:10px}
 .big{border-left:4px solid var(--ember)}
@@ -346,12 +346,15 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
 .gcard span{display:block;margin-top:6px;color:var(--ink,#e8eef4)}.gcard small{display:block;margin-top:8px;color:var(--mute,#9fb0c0)}
 .gchow{margin-bottom:16px}.gchow ol{margin:8px 0 0;padding-left:20px;line-height:1.7}.gchow a{color:#8fd0f5}
 #nxDots button.gc{background:rgba(143,208,245,.45)}#nxDots button.gc[aria-current]{background:#8fd0f5}
-#nxC.gcode{color:#8fd0f5;letter-spacing:.04em;cursor:copy;text-shadow:0 0 28px rgba(143,208,245,.35);font-size:clamp(40px,7vw,80px);overflow-wrap:anywhere}
+#nxC.gcode{color:#8fd0f5;letter-spacing:.04em;cursor:copy;text-shadow:0 0 28px rgba(143,208,245,.35);font-size:clamp(36px,5.5vw,64px);overflow-wrap:anywhere}
 @keyframes nxin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#nextBox.swap #nxT,#nextBox.swap #nxC,#nextBox.swap #nxW{animation:none}}
 
-#nextBox{display:flex;flex-direction:column;min-height:300px}
-#nextBox .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(28px,4.4vw,48px);min-height:1.1em}
+#nextBox{display:flex;flex-direction:column;min-height:0;padding:16px 20px}
+.next .big .cd{font-size:clamp(44px,6.5vw,72px)}
+#nextBox.gift .cd{font-size:clamp(36px,5.5vw,60px)}
+.next .soon{padding:12px 16px;gap:4px}.next .srow{padding:4px 0}
+#nextBox .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(24px,3.4vw,38px);min-height:1.1em}
 #nextBox .w{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.4em}
 #nextBox .nxdots{margin-top:auto;padding-top:14px}
 
@@ -1003,7 +1006,7 @@ function renderHero(){const now=parisNow();{const u=new Date();$('clock').textCo
  $('nxC').classList.toggle('gcode',!!(n&&n.gift));if(n&&n.gift){const g=n.gift;$('nxT').textContent='Code cadeau à échanger';$('nxT').title='';$('nxT').style.color='#8fd0f5';$('nxC').textContent=g.code;$('nxC').title='Cliquer pour copier';$('nxW').textContent=(g.txt?g.txt+' · ':'')+(g.until?"valable jusqu'au "+dayLabel(wall(g.until,'12:00'))+' · ':'')+'à échanger sur wos-giftcode.centurygame.com'}
  else if(n){$('nxC').title='';const ty=T[n.e.type]||T.autre;const nm=evName(n.e),mm=/^(.*?)\s*\((.*)\)$/.exec(nm);const title=(mm?mm[1]:nm).replace(/\s*:\s*/,' : ');$('nxT').textContent=title;$('nxT').title=nm;$('nxT').style.color=ty.c;$('nxC').textContent=cdTxt(n.t-now);$('nxW').textContent=dayLabel(n.t)+' à '+hm(n.t)+(mm?' · '+mm[2]:'')+(n.e.note?' · '+n.e.note:'')}
  else{$('nxT').textContent='Aucun événement prévu';$('nxT').style.color='';$('nxC').textContent='—';$('nxW').textContent="Ajoute un événement dans l'onglet Planning."}
- const soon=upcoming(now,now+7*DAY).slice(0,6);
+ const soon=upcoming(now,now+7*DAY).slice(0,4);
  $('soonList').innerHTML=soon.length?soon.map(o=>{const ty=T[o.e.type]||T.autre;return `<div class="srow"><span class="dot" style="background:${ty.c}"></span><div><b>${esc(evName(o.e))}</b><small>${dayLabel(o.t)} · ${hm(o.t)}</small></div><span class="in">${inTxt(o.t-now)}</span></div>`}).join(''):'<div class="empty" >Rien d\'autre de prévu.</div>'}
 function renderWeek(){const now=parisNow();const d0=wall(ymd(now),'00:00');let h='';
  for(let i=0;i<7;i++){const a=d0+i*DAY,b=a+DAY-1;const it=upcoming(a,b).filter(o=>o.t>=a);
