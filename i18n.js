@@ -2,6 +2,11 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"Voir les vœux 2027":["Watch the 2027 greetings","Neujahrsgruß 2027 ansehen"],
+"Bonne année 2027, SPARTA !":["Happy New Year 2027, SPARTA!","Frohes neues Jahr 2027, SPARTA!"],
+"Merci à toute l'alliance de garder la flamme allumée.":["Thank you to the whole alliance for keeping the flame alive.","Danke an die ganze Allianz, dass ihr die Flamme am Brennen haltet."],
+"Entrer dans le QG":["Enter the HQ","Zum Hauptquartier"],
+"Vidéo des vœux de l'alliance SPARTA":["SPARTA alliance New Year video","Neujahrsvideo der Allianz SPARTA"],
 "Codes cadeaux":["Gift codes","Geschenkcodes"],
 "Code cadeau":["Gift code","Geschenkcode"],
 "Code cadeau à échanger":["Gift code to redeem","Einzulösender Geschenkcode"],

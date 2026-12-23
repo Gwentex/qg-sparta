@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<script src="i18n.js?v=2"></script>
+<script src="i18n.js?v=3"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) à l'heure de Paris avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -173,6 +173,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 input,select,textarea{border-radius:6px;background:#0f1b27;border-color:rgba(170,200,225,.2)}
 select option{background:#16253a}
 a{color:var(--sky)}
+/* vœux 2027 */
+#vxDlg{width:min(860px,94vw);overflow:hidden;border-color:var(--brass)}
+#vxDlg video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0b1622}
+.vxb{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 20px}
+.vxb h3{margin:0;font-size:26px}.vxb p{margin:4px 0 0;color:#c4d6e4}
+.vxbtn{margin-top:12px;border-color:var(--brass);color:var(--brass)}
+@media(max-width:520px){.vxb button{width:100%}}
 /* bandeau */
 .hero{position:relative;background:#0b1622 url(img/hero.webp) right 35% / cover no-repeat;border-bottom:1px solid var(--line)}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,20,31,.96) 0%,rgba(10,20,31,.82) 38%,rgba(10,20,31,.25) 75%,rgba(10,20,31,.45) 100%),linear-gradient(0deg,rgba(15,27,39,1) 0%,transparent 35%)}
@@ -460,6 +467,7 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
       <div>
         <h1><span class="tag">GRC</span>SP<img class="casque" src="img/casque.webp" alt="A" width="296" height="572">RTA</h1>
         <p>QG de l'alliance · Région 782 · <span id="hdrStats">planning des événements et registre des membres</span></p>
+        <button type="button" class="vxbtn" id="vxBtn" hidden>Voir les vœux 2027</button>
       </div>
       <div style="text-align:right">
         <div class="clock" id="clock">Paris --:--</div>
@@ -844,6 +852,19 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
 </main>
 <footer class="credit"><div class="wrap"><div class="mark">El cafard<sup>™</sup></div>QG de [GRC] SPARTA · État 782 · site créé et géré par El cafard<br><small>© 2026 El cafard. Tous droits réservés.</small></div></footer>
 
+<!-- Vœux 2027 : s'ouvre à la première visite, disparaît tout seul après VX_FIN -->
+<dialog id="vxDlg" aria-labelledby="vxT">
+  <video id="vxVid" controls playsinline preload="none" poster="img/voeux-2027.webp" width="1280" height="720" aria-label="Vidéo des vœux de l'alliance SPARTA"><source src="video/voeux-2027.mp4" type="video/mp4"></video>
+  <div class="vxb"><div><h3 id="vxT">Bonne année 2027, SPARTA !</h3><p>Merci à toute l'alliance de garder la flamme allumée.</p></div><button type="button" class="primary" id="vxX">Entrer dans le QG</button></div>
+</dialog>
+<script>(()=>{const VX_FIN=new Date(2027,1,1),d=document.getElementById('vxDlg'),b=document.getElementById('vxBtn'),v=document.getElementById('vxVid');
+if(new Date()>=VX_FIN||!d.showModal)return;b.hidden=false;
+const vu=()=>{try{return localStorage.getItem('qg-voeux-2027')}catch{return 1}};
+b.onclick=()=>{d.showModal();v.play().catch(()=>{})};
+document.getElementById('vxX').onclick=()=>d.close();
+d.addEventListener('click',e=>{if(e.target===d)d.close()});
+d.addEventListener('close',()=>{v.pause();try{localStorage.setItem('qg-voeux-2027','1')}catch{}});
+if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector('dialog[open]'))d.showModal()},600))})()</script>
 <dialog id="loDlg"><form id="loForm" method="dialog">
   <h3>Connexion officier</h3>
   <p class="note" style="margin-top:0">Tape le code personnel que le chef t'a donné. Il reste enregistré sur cet appareil.</p>
