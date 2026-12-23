@@ -2,6 +2,21 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"Codes cadeaux":["Gift codes","Geschenkcodes"],
+"Code cadeau":["Gift code","Geschenkcode"],
+"Code cadeau à échanger":["Gift code to redeem","Einzulösender Geschenkcode"],
+"Les codes encore valables, vérifiés deux fois par jour. Clique sur un code pour le copier.":["Codes still valid, checked twice a day. Click a code to copy it.","Noch gültige Codes, zweimal täglich geprüft. Klicke auf einen Code, um ihn zu kopieren."],
+"Comment échanger un code":["How to redeem a code","So löst du einen Code ein"],
+"Ouvre le":["Open the","Öffne die"],
+"site officiel des codes cadeaux":["official gift code site","offizielle Geschenkcode-Seite"],
+"Entre ton identifiant de joueur (profil du chef, en haut à gauche dans le jeu).":["Enter your player ID (chief profile, top left in the game).","Gib deine Spieler-ID ein (Häuptlingsprofil, oben links im Spiel)."],
+"Colle le code et valide : la récompense arrive dans ta boîte aux lettres du jeu.":["Paste the code and confirm: the reward arrives in your in-game mail.","Code einfügen und bestätigen: Die Belohnung kommt in dein Postfach im Spiel."],
+"Modifier la liste (officiers)":["Edit the list (officers)","Liste bearbeiten (Offiziere)"],
+"Enregistrer les codes":["Save codes","Codes speichern"],
+"Date de fin inconnue":["End date unknown","Enddatum unbekannt"],
+"Code copié !":["Code copied!","Code kopiert!"],
+"Aucun code valable pour le moment. Les nouveaux codes apparaîtront ici.":["No valid code right now. New codes will show up here.","Derzeit kein gültiger Code. Neue Codes erscheinen hier."],
+"à échanger sur wos-giftcode.centurygame.com":["redeem at wos-giftcode.centurygame.com","einlösen auf wos-giftcode.centurygame.com"],
 "QG de l'alliance":["Alliance HQ","Allianz-HQ"],
 "QG de l'alliance · Région 782 ·":["Alliance HQ · State 782 ·","Allianz-HQ · Staat 782 ·"],
 "planning des événements et registre des membres":["event schedule and member list","Eventplan und Mitgliederliste"],
