@@ -338,6 +338,7 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
 .nxdots button{min-height:0;width:22px;height:5px;padding:0;border:0;border-radius:3px;background:rgba(255,255,255,.22);backdrop-filter:none}
 .nxdots button[aria-current]{background:var(--ember,#ff9b4a);width:36px}
 #nextBox.swap #nxT,#nextBox.swap #nxC,#nextBox.swap #nxW{animation:nxin .45s ease}
+#nxC.gcode{color:#8fd0f5;letter-spacing:.04em;cursor:copy;text-shadow:0 0 28px rgba(143,208,245,.35);font-size:clamp(40px,7vw,80px);overflow-wrap:anywhere}
 @keyframes nxin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#nextBox.swap #nxT,#nextBox.swap #nxC,#nextBox.swap #nxW{animation:none}}
 
@@ -728,6 +729,12 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
         <p class="note" style="margin-top:14px">Une copie des données est aussi gardée deux fois par jour dans l'historique du site GitHub.</p>
       </div>
     </div>
+    <div class="panel" style="margin-top:18px">
+      <h3>Codes cadeaux</h3>
+      <p class="note" style="margin-top:0">Les codes actifs passent dans le diaporama de l'accueil. Un code par ligne : <b>CODE | récompenses | valable jusqu'au (jj/mm)</b>. Les deux derniers champs sont facultatifs ; un code dont la date est passée disparaît tout seul.</p>
+      <textarea id="gcTxt" rows="4" style="width:100%;font-family:inherit" placeholder="WOS27TGS | Gemmes et accélérations | 31/12"></textarea>
+      <div class="tools" style="margin-top:8px"><button type="button" class="primary" id="gcSave">Enregistrer les codes</button><span class="note" id="gcMsg"></span></div>
+    </div>
     <div class="panel" id="offPanel" style="margin-top:18px" hidden>
       <h3>Officiers et codes d'accès</h3>
       <p class="note" style="margin-top:0">Chaque officier se connecte avec son propre code, sans compte. Le code n'est affiché qu'une fois : transmets-le en message privé dans le jeu. Pour retirer l'accès, désactive l'officier.</p>
@@ -960,14 +967,18 @@ const repDays=e=>e.auto?e.rep:(+e.rep||0);
 // ---------- render: hero + planning ----------
 function upcoming(from,to){const list=[];for(const e of [...events,...autoEvents()])for(const t of occ(e,from,to))list.push({e,t});return list.sort((x,y)=>x.t-y.t)}
 function evName(e){return e.name?e.name:(T[e.type]||T.autre).n}
-let heroIdx=0,heroAt=0,heroPause=0,lastHero=null;
+let heroIdx=0,heroAt=0,heroPause=0,lastHero=null;let gcodes={id:'codes',list:[]};
+function activeCodes(){const today=ymd(parisNow());return (gcodes.list||[]).filter(c=>c.code&&(!c.until||c.until>=today))}
+function gcText(){return (gcodes.list||[]).map(c=>[c.code,c.txt||'',c.until?c.until.slice(8,10)+'/'+c.until.slice(5,7):''].join(' | ').replace(/( \| )+$/,'')).join('\n')}
+function gcParse(t){const y=+ymd(parisNow()).slice(0,4),m0=+ymd(parisNow()).slice(5,7);return t.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a[0]).map(([code,txt='',d=''])=>{let until='';const mm=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(d);if(mm){let yy=mm[3]?(+mm[3]<100?2000+ +mm[3]:+mm[3]):(+mm[2]<m0-1?y+1:y);until=yy+'-'+String(mm[2]).padStart(2,'0')+'-'+String(mm[1]).padStart(2,'0')}return {code:code.replace(/\s+/g,''),txt,until}})}
 function renderHero(){const now=parisNow();{const u=new Date();$('clock').textContent='Paris · '+dayLabel(now)+' · '+hm(now)+'  ·  UTC '+String(u.getUTCHours()).padStart(2,'0')+'h'+String(u.getUTCMinutes()).padStart(2,'0')}
  const up=upcoming(now,now+60*DAY);const wk=upcoming(now,now+7*DAY);if(!heroAt)heroAt=now;const first=up.find(o=>!o.e.auto||o.e.dur)||up[0];
- const sl=wk.length>1?wk:[];if(sl.length){if(heroPause<Date.now()&&now-heroAt>=5000){heroIdx=(heroIdx+1)%sl.length;heroAt=now}heroIdx%=sl.length}
- const n=sl.length?sl[heroIdx]:first;$('nxK').textContent=sl.length?'Cette semaine · '+(heroIdx+1)+' sur '+sl.length+(heroIdx===0?' · le prochain':''):'Prochain événement';
+ const gs=activeCodes().map(c=>({gift:c,e:{id:'gc_'+c.code,name:'Code cadeau'},t:0}));const sl=wk.length+gs.length>1?[...wk,...gs]:[];if(sl.length){if(heroPause<Date.now()&&now-heroAt>=5000){heroIdx=(heroIdx+1)%sl.length;heroAt=now}heroIdx%=sl.length}
+ const n=sl.length?sl[heroIdx]:first;$('nxK').textContent=n&&n.gift?'Code cadeau · '+(heroIdx+1)+' sur '+sl.length:sl.length?'Cette semaine · '+(heroIdx+1)+' sur '+sl.length+(heroIdx===0?' · le prochain':''):'Prochain événement';
  $('nxDots').innerHTML=sl.map((o,i)=>`<button type="button" data-nx="${i}" aria-label="${esc(evName(o.e))}"${i===heroIdx?' aria-current="true"':''}></button>`).join('');
  const hk=n?n.e.id+'@'+n.t:'';if(hk!==lastHero){lastHero=hk;$('nextBox').classList.remove('swap');void $('nextBox').offsetWidth;$('nextBox').classList.add('swap')}
- if(n){const ty=T[n.e.type]||T.autre;const nm=evName(n.e),mm=/^(.*?)\s*\((.*)\)$/.exec(nm);const title=(mm?mm[1]:nm).replace(/\s*:\s*/,' : ');$('nxT').textContent=title;$('nxT').title=nm;$('nxT').style.color=ty.c;$('nxC').textContent=cdTxt(n.t-now);$('nxW').textContent=dayLabel(n.t)+' à '+hm(n.t)+(mm?' · '+mm[2]:'')+(n.e.note?' · '+n.e.note:'')}
+ $('nxC').classList.toggle('gcode',!!(n&&n.gift));if(n&&n.gift){const g=n.gift;$('nxT').textContent='Code cadeau à échanger';$('nxT').title='';$('nxT').style.color='#8fd0f5';$('nxC').textContent=g.code;$('nxC').title='Cliquer pour copier';$('nxW').textContent=(g.txt?g.txt+' · ':'')+(g.until?"valable jusqu'au "+dayLabel(wall(g.until,'12:00'))+' · ':'')+'à échanger sur wos-giftcode.centurygame.com'}
+ else if(n){$('nxC').title='';const ty=T[n.e.type]||T.autre;const nm=evName(n.e),mm=/^(.*?)\s*\((.*)\)$/.exec(nm);const title=(mm?mm[1]:nm).replace(/\s*:\s*/,' : ');$('nxT').textContent=title;$('nxT').title=nm;$('nxT').style.color=ty.c;$('nxC').textContent=cdTxt(n.t-now);$('nxW').textContent=dayLabel(n.t)+' à '+hm(n.t)+(mm?' · '+mm[2]:'')+(n.e.note?' · '+n.e.note:'')}
  else{$('nxT').textContent='Aucun événement prévu';$('nxT').style.color='';$('nxC').textContent='—';$('nxW').textContent="Ajoute un événement dans l'onglet Planning."}
  const soon=upcoming(now,now+7*DAY).slice(0,6);
  $('soonList').innerHTML=soon.length?soon.map(o=>{const ty=T[o.e.type]||T.autre;return `<div class="srow"><span class="dot" style="background:${ty.c}"></span><div><b>${esc(evName(o.e))}</b><small>${dayLabel(o.t)} · ${hm(o.t)}</small></div><span class="in">${inTxt(o.t-now)}</span></div>`}).join(''):'<div class="empty" >Rien d\'autre de prévu.</div>'}
@@ -1035,6 +1046,7 @@ $('calForm').addEventListener('submit',async e=>{e.preventDefault();$('calDlg').
 function renderCalInfo(){if(!$('calInfo'))return;const now=parisNow(),w1=wall(CAL_W1,'00:00')+(+cal.shift||0)*7*DAY;const wk=((Math.floor((now-w1)/(7*DAY))%4)+4)%4+1;
  $('calInfo').textContent=cal.off.all?"Calendrier automatique masqué.":`Semaine ${wk} sur 4 du cycle de l'État. Les grands événements s'ajoutent tout seuls ; clique sur l'un d'eux pour régler les heures de l'alliance.`}
 try{const lc=JSON.parse(localStorage.getItem('qg-evt-cal')||'null');if(lc)cal={...cal,...lc}}catch{}
+try{const lg=JSON.parse(localStorage.getItem('qg-evt-codes')||'null');if(lg)gcodes={...gcodes,...lg};$('gcTxt').value=gcText()}catch{}
 $('addEv').addEventListener('click',()=>openEv());
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ev]');if(b)openEv(b.dataset.ev);const m=ev.target.closest('[data-mb]');if(m)openMb(m.dataset.mb);if(ev.target.matches('[data-close]'))ev.target.closest('dialog').close()});
 $('evForm').addEventListener('submit',async ev=>{ev.preventDefault();const item={id:editEv?.id||uid(),type:$('evType').value,name:$('evName').value.trim(),date:$('evDate').value,time:$('evTime').value,dur:Math.max(0,+$('evDur').value||0),rep:+$('evRep').value,note:$('evNote').value.trim()};
@@ -1667,6 +1679,8 @@ if(window.__FB){
 }
 
 // ---------- boot ----------
+$('nxC').addEventListener('click',()=>{if(!$('nxC').classList.contains('gcode'))return;const c=$('nxC').textContent;navigator.clipboard?.writeText(c).then(()=>{$('nxW').textContent='Code '+c+' copié !'}).catch(()=>{})});
+$('gcSave').addEventListener('click',async()=>{gcodes={id:'codes',list:gcParse($('gcTxt').value),upd:Date.now()};$('gcTxt').value=gcText();renderHero();try{if(db){await db.doc('evtplan/codes').set(gcodes);$('gcMsg').textContent='Enregistré.'}else{LSs('qg-evt-codes',gcodes);$('gcMsg').textContent='Enregistré sur cet appareil.'}}catch{$('gcMsg').textContent="Échec de l'enregistrement."}});
 $('nxDots').addEventListener('click',e=>{const b=e.target.closest('[data-nx]');if(!b)return;heroIdx=+b.dataset.nx;heroAt=parisNow();heroPause=Date.now()+15000;renderHero()});
 $('nextBox').addEventListener('mouseenter',()=>heroPause=Date.now()+6e5);$('nextBox').addEventListener('mouseleave',()=>{heroPause=0;heroAt=parisNow()});
 render();setInterval(renderHero,1000);rsShow();setInterval(()=>{renderWeek()},60000);
@@ -1677,7 +1691,7 @@ const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur
  db.collection('members').onSnapshot(s=>{members=s.docs.map(x=>x.data());render();renderSlots();renderFond();renderBat()},()=>setSync('Erreur de lecture'));
  db.collection('fonderie').onSnapshot(s=>{fsign=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data()]));renderFond()},()=>setSync('Erreur de lecture'));
  db.collection('fplan').onSnapshot(s=>{fplan=Object.fromEntries(s.docs.map(x=>[x.data().k,x.data()]));renderFond()},()=>{});
- db.collection('evtplan').onSnapshot(s=>{s.docs.forEach(x=>{const d=x.data();if(d.id==='plan')bear=d;if(d.id==='joe')joe=d;if(d.id==='state')stAge=d;if(d.id==='cal'){cal={...cal,...d,hours:d.hours||{},off:d.off||{}};render()}});renderBear();renderJoe();renderTl()},()=>{});
+ db.collection('evtplan').onSnapshot(s=>{s.docs.forEach(x=>{const d=x.data();if(d.id==='plan')bear=d;if(d.id==='joe')joe=d;if(d.id==='state')stAge=d;if(d.id==='cal'){cal={...cal,...d,hours:d.hours||{},off:d.off||{}};render()}if(d.id==='codes'){gcodes={...d,list:d.list||[]};if(document.activeElement!==$('gcTxt'))$('gcTxt').value=gcText();renderHero()}});renderBear();renderJoe();renderTl()},()=>{});
  db.collection('shops').onSnapshot(s=>{const o=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data()]));shops=Object.keys(o).length?o:{alliance:SHOP0};renderShop()},()=>{});
  db.collection('carte').onSnapshot(s=>{pts=s.docs.map(x=>x.data());renderMap()},()=>{});
  db.collection('recrues').onSnapshot(s=>{recs=s.docs.map(x=>x.data());renderRec()},()=>{});
