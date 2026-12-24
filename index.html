@@ -1810,5 +1810,18 @@ const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur
 }catch(e){clearTimeout(timer);localMode('Données gardées sur cet appareil seulement')}})();
 }
 </script>
+<!-- Statistiques anonymes (GoatCounter, sans cookie) : visites, onglets ouverts, lectures de la vidéo. N'envoie que des noms fixes, jamais de pseudo, de code ni l'adresse complète.
+     Ne plus compter cet appareil : ouvrir le site avec ?stats=non (le recompter : ?stats=oui) -->
+<script>(()=>{const GC='https://elcafard.goatcounter.com/count';
+const q=new URLSearchParams(location.search).get('stats');
+try{if(q==='non')localStorage.setItem('qg-sans-stats','1');if(q==='oui')localStorage.removeItem('qg-sans-stats');if(localStorage.getItem('qg-sans-stats'))return}catch{}
+if(location.hostname!=='qg-sparta.web.app'||navigator.webdriver)return;
+const vus=new Set(),ref=()=>{try{const h=new URL(document.referrer).origin;return h===location.origin?'':h}catch{return''}};
+const envoi=(p,t,e)=>{if(vus.has(p))return;vus.add(p);const u=new URLSearchParams({p,t,rnd:Math.random().toString(36).slice(2)});if(e)u.set('e','true');else{u.set('r',ref());u.set('s',screen.width+','+screen.height+','+(devicePixelRatio||1))}new Image().src=GC+'?'+u};
+const noms={planning:'Planning',membres:'Membres',batailles:'Batailles',codes:'Codes cadeaux',ministeres:'Ministères',calculs:'Calculateurs',evts:'Événements',compte:'Mon compte',etat:'État 782',liens:'Liens utiles'};
+envoi('/','QG SPARTA');
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(Object.hasOwn(noms,h))envoi('onglet-'+h,'Onglet '+noms[h],1)});
+const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>envoi('voeux-lecture','Vidéo des vœux : lancée',1));v.addEventListener('ended',()=>envoi('voeux-fin','Vidéo des vœux : vue en entier',1))}
+})()</script>
 </body>
 </html>
