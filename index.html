@@ -660,10 +660,46 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 .livet{width:100%;border-collapse:collapse}.livet th,.livet td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.smap{max-width:860px;margin:0 auto}.smap svg{width:100%;aspect-ratio:1;display:block;background:#0e1a26;border-radius:8px}.smap text{fill:rgba(220,235,245,.5)}.smap .sml{fill:#fff;stroke:#0b1622;paint-order:stroke;font-weight:700}.smn{font-family:"Barlow Condensed",sans-serif;font-weight:600;pointer-events:none}.smal{pointer-events:none}.smal text{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.02em}
 .smleg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.smleg button,.smleg span{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--line);background:#132232;color:inherit;font:inherit;font-size:13px;cursor:pointer}.smleg span{cursor:default}.smleg button.on{border-color:var(--ember);background:#2a2018}.smleg i{width:10px;height:10px;border-radius:50%;display:inline-block}.smleg i.sq{border-radius:2px}.smleg i.tri{width:0;height:0;border-radius:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #c9a35b}.smb text{fill:#cfe6f5;font-weight:700}
 /* Adversaire du SvS (svs.js) */
-.svg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}.svcmp{width:100%;border-collapse:collapse}.svcmp th,.svcmp td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.svcmp thead th{font-family:'Barlow Condensed',sans-serif;font-size:15px;color:var(--brass)}.svcmp tbody th{font-weight:600;color:#b9c8d6}.svcmp td.win{color:#7fe0a0;font-weight:700}
-.svals{display:flex;flex-wrap:wrap;gap:6px}.sval{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:#132232;color:inherit;cursor:pointer;text-align:left;font:inherit;font-size:13px}.sval span{font-size:12px;color:#9fb2c4}.sval.on{border-color:var(--ember);background:#2a2018}
-.svtab{max-height:520px;overflow:auto}.svtab table{width:100%;border-collapse:collapse}.svtab th,.svtab td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.svtab thead th{position:sticky;top:0;background:#1a2a39}.svtab .up{color:#7fe0a0;font-size:12px}.svtab .dn{color:#ff8a7a;font-size:12px}
-@media(max-width:760px){.svg{grid-template-columns:minmax(0,1fr)}.svtab td:nth-child(4),.svtab th:nth-child(4){display:none}}
+.svx,.fmatch{--us:#5cb4ff;--them:#ff5a6c}
+.fmatch{margin:0 0 14px;padding:14px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(90deg,rgba(92,180,255,.18),rgba(15,27,39,.7) 40%,rgba(15,27,39,.7) 60%,rgba(255,90,108,.2))}
+.fmhead{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:12px}
+.fmside{display:flex;align-items:center;gap:10px;min-width:0}.fmside.them{flex-direction:row-reverse;text-align:right}
+.fmside img{width:56px;height:56px;flex:none;filter:drop-shadow(0 0 10px rgba(255,170,60,.45))}
+.fmside small{display:block;font-size:12px;color:#9fb2c4}.fmside b{display:block;font:700 24px/1.05 'Barlow Condensed',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fmside.us b{color:var(--us)}.fmside.them b{color:var(--them)}.fmside span{display:block;font-size:12.5px;color:#c9d3dc}
+.fmemb{font-style:normal;flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a95,#c42838 60%,#6d1018);box-shadow:0 0 0 3px #3a0d12,0 0 0 5px #ffb0b8;font:700 26px 'Barlow Condensed',sans-serif;color:#fff}
+.fmvs{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}.fmvs b{font:800 32px/1 'Barlow Condensed',sans-serif;color:var(--ember);text-shadow:0 0 14px rgba(255,155,74,.6)}.fmvs span{font-size:13px;color:#c9d3dc;white-space:nowrap}.fmvs em{font-style:normal;font:600 15px 'Barlow Condensed',sans-serif;color:#0f1b27;background:var(--ember);border-radius:99px;padding:1px 10px;white-space:nowrap}
+.fmrow{margin-bottom:12px}.fmgap{text-align:center;font-size:13px;font-weight:600;margin-top:4px}.fmgap.up{color:#7fe0a0}.fmgap.dn{color:#ff8a7a}
+.fmstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.fmstats>div{padding:8px 10px;border-radius:9px;background:rgba(15,27,39,.75);border:1px solid var(--line)}.fmstats small{display:block;font-size:12px;color:#9fb2c4}.fmstats b{display:block;font:600 21px 'Barlow Condensed',sans-serif}.fmstats b i{font-style:normal}.fmstats .u{color:var(--us)}.fmstats .t{color:var(--them)}.fmstats span{font-size:12px;color:#9fb2c4}
+.fmedit{margin:0 0 14px;padding:10px 14px;border-radius:10px;border:1px dashed var(--line);background:#132232}.fmedit summary{cursor:pointer;font-weight:600;color:var(--brass)}.fmeg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}.fmeg input{width:100%}
+@media(max-width:760px){.fmside img,.fmemb{width:40px;height:40px}.fmemb{font-size:20px}.fmside b{font-size:18px}.fmside.them span{display:none}.fmvs b{font-size:24px}.fmvs span{font-size:11.5px}.fmhead{gap:6px}.fmside{gap:6px}}
+.svhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:6px 0 14px;padding:14px;border-radius:12px;background:linear-gradient(90deg,rgba(92,180,255,.20),rgba(15,27,39,.6) 42%,rgba(15,27,39,.6) 58%,rgba(255,90,108,.22));border:1px solid var(--line)}
+.sside{display:flex;align-items:center;gap:12px;min-width:0}.sside.them{justify-content:flex-end;text-align:right}
+.sside img{width:64px;height:64px;flex:none;filter:drop-shadow(0 0 10px rgba(255,170,60,.45))}
+.sside small{display:block;font-size:12px;color:#9fb2c4}.sside b{display:block;font:700 26px/1.05 'Barlow Condensed',sans-serif}.sside.us b{color:var(--us)}.sside.them b{color:var(--them)}
+.sside span{display:block;font-size:12.5px;color:#c9d3dc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.semb{flex:none;display:grid!important;place-items:center;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a95,#c42838 60%,#6d1018);box-shadow:0 0 0 3px #3a0d12,0 0 0 5px #ffb0b8,0 0 14px rgba(255,90,108,.5);font:700 20px 'Barlow Condensed',sans-serif;color:#fff!important}
+.sside .semb{font:700 20px 'Barlow Condensed',sans-serif}.sside b .srl{display:inline;font:inherit;color:inherit}.salr{min-height:34px;line-height:1.25}
+.svvs{font:800 34px/1 'Barlow Condensed',sans-serif;color:var(--ember);text-shadow:0 0 14px rgba(255,155,74,.6);letter-spacing:1px}
+.svbars{display:grid;gap:12px;margin-bottom:14px}
+.sbl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}.sbl span{color:#9fb2c4;text-align:center}.sbl b{font:600 18px 'Barlow Condensed',sans-serif;color:#c9d3dc;white-space:nowrap}.sbl b.w::after{content:" ✓";color:#7fe0a0;font-size:14px}
+.sbl b:first-child.w{color:var(--us)}.sbl b:last-child.w{color:var(--them)}
+.sbt{height:10px;border-radius:99px;background:var(--them);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.sbt i{display:block;height:100%;background:var(--us);border-right:2px solid #0f1b27}
+.svtops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}.stop{padding:10px 12px;border-radius:10px;background:#132232;border:1px solid var(--line);min-width:0}.stop.us{border-left:3px solid var(--us)}.stop.them{border-right:3px solid var(--them);text-align:right}
+.stop small{display:block;font-size:12px;color:#9fb2c4}.stop b{display:block;font:600 19px 'Barlow Condensed',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stop span{font-size:13px;color:#c9d3dc}
+.svh{margin:16px 0 8px;font:600 18px 'Barlow Condensed',sans-serif;color:var(--brass)}
+.svals2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.svals2>div{display:grid;gap:5px;align-content:start}
+.salr{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;padding:6px 9px;border-radius:7px;background:#132232;border:1px solid var(--line);color:inherit;font:inherit;font-size:13px;text-align:left;overflow:hidden;isolation:isolate}
+button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-index:-1;opacity:.22;background:var(--us)}button.salr i{background:var(--them)}.salr.on{border-color:var(--ember);box-shadow:0 0 0 1px var(--ember)}
+.sat{font-weight:700}.san{color:#c9d3dc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sap{font-weight:600;white-space:nowrap}
+.svf{display:grid;grid-template-columns:2fr 1fr;gap:10px;align-items:end;margin-bottom:8px}
+.svduel{max-height:560px;overflow:auto;display:grid;gap:4px;padding-right:2px}
+.sdr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:#132232;border:1px solid var(--line)}
+.sdr.us{background:linear-gradient(90deg,rgba(92,180,255,.16),#132232 55%)}.sdr.them{background:linear-gradient(270deg,rgba(255,90,108,.16),#132232 55%)}
+.sdu,.sdt{min-width:0;display:flex;flex-direction:column}.sdt{text-align:right}.sdu b,.sdt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.sdt em{font-style:normal;color:#9fb2c4;font-weight:400}
+.sdu span,.sdt span{font-size:12.5px;color:#9fb2c4}.sdr.us .sdu span{color:var(--us);font-weight:600}.sdr.them .sdt span{color:var(--them);font-weight:600}
+.sdk{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#0f1b27;border:1px solid var(--line);font:700 15px 'Barlow Condensed',sans-serif;color:var(--brass)}
+.sdd{position:absolute;left:50%;bottom:-1px;translate:-50% 0;font-size:10.5px;font-weight:700;padding:0 5px;border-radius:4px 4px 0 0;background:#0f1b27}.sdr.us .sdd{color:#7fe0a0}.sdr.them .sdd{color:#ff8a7a}
+@media(max-width:760px){.svhead{padding:10px;gap:6px}.sside img,.semb{width:44px!important;height:44px!important}.semb{font-size:15px}.sside b{font-size:19px}.sside span{display:none}.svvs{font-size:24px}.sside{gap:8px}.svals2,.svf{grid-template-columns:1fr}.svals2>div:first-child{display:none}.sbl span{font-size:12px}.sbl b{font-size:16px}}
 /* Formations pour l'Ours (ours.js) */
 #oursGen{scroll-margin-top:70px}#ogGo{position:sticky;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 0;background:#1a2a39;z-index:2}#ogGo[hidden]{display:none}#ogAn:disabled{opacity:.45;cursor:default}#ogT:focus{outline:none}.ogad{margin-bottom:12px}.ogad .r b{font-size:18px;white-space:normal;text-align:right}.ogy{margin:8px 0 0}
 #oursGen{margin-top:16px;--i:#8fd0f5;--l:#ffd27a;--t:#ff9b4a}#oursGen h4{margin:0 0 10px;font-size:18px}
@@ -803,12 +839,20 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
       <div><h2>Bataille de la Fonderie</h2><div class="note">Compose les légions, place chaque joueur sur un bâtiment et partage le plan avec les officiers.</div></div>
       <div class="tools" style="align-items:end">
         <label>Légion<select id="fLeg"><option value="1">Légion 1</option><option value="2">Légion 2</option></select></label>
-        <label>Horaire de la légion<input id="fTime" placeholder="Ex. ven. 21h00"></label>
-        <label class="offonly" style="display:none">Adversaire<input id="fOpp" placeholder="Ex. [ABC] Nom, région 790"></label>
-        <label class="offonly" style="display:none">Chiffre du jeu : nous / eux<span style="display:flex;gap:4px"><input id="fGUs" type="number" min="0" placeholder="262484" style="width:90px"><input id="fGOp" type="number" min="0" placeholder="270138" style="width:90px"></span></label>
-        <label class="offonly" style="display:none">Joueurs : nous / eux<span style="display:flex;gap:4px"><input id="fGUsN" type="number" min="0" placeholder="21" style="width:60px"><input id="fGOpN" type="number" min="0" placeholder="30" style="width:60px"></span></label>
       </div>
     </div>
+    <div class="fmatch" id="fMatch"></div>
+    <details class="offonly fmedit" style="display:none"><summary>Modifier l'horaire et l'adversaire de la légion</summary>
+      <div class="fmeg">
+        <label>Horaire de la légion<input id="fTime" placeholder="Ex. dim. 27/12 19h00 UTC"></label>
+        <label>Adversaire<input id="fOpp" placeholder="Ex. [ABC] Nom, région 790"></label>
+        <label>Chiffre du jeu : nous<input id="fGUs" type="number" min="0" inputmode="numeric" placeholder="Ex. 262484"></label>
+        <label>Chiffre du jeu : eux<input id="fGOp" type="number" min="0" inputmode="numeric" placeholder="Ex. 270138"></label>
+        <label>Joueurs : nous<input id="fGUsN" type="number" min="0" inputmode="numeric" placeholder="Ex. 21"></label>
+        <label>Joueurs : eux<input id="fGOpN" type="number" min="0" inputmode="numeric" placeholder="Ex. 30"></label>
+      </div>
+      <p class="note" style="margin:8px 0 0">Recopie les chiffres affichés dans le jeu (Événements › Bataille de la Fonderie). Le nom de l'adversaire n'apparaît dans le jeu qu'au début du combat.</p>
+    </details>
     <div class="card" style="margin-bottom:16px">
       <h3>Je m'inscris à la Fonderie</h3>
       <p class="note" style="margin:6px 0 10px">Chaque joueur choisit son pseudo et indique s'il sera là. Les officiers placent ensuite les joueurs dans les légions.</p>
@@ -825,7 +869,6 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
       <div class="stat"><div class="n" id="fMain">0</div><div class="l">titulaires (max <span id="fMaxM">30</span>)</div></div>
       <div class="stat"><div class="n" id="fSub">0</div><div class="l">remplaçants (max <span id="fMaxS">10</span>)</div></div>
       <div class="stat"><div class="n" id="fPow">0</div><div class="l">puissance des titulaires</div></div>
-      <div class="stat" id="fOppBox" hidden><div class="n" id="fOppN">0</div><div class="l" id="fOppL">adversaire</div></div>
       <div class="stat"><div class="n" id="fFree">0</div><div class="l">titulaires sans poste</div></div>
     </div>
     <div class="mapwrap">
@@ -1631,11 +1674,23 @@ function whoSpan(who,T){const s=shownWho(who,T);return !who.length?'<span>Person
 function tChip(n,T){const t=(n||'').split(/\s*[:(]/)[0].trim();if(!isTeam(t))return '';return `<s class="tchip" style="--tc:${teamCol(t,T)}">${esc(t)}</s>`}
 function tChips(names,T){return names.map(n=>`<s class="tchip" style="--tc:${teamCol(n,T)}">${esc(n)}</s>`).join('')}
 function tHalo(names,T){if(!names.length)return '';const cs=names.map(n=>teamCol(n,T));const g=cs.length===1?cs[0]:`conic-gradient(${cs.map((c,i)=>`${c} ${(i*100/cs.length).toFixed(1)}% ${((i+1)*100/cs.length).toFixed(1)}%`).join(',')})`;return `<i class="thalo" style="background:${g};--tc:${cs[0]}"></i>`}
+// Carte du match de la légion : nous contre eux, compte à rebours, chiffres du jeu, inscrits.
+function fWhen(t){const m=/(\d{1,2})\/(\d{1,2})\D+?(\d{1,2})\s*[h:]\s*(\d{2})/.exec(t||'');if(!m)return 0;const n=new Date();let y=n.getUTCFullYear();let d=Date.UTC(y,+m[2]-1,+m[1],+m[3],+m[4]);if(d<Date.now()-180*DAY)d=Date.UTC(y+1,+m[2]-1,+m[1],+m[3],+m[4]);return d}
+function renderMatch(L,pl,main,sub,maxM,maxS){const G=pl.game||{},nb=v=>(+v).toLocaleString('fr-FR'),t=fWhen(pl.time),now=Date.now();
+ let cd='';if(t){const d=t-now;cd=d>0?'dans '+(d>=DAY?Math.floor(d/DAY)+' j '+Math.floor(d%DAY/36e5)+' h':Math.floor(d/36e5)+' h '+String(Math.floor(d%36e5/6e4)).padStart(2,'0')):d>-36e5?'combat en cours':'terminé'}
+ const us=+G.us||0,op=+G.op||0,gap=us-op,pc=us+op?Math.round(us/(us+op)*1000)/10:50;
+ const side=(cls,img,title,sub2)=>`<div class="fmside ${cls}">${img}<div><small>${cls==='us'?'Nous':'Adversaire'}</small><b>${title}</b>${sub2?`<span>${sub2}</span>`:''}</div></div>`;
+ let h=`<div class="fmhead">${side('us','<img src="img/grc-rond.png" alt="" width="56" height="56">','SPARTA','[GRC] · Légion '+L)}<div class="fmvs"><b>VS</b>${pl.time?`<span>${esc(pl.time)}</span>`:''}${cd?`<em>${cd}</em>`:''}</div>${side('them','<i class="fmemb">?</i>',pl.opp?esc(pl.opp):'???',pl.opp?'':'Nom visible au début du combat')}</div>`;
+ if(us||op)h+=`<div class="fmrow"><div class="sbl"><b class="${gap>0?'w':''}">${us?nb(us):'—'}</b><span>Chiffre affiché dans le jeu</span><b class="${gap<0?'w':''}">${op?nb(op):'—'}</b></div><div class="sbt"><i style="width:${pc}%"></i></div>${us&&op?`<div class="fmgap ${gap>=0?'up':'dn'}">${gap>=0?'Avance de ':'Retard de '}${nb(Math.abs(gap))} (${(Math.abs(gap)/op*100).toLocaleString('fr-FR',{maximumFractionDigits:1})} %)</div>`:''}</div>`;
+ const n1=+G.usN||0,n2=+G.opN||0;
+ h+=`<div class="fmstats">${n1||n2?`<div><small>Joueurs dans le jeu</small><b><i class="u">${n1||'—'}</i> contre <i class="t">${n2||'—'}</i></b></div>`:''}<div><small>Titulaires inscrits ici</small><b>${main.length} / ${maxM}</b><span>${Math.max(0,maxM-main.length)} place${maxM-main.length>1?'s':''} libre${maxM-main.length>1?'s':''}</span></div><div><small>Remplaçants</small><b>${sub.length} / ${maxS}</b><span>${Math.max(0,maxS-sub.length)} place${maxS-sub.length>1?'s':''} libre${maxS-sub.length>1?'s':''}</span></div><div><small>Titulaires sans poste</small><b>${main.filter(m=>!fOf(m).post).length}</b></div></div>`;
+ $('fMatch').innerHTML=h}
+setInterval(()=>{if($('fMatch')&&!$('fBody').hidden&&location.hash==='#batailles')try{renderFond()}catch{}},60000);
 function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{},maxM=+(pl.maxM||30),maxS=+(pl.maxS||10);
  if(document.activeElement!==$('fTime'))$('fTime').value=pl.time||'';if(document.activeElement!==$('fOpp'))$('fOpp').value=pl.opp||'';const G=pl.game||{};for(const[id,k]of[['fGUs','us'],['fGOp','op'],['fGUsN','usN'],['fGOpN','opN']])if(document.activeElement!==$(id))$(id).value=G[k]||'';if(document.activeElement!==$('fNote'))$('fNote').value=pl.note||'';
  $('fMaxM').textContent=maxM;$('fMaxS').textContent=maxS;
  const inL=members.filter(m=>fOf(m).legion===L),main=inL.filter(m=>fOf(m).role!=='sub'),sub=inL.filter(m=>fOf(m).role==='sub');
- $('fMain').textContent=main.length;$('fSub').textContent=sub.length;const ourP=main.reduce((s,m)=>s+pow(m),0);$('fPow').textContent=fmtP(ourP);{const G=pl.game||{},nb=v=>(+v).toLocaleString('fr-FR');$('fOppBox').hidden=!G.op&&!pl.opp;$('fOppN').textContent=G.op?nb(G.op):'—';$('fOppL').textContent='adversaire : '+(pl.opp||'???')+(G.opN?' · '+G.opN+' joueurs':'')+(G.us?' — nous : '+nb(G.us)+(G.usN?' · '+G.usN+' joueurs':''):'')+' (chiffre affiché dans le jeu)'}$('fFree').textContent=main.filter(m=>!fOf(m).post).length;
+ $('fMain').textContent=main.length;$('fSub').textContent=sub.length;const ourP=main.reduce((s,m)=>s+pow(m),0);$('fPow').textContent=fmtP(ourP);renderMatch(L,pl,main,sub,maxM,maxS);$('fFree').textContent=main.filter(m=>!fOf(m).post).length;
  $('fMain').style.color=main.length>maxM?'#ff9a8f':'';$('fSub').style.color=sub.length>maxS?'#ff9a8f':'';
  const f=$('fFilter').value;let rows=[...members].sort((a,b)=>pow(b)-pow(a));
  if(f==='leg')rows=rows.filter(m=>fOf(m).legion===L);if(f==='none')rows=rows.filter(m=>!fOf(m).legion&&!fOf(m).av);if(f==='self')rows=rows.filter(m=>fOf(m).av);
@@ -2334,7 +2389,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 })()</script>
 <script src="experts.js?v=1"></script>
 <script src="ours.js?v=3"></script>
-<script src="svs.js?v=2"></script>
+<script src="svs.js?v=3"></script>
 <script src="smap.js?v=7"></script>
 <script src="presence.js?v=2"></script>
 <script src="acces.js?v=4"></script>

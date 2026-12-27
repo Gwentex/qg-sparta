@@ -18,19 +18,19 @@ function render(){
   :(st?`<p class="note" style="margin:4px 0 8px">Région ennemie : <b>#${e(st)}</b>${S.note?' · '+e(S.note):''}</p>`:'');
  if(!st){box.innerHTML=h+`<p class="note">${off?"Indique le numéro de la région ennemie : la liste de ses joueurs et leur puissance s'affichera ici après la prochaine mise à jour du QG.":"La région ennemie n'est pas encore connue. Un officier la renseignera dès l'annonce du SvS."}</p>`;bind();return}
  if(!en||String(en.state)!==String(st)){box.innerHTML=h+`<p class="note">Liste des joueurs de la région #${e(st)} en cours de récupération. Elle s'affichera à la prochaine mise à jour du QG (deux fois par jour).</p>`;bind();return}
- const a=stats(ou),b=stats(en);
- h+=`<div class="svg"><div><table class="svcmp"><thead><tr><th></th><th>Nous (#${OUR})</th><th>Eux (#${e(st)})</th></tr></thead><tbody>`
-  +row('Puissance des 100 premiers',a.t100,b.t100)+row('Puissance des 10 premiers',a.t10,b.t10)+row('Chefs à 1 Md ou plus',a.md,b.md,v=>v==null?'—':String(v))
-  +`<tr><th>Le plus puissant</th><td>${a.top?e(a.top.n)+' · '+P(a.top.p):'—'}</td><td>${b.top?e(b.top.n)+' · '+P(b.top.p):'—'}</td></tr></tbody></table>`;
- const al=(en.allies||[]).slice(0,8);
- if(al.length)h+=`<h4 style="margin:14px 0 6px">Leurs alliances les plus fortes</h4><div class="svals">${al.map(x=>`<button type="button" class="sval${fAl===x.t?' on':''}" data-al="${e(x.t)}"><b>[${e(x.t)}]</b> ${e(x.n||'')}<span>${P(x.p)}${x.m?' · '+x.m+' membres':''}</span></button>`).join('')}</div>`;
- h+=`</div><div>`;
+ const a=stats(ou),b=stats(en),U=ou&&ou.allies||[],T=en.allies||[];
+ const pct=(x,y)=>x+y>0?Math.round(x/(x+y)*1000)/10:50;
+ const bar=(lbl,x,y,fmt=P)=>{const w=x>y?'us':y>x?'them':'';return `<div class="sbar"><div class="sbl"><b class="${w==='us'?'w':''}">${fmt(x)}</b><span>${lbl}</span><b class="${w==='them'?'w':''}">${fmt(y)}</b></div><div class="sbt"><i style="width:${pct(+x||0,+y||0)}%"></i></div></div>`};
+ h+=`<div class="svx"><div class="svhead"><div class="sside us"><img src="img/grc-rond.png" alt="" width="64" height="64"><div><small>Nous</small><b><span class="srl">Région </span>#${OUR}</b><span>${U[0]?'['+e(U[0].t)+'] '+e(U[0].n||'')+' en tête':''}</span></div></div><div class="svvs">VS</div><div class="sside them"><div><small>Adversaire</small><b><span class="srl">Région </span>#${e(st)}</b><span>${T[0]?'['+e(T[0].t)+'] '+e(T[0].n||'')+' en tête':''}</span></div><span class="semb">${e(st)}</span></div></div>`;
+ h+=`<div class="svbars">${bar('Puissance des 100 premiers',a.t100,b.t100)}${bar('Puissance des 10 premiers',a.t10,b.t10)}${bar('Chefs à 1 Md ou plus',a.md,b.md,v=>v==null?'—':String(v))}</div>`;
+ h+=`<div class="svtops"><div class="stop us"><small>Notre plus puissant</small><b>${a.top?e(a.top.n):'—'}</b><span>${a.top?P(a.top.p):''}</span></div><div class="stop them"><small>Leur plus puissant</small><b>${b.top?e(b.top.n):'—'}</b><span>${b.top?(b.top.a?'['+e(b.top.a)+'] ':'')+P(b.top.p):''}</span></div></div>`;
+ const mx=Math.max(1,...U.slice(0,6).map(x=>+x.p||0),...T.slice(0,6).map(x=>+x.p||0));
+ const alr=(x,them)=>`<${them?'button type="button"':'div'} class="salr${them&&fAl===x.t?' on':''}"${them?` data-al="${e(x.t)}" title="Voir seulement ses joueurs"`:''}><span class="sat">[${e(x.t)}]</span><span class="san">${e(x.n||'')}</span><span class="sap">${P(x.p)}</span><i style="width:${Math.round((+x.p||0)/mx*100)}%"></i></${them?'button':'div'}>`;
+ if(T.length)h+=`<h4 class="svh">Alliances les plus fortes</h4><div class="svals2"><div>${U.slice(0,6).map(x=>alr(x,0)).join('')}</div><div>${T.slice(0,6).map(x=>alr(x,1)).join('')}</div></div>`;
  const pl=(en.players||[]).map((x,i)=>({...x,r:i+1,vs:ou&&ou.players?ou.players[i]:null}));
- const q=fQ.trim().toLowerCase(),sh=pl.filter(x=>(!fAl||x.a===fAl)&&(!q||x.n.toLowerCase().includes(q)));
- h+=`<div class="g2" style="align-items:end;margin-bottom:8px"><label>Chercher un joueur<input id="svQ" value="${e(fQ)}" autocomplete="off" placeholder="Pseudo"></label><label>Alliance<select id="svA"><option value="">Toutes</option>${[...new Set(pl.map(x=>x.a).filter(Boolean))].sort().map(t=>`<option${t===fAl?' selected':''}>${e(t)}</option>`).join('')}</select></label></div>`;
- h+=`<div class="scroll svtab"><table><thead><tr><th>#</th><th>Joueur</th><th>Puissance</th><th>Notre joueur au même rang</th></tr></thead><tbody>`
-  +(sh.length?sh.map(x=>`<tr><td>${x.r}</td><td><b>${e(x.n)}</b>${x.a?` <span class="note">[${e(x.a)}]</span>`:''}</td><td>${P(x.p)}</td><td>${x.vs?`${e(x.vs.n)} <span class="${x.vs.p>=x.p?'up':'dn'}">${x.vs.p>=x.p?'+':'−'}${P(Math.abs(x.vs.p-x.p))}</span>`:'—'}</td></tr>`).join(''):`<tr><td colspan="4" class="note">Aucun joueur ne correspond.</td></tr>`)
-  +`</tbody></table></div></div></div>`;
+ const q=fQ.trim().toLowerCase(),sh=pl.filter(x=>(!fAl||x.a===fAl)&&(!q||String(x.n||'').toLowerCase().includes(q)));
+ h+=`<h4 class="svh">Duel rang par rang</h4><div class="svf"><label>Chercher un de leurs joueurs<input id="svQ" value="${e(fQ)}" autocomplete="off" placeholder="Pseudo"></label><label>Leur alliance<select id="svA"><option value="">Toutes</option>${[...new Set(pl.map(x=>x.a).filter(Boolean))].sort().map(t=>`<option${t===fAl?' selected':''}>${e(t)}</option>`).join('')}</select></label></div>`;
+ h+=`<div class="svduel">`+(sh.length?sh.map(x=>{const v=x.vs,w=v?(v.p>=x.p?'us':'them'):'';return `<div class="sdr ${w}"><div class="sdu">${v?`<b>${e(v.n)}</b><span>${P(v.p)}</span>`:'<span>—</span>'}</div><div class="sdk">${x.r}</div><div class="sdt"><b>${e(x.n)}${x.a?` <em>[${e(x.a)}]</em>`:''}</b><span>${P(x.p)}</span></div>${v?`<div class="sdd">${w==='us'?'+':'−'}${P(Math.abs(v.p-x.p))}</div>`:''}</div>`}).join(''):`<p class="note">Aucun joueur ne correspond.</p>`)+`</div></div>`;
  h+=`<p class="note" style="margin:10px 0 0">Les 100 chefs les plus puissants de chaque région, d'après le classement public de wosatlas${S.upd?', relevé le '+new Date(S.upd).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' UTC':''}. Mis à jour automatiquement deux fois par jour.</p>`;
  box.innerHTML=h;bind();
 }
