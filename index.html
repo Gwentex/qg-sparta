@@ -495,6 +495,10 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
 .tchip{display:inline-block;text-decoration:none;font:600 11px/1.2 'Barlow Condensed',sans-serif;color:#0f1b27;background:var(--tc);border-radius:4px;padding:2px 6px;margin:3px auto 0;position:relative;z-index:2;box-shadow:0 0 10px color-mix(in srgb,var(--tc) 55%,transparent)}
 .dlgwarn{margin:0;padding:8px 10px;border-radius:6px;background:rgba(255,155,74,.15);border:1px solid #ff9b4a;color:#ffd2ad;font-size:14px}
 .newver{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:9999;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:10px;background:#172636;border:1px solid #ff9b4a;box-shadow:0 8px 24px #0008;color:#eef3f7;max-width:94vw}
+#fMap .bld .medal,.map .bld .medal{isolation:isolate}
+.bld .thalo{position:absolute;left:-8%;right:-8%;bottom:-2%;height:42%;border-radius:50%;z-index:-1;opacity:.95;filter:blur(3px);box-shadow:0 0 24px 8px color-mix(in srgb,var(--tc) 70%,transparent)}
+.bld.tm>b{box-shadow:0 0 0 2px var(--tc)}
+.ccn.tm{box-shadow:0 0 0 3px var(--tc),0 0 12px var(--tc)}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><style>
 .nxscene{position:absolute;inset:0 0 0 auto;width:66%;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(90deg,transparent,#000 48%);mask:linear-gradient(90deg,transparent,#000 48%)}
 .nxscene i{position:absolute;inset:0;background:center 35%/cover no-repeat;opacity:0;transition:opacity .9s ease}
@@ -1556,8 +1560,8 @@ const baseK=k=>k.replace(/\d$/,'');
 // Bâtiments dont l'image vient du jeu (img/jeu) ; les autres gardent l'illustration du site
 const bImg=k=>baseK(k);
 let fimg={};
-function medal(b){const own=fimg[baseK(b.k)]?.src;
- return `<span class="medal" style="--c:${b.c}"><img class="art${own?' own':''}" src="${own?esc(own):'img/'+bImg(b.k)+'.webp'}" alt="" loading="lazy">${b.ph?`<i class="ph">Phase ${b.ph}</i>`:''}</span>`}
+function medal(b,halo){const own=fimg[baseK(b.k)]?.src;
+ return `<span class="medal" style="--c:${b.c}">${halo||''}<img class="art${own?' own':''}" src="${own?esc(own):'img/'+bImg(b.k)+'.webp'}" alt="" loading="lazy">${b.ph?`<i class="ph">Phase ${b.ph}</i>`:''}</span>`}
 
 const FB=[
  {k:'fonderie',n:'Fonderie impériale',d:'Grosse source de points en continu.',ph:2,x:50,y:47,ym:50,c:'#ffa04a',fc:9000,pm:1800},
@@ -1587,8 +1591,15 @@ const postsOf=o=>[o&&o.post,...XP(o)].filter(Boolean);
 // Ajoute le poste k sans retirer les autres (si le joueur change de légion, il repart de zéro).
 function addPost(o,k,L){if(o.legion!==L)return {post:k,xp:[]};if(atP(o,k))return {};if(!o.post)return {post:k};return {xp:[...XP(o),k]}}
 function rmPost(o,k){if(o.post===k){const x=XP(o);return {post:x[0]||'',xp:x.slice(1)}}return {xp:XP(o).filter(y=>y!==k)}}
-const TCOL=['#ff9b4a','#5cc3fe','#7dffb5','#e58cff','#ffde46','#ff7a7a'];
-function tChip(n){const t=(n||'').split(/\s*[:(]/)[0].trim();if(!/^(Équipe|Team|Rallyes)/i.test(t))return '';let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return `<s class="tchip" style="--tc:${TCOL[h%TCOL.length]}">${esc(t)}</s>`}
+// Couleur d'équipe : selon l'ordre des équipes de la légion (sinon d'après le nom). Même couleur sur la carte, les étiquettes et l'image Discord.
+const TCOL=['#ff9b4a','#5cc3fe','#7dffb5','#e58cff','#ffde46','#ff6b8b','#4fe0d0','#d9e2ea'];
+const isTeam=t=>/^(Équipe|Team|Rallyes)/i.test(t||'');
+function teamCol(t,T){const i=(T||[]).findIndex(x=>x.n===t);if(i>=0)return TCOL[i%TCOL.length];let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return TCOL[h%TCOL.length]}
+// Équipes présentes sur un bâtiment : celles qui ont un joueur dessus, plus celle écrite dans la consigne du bâtiment.
+function bTeams(T,who,note){const out=(T||[]).filter(t=>who.some(m=>(t.ids||[]).includes(m.id))).map(t=>t.n);const l=(note||'').split(/\s*[:(]/)[0].trim();if(isTeam(l)&&!out.includes(l))out.unshift(l);return out}
+function tChip(n,T){const t=(n||'').split(/\s*[:(]/)[0].trim();if(!isTeam(t))return '';return `<s class="tchip" style="--tc:${teamCol(t,T)}">${esc(t)}</s>`}
+function tChips(names,T){return names.map(n=>`<s class="tchip" style="--tc:${teamCol(n,T)}">${esc(n)}</s>`).join('')}
+function tHalo(names,T){if(!names.length)return '';const cs=names.map(n=>teamCol(n,T));const g=cs.length===1?cs[0]:`conic-gradient(${cs.map((c,i)=>`${c} ${(i*100/cs.length).toFixed(1)}% ${((i+1)*100/cs.length).toFixed(1)}%`).join(',')})`;return `<i class="thalo" style="background:${g};--tc:${cs[0]}"></i>`}
 function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{},maxM=+(pl.maxM||30),maxS=+(pl.maxS||10);
  if(document.activeElement!==$('fTime'))$('fTime').value=pl.time||'';if(document.activeElement!==$('fNote'))$('fNote').value=pl.note||'';
  $('fMaxM').textContent=maxM;$('fMaxS').textContent=maxS;
@@ -1599,8 +1610,8 @@ function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{}
  if(f==='leg')rows=rows.filter(m=>fOf(m).legion===L);if(f==='none')rows=rows.filter(m=>!fOf(m).legion&&!fOf(m).av);if(f==='self')rows=rows.filter(m=>fOf(m).av);
  const opt=(v,cur,t)=>`<option value="${v}"${String(cur||'')===v?' selected':''}>${t}</option>`;
  $('fList').innerHTML=rows.map(m=>{const s=fOf(m);return `<div class="frow" data-fm="${esc(m.id)}"><div><b>${esc(m.name)}</b><br><small>${pow(m)?fmtP(pow(m)):'—'} · ${esc(m.fc||'—')}${s.av?' · '+({oui:'✔ présent','peut-etre':'? peut-être',non:'✘ absent'}[s.av]||'')+(s.wish?' · veut L'+esc(s.wish):''):''}${s.snote?' · '+esc(s.snote):''}${XP(s).length?' · aussi : '+XP(s).map(k=>esc((FBk[k]||{}).n||k)).join(', '):''}</small></div><select data-f="legion" aria-label="Légion">${opt('','', '—')}${opt('1',s.legion,'L1')}${opt('2',s.legion,'L2')}</select><select data-f="role" aria-label="Rôle">${s.legion?'':opt('','','—')}${opt('main',s.legion?(s.role||'main'):'x','Titulaire')}${opt('sub',s.role,'Remplaçant')}</select><select data-f="post" aria-label="Poste">${opt('',s.post,'—')}${FB.map(b=>opt(b.k,s.post,b.n)).join('')}</select></div>`}).join('')||'<p class="empty">Aucun joueur.</p>';
- $('fMap').innerHTML='<i class="dep b"><span>Départ bleu</span></i><i class="dep r"><span>Départ rouge</span></i>'+FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>atP(fOf(m),b.k));return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--ym:${b.ym||b.y}%;--c:${b.c}">${medal(b)}<b>${b.n}</b>${b.fc?`<i class="fpt"><span class="fc1">1er contrôle +${nbk(b.fc)} · </span><u>+${nbk(b.pm)}/min</u></i>`:''}<em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(dn(m))).join(', '):'Personne'}</span>${tChip((pl.bnotes||{})[b.k])}</button>`}).join('');
- $('fWho').innerHTML=whoHtml(FB,b=>main.filter(m=>atP(fOf(m),b.k)),pl.bnotes||{})}
+ const FT=teamsOf('fb');$('fMap').innerHTML='<i class="dep b"><span>Départ bleu</span></i><i class="dep r"><span>Départ rouge</span></i>'+FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>atP(fOf(m),b.k)),tn=bTeams(FT,who,(pl.bnotes||{})[b.k]);return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${tn.length?' tm':''}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--ym:${b.ym||b.y}%;--c:${b.c}${tn.length?';--tc:'+teamCol(tn[0],FT):''}">${medal(b,tHalo(tn,FT))}<b>${b.n}</b>${b.fc?`<i class="fpt"><span class="fc1">1er contrôle +${nbk(b.fc)} · </span><u>+${nbk(b.pm)}/min</u></i>`:''}<em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(dn(m))).join(', '):'Personne'}</span>${tChips(tn,FT)}</button>`}).join('');
+ $('fWho').innerHTML=whoHtml(FB,b=>main.filter(m=>atP(fOf(m),b.k)),pl.bnotes||{},teamsOf('fb'))}
 async function saveSign(id,patch){const cur={...(fsign[id]||{id}),...patch};if(!cur.legion){cur.role='';cur.post='';cur.xp=[]}if(!cur.post&&XP(cur).length){cur.post=cur.xp[0];cur.xp=cur.xp.slice(1)}cur.xp=XP(cur).filter(k=>k!==cur.post)
  fsign[id]=cur;renderFond();try{if(db)await db.doc('fonderie/'+id).set(cur);else LSs('qg-fsign',fsign)}catch{setSync("Échec de l'enregistrement")}}
 async function savePlan(patch){const k='leg'+curLeg;fplan[k]={...(fplan[k]||{}),...patch,k};try{if(db)await db.doc('fplan/'+k).set(fplan[k]);else LSs('qg-fplan',fplan)}catch{setSync("Échec de l'enregistrement")}}
@@ -1708,9 +1719,9 @@ $('ftFromMap').addEventListener('click',async()=>{const C=TC[tk],pl=C.plan(),T=t
 $('fTeams').addEventListener('click',()=>ftOpen('fb'));
 $('bTeams').addEventListener('click',()=>ftOpen('bb'));
 // « Qui va où » : la liste des postes, groupée par équipe (Fonderie sur téléphone, autres batailles partout)
-function whoHtml(B,who,notes){const grp={};B.forEach(b=>{const w=who(b);if(!w.length)return;const n=notes[b.k]||'',t=(tLabel(n).match(/^(Équipe|Team|Rallyes).*/i)||[''])[0];(grp[t]=grp[t]||[]).push({b,w,rest:t?n.slice(t.length).replace(/^\s*:\s*/,'').trim():n})});
+function whoHtml(B,who,notes,T){const grp={};B.forEach(b=>{const w=who(b);if(!w.length)return;const n=notes[b.k]||'',t=(tLabel(n).match(/^(Équipe|Team|Rallyes).*/i)||[''])[0];(grp[t]=grp[t]||[]).push({b,w,rest:t?n.slice(t.length).replace(/^\s*:\s*/,'').trim():n})});
  const ks=Object.keys(grp).sort((a,b)=>(!a)-(!b)||a.localeCompare(b,'fr'));
- return ks.length?'<h3 style="margin:0">Qui va où</h3>'+ks.map(k=>`<h4>${k?tChip(k):'Autres postes'}</h4>`+grp[k].map(x=>`<div class="wb" style="--c:${x.b.c}"><b>${esc(x.b.n)}</b><span>${x.w.map(m=>esc(dn(m))).join(', ')}</span>${x.rest?`<small>${esc(x.rest)}</small>`:''}</div>`).join('')).join(''):''}
+ return ks.length?'<h3 style="margin:0">Qui va où</h3>'+ks.map(k=>`<h4>${k?tChip(k,T):'Autres postes'}</h4>`+grp[k].map(x=>`<div class="wb" style="--c:${x.b.c}"><b>${esc(x.b.n)}</b><span>${x.w.map(m=>esc(dn(m))).join(', ')}</span>${x.rest?`<small>${esc(x.rest)}</small>`:''}</div>`).join('')).join(''):''}
 $('fbForm').addEventListener('submit',async e=>{e.preventDefault();$('fbDlg').close();const pl=fplan['leg'+curLeg]||{};await savePlan({bnotes:{...(pl.bnotes||{}),[curB.k]:$('fbNote').value.trim()}})});
 async function saveImg(k,src){if(src)fimg[k]={k,src};else delete fimg[k];renderFond();
  try{if(db){if(src)await db.doc('fimg/'+k).set({k,src});else await db.doc('fimg/'+k).delete()}else LSs('qg-fimg',fimg)}catch{setSync("Échec de l'enregistrement de l'image")}}
@@ -1755,7 +1766,7 @@ const BEV={
 let bsign={},bplan={},curBv='fonderie',curBL='1',curBB=null;
 const bOf=m=>bsign[curBv+'_'+m.id]||{};
 const bEv=()=>BEV[curBv];
-function bMedal(b){const own=fimg[baseK(b.k)]?.src;return `<span class="medal" style="--c:${b.c}"><img class="art${own?' own':''}" src="${own?esc(own):'img/'+bImg(b.k)+'.webp'}" alt="" loading="lazy">${b.ph?`<i class="ph">Phase ${b.ph}</i>`:''}</span>`}
+function bMedal(b,halo){const own=fimg[baseK(b.k)]?.src;return `<span class="medal" style="--c:${b.c}">${halo||''}<img class="art${own?' own':''}" src="${own?esc(own):'img/'+bImg(b.k)+'.webp'}" alt="" loading="lazy">${b.ph?`<i class="ph">Phase ${b.ph}</i>`:''}</span>`}
 function renderBat(){if(!$('bList'))return;document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));$('fBody').hidden=curBv!=='fonderie';$('bBody').hidden=curBv==='fonderie';$('svsEn').hidden=curBv!=='chateau';if(curBv==='fonderie')return;const E=bEv(),L=curBL,pk=curBv+'_leg'+L,pl=bplan[pk]||{};
  document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));
  $('bTitle').textContent=E.n;$('bIntro').textContent=E.intro;$('bLegend').textContent=E.legend;$('bsTitle').textContent="Je m'inscris : "+E.n;
@@ -1777,12 +1788,12 @@ function renderBat(){if(!$('bList'))return;document.querySelectorAll('#bTabs [da
   `<select data-b="legion" aria-label="${multi?'Légion':'Inscrit'}">${opt('','', '—')}${E.legs.map(l=>opt(l,s2.legion,multi?'L'+l:'Oui')).join('')}</select>`+
   `<select data-b="role" aria-label="Rôle">${s2.legion?'':opt('','','—')}${E.roles.map(([k,t],i)=>opt(k,s2.legion?(s2.role||E.roles[0][0]):'x',t)).join('')}</select>`+
   `<select data-b="post" aria-label="Poste">${opt('',s2.post,'—')}${E.graph?postCC(E,opt,s2.post):E.B.map(b=>opt(b.k,s2.post,b.n)).join('')}</select></div>`}).join('')||'<p class="empty">Aucun joueur.</p>';
- $('bWho').innerHTML=whoHtml(E.B,b=>inL.filter(m=>atP(bOf(m),b.k)&&bOf(m).role!=='sub'),pl.bnotes||{});
+ $('bWho').innerHTML=whoHtml(E.B,b=>inL.filter(m=>atP(bOf(m),b.k)&&bOf(m).role!=='sub'),pl.bnotes||{},teamsOf('bb'));
  if(E.graph){renderCC(E,inL,pl);return}
  $('bMap').classList.remove('cc');$('bTerrW').style.display='none';
  const mainB=E.B.find(b=>b.main)||E.B[0];
  $('bMap').innerHTML='<svg class="roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+E.B.filter(b=>b!==mainB&&b.ph!==0).map(b=>`<line x1="${mainB.x}" y1="${mainB.y}" x2="${b.x}" y2="${b.y}" vector-effect="non-scaling-stroke"/>`).join('')+'</svg>'+
-  E.B.map(b=>{const who=inL.filter(m=>atP(bOf(m),b.k)&&bOf(m).role!=='sub');return `<button type="button" class="bld${b.main?' main':''}${b.ph===0?' role':''}" data-bb="${b.k}" style="left:${b.x}%;top:${b.y}%;--c:${b.c}">${bMedal(b)}<b>${esc(b.n)}</b><em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(dn(m))).join(', '):'Personne'}</span>${tChip((pl.bnotes||{})[b.k])}</button>`}).join('')+rallyHtml(pl)}
+  E.B.map(b=>{const who=inL.filter(m=>atP(bOf(m),b.k)&&bOf(m).role!=='sub'),BT=teamsOf('bb'),tn=bTeams(BT,who,(pl.bnotes||{})[b.k]);return `<button type="button" class="bld${b.main?' main':''}${b.ph===0?' role':''}${tn.length?' tm':''}" data-bb="${b.k}" style="left:${b.x}%;top:${b.y}%;--c:${b.c}${tn.length?';--tc:'+teamCol(tn[0],BT):''}">${bMedal(b,tHalo(tn,BT))}<b>${esc(b.n)}</b><em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(dn(m))).join(', '):'Personne'}</span>${tChips(tn,BT)}</button>`}).join('')+rallyHtml(pl)}
 
 const CC_ORD={Z:0,F:1,B:2,C:3,R:4,S:5};
 function postCC(E,opt,cur){const g={'':[],S:[],F:[],I:[]};E.B.forEach(b=>g[b.ter||''].push(b));return Object.entries(g).map(([t,l])=>`<optgroup label="${t?'Territoire '+CC_TERR[t][0]:'Centre'}">`+l.sort((a,b)=>CC_ORD[a.ty]-CC_ORD[b.ty]||parseInt(a.code.slice(1))-parseInt(b.code.slice(1))).map(b=>opt(b.k,cur,b.n)).join('')+'</optgroup>').join('')}
@@ -1790,9 +1801,9 @@ function renderCC(E,inL,pl){const ter=pl.terr||'';const byK=Object.fromEntries(E
  $('bMap').classList.add('cc');$('bRallyBar').style.display='none';rallyMode=false;$('bTerrW').style.display='';if(document.activeElement!==$('bTerr'))$('bTerr').value=ter;
  const segs=CC_E.split(' ').map(e=>{const [a,b]=e.split('-').map(c=>byK[c]);const t=a.ter&&b.ter?a.ter:'Z';const col=t==='Z'?'#8fd0f5':CC_TERR[t][1];const cls='r'+t+(ter&&t!=='Z'&&t!==ter?' foe':'')+(ter&&t===ter?' own':'');return {d:`M${a.x} ${a.y}L${b.x} ${b.y}`,col,cls,a:a.k,b:b.k}});
  const zones=Object.entries({S:[25,30],F:[75,30],I:[50,78]}).map(([t,[x,y]])=>`<div class="cczone${ter===t?' own':''}" style="left:${x}%;top:${y}%;--c:${CC_TERR[t][1]}"></div>`).join('')+Object.entries({S:[24,5],F:[76,5],I:[14,95]}).map(([t,[x,y]])=>`<span class="cclab${ter===t?' own':''}" style="left:${x}%;top:${y}%;--c:${CC_TERR[t][1]}">${CC_TERR[t][0]}${ter===t?' · nous':''}</span>`).join('');
- $('bMap').innerHTML=zones+'<svg class="roads ccroads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g class="case">'+segs.map(g=>`<path d="${g.d}" class="${g.cls}" data-a="${g.a}" data-b="${g.b}" vector-effect="non-scaling-stroke"/>`).join('')+'</g><g class="core">'+segs.map(g=>`<path d="${g.d}" class="${g.cls}" style="stroke:${g.col}" data-a="${g.a}" data-b="${g.b}" vector-effect="non-scaling-stroke"/>`).join('')+'</g></svg>'+E.B.map(b=>{const who=inL.filter(m=>atP(bOf(m),b.k)&&bOf(m).role!=='sub');const own=b.ter&&b.ter===ter;
+ $('bMap').innerHTML=zones+'<svg class="roads ccroads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g class="case">'+segs.map(g=>`<path d="${g.d}" class="${g.cls}" data-a="${g.a}" data-b="${g.b}" vector-effect="non-scaling-stroke"/>`).join('')+'</g><g class="core">'+segs.map(g=>`<path d="${g.d}" class="${g.cls}" style="stroke:${g.col}" data-a="${g.a}" data-b="${g.b}" vector-effect="non-scaling-stroke"/>`).join('')+'</g></svg>'+E.B.map(b=>{const who=inL.filter(m=>atP(bOf(m),b.k)&&bOf(m).role!=='sub');const own=b.ter&&b.ter===ter,BT=teamsOf('bb'),tn=bTeams(BT,who,(pl.bnotes||{})[b.k]);
   const tip=b.n+' · '+(b.d.split(' · ')[1]||'')+(b.ph>1?' · phase '+b.ph:'')+(who.length?' · '+who.map(m=>dn(m)).join(', '):'');
-  return `<button type="button" class="ccn t${b.ty}${own?' own':''}${ter&&b.ter&&!own?' foe':''}${who.length?' has':''}" data-bb="${b.k}" style="left:${b.x}%;top:${b.y}%;--c:${b.c}" title="${esc(tip)}" aria-label="${esc(tip)}">${b.img?`<img src="img/${b.img}.webp" alt="" loading="lazy">`:'<i></i>'}<small>${b.code==='100'?'Citadelle':b.code}</small>${who.length?`<em>${who.length}</em>`:''}</button>`}).join('');}
+  return `<button type="button" class="ccn t${b.ty}${own?' own':''}${ter&&b.ter&&!own?' foe':''}${who.length?' has':''}${tn.length?' tm':''}" data-bb="${b.k}" style="left:${b.x}%;top:${b.y}%;--c:${b.c}${tn.length?';--tc:'+teamCol(tn[0],BT):''}" title="${esc(tip)}" aria-label="${esc(tip)}">${b.img?`<img src="img/${b.img}.webp" alt="" loading="lazy">`:'<i></i>'}<small>${b.code==='100'?'Citadelle':b.code}</small>${who.length?`<em>${who.length}</em>`:''}</button>`}).join('');}
 async function saveBS(mid,patch){const id=curBv+'_'+mid;const cur={...(bsign[id]||{id,ev:curBv,mid}),...patch};if(!cur.legion){cur.role='';cur.post='';cur.xp=[]}if(!cur.post&&XP(cur).length){cur.post=cur.xp[0];cur.xp=cur.xp.slice(1)}cur.xp=XP(cur).filter(k=>k!==cur.post)
  bsign[id]=cur;renderBat();try{if(db)await db.doc('bsign/'+id).set(cur);else LSs('qg-bsign',bsign)}catch{setSync("Échec de l'enregistrement")}}
 async function saveBP(patch){const k=curBv+'_leg'+curBL;bplan[k]={...(bplan[k]||{}),...patch,k};try{if(db)await db.doc('bplan/'+k).set(bplan[k]);else LSs('qg-bplan',bplan)}catch{setSync("Échec de l'enregistrement")}}
@@ -2271,7 +2282,7 @@ const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur
  db.collection('bplan').onSnapshot(s=>{bplan=Object.fromEntries(s.docs.map(x=>[x.data().k,x.data()]));renderBat()},()=>{});
  db.collection('slots').onSnapshot(s=>{slots=s.docs.map(x=>x.data());renderSlots()},()=>setSync('Erreur de lecture'));
 }catch(e){clearTimeout(timer);localMode('Données gardées sur cet appareil seulement')}})();
-window.__QG={get members(){return members},fOf,saveSign,savePlan,FBk,get curLeg(){return curLeg},get fplan(){return fplan},pow,setSync,get lvl(){return lvl},bOf,saveBS,saveBP,BEV,get curBv(){return curBv},get curBL(){return curBL},get bplan(){return bplan},renderBat,fimg:()=>fimg,bImg,baseK,dn,tLabel,atP,postsOf};
+window.__QG={get members(){return members},fOf,saveSign,savePlan,FBk,get curLeg(){return curLeg},get fplan(){return fplan},pow,setSync,get lvl(){return lvl},bOf,saveBS,saveBP,BEV,get curBv(){return curBv},get curBL(){return curBL},get bplan(){return bplan},renderBat,fimg:()=>fimg,bImg,baseK,dn,tLabel,atP,postsOf,teamCol,bTeams,teamsOf};
 }
 </script>
 <!-- Statistiques anonymes (GoatCounter, sans cookie) : visites, onglets ouverts, lectures de la vidéo. N'envoie que des noms fixes, jamais de pseudo, de code ni l'adresse complète.
@@ -2294,8 +2305,8 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="presence.js?v=2"></script>
 <script src="acces.js?v=4"></script>
 <script src="disc.js?v=3"></script>
-<script src="fstrat.js?v=7"></script>
-<script src="bstrat.js?v=2"></script>
+<script src="fstrat.js?v=8"></script>
+<script src="bstrat.js?v=3"></script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
 (()=>{let downOut=null;const out=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};

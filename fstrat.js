@@ -58,7 +58,7 @@ async function mapPng(L){const W=1400,H=1400,c=document.createElement('canvas');
  g.fillStyle='#c9d6e0';g.fillRect(0,0,W,H);const bgi=await ldImg('img/fonderie-carte.webp');if(bgi)g.drawImage(bgi,0,0,W,H);
  try{await document.fonts.load('600 20px "Barlow Condensed"');await document.fonts.load('500 18px Barlow')}catch{}
  const pl=Q().fplan['leg'+L]||{},bn=pl.bnotes||{},ms=Q().members.filter(m=>{const f=Q().fOf(m);return f.legion===L&&f.role!=='sub'});
- const TC=['#ff9b4a','#5cc3fe','#7dffb5','#e58cff','#ffde46','#ff7a7a'];const tc=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return TC[h%TC.length]};
+ const FT=Q().teamsOf('fb');const tc=t=>Q().teamCol(t,FT);
  const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
  const wrap=(t,max)=>{const out=[];let cur='';for(const w of t.split(', ')){const n=cur?cur+', '+w:w;if(g.measureText(n).width>max&&cur){out.push(cur+',');cur=w}else cur=n}if(cur)out.push(cur);return out};
  const box=(txt,cx,y,font,fg,bg,pad)=>{g.font=font;const w=g.measureText(txt).width+(pad||16);g.fillStyle=bg;rr(cx-w/2,y-15,w,30,5);g.fill();g.fillStyle=fg;g.fillText(txt,cx,y);return w};
@@ -66,12 +66,14 @@ async function mapPng(L){const W=1400,H=1400,c=document.createElement('canvas');
  g.textAlign='center';g.textBaseline='middle';
  for(const b of Object.values(Q().FBk)){if(b.ph===0&&!ms.some(m=>Q().atP(Q().fOf(m),b.k)))continue;
   const main=b.k==='fonderie',sz=main?210:130,cx=Math.min(W-150,Math.max(150,b.x/100*W)),cy=Math.min(H-170,b.y/100*H)-sz*.3;
+  const who0=ms.filter(m=>Q().atP(Q().fOf(m),b.k)),tn=Q().bTeams(FT,who0,bn[b.k]);
+  if(tn.length){const ey=cy+sz*.33,rx=sz*.6,ry=sz*.24;g.save();g.filter='blur(4px)';g.shadowBlur=30;tn.forEach((t,i)=>{g.shadowColor=tc(t);g.fillStyle=tc(t);g.globalAlpha=.85;g.beginPath();g.moveTo(cx,ey);g.ellipse(cx,ey,rx,ry,0,2*Math.PI*i/tn.length-Math.PI/2,2*Math.PI*(i+1)/tn.length-Math.PI/2);g.closePath();g.fill()});g.restore()}
   const im=await ldImg('img/'+b.k.replace(/\d$/,'')+'.webp');if(im)g.drawImage(im,cx-sz/2,cy-sz*.55,sz,sz);
   let y=cy+sz*.42;box(b.n,cx,y,'600 '+(main?27:23)+'px "Barlow Condensed",sans-serif',b.c,'rgba(11,22,34,.9)');
   if(b.fc){y+=28;box('1er contrôle +'+fr(b.fc)+'  ·  +'+fr(b.pm)+'/min',cx,y,'600 17px "Barlow Condensed",sans-serif','#f2f5f8','rgba(11,22,34,.8)',14)}
   const who=ms.filter(m=>Q().atP(Q().fOf(m),b.k)).map(m=>m.aka||m.name);y+=32;
   if(who.length){g.font='500 19px Barlow,sans-serif';const ls=wrap(who.join(', '),290),lw=Math.max(...ls.map(l=>g.measureText(l).width))+18;g.fillStyle='rgba(11,22,34,.88)';rr(cx-lw/2,y-14,lw,ls.length*24+6,5);g.fill();g.fillStyle='#eef3f7';ls.forEach((l,i)=>g.fillText(l,cx,y+i*24));y+=ls.length*24+12}
-  const t=(bn[b.k]||'').split(/\s*[:(]/)[0].trim();if(/^(Équipe|Team)/i.test(t)){g.font='600 18px "Barlow Condensed",sans-serif';const w=g.measureText(t).width+16;g.fillStyle=tc(t);rr(cx-w/2,y-12,w,24,4);g.fill();g.fillStyle='#0f1b27';g.fillText(t,cx,y)}}
+  if(tn.length){g.font='600 18px "Barlow Condensed",sans-serif';const ws=tn.map(t=>g.measureText(t).width+16),tot=ws.reduce((a,b)=>a+b,0)+(tn.length-1)*6;let x=cx-tot/2;tn.forEach((t,i)=>{g.fillStyle=tc(t);rr(x,y-12,ws[i],24,4);g.fill();g.fillStyle='#0f1b27';g.fillText(t,x+ws[i]/2,y);x+=ws[i]+6})}}
  g.fillStyle='rgba(11,22,34,.85)';g.fillRect(0,H-64,W,64);
  g.font='600 30px "Barlow Condensed",sans-serif';g.textAlign='left';g.fillStyle='#ff9b4a';g.fillText('Bataille de la Fonderie · Légion '+L+(pl.time?' · '+pl.time:''),28,H-32);g.textAlign='right';g.fillStyle='#c9a35b';g.font='500 20px Barlow,sans-serif';g.fillText('qg-sparta.web.app',W-28,H-32);
  return new Promise(r=>c.toBlob(r,'image/png'))}

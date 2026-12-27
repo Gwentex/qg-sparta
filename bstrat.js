@@ -65,7 +65,7 @@ gen.addEventListener('click',async()=>{if(lv()<1)return;const p=plan();if(p.err)
 window.bstratPlan=plan;
 // Image jointe à l'annonce : la liste « Qui va où », dessinée en canvas.
 function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-const TCOL=['#ff9b4a','#5cc3fe','#7dffb5','#e58cff','#ffde46','#ff7a7a'];const tc=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return TCOL[h%TCOL.length]};
+const tc=t=>Q().teamCol(t,Q().teamsOf('bb'));
 async function listPng(){const {E,L,pl,act}=ctx();const notes=pl.bnotes||{};const grp={};
  E.B.forEach(b=>{const w=act.filter(m=>Q().atP(Q().bOf(m),b.k));if(!w.length)return;const n=notes[b.k]||'',t=(Q().tLabel(n).match(/^(Équipe|Team|Rallyes).*/i)||[''])[0];(grp[t]=grp[t]||[]).push({b,w})});
  const ks=Object.keys(grp).sort((a,b)=>(!a)-(!b)||a.localeCompare(b,'fr'));if(!ks.length)return null;
