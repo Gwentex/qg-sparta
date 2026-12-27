@@ -71,7 +71,7 @@ async function mapPng(L){const W=1600,H=1200,c=document.createElement('canvas');
  g.font='600 30px "Barlow Condensed",sans-serif';g.textAlign='left';g.fillStyle='#ff9b4a';g.fillText('Bataille de la Fonderie · Légion '+L+(pl.time?' · '+pl.time:''),28,H-36);g.textAlign='right';g.fillStyle='#c9a35b';g.font='500 20px Barlow,sans-serif';g.fillText('qg-sparta.web.app',W-28,H-36);
  return new Promise(r=>c.toBlob(r,'image/png'))}
 window.fstratMap=mapPng;
-async function hook(){const FB=window.__FB;if(!FB)return '';try{const s=await FB.F.getDoc(FB.F.doc(FB.fs,'secret/discord'));return s.exists()?s.data().url||'':''}catch{return ''}}
+async function hook(){const FB=window.__FB;if(!FB)return '';try{const s=await FB.F.getDoc(FB.F.doc(FB.fs,'secret/discord'));if(s.exists())window.__discChan=s.data().chan||'';return s.exists()?s.data().url||'':''}catch{return ''}}
 const D=window.QGDisc.ui(ann);
 window.fstratLvl=()=>{gen.hidden=lv()<1;ann.hidden=lv()<1;D.box.hidden=lv()<1;D.rep.hidden=lv()<1||!(((Q().fplan['leg'+Q().curLeg]||{}).disc||{}).ids||[]).length};
 function msg(){const L=Q().curLeg,pl=Q().fplan['leg'+L]||{};const note=$('fNote').value.trim()||pl.note||'';
@@ -89,9 +89,11 @@ ann.addEventListener('click',()=>announce(ann,false));$('fLeg').addEventListener
 const adm=$('accPanel');
 if(adm){const box=document.createElement('div');box.className='panel';box.id='discPanel';box.style.marginTop='18px';box.hidden=true;adm.parentNode.insertBefore(box,adm);
  window.fstratAdm=async()=>{const FB=window.__FB;box.hidden=!(FB&&FB.who&&FB.who.role==='chef');if(box.hidden)return;const u=await hook();
-  box.innerHTML=`<h3>Salon Discord de l'alliance</h3><p class="note" style="margin-top:0">Pour annoncer les stratégies, crée un webhook dans Discord (Paramètres du salon > Intégrations > Webhooks > Nouveau webhook > Copier l'URL) et colle son adresse ici. Seuls les officiers peuvent la lire.</p><form id="discF" class="pick"><input id="discU" type="url" placeholder="${u?'Relié : '+u.slice(0,45)+'…':'https://discord.com/api/webhooks/…'}" style="flex:1" autocomplete="off"><button type="submit" class="primary">Enregistrer</button></form><p class="note" id="discM"></p>`;
+  box.innerHTML=`<h3>Salon Discord de l'alliance</h3><p class="note" style="margin-top:0">Pour annoncer les stratégies, crée un webhook dans Discord (Paramètres du salon > Intégrations > Webhooks > Nouveau webhook > Copier l'URL) et colle son adresse ici. Seuls les officiers peuvent la lire.</p><form id="discF" class="pick" style="flex-wrap:wrap"><input id="discU" type="url" placeholder="${u?'Relié : '+u.slice(0,45)+'…':'https://discord.com/api/webhooks/…'}" style="flex:1;min-width:220px" autocomplete="off"><input id="discC" placeholder="Nom du salon, ex. #test" value="${(window.__discChan||'').replace(/"/g,'&quot;')}" maxlength="40" style="width:200px" autocomplete="off"><button type="submit" class="primary">Enregistrer</button></form><p class="note" id="discM"></p>`;
   $('discF').addEventListener('submit',async ev=>{ev.preventDefault();const v=$('discU').value.trim();if(v&&!/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(v)){$('discM').textContent="Ce n'est pas une adresse de webhook Discord.";return}
-   try{await FB.F.setDoc(FB.F.doc(FB.fs,'secret/discord'),{url:v,at:Date.now()});$('discM').textContent=v?'Salon relié.':'Salon retiré.';$('discU').value=''}catch{$('discM').textContent="Échec : les règles de la base ne sont peut-être pas encore publiées."}})};
+   const ch=$('discC').value.trim().slice(0,40);
+   try{if(!v&&u){await FB.F.setDoc(FB.F.doc(FB.fs,'secret/discord'),{chan:ch,at:Date.now()},{merge:true});window.__discChan=ch;$('discM').textContent='Nom du salon enregistré.';window.QGDisc.refresh();return}
+    await FB.F.setDoc(FB.F.doc(FB.fs,'secret/discord'),{url:v,chan:ch,at:Date.now()});window.__discChan=ch;$('discM').textContent=v?'Salon relié'+(ch?' : '+ch:'')+'.':'Salon retiré.';$('discU').value='';window.QGDisc.refresh()}catch{$('discM').textContent="Échec : les règles de la base ne sont peut-être pas encore publiées."}})};
 }
 window.fstratPlan=plan;window.fstratLvl();
 })();

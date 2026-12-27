@@ -43,6 +43,11 @@ async function send(url,parts,png,fname,oldIds){const ids=[];const old=oldIds||[
 function ui(ann){const w=document.createElement('label');w.className='discde';w.innerHTML='<input type="checkbox"> Ajouter la version allemande';const cb=w.querySelector('input');
  cb.checked=localStorage.getItem('qg-disc-de')!=='0';cb.addEventListener('change',()=>localStorage.setItem('qg-disc-de',cb.checked?'1':'0'));
  const rep=document.createElement('button');rep.type='button';rep.className='ghost';rep.textContent="Remplacer l'annonce précédente";rep.hidden=true;
- ann.parentNode.insertBefore(w,ann);ann.parentNode.insertBefore(rep,ann.nextSibling);return {de:()=>cb.checked,rep,box:w}}
-window.QGDisc={build,send,parse,when,ui};
+ const ch=document.createElement('span');ch.className='note discch';ch.style.margin='0 8px 0 0';w.appendChild(ch);labs.push(ch);
+ ann.parentNode.insertBefore(w,ann);ann.parentNode.insertBefore(rep,ann.nextSibling);refresh();return {de:()=>cb.checked,rep,box:w}}
+// Nom du salon relié (affiché à côté du bouton), lu dans secret/discord (officiers seulement).
+const labs=[];async function refresh(){const FB=window.__FB;let c=window.__discChan;
+ if(c===undefined&&FB&&FB.who){try{await FB.ready;const s=await FB.F.getDoc(FB.F.doc(FB.fs,'secret/discord'));c=window.__discChan=s.exists()?(s.data().url?(s.data().chan||'salon relié'):''):''}catch{c=''}}
+ labs.forEach(l=>{l.textContent=c?' · Salon : '+c:''})}
+window.QGDisc={build,send,parse,when,ui,refresh};
 })();
