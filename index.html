@@ -497,7 +497,7 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
 .newver{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:9999;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:10px;background:#172636;border:1px solid #ff9b4a;box-shadow:0 8px 24px #0008;color:#eef3f7;max-width:94vw}
 #fMap .bld .medal,.map .bld .medal{isolation:isolate}
 .bld .thalo{position:absolute;left:-8%;right:-8%;bottom:-2%;height:42%;border-radius:50%;z-index:-1;opacity:.95;filter:blur(3px);box-shadow:0 0 24px 8px color-mix(in srgb,var(--tc) 70%,transparent)}
-.bld.tm>b{box-shadow:0 0 0 2px var(--tc)}
+.bld.tm>b,#fMap .bld.tm>b{box-shadow:0 0 0 2px var(--tc);color:var(--tc)}
 .ccn.tm{box-shadow:0 0 0 3px var(--tc),0 0 12px var(--tc)}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><style>
 .nxscene{position:absolute;inset:0 0 0 auto;width:66%;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(90deg,transparent,#000 48%);mask:linear-gradient(90deg,transparent,#000 48%)}
@@ -2305,7 +2305,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="presence.js?v=2"></script>
 <script src="acces.js?v=4"></script>
 <script src="disc.js?v=3"></script>
-<script src="fstrat.js?v=8"></script>
+<script src="fstrat.js?v=9"></script>
 <script src="bstrat.js?v=3"></script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
