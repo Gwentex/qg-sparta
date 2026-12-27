@@ -2,6 +2,16 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"Équipes":["Teams", "Teams"],
+"Gérer les équipes":["Manage teams", "Teams verwalten"],
+"Placer une équipe ici…":["Place a team here…", "Team hier platzieren…"],
+"Placer les joueurs cochés ici":["Place ticked players here", "Markierte Spieler hier platzieren"],
+"Les joueurs décochés gardent leur poste.":["Unticked players keep their post.", "Nicht markierte Spieler behalten ihren Posten."],
+"Nouvelle équipe":["New team", "Neues Team"],
+"Reprendre les équipes de la carte":["Take teams from the map", "Teams von der Karte übernehmen"],
+"Créer des équipes":["Create teams", "Teams erstellen"],
+"Autre nom (Discord, utilisé sur les cartes de bataille)":["Other name (Discord, used on battle maps)", "Anderer Name (Discord, auf Kampfkarten)"],
+"Une équipe regroupe des joueurs de la légion. Ensuite, clique sur un bâtiment de la carte pour y placer toute l'équipe d'un coup.":["A team groups players of the legion. Then click a building on the map to place the whole team there at once.", "Ein Team fasst Spieler der Legion zusammen. Klicke dann auf ein Gebäude der Karte, um das ganze Team auf einmal zu platzieren."],
 "Accès membre SPARTA":["SPARTA member access","SPARTA-Mitgliedszugang"],
 "Accès membre : en attente":["Member access: pending","Mitgliedszugang: ausstehend"],
 "Membre SPARTA ✓":["SPARTA member ✓","SPARTA-Mitglied ✓"],

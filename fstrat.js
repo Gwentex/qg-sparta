@@ -32,10 +32,10 @@ function plan(L){
  const scale=Math.max(.5,rest.length/17);const want=HOLD.map(([k,c])=>[k,Math.max(1,Math.round(c*scale))]);
  const have=k=>all.filter(m=>(posts[m.id]||keep(m))===k).length;
  let i=0;for(const m of rest){let tries=0;while(tries<want.length&&have(want[i%want.length][0])>=want[i%want.length][1]){i++;tries++}const k=tries>=want.length?want[i%want.length][0]:want[i%want.length][0];posts[m.id]=k;i++}
- const by=k=>all.filter(m=>(posts[m.id]||keep(m))===k).map(m=>m.name);
+ const by=k=>all.filter(m=>(posts[m.id]||keep(m))===k).map(m=>m.aka||m.name);
  const lines=[];
  lines.push(`Stratégie Légion ${L} (${n} combattants${subs.length?', '+subs.length+' remplaçants':''})`);
- lines.push(`Rallyes et attaque mobile : ${lead.map(m=>m.name).join(', ')}.`);
+ lines.push(`Rallyes et attaque mobile : ${lead.map(m=>m.aka||m.name).join(', ')}.`);
  lines.push('Début (phase 1) : chacun prend son bâtiment tout de suite, on ne se met pas tous au même endroit. Dès qu\'un bâtiment est pris, on le renforce au lieu d\'attendre de le reprendre.');
  HOLD.forEach(([k])=>{const v=by(k);if(v.length)lines.push(`• ${NAME(k)} : ${v.join(', ')}`)});
  const c=by('collecte');if(c.length)lines.push(`• Ramassage des fournitures d'arsenal : ${c.join(', ')}`);
@@ -65,7 +65,7 @@ async function mapPng(L){const W=1600,H=1200,c=document.createElement('canvas');
  for(const b of Object.values(Q().FBk)){const cx=b.x/100*W,cy=b.y/100*(H-140)+40,main=b.k==='fonderie',sz=main?240:150;
   const im=await ldImg('img/'+b.k.replace(/\d$/,'')+'.webp');if(im)g.drawImage(im,cx-sz/2,cy-sz*.62,sz,sz);
   let y=cy+sz*.36;g.font='600 '+(main?26:22)+'px "Barlow Condensed",sans-serif';const tw=g.measureText(b.n).width+18;g.fillStyle='rgba(11,22,34,.92)';rr(cx-tw/2,y-16,tw,32,5);g.fill();g.fillStyle=b.c;g.fillRect(cx-tw/2,y+14,tw,3);g.fillStyle='#fff';g.fillText(b.n,cx,y);
-  const who=ms.filter(m=>Q().fOf(m).post===b.k).map(m=>m.name);y+=30;
+  const who=ms.filter(m=>Q().fOf(m).post===b.k).map(m=>m.aka||m.name);y+=30;
   if(who.length){g.font='500 19px Barlow,sans-serif';const ls=wrap(who.join(', '),300),lw=Math.max(...ls.map(l=>g.measureText(l).width))+18;g.fillStyle='rgba(11,22,34,.85)';rr(cx-lw/2,y-14,lw,ls.length*24+6,5);g.fill();g.fillStyle='#eef3f7';ls.forEach((l,i)=>g.fillText(l,cx,y+i*24));y+=ls.length*24+12}
   const t=(bn[b.k]||'').split(/\s*[:(]/)[0].trim();if(/^(Équipe|Team)/i.test(t)){g.font='600 18px "Barlow Condensed",sans-serif';const w=g.measureText(t).width+16;g.fillStyle=tc(t);rr(cx-w/2,y-12,w,24,4);g.fill();g.fillStyle='#0f1b27';g.fillText(t,cx,y)}}
  g.font='600 30px "Barlow Condensed",sans-serif';g.textAlign='left';g.fillStyle='#ff9b4a';g.fillText('Bataille de la Fonderie · Légion '+L+(pl.time?' · '+pl.time:''),28,H-36);g.textAlign='right';g.fillStyle='#c9a35b';g.font='500 20px Barlow,sans-serif';g.fillText('qg-sparta.web.app',W-28,H-36);

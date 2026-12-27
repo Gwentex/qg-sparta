@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<script src="i18n.js?v=11"></script>
+<script src="i18n.js?v=12"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -412,6 +412,11 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
 .rksel.R5{background-color:var(--brass,#c9a35b);color:#241a06}.rksel.R4{background-color:#8a6d3b;color:#fff}
 .rksel.unv{outline:1px dashed rgba(255,154,143,.7);outline-offset:1px}
 
+.fteam{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 10px;background:rgba(255,155,74,.06)}
+.fteam .tsel{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fteam .tsel select{flex:1;min-width:160px}
+.fteam .tck{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;margin:8px 0}.fteam .tck label{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;margin:0;white-space:nowrap}.fteam .tck input{width:18px;height:18px;min-height:0;flex:none;margin:0;padding:0}.fteam .tck small{opacity:.7;overflow:hidden;text-overflow:ellipsis}
+.tcard{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:10px 0}.tcard .th{display:flex;gap:8px;align-items:center}.tcard .th input{flex:1;font-weight:600}
+.tcard .pick{margin-top:6px}
 .pchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .plc{display:inline-flex;align-items:center;gap:6px;background:rgba(143,208,245,.12);border:1px solid var(--line);border-radius:99px;padding:3px 4px 3px 12px;font-size:14px}
 .plc.empty{padding:3px 12px;color:var(--mute)}
@@ -805,6 +810,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
             <select id="fFilter" aria-label="Filtre"><option value="all">Tous les membres</option><option value="leg">Cette légion</option><option value="self">Inscrits eux-mêmes</option><option value="none">Non inscrits</option></select>
             <button type="button" class="ghost" id="fImp">Importer des inscrits</button>
             <button type="button" class="ghost" id="fAuto">Remplir avec les plus forts</button>
+            <button type="button" class="ghost" id="fTeams" hidden>Équipes</button>
           </div>
         </div>
         <div class="frow"><small>Joueur</small><small>Légion</small><small>Rôle</small><small>Poste</small></div>
@@ -1189,6 +1195,7 @@ if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector(
   <h3 id="fbTitle">Bâtiment</h3>
   <p class="note" id="fbInfo" style="margin:0"></p>
   <div id="fbPlayers" class="pchips"></div>
+  <div id="fbTeam" class="fteam" hidden></div>
   <div class="pick"><div class="combo"><input id="fbAdd" placeholder="Choisir un membre (clique ou tape son pseudo)" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="fbCb" aria-autocomplete="list"><ul class="cbl" id="fbCb" role="listbox" hidden></ul></div><button type="button" class="ghost" id="fbAddBtn">Ajouter</button></div>
   <div class="pnote" id="fbSugT">Suggestions (joueurs libres, les plus forts d'abord) :</div>
   <div id="fbSug" class="psug"></div>
@@ -1196,6 +1203,13 @@ if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector(
   <label>Ta propre image pour ce bâtiment (optionnel)<input id="fbImg" type="file" accept="image/*"></label>
   <p class="note" style="margin:0">Par exemple une capture d'écran de ton jeu. Elle est réduite et visible par toute l'alliance. <button type="button" class="ghost" id="fbImgDel">Remettre l'illustration</button></p>
   <div class="drow"><button type="button" class="ghost" data-close>Fermer</button><button type="submit" class="primary">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="ftDlg"><form id="ftForm" method="dialog">
+  <h3 id="ftTitle">Équipes</h3>
+  <p class="note" style="margin:0">Une équipe regroupe des joueurs de la légion. Ensuite, clique sur un bâtiment de la carte pour y placer toute l'équipe d'un coup.</p>
+  <div id="ftList"></div>
+  <div class="drow"><button type="button" class="ghost" id="ftFromMap">Reprendre les équipes de la carte</button><button type="button" class="ghost" id="ftNew">Nouvelle équipe</button><button type="button" class="primary" data-close>Fermer</button></div>
 </form></dialog>
 
 <dialog id="slDlg"><form id="slForm" method="dialog">
@@ -1251,6 +1265,7 @@ if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector(
     <label>Fourneau<select id="mbFc"></select></label>
     <label>Troupe principale<select id="mbTr"><option value="">—</option><option>Infanterie</option><option>Lanciers</option><option>Tireurs</option><option>Mixte</option></select></label>
   </div>
+  <label>Autre nom (Discord, utilisé sur les cartes de bataille)<input id="mbAka" maxlength="30" placeholder="Ex. pumpkill"></label>
   <label>Disponibilités<input id="mbAv" placeholder="Ex. soirs 19h-23h, Ours oui"></label>
   <label>Vu en jeu pour la dernière fois<span style="display:flex;gap:8px"><input id="mbSeen" type="date" style="flex:1"><button type="button" class="ghost" id="mbSeenNow">Aujourd'hui</button></span></label>
   <label>Notes<textarea id="mbNote" rows="2"></textarea></label>
@@ -1481,11 +1496,11 @@ $('evDel').addEventListener('click',async()=>{if(!editEv)return;$('evDlg').close
 $('mbFc').innerHTML='<option value="">—</option>'+FCS.slice().reverse().map(f=>`<option>${f}</option>`).join('');
 let editMb=null;
 function openMb(id){const m=members.find(x=>x.id===id);editMb=m||null;$('mbTitle').textContent=m?'Modifier le membre':'Nouveau membre';
- $('mbName').value=m?.name||'';$('mbId').value=m?.pid||'';$('mbRank').value=m?.rank||'R3';$('mbPow').value=m?.power||'';$('mbFc').value=m?.fc||'';$('mbTr').value=m?.troop||'';$('mbAv').value=m?.avail||'';$('mbNote').value=m?.note||'';$('mbSeen').value=m?.seen?new Date(+m.seen-new Date(+m.seen).getTimezoneOffset()*6e4).toISOString().slice(0,10):'';$('mbDel').hidden=!m||(mode==='db'&&lvl<2);$('mbDlg').showModal()}
+ $('mbName').value=m?.name||'';$('mbAka').value=m?.aka||'';$('mbId').value=m?.pid||'';$('mbRank').value=m?.rank||'R3';$('mbPow').value=m?.power||'';$('mbFc').value=m?.fc||'';$('mbTr').value=m?.troop||'';$('mbAv').value=m?.avail||'';$('mbNote').value=m?.note||'';$('mbSeen').value=m?.seen?new Date(+m.seen-new Date(+m.seen).getTimezoneOffset()*6e4).toISOString().slice(0,10):'';$('mbDel').hidden=!m||(mode==='db'&&lvl<2);$('mbDlg').showModal()}
 $('addMb').addEventListener('click',()=>openMb());
 function mergeMember(base,patch){const it={...(base||{id:uid()}),...patch};if(base&&patch.power!==undefined&&+patch.power!==+base.power){it.prev=base.power??null;it.upd=Date.now()}else if(!base)it.upd=Date.now();return it}
 $('mbForm').addEventListener('submit',async ev=>{ev.preventDefault();const p=$('mbPow').value===''?null:Math.max(0,+$('mbPow').value);
- const item=mergeMember(editMb,{name:$('mbName').value.trim(),pid:$('mbId').value.trim(),rank:$('mbRank').value,...($('mbRank').value!==(editMb?.rank||'')||editMb?.rkv?{rkv:editMb?.rkv&&$('mbRank').value===editMb.rank?editMb.rkv:Date.now()}:{}),power:p,fc:$('mbFc').value,...($('mbFc').value!==(editMb?.fc||'')?{fcFull:$('mbFc').value}:{}),troop:$('mbTr').value,avail:$('mbAv').value.trim(),note:$('mbNote').value.trim(),seen:$('mbSeen').value?new Date($('mbSeen').value+'T12:00').getTime():null});
+ const item=mergeMember(editMb,{name:$('mbName').value.trim(),aka:$('mbAka').value.trim(),pid:$('mbId').value.trim(),rank:$('mbRank').value,...($('mbRank').value!==(editMb?.rank||'')||editMb?.rkv?{rkv:editMb?.rkv&&$('mbRank').value===editMb.rank?editMb.rkv:Date.now()}:{}),power:p,fc:$('mbFc').value,...($('mbFc').value!==(editMb?.fc||'')?{fcFull:$('mbFc').value}:{}),troop:$('mbTr').value,avail:$('mbAv').value.trim(),note:$('mbNote').value.trim(),seen:$('mbSeen').value?new Date($('mbSeen').value+'T12:00').getTime():null});
  if(editMb&&!item.upd)item.upd=Date.now();
  if(!item.name)return;$('mbDlg').close();try{await save('members',item)}catch(e){setSync("Échec de l'enregistrement")}});
 $('mbDel').addEventListener('click',async()=>{if(!editMb)return;$('mbDlg').close();try{await remove('members',editMb.id)}catch(e){setSync('Échec de la suppression')}});
@@ -1544,6 +1559,7 @@ const FBW=[[21,25],[35,30],[67,29],[77,34],[22,68],[34,72],[64,68],[77,77]];
 const FBk=Object.fromEntries(FB.map(b=>[b.k,b]));
 let fsign={},fplan={},curLeg='1',curB=null;
 const fOf=m=>fsign[m.id]||{};
+const dn=m=>m.aka||m.name;
 const TCOL=['#ff9b4a','#5cc3fe','#7dffb5','#e58cff','#ffde46','#ff7a7a'];
 function tChip(n){const t=(n||'').split(/\s*[:(]/)[0].trim();if(!/^(Équipe|Team|Rallyes)/i.test(t))return '';let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return `<s class="tchip" style="--tc:${TCOL[h%TCOL.length]}">${esc(t)}</s>`}
 function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{},maxM=+(pl.maxM||30),maxS=+(pl.maxS||10);
@@ -1556,7 +1572,7 @@ function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{}
  if(f==='leg')rows=rows.filter(m=>fOf(m).legion===L);if(f==='none')rows=rows.filter(m=>!fOf(m).legion&&!fOf(m).av);if(f==='self')rows=rows.filter(m=>fOf(m).av);
  const opt=(v,cur,t)=>`<option value="${v}"${String(cur||'')===v?' selected':''}>${t}</option>`;
  $('fList').innerHTML=rows.map(m=>{const s=fOf(m);return `<div class="frow" data-fm="${esc(m.id)}"><div><b>${esc(m.name)}</b><br><small>${pow(m)?fmtP(pow(m)):'—'} · ${esc(m.fc||'—')}${s.av?' · '+({oui:'✔ présent','peut-etre':'? peut-être',non:'✘ absent'}[s.av]||'')+(s.wish?' · veut L'+esc(s.wish):''):''}${s.snote?' · '+esc(s.snote):''}</small></div><select data-f="legion" aria-label="Légion">${opt('','', '—')}${opt('1',s.legion,'L1')}${opt('2',s.legion,'L2')}</select><select data-f="role" aria-label="Rôle">${s.legion?'':opt('','','—')}${opt('main',s.legion?(s.role||'main'):'x','Titulaire')}${opt('sub',s.role,'Remplaçant')}</select><select data-f="post" aria-label="Poste">${opt('',s.post,'—')}${FB.map(b=>opt(b.k,s.post,b.n)).join('')}</select></div>`}).join('')||'<p class="empty">Aucun joueur.</p>';
- $('fMap').innerHTML='<i class="dep b"><span>Départ bleu</span></i><i class="dep r"><span>Départ rouge</span></i>'+FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>fOf(m).post===b.k);return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--c:${b.c}">${medal(b)}<b>${b.n}</b><em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(m.name)).join(', '):'Personne'}</span>${tChip((pl.bnotes||{})[b.k])}</button>`}).join('')}
+ $('fMap').innerHTML='<i class="dep b"><span>Départ bleu</span></i><i class="dep r"><span>Départ rouge</span></i>'+FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>fOf(m).post===b.k);return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--c:${b.c}">${medal(b)}<b>${b.n}</b><em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(dn(m))).join(', '):'Personne'}</span>${tChip((pl.bnotes||{})[b.k])}</button>`}).join('')}
 async function saveSign(id,patch){const cur={...(fsign[id]||{id}),...patch};if(!cur.legion){cur.role='';cur.post=''}
  fsign[id]=cur;renderFond();try{if(db)await db.doc('fonderie/'+id).set(cur);else LSs('qg-fsign',fsign)}catch{setSync("Échec de l'enregistrement")}}
 async function savePlan(patch){const k='leg'+curLeg;fplan[k]={...(fplan[k]||{}),...patch,k};try{if(db)await db.doc('fplan/'+k).set(fplan[k]);else LSs('qg-fplan',fplan)}catch{setSync("Échec de l'enregistrement")}}
@@ -1571,7 +1587,7 @@ $('fAuto').addEventListener('click',async()=>{const pl=fplan['leg'+curLeg]||{},m
 $('fMap').addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(!b)return;curB=FBk[b.dataset.fb];const pl=fplan['leg'+curLeg]||{};
  $('fbTitle').textContent=curB.n+' · Légion '+curLeg;$('fbInfo').textContent=curB.d+(curB.ph?' Phase '+curB.ph+'.':'');
  pickRender('fb');
- $('fbNote').value=(pl.bnotes||{})[curB.k]||'';$('fbDlg').showModal()});
+ $('fbNote').value=(pl.bnotes||{})[curB.k]||'';fbTeamSel='';teamRender();$('fbDlg').showModal()});
 
 // ---------- attribuer des joueurs en cliquant sur un bâtiment ----------
 
@@ -1589,7 +1605,7 @@ const PK={
  bb:{of:m=>bOf(m),leg:()=>curBL,post:()=>curBB.k,role:()=>bEv().roles[0][0]==='main'?'main':'join',save:(id,p)=>saveBS(id,p)},
  fb:{of:m=>fOf(m),leg:()=>curLeg,post:()=>curB.k,role:()=>'main',save:(id,p)=>saveSign(id,p)}};
 function pickRender(k){const P=PK[k],L=P.leg(),po=P.post();const who=members.filter(m=>P.of(m).legion===L&&P.of(m).post===po);
- $(k+'Players').innerHTML=who.length?who.map(m=>`<span class="plc on">${avHtml(m,'pav')}<span class="plk">Placé</span>${esc(m.name)} · ${fmtP(pow(m))}${P.of(m).role==='sub'?' · remplaçant':''}<button type="button" data-unpick="${esc(m.id)}" aria-label="Retirer ${esc(m.name)}">×</button></span>`).join(''):'<span class="plc empty">Personne sur ce poste pour l\'instant.</span>';
+ $(k+'Players').innerHTML=who.length?who.map(m=>`<span class="plc on">${avHtml(m,'pav')}<span class="plk">Placé</span>${esc(dn(m))}${m.aka?' <small>('+esc(m.name)+')</small>':''} · ${fmtP(pow(m))}${P.of(m).role==='sub'?' · remplaçant':''}<button type="button" data-unpick="${esc(m.id)}" aria-label="Retirer ${esc(m.name)}">×</button></span>`).join(''):'<span class="plc empty">Personne sur ce poste pour l\'instant.</span>';
  const sug=members.filter(m=>{const s2=P.of(m);return s2.av!=='non'&&!(s2.legion===L&&s2.post)}).sort((a,b)=>((P.of(b).legion===L)-(P.of(a).legion===L))||((P.of(b).av==='oui')-(P.of(a).av==='oui'))||pow(b)-pow(a)).slice(0,10);
  $(k+'Sug').innerHTML=sug.map(m=>`<button type="button" class="ps" data-pick="${esc(m.id)}">+ ${esc(m.name)} <small>${fmtP(pow(m))}${P.of(m).av==='oui'?' · inscrit':''}${P.of(m).legion&&P.of(m).legion!==L?' · L'+P.of(m).legion:''}</small></button>`).join('')}
 async function pickAdd(k,id){const P=PK[k],cur=P.of(members.find(m=>m.id===id)||{});const role=cur.legion===P.leg()&&cur.role?cur.role:P.role();await P.save(id,{legion:P.leg(),role,post:P.post()});pickRender(k)}
@@ -1607,6 +1623,51 @@ async function pickAdd(k,id){const P=PK[k],cur=P.of(members.find(m=>m.id===id)||
  ul.addEventListener('mousedown',e=>{const li=e.target.closest('[data-cb]');if(li){e.preventDefault();choose(li.dataset.cb)}});
  $(k+'AddBtn').addEventListener('click',()=>{if(!ul.hidden&&items[hi]&&!inp.value.trim())return choose(items[hi].id);add()});
  $(k+'Add').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});$(k+'Add').addEventListener('input',()=>$(k+'Add').setCustomValidity(''))});
+// ---------- équipes : un groupe de joueurs placé d'un coup sur un bâtiment ----------
+const teamsOf=L=>((fplan['leg'+(L||curLeg)]||{}).teams||[]).map(t=>({...t,ids:(t.ids||[]).filter(id=>members.some(m=>m.id===id&&!m._del))}));
+const mOf=id=>members.find(m=>m.id===id)||{id,name:id};
+const tLabel=n=>(n||'').split(/\s*[:(]/)[0].trim();
+let fbTeamSel='';
+function teamRender(){const box=$('fbTeam');if(!box||!curB)return;box.hidden=lvl<1;if(lvl<1)return;const T=teamsOf();
+ if(!T.length){box.innerHTML=`<div class="tsel"><span class="note" style="margin:0">Aucune équipe pour la légion ${curLeg}.</span><button type="button" class="ghost" data-tman>Créer des équipes</button></div>`;return}
+ const cur=tLabel(((fplan['leg'+curLeg]||{}).bnotes||{})[curB.k]);
+ if(!T.some(t=>t.id===fbTeamSel))fbTeamSel=(T.find(t=>t.n===cur)||{}).id||'';
+ const t=T.find(x=>x.id===fbTeamSel);
+ box.innerHTML=`<div class="tsel"><select id="fbTeamS" aria-label="Équipe"><option value="">Placer une équipe ici…</option>${T.map(x=>`<option value="${esc(x.id)}"${x.id===fbTeamSel?' selected':''}>${esc(x.n)} (${x.ids.length})</option>`).join('')}</select><button type="button" class="ghost" data-tman>Gérer les équipes</button></div>`+
+ (t?`<div class="tck">${t.ids.map(id=>{const m=mOf(id),o=fOf(m),here=o.legion===curLeg&&o.post===curB.k,away=o.legion===curLeg&&o.post&&!here;
+   return `<label><input type="checkbox" data-tm="${esc(id)}"${away?'':' checked'}>${esc(dn(m))} <small>${here?'déjà ici':away?'sur '+esc((FBk[o.post]||{}).n||o.post):o.legion&&o.legion!==curLeg?'Légion '+o.legion:''}</small></label>`}).join('')||'<span class="note">Équipe vide.</span>'}</div>
+  <div class="tsel"><button type="button" class="primary" id="fbTeamGo"${t.ids.length?'':' disabled'}>Placer les joueurs cochés ici</button><span class="note" style="margin:0">Les joueurs décochés gardent leur poste.</span></div>`:'')}
+$('fbDlg').addEventListener('change',e=>{if(e.target.id==='fbTeamS'){fbTeamSel=e.target.value;teamRender()}});
+$('fbDlg').addEventListener('click',async e=>{if(e.target.closest('[data-tman]')){ftOpen();return}
+ if(e.target.id!=='fbTeamGo')return;const t=teamsOf().find(x=>x.id===fbTeamSel);if(!t)return;e.target.disabled=true;
+ const ids=[...$('fbTeam').querySelectorAll('[data-tm]:checked')].map(x=>x.dataset.tm);
+ for(const id of ids){const o=fOf(mOf(id));await saveSign(id,{legion:curLeg,role:o.legion===curLeg&&o.role?o.role:'main',post:curB.k})}
+ const old=$('fbNote').value.trim(),lab=tLabel(old),rest=/^(Équipe|Team|Rallyes)/i.test(lab)?old.slice(lab.length).replace(/^\s*:\s*/,'').trim():old;
+ const nn=t.n+(rest?(rest.startsWith('(')?' ':' : ')+rest:'');$('fbNote').value=nn;
+ const pl=fplan['leg'+curLeg]||{};await savePlan({bnotes:{...(pl.bnotes||{}),[curB.k]:nn}});renderFond();pickRender('fb');teamRender()});
+async function saveTeams(T){await savePlan({teams:T.map(t=>({id:t.id,n:t.n,ids:t.ids}))});ftRender();renderFond();if($('fbDlg').open)teamRender()}
+function ftOpen(){$('ftTitle').textContent='Équipes · Légion '+curLeg;ftRender();if(!$('ftDlg').open)$('ftDlg').showModal()}
+function ftRender(){const T=teamsOf();
+ $('ftList').innerHTML=T.map(t=>`<div class="tcard" data-tid="${esc(t.id)}"><div class="th"><input data-tn value="${esc(t.n)}" maxlength="40" aria-label="Nom de l'équipe"><button type="button" class="ghost" data-tdel>Supprimer</button></div>
+  <div class="pchips">${t.ids.map(id=>{const m=mOf(id);return `<span class="plc on">${avHtml(m,'pav')}${esc(dn(m))} · ${fmtP(pow(m))}<button type="button" data-trm="${esc(id)}" aria-label="Retirer ${esc(dn(m))}">×</button></span>`}).join('')||'<span class="plc empty">Personne pour l\'instant.</span>'}</div>
+  <div class="pick"><input data-tadd placeholder="Ajouter un membre (tape son pseudo)" autocomplete="off"><button type="button" class="ghost" data-taddb>Ajouter</button></div></div>`).join('')||'<p class="empty">Aucune équipe. Crée-en une, ou reprends celles de la carte.</p>';
+ $('ftList').querySelectorAll('[data-tadd]').forEach(nameCombo)}
+const ftFind=v=>{v=norm(v);return v&&(members.find(x=>norm(x.name)===v||norm(x.aka||'')===v)||members.find(x=>norm(x.name).startsWith(v)))};
+async function ftAdd(card){const inp=card.querySelector('[data-tadd]'),m=ftFind(inp.value);if(!m){inp.setCustomValidity('Pseudo introuvable');inp.reportValidity();return}
+ inp.setCustomValidity('');const T=teamsOf().map(t=>({...t,ids:t.ids.filter(x=>x!==m.id)}));const t=T.find(x=>x.id===card.dataset.tid);t.ids.push(m.id);await saveTeams(T)}
+$('ftList').addEventListener('click',async e=>{const card=e.target.closest('[data-tid]');if(!card)return;const T=teamsOf(),t=T.find(x=>x.id===card.dataset.tid);if(!t)return;
+ if(e.target.closest('[data-tdel]')){if(confirm('Supprimer '+t.n+' ? Les joueurs gardent leur poste.'))await saveTeams(T.filter(x=>x!==t));return}
+ const r=e.target.closest('[data-trm]');if(r){t.ids=t.ids.filter(x=>x!==r.dataset.trm);await saveTeams(T);return}
+ if(e.target.closest('[data-taddb]'))await ftAdd(card)});
+$('ftList').addEventListener('change',async e=>{if(e.target.matches('[data-tadd]')){if(e.target.value.trim())await ftAdd(e.target.closest('[data-tid]'));return}
+ if(!e.target.matches('[data-tn]'))return;const T=teamsOf(),t=T.find(x=>x.id===e.target.closest('[data-tid]').dataset.tid),v=e.target.value.trim().slice(0,40);if(!t||!v||v===t.n)return;
+ const pl=fplan['leg'+curLeg]||{},bn={...(pl.bnotes||{})};for(const k in bn)if(tLabel(bn[k])===t.n)bn[k]=v+bn[k].slice(t.n.length);t.n=v;await savePlan({bnotes:bn});await saveTeams(T)});
+$('ftNew').addEventListener('click',async()=>{const T=teamsOf();let i=T.length+1;while(T.some(t=>t.n==='Équipe '+i))i++;T.push({id:'t'+Date.now().toString(36),n:'Équipe '+i,ids:[]});await saveTeams(T);const l=$('ftList').querySelectorAll('[data-tn]');l[l.length-1]?.select()});
+$('ftFromMap').addEventListener('click',async()=>{const pl=fplan['leg'+curLeg]||{},T=teamsOf();let add=0;
+ for(const b of FB){const n=tLabel((pl.bnotes||{})[b.k]);if(!/^(Équipe|Team)/i.test(n))continue;let t=T.find(x=>x.n===n);if(!t){t={id:'t'+Date.now().toString(36)+T.length,n,ids:[]};T.push(t);add++}
+  for(const m of members)if(fOf(m).legion===curLeg&&fOf(m).post===b.k&&!t.ids.includes(m.id)){T.forEach(x=>x.ids=x.ids.filter(y=>y!==m.id));t.ids.push(m.id)}}
+ await saveTeams(T);setSync(add?add+' équipe(s) reprise(s) de la carte':'Équipes mises à jour depuis la carte')});
+$('fTeams').addEventListener('click',ftOpen);
 $('fbForm').addEventListener('submit',async e=>{e.preventDefault();$('fbDlg').close();const pl=fplan['leg'+curLeg]||{};await savePlan({bnotes:{...(pl.bnotes||{}),[curB.k]:$('fbNote').value.trim()}})});
 async function saveImg(k,src){if(src)fimg[k]={k,src};else delete fimg[k];renderFond();
  try{if(db){if(src)await db.doc('fimg/'+k).set({k,src});else await db.doc('fimg/'+k).delete()}else LSs('qg-fimg',fimg)}catch{setSync("Échec de l'enregistrement de l'image")}}
@@ -2080,7 +2141,7 @@ let rawDb=null;
 function wrapDb(d){return {collection:p=>d.collection(p),doc:p=>{const r=d.doc(p);return {get:(...a)=>r.get(...a),onSnapshot:(...a)=>r.onSnapshot(...a),
  set:async(v,o)=>{const x=await r.set(v,o);logW(p,'set',v);return x},update:async(v)=>{const x=await r.update(v);logW(p,'set',v);return x},delete:async()=>{const old=p.startsWith('members/')?members.find(m=>'members/'+m.id===p):null;const x=await r.delete();logW(p,'del',old);return x}}}}}
 function lvlName(){return lvl>=2?'Chef':lvl===1?'Officier R4':'Joueur'}
-function applyLvl(){if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAdm();if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&location.hash==='#admin')location.hash='#planning';
+function applyLvl(){if($('fTeams'))$('fTeams').hidden=lvl<1;if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAdm();if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&location.hash==='#admin')location.hash='#planning';
  $('admLvl').innerHTML=`Ton niveau : <span class="lvbadge">${lvlName()}</span>`;$('bkOwner').hidden=lvl<2;$('logClean').hidden=lvl<2;$('admHow').hidden=lvl<2;renderLog()}
 async function renderLog(){if(!$('logBody'))return;const f=$('logF').value;const L=logs.filter(x=>!f||x.col===f).sort((a,b)=>b.t-a.t).slice(0,300);
  const cols=[...new Set(logs.map(x=>x.col))];const cur=$('logF').value;$('logF').innerHTML='<option value="">Tout</option>'+cols.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(CNAME[c]||c)}</option>`).join('');
@@ -2188,6 +2249,6 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="smap.js?v=7"></script>
 <script src="presence.js?v=2"></script>
 <script src="acces.js?v=2"></script>
-<script src="fstrat.js?v=2"></script>
+<script src="fstrat.js?v=3"></script>
 </body>
 </html>
