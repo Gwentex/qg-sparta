@@ -1580,6 +1580,13 @@ const FBk=Object.fromEntries(FB.map(b=>[b.k,b]));
 let fsign={},fplan={},curLeg='1',curB=null;
 const fOf=m=>fsign[m.id]||{};
 const dn=m=>m.aka||m.name;
+// Un joueur peut tenir plusieurs postes : `post` = poste principal, `xp` = postes en plus (même légion).
+const XP=o=>Array.isArray(o&&o.xp)?o.xp:[];
+const atP=(o,k)=>!!k&&!!o&&(o.post===k||XP(o).includes(k));
+const postsOf=o=>[o&&o.post,...XP(o)].filter(Boolean);
+// Ajoute le poste k sans retirer les autres (si le joueur change de légion, il repart de zéro).
+function addPost(o,k,L){if(o.legion!==L)return {post:k,xp:[]};if(atP(o,k))return {};if(!o.post)return {post:k};return {xp:[...XP(o),k]}}
+function rmPost(o,k){if(o.post===k){const x=XP(o);return {post:x[0]||'',xp:x.slice(1)}}return {xp:XP(o).filter(y=>y!==k)}}
 const TCOL=['#ff9b4a','#5cc3fe','#7dffb5','#e58cff','#ffde46','#ff7a7a'];
 function tChip(n){const t=(n||'').split(/\s*[:(]/)[0].trim();if(!/^(Équipe|Team|Rallyes)/i.test(t))return '';let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return `<s class="tchip" style="--tc:${TCOL[h%TCOL.length]}">${esc(t)}</s>`}
 function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{},maxM=+(pl.maxM||30),maxS=+(pl.maxS||10);
@@ -1591,10 +1598,10 @@ function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{}
  const f=$('fFilter').value;let rows=[...members].sort((a,b)=>pow(b)-pow(a));
  if(f==='leg')rows=rows.filter(m=>fOf(m).legion===L);if(f==='none')rows=rows.filter(m=>!fOf(m).legion&&!fOf(m).av);if(f==='self')rows=rows.filter(m=>fOf(m).av);
  const opt=(v,cur,t)=>`<option value="${v}"${String(cur||'')===v?' selected':''}>${t}</option>`;
- $('fList').innerHTML=rows.map(m=>{const s=fOf(m);return `<div class="frow" data-fm="${esc(m.id)}"><div><b>${esc(m.name)}</b><br><small>${pow(m)?fmtP(pow(m)):'—'} · ${esc(m.fc||'—')}${s.av?' · '+({oui:'✔ présent','peut-etre':'? peut-être',non:'✘ absent'}[s.av]||'')+(s.wish?' · veut L'+esc(s.wish):''):''}${s.snote?' · '+esc(s.snote):''}</small></div><select data-f="legion" aria-label="Légion">${opt('','', '—')}${opt('1',s.legion,'L1')}${opt('2',s.legion,'L2')}</select><select data-f="role" aria-label="Rôle">${s.legion?'':opt('','','—')}${opt('main',s.legion?(s.role||'main'):'x','Titulaire')}${opt('sub',s.role,'Remplaçant')}</select><select data-f="post" aria-label="Poste">${opt('',s.post,'—')}${FB.map(b=>opt(b.k,s.post,b.n)).join('')}</select></div>`}).join('')||'<p class="empty">Aucun joueur.</p>';
- $('fMap').innerHTML='<i class="dep b"><span>Départ bleu</span></i><i class="dep r"><span>Départ rouge</span></i>'+FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>fOf(m).post===b.k);return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--ym:${b.ym||b.y}%;--c:${b.c}">${medal(b)}<b>${b.n}</b>${b.fc?`<i class="fpt"><span class="fc1">1er contrôle +${nbk(b.fc)} · </span><u>+${nbk(b.pm)}/min</u></i>`:''}<em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(dn(m))).join(', '):'Personne'}</span>${tChip((pl.bnotes||{})[b.k])}</button>`}).join('');
- $('fWho').innerHTML=whoHtml(FB,b=>main.filter(m=>fOf(m).post===b.k),pl.bnotes||{})}
-async function saveSign(id,patch){const cur={...(fsign[id]||{id}),...patch};if(!cur.legion){cur.role='';cur.post=''}
+ $('fList').innerHTML=rows.map(m=>{const s=fOf(m);return `<div class="frow" data-fm="${esc(m.id)}"><div><b>${esc(m.name)}</b><br><small>${pow(m)?fmtP(pow(m)):'—'} · ${esc(m.fc||'—')}${s.av?' · '+({oui:'✔ présent','peut-etre':'? peut-être',non:'✘ absent'}[s.av]||'')+(s.wish?' · veut L'+esc(s.wish):''):''}${s.snote?' · '+esc(s.snote):''}${XP(s).length?' · aussi : '+XP(s).map(k=>esc((FBk[k]||{}).n||k)).join(', '):''}</small></div><select data-f="legion" aria-label="Légion">${opt('','', '—')}${opt('1',s.legion,'L1')}${opt('2',s.legion,'L2')}</select><select data-f="role" aria-label="Rôle">${s.legion?'':opt('','','—')}${opt('main',s.legion?(s.role||'main'):'x','Titulaire')}${opt('sub',s.role,'Remplaçant')}</select><select data-f="post" aria-label="Poste">${opt('',s.post,'—')}${FB.map(b=>opt(b.k,s.post,b.n)).join('')}</select></div>`}).join('')||'<p class="empty">Aucun joueur.</p>';
+ $('fMap').innerHTML='<i class="dep b"><span>Départ bleu</span></i><i class="dep r"><span>Départ rouge</span></i>'+FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>atP(fOf(m),b.k));return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--ym:${b.ym||b.y}%;--c:${b.c}">${medal(b)}<b>${b.n}</b>${b.fc?`<i class="fpt"><span class="fc1">1er contrôle +${nbk(b.fc)} · </span><u>+${nbk(b.pm)}/min</u></i>`:''}<em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(dn(m))).join(', '):'Personne'}</span>${tChip((pl.bnotes||{})[b.k])}</button>`}).join('');
+ $('fWho').innerHTML=whoHtml(FB,b=>main.filter(m=>atP(fOf(m),b.k)),pl.bnotes||{})}
+async function saveSign(id,patch){const cur={...(fsign[id]||{id}),...patch};if(!cur.legion){cur.role='';cur.post='';cur.xp=[]}if(!cur.post&&XP(cur).length){cur.post=cur.xp[0];cur.xp=cur.xp.slice(1)}cur.xp=XP(cur).filter(k=>k!==cur.post)
  fsign[id]=cur;renderFond();try{if(db)await db.doc('fonderie/'+id).set(cur);else LSs('qg-fsign',fsign)}catch{setSync("Échec de l'enregistrement")}}
 async function savePlan(patch){const k='leg'+curLeg;fplan[k]={...(fplan[k]||{}),...patch,k};try{if(db)await db.doc('fplan/'+k).set(fplan[k]);else LSs('qg-fplan',fplan)}catch{setSync("Échec de l'enregistrement")}}
 $('fList').addEventListener('change',e=>{const r=e.target.closest('[data-fm]');if(!r)return;const k=e.target.dataset.f,v=e.target.value;
@@ -1625,16 +1632,16 @@ function nameCombo(inp){if(!inp||inp.dataset.cbx)return;inp.dataset.cbx=1;inp.re
 const PK={
  bb:{of:m=>bOf(m),leg:()=>curBL,post:()=>curBB.k,role:()=>bEv().roles[0][0]==='main'?'main':'join',save:(id,p)=>saveBS(id,p)},
  fb:{of:m=>fOf(m),leg:()=>curLeg,post:()=>curB.k,role:()=>'main',save:(id,p)=>saveSign(id,p)}};
-function pickRender(k){const P=PK[k],L=P.leg(),po=P.post();const who=members.filter(m=>P.of(m).legion===L&&P.of(m).post===po);
+function pickRender(k){const P=PK[k],L=P.leg(),po=P.post();const who=members.filter(m=>P.of(m).legion===L&&atP(P.of(m),po));
  $(k+'Players').innerHTML=who.length?who.map(m=>`<span class="plc on">${avHtml(m,'pav')}<span class="plk">Placé</span>${esc(dn(m))}${m.aka?' <small>('+esc(m.name)+')</small>':''} · ${fmtP(pow(m))}${P.of(m).role==='sub'?' · remplaçant':''}<button type="button" data-unpick="${esc(m.id)}" aria-label="Retirer ${esc(m.name)}">×</button></span>`).join(''):'<span class="plc empty">Personne sur ce poste pour l\'instant.</span>';
  const sug=members.filter(m=>{const s2=P.of(m);return s2.av!=='non'&&!(s2.legion===L&&s2.post)}).sort((a,b)=>((P.of(b).legion===L)-(P.of(a).legion===L))||((P.of(b).av==='oui')-(P.of(a).av==='oui'))||pow(b)-pow(a)).slice(0,10);
  $(k+'Sug').innerHTML=sug.map(m=>`<button type="button" class="ps" data-pick="${esc(m.id)}">+ ${esc(m.name)} <small>${fmtP(pow(m))}${P.of(m).av==='oui'?' · inscrit':''}${P.of(m).legion&&P.of(m).legion!==L?' · L'+P.of(m).legion:''}</small></button>`).join('')}
-async function pickAdd(k,id){const P=PK[k],cur=P.of(members.find(m=>m.id===id)||{});const role=cur.legion===P.leg()&&cur.role?cur.role:P.role();await P.save(id,{legion:P.leg(),role,post:P.post()});pickRender(k)}
+async function pickAdd(k,id){const P=PK[k],cur=P.of(members.find(m=>m.id===id)||{});const role=cur.legion===P.leg()&&cur.role?cur.role:P.role();await P.save(id,{legion:P.leg(),role,...addPost(cur,P.post(),P.leg())});pickRender(k)}
 ['bb','fb'].forEach(k=>{const dlg=$(k+'Dlg');
- dlg.addEventListener('click',async e=>{const a=e.target.closest('[data-pick]');if(a){await pickAdd(k,a.dataset.pick);return}const r=e.target.closest('[data-unpick]');if(r){await PK[k].save(r.dataset.unpick,{post:''});pickRender(k)}});
+ dlg.addEventListener('click',async e=>{const a=e.target.closest('[data-pick]');if(a){await pickAdd(k,a.dataset.pick);return}const r=e.target.closest('[data-unpick]');if(r){const P=PK[k];await P.save(r.dataset.unpick,rmPost(P.of(members.find(m=>m.id===r.dataset.unpick)||{}),P.post()));pickRender(k)}});
  const add=async()=>{const v=norm($(k+'Add').value);if(!v)return;const m=members.find(x=>norm(x.name)===v)||members.find(x=>norm(x.name).startsWith(v));if(!m){$(k+'Add').setCustomValidity('Pseudo introuvable');$(k+'Add').reportValidity();return}$(k+'Add').setCustomValidity('');$(k+'Add').value='';await pickAdd(k,m.id)};
  const inp=$(k+'Add'),ul=$(k+'Cb');let hi=0,items=[];
- const where=m=>{const P=PK[k],o=P.of(m),L=P.leg();if(o.legion===L&&o.post)return o.post===P.post()?'déjà ici':'sur un autre poste';if(o.legion&&o.legion!==L)return 'Légion '+o.legion;if(o.av==='non')return 'indisponible';if(o.av==='oui')return 'inscrit';return ''};
+ const where=m=>{const P=PK[k],o=P.of(m),L=P.leg();if(o.legion===L&&o.post)return atP(o,P.post())?'déjà ici':'aussi sur un autre poste';if(o.legion&&o.legion!==L)return 'Légion '+o.legion;if(o.av==='non')return 'indisponible';if(o.av==='oui')return 'inscrit';return ''};
  const draw=()=>{const q=norm(inp.value),P=PK[k],L=P.leg();const pre=m=>q&&norm(m.name).startsWith(q)?1:0;items=members.filter(m=>!q||(members.some(x=>norm(x.name).startsWith(q))?norm(m.name).startsWith(q):norm(m.name).includes(q))).sort((a,b)=>(norm(a.name)||a.name).localeCompare(norm(b.name)||b.name,'fr'));hi=Math.min(hi,Math.max(0,items.length-1));
   ul.innerHTML=items.length?items.map((m,i)=>{const w=where(m);return `<li role="option" data-cb="${esc(m.id)}" class="${i===hi?'hi':''}${w==='déjà ici'?' here':''}" aria-selected="${i===hi}">${avHtml(m,'cav')}<span class="cn">${esc(m.name)}<small>${m.rank||''} · ${fmtP(pow(m))}</small></span>${w?`<em>${esc(w)}</em>`:''}</li>`}).join(''):'<li class="none">Aucun membre ne correspond</li>';ul.hidden=false;inp.setAttribute('aria-expanded','true');const h=ul.querySelector('.hi');if(h)h.scrollIntoView({block:'nearest'})};
  const close=()=>{ul.hidden=true;inp.setAttribute('aria-expanded','false')};
@@ -1662,9 +1669,9 @@ function teamRender(k){const C=TC[k],box=$(k+'Team'),B0=C.cur();if(!box||!B0)ret
  if(!T.some(t=>t.id===tSel[k]))tSel[k]=(T.find(t=>t.n===cur)||{}).id||'';
  const t=T.find(x=>x.id===tSel[k]);const bn=key=>(C.B().find(b=>b.k===key)||{}).n||key;
  box.innerHTML=`<div class="tsel"><select data-tsel aria-label="Équipe"><option value="">Placer une équipe ici…</option>${T.map(x=>`<option value="${esc(x.id)}"${x.id===tSel[k]?' selected':''}>${esc(x.n)} (${x.ids.length})</option>`).join('')}</select><button type="button" class="ghost" data-tman>Gérer les équipes</button></div>`+
- (t?`${t.ids.length>1?`<label class="tall"><input type="checkbox" data-tall${t.ids.every(id=>{const o=C.of(mOf(id));return !(o.legion===L&&o.post&&o.post!==B0.k)})?' checked':''}><b>Toute l'équipe</b></label>`:''}<div class="tck">${t.ids.map(id=>{const m=mOf(id),o=C.of(m),here=o.legion===L&&o.post===B0.k,away=o.legion===L&&o.post&&!here;
-   return `<label><input type="checkbox" data-tm="${esc(id)}"${away?'':' checked'}>${esc(dn(m))} <small>${here?'déjà ici':away?'sur '+esc(bn(o.post)):o.legion&&o.legion!==L?'Légion '+o.legion:''}</small></label>`}).join('')||'<span class="note">Équipe vide.</span>'}</div>
-  <div class="tsel"><button type="button" class="primary" data-tgo${t.ids.length?'':' disabled'}>Placer les joueurs cochés ici</button><span class="note" style="margin:0">Les joueurs décochés gardent leur poste.</span></div>`:'')}
+ (t?`${t.ids.length>1?`<label class="tall"><input type="checkbox" data-tall${t.ids.every(id=>{const o=C.of(mOf(id));return !(o.legion===L&&o.post&&!atP(o,B0.k))})?' checked':''}><b>Toute l'équipe</b></label>`:''}<div class="tck">${t.ids.map(id=>{const m=mOf(id),o=C.of(m),here=o.legion===L&&atP(o,B0.k),away=o.legion===L&&o.post&&!here;
+   return `<label><input type="checkbox" data-tm="${esc(id)}"${away?'':' checked'}>${esc(dn(m))} <small>${here?'déjà ici':away?'déjà sur '+postsOf(o).map(p=>esc(bn(p))).join(', '):o.legion&&o.legion!==L?'Légion '+o.legion:''}</small></label>`}).join('')||'<span class="note">Équipe vide.</span>'}</div>
+  <div class="tsel"><button type="button" class="primary" data-tgo${t.ids.length?'':' disabled'}>Placer les joueurs cochés ici</button><span class="note" style="margin:0">Les joueurs déjà placés ailleurs gardent aussi leur autre poste.</span></div>`:'')}
 ['fb','bb'].forEach(k=>{const C=TC[k],dlg=$(k+'Dlg');
  dlg.addEventListener('change',e=>{if(e.target.matches('[data-tsel]')){tSel[k]=e.target.value;teamRender(k)}
   const box=$(k+'Team');if(e.target.matches('[data-tall]'))box.querySelectorAll('[data-tm]').forEach(x=>x.checked=e.target.checked);
@@ -1672,7 +1679,7 @@ function teamRender(k){const C=TC[k],box=$(k+'Team'),B0=C.cur();if(!box||!B0)ret
  dlg.addEventListener('click',async e=>{if(e.target.closest('[data-tman]')){ftOpen(k);return}
   if(!e.target.closest('[data-tgo]'))return;const t=teamsOf(k).find(x=>x.id===tSel[k]);if(!t)return;e.target.disabled=true;const B0=C.cur(),L=C.leg();
   const ids=[...$(k+'Team').querySelectorAll('[data-tm]:checked')].map(x=>x.dataset.tm);
-  for(const id of ids){const o=C.of(mOf(id));await C.put(id,{legion:L,role:o.legion===L&&o.role?o.role:C.role(),post:B0.k})}
+  for(const id of ids){const o=C.of(mOf(id));await C.put(id,{legion:L,role:o.legion===L&&o.role?o.role:C.role(),...addPost(o,B0.k,L)})}
   const old=$(k+'Note').value.trim(),lab=tLabel(old),rest=/^(Équipe|Team|Rallyes)/i.test(lab)?old.slice(lab.length).replace(/^\s*:\s*/,'').trim():old;
   const nn=t.n+(rest?(rest.startsWith('(')?' ':' : ')+rest:'');$(k+'Note').value=nn;
   await C.save({bnotes:{...(C.plan().bnotes||{}),[B0.k]:nn}});C.redraw();teamRender(k)})});
@@ -1696,7 +1703,7 @@ $('ftList').addEventListener('change',async e=>{if(e.target.matches('[data-tadd]
 $('ftNew').addEventListener('click',async()=>{const T=teamsOf();let i=T.length+1;while(T.some(t=>t.n==='Équipe '+i))i++;T.push({id:'t'+Date.now().toString(36),n:'Équipe '+i,ids:[]});await saveTeams(T);const l=$('ftList').querySelectorAll('[data-tn]');l[l.length-1]?.select()});
 $('ftFromMap').addEventListener('click',async()=>{const C=TC[tk],pl=C.plan(),T=teamsOf(),L=C.leg();let add=0;
  for(const b of C.B()){const n=tLabel((pl.bnotes||{})[b.k]);if(!/^(Équipe|Team)/i.test(n))continue;let t=T.find(x=>x.n===n);if(!t){t={id:'t'+Date.now().toString(36)+T.length,n,ids:[]};T.push(t);add++}
-  for(const m of members)if(C.of(m).legion===L&&C.of(m).post===b.k&&!t.ids.includes(m.id)){T.forEach(x=>x.ids=x.ids.filter(y=>y!==m.id));t.ids.push(m.id)}}
+  for(const m of members)if(C.of(m).legion===L&&atP(C.of(m),b.k)&&!t.ids.includes(m.id)){T.forEach(x=>x.ids=x.ids.filter(y=>y!==m.id));t.ids.push(m.id)}}
  await saveTeams(T);setSync(add?add+' équipe(s) reprise(s) de la carte':'Équipes mises à jour depuis la carte')});
 $('fTeams').addEventListener('click',()=>ftOpen('fb'));
 $('bTeams').addEventListener('click',()=>ftOpen('bb'));
@@ -1766,16 +1773,16 @@ function renderBat(){if(!$('bList'))return;document.querySelectorAll('#bTabs [da
  if(f==='leg')rows=rows.filter(m=>bOf(m).legion===L);if(f==='none')rows=rows.filter(m=>!bOf(m).legion&&!bOf(m).av);if(f==='self')rows=rows.filter(m=>bOf(m).av);
  const opt=(v,cur,t)=>`<option value="${v}"${String(cur||'')===v?' selected':''}>${esc(t)}</option>`;
  $('bList').innerHTML=rows.map(m=>{const s2=bOf(m);const wl=s2.wish?(multi?'veut L'+s2.wish:'veut : '+((E.roles.find(r=>r[0]===s2.wish)||[])[1]||'')):'';
-  return `<div class="frow" data-bm="${esc(m.id)}"><div><b>${esc(m.name)}</b><br><small>${pow(m)?fmtP(pow(m)):'—'} · ${esc(m.fc||'—')}${s2.av?' · '+({oui:'✔ présent','peut-etre':'? peut-être',non:'✘ absent'}[s2.av]||'')+(wl?' · '+esc(wl):''):''}${s2.snote?' · '+esc(s2.snote):''}</small></div>`+
+  return `<div class="frow" data-bm="${esc(m.id)}"><div><b>${esc(m.name)}</b><br><small>${pow(m)?fmtP(pow(m)):'—'} · ${esc(m.fc||'—')}${s2.av?' · '+({oui:'✔ présent','peut-etre':'? peut-être',non:'✘ absent'}[s2.av]||'')+(wl?' · '+esc(wl):''):''}${s2.snote?' · '+esc(s2.snote):''}${XP(s2).length?' · aussi : '+XP(s2).map(k=>esc((E.B.find(b=>b.k===k)||{}).n||k)).join(', '):''}</small></div>`+
   `<select data-b="legion" aria-label="${multi?'Légion':'Inscrit'}">${opt('','', '—')}${E.legs.map(l=>opt(l,s2.legion,multi?'L'+l:'Oui')).join('')}</select>`+
   `<select data-b="role" aria-label="Rôle">${s2.legion?'':opt('','','—')}${E.roles.map(([k,t],i)=>opt(k,s2.legion?(s2.role||E.roles[0][0]):'x',t)).join('')}</select>`+
   `<select data-b="post" aria-label="Poste">${opt('',s2.post,'—')}${E.graph?postCC(E,opt,s2.post):E.B.map(b=>opt(b.k,s2.post,b.n)).join('')}</select></div>`}).join('')||'<p class="empty">Aucun joueur.</p>';
- $('bWho').innerHTML=whoHtml(E.B,b=>inL.filter(m=>bOf(m).post===b.k&&bOf(m).role!=='sub'),pl.bnotes||{});
+ $('bWho').innerHTML=whoHtml(E.B,b=>inL.filter(m=>atP(bOf(m),b.k)&&bOf(m).role!=='sub'),pl.bnotes||{});
  if(E.graph){renderCC(E,inL,pl);return}
  $('bMap').classList.remove('cc');$('bTerrW').style.display='none';
  const mainB=E.B.find(b=>b.main)||E.B[0];
  $('bMap').innerHTML='<svg class="roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+E.B.filter(b=>b!==mainB&&b.ph!==0).map(b=>`<line x1="${mainB.x}" y1="${mainB.y}" x2="${b.x}" y2="${b.y}" vector-effect="non-scaling-stroke"/>`).join('')+'</svg>'+
-  E.B.map(b=>{const who=inL.filter(m=>bOf(m).post===b.k&&bOf(m).role!=='sub');return `<button type="button" class="bld${b.main?' main':''}${b.ph===0?' role':''}" data-bb="${b.k}" style="left:${b.x}%;top:${b.y}%;--c:${b.c}">${bMedal(b)}<b>${esc(b.n)}</b><em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(dn(m))).join(', '):'Personne'}</span>${tChip((pl.bnotes||{})[b.k])}</button>`}).join('')+rallyHtml(pl)}
+  E.B.map(b=>{const who=inL.filter(m=>atP(bOf(m),b.k)&&bOf(m).role!=='sub');return `<button type="button" class="bld${b.main?' main':''}${b.ph===0?' role':''}" data-bb="${b.k}" style="left:${b.x}%;top:${b.y}%;--c:${b.c}">${bMedal(b)}<b>${esc(b.n)}</b><em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(dn(m))).join(', '):'Personne'}</span>${tChip((pl.bnotes||{})[b.k])}</button>`}).join('')+rallyHtml(pl)}
 
 const CC_ORD={Z:0,F:1,B:2,C:3,R:4,S:5};
 function postCC(E,opt,cur){const g={'':[],S:[],F:[],I:[]};E.B.forEach(b=>g[b.ter||''].push(b));return Object.entries(g).map(([t,l])=>`<optgroup label="${t?'Territoire '+CC_TERR[t][0]:'Centre'}">`+l.sort((a,b)=>CC_ORD[a.ty]-CC_ORD[b.ty]||parseInt(a.code.slice(1))-parseInt(b.code.slice(1))).map(b=>opt(b.k,cur,b.n)).join('')+'</optgroup>').join('')}
@@ -1783,10 +1790,10 @@ function renderCC(E,inL,pl){const ter=pl.terr||'';const byK=Object.fromEntries(E
  $('bMap').classList.add('cc');$('bRallyBar').style.display='none';rallyMode=false;$('bTerrW').style.display='';if(document.activeElement!==$('bTerr'))$('bTerr').value=ter;
  const segs=CC_E.split(' ').map(e=>{const [a,b]=e.split('-').map(c=>byK[c]);const t=a.ter&&b.ter?a.ter:'Z';const col=t==='Z'?'#8fd0f5':CC_TERR[t][1];const cls='r'+t+(ter&&t!=='Z'&&t!==ter?' foe':'')+(ter&&t===ter?' own':'');return {d:`M${a.x} ${a.y}L${b.x} ${b.y}`,col,cls,a:a.k,b:b.k}});
  const zones=Object.entries({S:[25,30],F:[75,30],I:[50,78]}).map(([t,[x,y]])=>`<div class="cczone${ter===t?' own':''}" style="left:${x}%;top:${y}%;--c:${CC_TERR[t][1]}"></div>`).join('')+Object.entries({S:[24,5],F:[76,5],I:[14,95]}).map(([t,[x,y]])=>`<span class="cclab${ter===t?' own':''}" style="left:${x}%;top:${y}%;--c:${CC_TERR[t][1]}">${CC_TERR[t][0]}${ter===t?' · nous':''}</span>`).join('');
- $('bMap').innerHTML=zones+'<svg class="roads ccroads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g class="case">'+segs.map(g=>`<path d="${g.d}" class="${g.cls}" data-a="${g.a}" data-b="${g.b}" vector-effect="non-scaling-stroke"/>`).join('')+'</g><g class="core">'+segs.map(g=>`<path d="${g.d}" class="${g.cls}" style="stroke:${g.col}" data-a="${g.a}" data-b="${g.b}" vector-effect="non-scaling-stroke"/>`).join('')+'</g></svg>'+E.B.map(b=>{const who=inL.filter(m=>bOf(m).post===b.k&&bOf(m).role!=='sub');const own=b.ter&&b.ter===ter;
+ $('bMap').innerHTML=zones+'<svg class="roads ccroads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g class="case">'+segs.map(g=>`<path d="${g.d}" class="${g.cls}" data-a="${g.a}" data-b="${g.b}" vector-effect="non-scaling-stroke"/>`).join('')+'</g><g class="core">'+segs.map(g=>`<path d="${g.d}" class="${g.cls}" style="stroke:${g.col}" data-a="${g.a}" data-b="${g.b}" vector-effect="non-scaling-stroke"/>`).join('')+'</g></svg>'+E.B.map(b=>{const who=inL.filter(m=>atP(bOf(m),b.k)&&bOf(m).role!=='sub');const own=b.ter&&b.ter===ter;
   const tip=b.n+' · '+(b.d.split(' · ')[1]||'')+(b.ph>1?' · phase '+b.ph:'')+(who.length?' · '+who.map(m=>dn(m)).join(', '):'');
   return `<button type="button" class="ccn t${b.ty}${own?' own':''}${ter&&b.ter&&!own?' foe':''}${who.length?' has':''}" data-bb="${b.k}" style="left:${b.x}%;top:${b.y}%;--c:${b.c}" title="${esc(tip)}" aria-label="${esc(tip)}">${b.img?`<img src="img/${b.img}.webp" alt="" loading="lazy">`:'<i></i>'}<small>${b.code==='100'?'Citadelle':b.code}</small>${who.length?`<em>${who.length}</em>`:''}</button>`}).join('');}
-async function saveBS(mid,patch){const id=curBv+'_'+mid;const cur={...(bsign[id]||{id,ev:curBv,mid}),...patch};if(!cur.legion){cur.role='';cur.post=''}
+async function saveBS(mid,patch){const id=curBv+'_'+mid;const cur={...(bsign[id]||{id,ev:curBv,mid}),...patch};if(!cur.legion){cur.role='';cur.post='';cur.xp=[]}if(!cur.post&&XP(cur).length){cur.post=cur.xp[0];cur.xp=cur.xp.slice(1)}cur.xp=XP(cur).filter(k=>k!==cur.post)
  bsign[id]=cur;renderBat();try{if(db)await db.doc('bsign/'+id).set(cur);else LSs('qg-bsign',bsign)}catch{setSync("Échec de l'enregistrement")}}
 async function saveBP(patch){const k=curBv+'_leg'+curBL;bplan[k]={...(bplan[k]||{}),...patch,k};try{if(db)await db.doc('bplan/'+k).set(bplan[k]);else LSs('qg-bplan',bplan)}catch{setSync("Échec de l'enregistrement")}}
 $('bTabs').addEventListener('click',e=>{const b=e.target.closest('[data-bv]');if(!b)return;curBv=b.dataset.bv;if(curBv==='fonderie'){renderBat();renderFond();return}if(!bEv().legs.includes(curBL))curBL=bEv().legs[0];$('bLeg').value=curBL;$('bsMsg').textContent='';renderBat()});
@@ -2217,7 +2224,7 @@ $('rstBtn').addEventListener('click',()=>{const E=rsEntries();$('rsTitle').textC
  $('rsCount').textContent=E.filter(e=>e.post).length+' joueurs placés sur un poste, '+E.filter(e=>e.legion).length+' inscrits.';$('rsRes').textContent='';$('rsGo').disabled=false;$('rsDlg').showModal()});
 $('rsForm').addEventListener('submit',async e=>{e.preventDefault();const all=$('rsForm').querySelector('input[name=rsm]:checked').value==='all';const fond=curBv==='fonderie';const col=fond?'fonderie':'bsign';const store=fond?fsign:bsign;
  const E=rsEntries().filter(x=>all||x.post);if(!E.length){$('rsDlg').close();return}$('rsGo').disabled=true;let n=0;
- for(const x of E){try{if(all){delete store[x.id];if(db)await db.doc(col+'/'+x.id).delete()}else{const v={...x,post:''};store[x.id]=v;if(db)await db.doc(col+'/'+x.id).set(v)}n++;$('rsRes').textContent=n+' / '+E.length}catch{}}
+ for(const x of E){try{if(all){delete store[x.id];if(db)await db.doc(col+'/'+x.id).delete()}else{const v={...x,post:'',xp:[]};store[x.id]=v;if(db)await db.doc(col+'/'+x.id).set(v)}n++;$('rsRes').textContent=n+' / '+E.length}catch{}}
  if(!db)LSs(fond?'qg-fsign':'qg-bsign',store);renderFond();renderBat();$('rsDlg').close();setSync(rsName()+' : '+(all?'postes et inscriptions effacés':'postes vidés'))});
 
 // ---------- version GitHub : codes officiers (Firebase) ----------
@@ -2264,7 +2271,7 @@ const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur
  db.collection('bplan').onSnapshot(s=>{bplan=Object.fromEntries(s.docs.map(x=>[x.data().k,x.data()]));renderBat()},()=>{});
  db.collection('slots').onSnapshot(s=>{slots=s.docs.map(x=>x.data());renderSlots()},()=>setSync('Erreur de lecture'));
 }catch(e){clearTimeout(timer);localMode('Données gardées sur cet appareil seulement')}})();
-window.__QG={get members(){return members},fOf,saveSign,savePlan,FBk,get curLeg(){return curLeg},get fplan(){return fplan},pow,setSync,get lvl(){return lvl},bOf,saveBS,saveBP,BEV,get curBv(){return curBv},get curBL(){return curBL},get bplan(){return bplan},renderBat,fimg:()=>fimg,bImg,baseK,dn,tLabel};
+window.__QG={get members(){return members},fOf,saveSign,savePlan,FBk,get curLeg(){return curLeg},get fplan(){return fplan},pow,setSync,get lvl(){return lvl},bOf,saveBS,saveBP,BEV,get curBv(){return curBv},get curBL(){return curBL},get bplan(){return bplan},renderBat,fimg:()=>fimg,bImg,baseK,dn,tLabel,atP,postsOf};
 }
 </script>
 <!-- Statistiques anonymes (GoatCounter, sans cookie) : visites, onglets ouverts, lectures de la vidéo. N'envoie que des noms fixes, jamais de pseudo, de code ni l'adresse complète.
@@ -2287,8 +2294,8 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="presence.js?v=2"></script>
 <script src="acces.js?v=4"></script>
 <script src="disc.js?v=3"></script>
-<script src="fstrat.js?v=6"></script>
-<script src="bstrat.js?v=1"></script>
+<script src="fstrat.js?v=7"></script>
+<script src="bstrat.js?v=2"></script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
 (()=>{let downOut=null;const out=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};

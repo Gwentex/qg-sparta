@@ -67,7 +67,7 @@ window.bstratPlan=plan;
 function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 const TCOL=['#ff9b4a','#5cc3fe','#7dffb5','#e58cff','#ffde46','#ff7a7a'];const tc=t=>{let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return TCOL[h%TCOL.length]};
 async function listPng(){const {E,L,pl,act}=ctx();const notes=pl.bnotes||{};const grp={};
- E.B.forEach(b=>{const w=act.filter(m=>Q().bOf(m).post===b.k);if(!w.length)return;const n=notes[b.k]||'',t=(Q().tLabel(n).match(/^(Équipe|Team|Rallyes).*/i)||[''])[0];(grp[t]=grp[t]||[]).push({b,w})});
+ E.B.forEach(b=>{const w=act.filter(m=>Q().atP(Q().bOf(m),b.k));if(!w.length)return;const n=notes[b.k]||'',t=(Q().tLabel(n).match(/^(Équipe|Team|Rallyes).*/i)||[''])[0];(grp[t]=grp[t]||[]).push({b,w})});
  const ks=Object.keys(grp).sort((a,b)=>(!a)-(!b)||a.localeCompare(b,'fr'));if(!ks.length)return null;
  try{await document.fonts.load('600 30px "Barlow Condensed"');await document.fonts.load('400 22px Barlow')}catch{}
  const W=1200,c=document.createElement('canvas'),g=c.getContext('2d');const wrap=(t,max)=>{g.font='400 22px Barlow,sans-serif';const out=[];let line='';for(const w of t.split(' ')){const s=line?line+' '+w:w;if(g.measureText(s).width>max&&line){out.push(line);line=w}else line=s}if(line)out.push(line);return out};
@@ -87,8 +87,8 @@ window.bstratLvl=()=>{gen.hidden=lv()<1;ann.hidden=lv()<1;D.box.hidden=lv()<1;co
 const DE={canyon:'Canyon-Konflikt',chateau:'Sonnenfeuer-Schloss (SvS)',tyran:'Frostdrachen-Tyrann'};
 function msg(){const {E,L,pl,act}=ctx();const note=$('bNote').value.trim()||pl.note||'';const notes=pl.bnotes||{},v=Q().curBv;
  // Repli si la consigne n'a pas de lignes d'équipe : les équipes du plan, sinon un bloc par poste occupé.
- let T=(pl.teams||[]).map(t=>{const w=t.ids.map(id=>act.find(m=>m.id===id)).filter(Boolean);const posts=[...new Set(w.map(m=>Q().bOf(m).post).filter(Boolean))].map(k=>(E.B.find(b=>b.k===k)||{}).n||k);return {n:t.n,zone:posts.join(' + '),names:w.map(nm).join(', ')}}).filter(t=>t.names);
- if(!T.length)T=E.B.map(b=>{const w=act.filter(m=>Q().bOf(m).post===b.k);const r=(notes[b.k]||'').trim();return w.length?{n:b.n,zone:'',names:w.map(nm).join(', ')+(r?'\n'+r:'')}:null}).filter(Boolean);
+ let T=(pl.teams||[]).map(t=>{const w=t.ids.map(id=>act.find(m=>m.id===id)).filter(Boolean);const posts=[...new Set(w.flatMap(m=>Q().postsOf(Q().bOf(m))))].map(k=>(E.B.find(b=>b.k===k)||{}).n||k);return {n:t.n,zone:posts.join(' + '),names:w.map(nm).join(', ')}}).filter(t=>t.names);
+ if(!T.length)T=E.B.map(b=>{const w=act.filter(m=>Q().atP(Q().bOf(m),b.k));const r=(notes[b.k]||'').trim();return w.length?{n:b.n,zone:'',names:w.map(nm).join(', ')+(r?'\n'+r:'')}:null}).filter(Boolean);
  const leg=E.legs.length>1;return {E,L,pl,note,parts:window.QGDisc.build({title:E.n+(leg?' · Légion '+L:''),titleDe:DE[v]+(leg?' · Legion '+L:''),time:pl.time,note,teams:T,de:D.de(),link:'https://qg-sparta.web.app/#batailles'})}}
 window.bstratMsg=()=>msg().parts;
 async function announce(btn,replace){if(lv()<1)return;const url=await hook();if(!url){say("Aucun salon Discord n'est relié : le Chef l'ajoute dans Admin.");return}

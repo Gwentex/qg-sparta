@@ -72,12 +72,14 @@ service cloud.firestore {
     match /fonderie/{id} {
       allow read: if open();
       allow create, update: if ok()
-        || (open() && notDel() && request.resource.data.get('post', '') == (resource == null ? '' : resource.data.get('post', '')));
+        || (open() && notDel() && request.resource.data.get('post', '') == (resource == null ? '' : resource.data.get('post', ''))
+            && request.resource.data.get('xp', []) == (resource == null ? [] : resource.data.get('xp', [])));
     }
     match /bsign/{id} {
       allow read: if open();
       allow create, update: if ok()
-        || (open() && notDel() && request.resource.data.get('post', '') == (resource == null ? '' : resource.data.get('post', '')));
+        || (open() && notDel() && request.resource.data.get('post', '') == (resource == null ? '' : resource.data.get('post', ''))
+            && request.resource.data.get('xp', []) == (resource == null ? [] : resource.data.get('xp', [])));
     }
     // Présence en direct : chaque appareil écrit sa ligne, seul le chef lit
     match /presence/{id} {
