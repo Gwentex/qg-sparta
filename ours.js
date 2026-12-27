@@ -43,23 +43,29 @@ const stars=n=>'★'.repeat(S.h[n]);
 const chip=(h,first)=>`<div class="ogh${first?' first':''}">${ico(h.c)}<div><b translate="no">${h.n}</b><small translate="no">${stars(h.n)}</small></div>${first?'<em>En premier</em>':''}</div>`;
 const tile=h=>{const s=S.h[h.n]||0;return `<div class="ogt${s?' on':''}"><button type="button" class="ogn" data-oh="${h.n}" aria-pressed="${!!s}">${ico(h.c)}<span translate="no">${h.n}</span></button><div class="ogs" role="group" aria-label="Étoiles">${[1,2,3,4,5].map(i=>`<button type="button" data-os="${h.n}|${i}" aria-label="${i} ★" aria-pressed="${s===i}" class="${i<=s?'f':''}">★</button>`).join('')}</div></div>`};
 box.innerHTML=`<h3>Mes formations pour l'Ours</h3>
-<p class="note">Coche tes héros : le QG te propose ton rallye principal et les formations à envoyer dans les rallyes des autres. <span>Rien n'est partagé, tout reste sur cet appareil.</span></p>
-<details id="ogD"><summary><span>Mes héros</span> <b id="ogC"></b></summary>
+<p class="note"><span>Renseigne tous tes héros avec leurs étoiles, puis lance l'analyse.</span> <span>Le QG te donne tes meilleures formations pour l'Ours.</span> <span>Rien n'est partagé, tout reste sur cet appareil.</span></p>
+<details id="ogD"><summary><span>1. Mes héros</span> <b id="ogC"></b></summary>
 <div class="ogbar"><label>J'ai tous les héros jusqu'à<select id="ogG">${GENS.map((_,g)=>`<option value="${g}">Génération ${g}</option>`).join('')}</select></label><button type="button" id="ogAll">Ajouter</button><button type="button" class="ghost" id="ogClr">Tout effacer</button></div>
-<p class="note">Touche un nom pour l'ajouter ou le retirer. <span>Un héros ajouté a 4 étoiles : corrige-les si besoin.</span></p><div id="ogL"></div></details><div id="ogR"></div>`;
+<p class="note">Touche un nom pour l'ajouter ou le retirer. <span>Un héros ajouté a 4 étoiles : corrige-les si besoin.</span></p><div id="ogL"></div></details><div id="ogGo"><button type="button" class="primary" id="ogAn">Analyser mes héros</button><span class="note" id="ogGoT" role="status"></span></div><div id="ogR"></div>`;
 el('ogG').value='5';
 function list(){el('ogC').textContent=own().length+' / '+HEROES.length;
  el('ogL').innerHTML=GENS.map((_,g)=>`<h4>Génération ${g}</h4><div class="ogg">${HEROES.filter(h=>h.g===g).map(tile).join('')}</div>`).join('')}
+// Ce que l'analyse retient : héros clés à monter ou à obtenir
+function advice(){const up=[],get=[];LEAD[0].concat('Mia').forEach(n=>{const s=S.h[n];if(!s){if(LEAD[0].includes(n)&&BY[n].g<=Math.max(...own().map(h=>h.g)))get.push(n)}else if(s<4)up.push(n)});
+ const L=(t,a)=>a.length?`<div class="r"><span>${t}</span><b translate="no">${a.join(', ')}</b></div>`:'';
+ return L('À monter à 4 étoiles en priorité',up)+L("À obtenir pour rejoindre l'Ours",get)||'<p class="note">Tes héros clés sont là, avec au moins 4 étoiles.</p>'}
+const why=f=>f.ok===2?['Moins de 4 étoiles : son bonus est encore faible.',1]:!f.ok?['Bonus de rallye faible : garde cette formation pour la fin.',1]:[["Parmi les meilleurs bonus pour l'Ours.","Bon bonus pour l'Ours.","Bonus correct pour l'Ours."][LEAD.findIndex(L=>L.includes(f.lead.n))],0];
 function result(){
- if(!own().length){el('ogR').innerHTML='<p class="empty">Ajoute tes héros pour voir tes formations.</p>';return}
+ const n=own().length;el('ogGo').hidden=!!S.done;el('ogAn').disabled=!n;el('ogGoT').textContent=n?'As-tu bien mis tous tes héros ?':"Ajoute d'abord tes héros.";
+ if(!S.done||!n){el('ogR').innerHTML='';return}
  const B=build(),miss=[...'ilt'].filter(c=>!B.main[c]);
- el('ogR').innerHTML=`<div class="ogtop"><section class="ogf main"><h4>Rallye principal</h4><div class="ogm">${[...'ilt'].map(c=>{const L=ranked(c);return `<label><span class="ogc">${ico(c)}<span>${CLS[c][0]}</span></span>${L.length?`<select data-om="${c}" id="ogM${c}">${L.map((h,i)=>`<option value="${h.n}"${h===B.main[c]?' selected':''}>${h.n} · ${S.h[h.n]}★${i?'':' · conseillé'}</option>`).join('')}</select>`:'<span class="note">Aucun héros de ce type</span>'}</label>`}).join('')}</div>${miss.length?'<p class="note">Il faut un héros de chaque type pour un rallye complet.</p>':''}</section>
+ el('ogR').innerHTML=`<div class="ogbar j"><h4 id="ogT" tabindex="-1">2. Mes meilleures formations</h4><button type="button" class="ghost" id="ogEd">Modifier mes héros</button></div><section class="ogf ogad"><h4>Résultat de l'analyse</h4><div class="pcsum">${advice()}</div></section><div class="ogtop"><section class="ogf main"><h4>Rallye principal</h4><div class="ogm">${[...'ilt'].map(c=>{const L=ranked(c);return `<label><span class="ogc">${ico(c)}<span>${CLS[c][0]}</span></span>${L.length?`<select data-om="${c}" id="ogM${c}">${L.map((h,i)=>`<option value="${h.n}"${h===B.main[c]?' selected':''}>${h.n} · ${S.h[h.n]}★${i?'':' · conseillé'}</option>`).join('')}</select>`:'<span class="note">Aucun héros de ce type</span>'}</label>`}).join('')}</div>${miss.length?'<p class="note">Il faut un héros de chaque type pour un rallye complet.</p>':''}</section>
  <section class="ogf"><h4>Répartition des troupes</h4><div class="ogb" aria-hidden="true">${[...'ilt'].map((c,i)=>`<i class="${c}" style="flex:${B.r[i]} 0 0"></i>`).join('')}</div>
  <div class="ogr"><label>Infanterie %<input type="number" id="ogRi" min="0" max="100" value="${B.r[0]}"></label><label>Lanciers %<input type="number" id="ogRl" min="0" max="100" value="${B.r[1]}"></label><div>Tireurs<b>${B.r[2]} %</b></div></div>
  <p class="note">${S.r?'Répartition modifiée par toi.':'Conseillée pour ta génération de héros la plus récente. Ajuste selon tes troupes.'}</p>${S.r?'<button type="button" class="ghost" id="ogRz">Remettre le conseil</button>':''}</section></div>
  <div class="ogbar j"><h4>Pour rejoindre un rallye</h4><label>Nombre de formations<select id="ogN">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${n===S.n?' selected':''}>${n}</option>`).join('')}</select></label></div>
  <p class="note">Place le héros orange en premier : seule sa première compétence compte pour le rallye.</p>
- <div class="ogj">${B.join.map((f,i)=>`<section class="ogf"><h4>Formation ${i+1}</h4>${chip(f.lead,true)}${f.rest.map(h=>chip(h)).join('')}${f.ok===1?'':`<p class="ogw">${f.ok===2?'Moins de 4 étoiles : son bonus est encore faible.':'Bonus de rallye faible : garde cette formation pour la fin.'}</p>`}</section>`).join('')||'<p class="empty">Pas assez de héros pour une autre formation.</p>'}</div>
+ <div class="ogj">${B.join.map((f,i)=>`<section class="ogf"><h4>Formation ${i+1}</h4>${chip(f.lead,true)}${f.rest.map(h=>chip(h)).join('')}<p class="${why(f)[1]?'ogw':'note ogy'}">${why(f)[0]}</p></section>`).join('')||'<p class="empty">Pas assez de héros pour une autre formation.</p>'}</div>
  <div class="ogbar"><button type="button" class="primary" id="ogCp">Copier mes formations</button><span class="note" id="ogMsg" role="status"></span></div>
  <p class="note">Conseils tirés de guides de la communauté, décembre 2026. Les générations 14 et plus sont encore peu testées.</p>`}
 const draw=()=>{list();result();keep()};
@@ -67,10 +73,12 @@ const refocus=sel=>{const e=box.querySelector(sel);if(e)e.focus({preventScroll:t
 let clr=0;
 box.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id!=='ogClr'&&clr){clr=0;el('ogClr').textContent='Tout effacer'}
- if(b.dataset.oh){const n=b.dataset.oh;S.h[n]?delete S.h[n]:S.h[n]=4;draw();refocus(`[data-oh="${n}"]`)}
- else if(b.dataset.os){const [n,s]=b.dataset.os.split('|');S.h[n]=+s;draw();refocus(`[data-os="${n}|${s}"]`)}
- else if(b.id==='ogAll'){const g=+el('ogG').value;HEROES.forEach(h=>{if(h.g<=g&&!S.h[h.n])S.h[h.n]=4});draw()}
+ if(b.dataset.oh){const n=b.dataset.oh;S.h[n]?delete S.h[n]:S.h[n]=4;S.done=false;draw();refocus(`[data-oh="${n}"]`)}
+ else if(b.dataset.os){const [n,s]=b.dataset.os.split('|');S.h[n]=+s;S.done=false;draw();refocus(`[data-os="${n}|${s}"]`)}
+ else if(b.id==='ogAll'){const g=+el('ogG').value;HEROES.forEach(h=>{if(h.g<=g&&!S.h[h.n])S.h[h.n]=4});S.done=false;draw()}
  else if(b.id==='ogClr'){if(!clr){clr=1;b.textContent='Confirmer : tout effacer';return}clr=0;b.textContent='Tout effacer';S={h:{},m:{},r:null,n:S.n};draw()}
+ else if(b.id==='ogAn'){S.done=true;S.m={};el('ogD').open=false;keep();result();el('ogT').focus({preventScroll:true});box.scrollIntoView({block:'start'})}
+ else if(b.id==='ogEd'){el('ogD').open=true;box.scrollIntoView({block:'start'})}
  else if(b.id==='ogRz'){S.r=null;keep();result()}
  else if(b.id==='ogCp'){const B=build(),T=window.QG_TR||(x=>x),nm=h=>h?h.n:'?';
   const t=[T('Rallye principal')+': '+[...'ilt'].map(c=>nm(B.main[c])).join(' + '),...B.join.map((f,i)=>(i+1)+'. '+[f.lead,...f.rest].map(nm).join(' + ')),T('Infanterie')+' / '+T('Lanciers')+' / '+T('Tireurs')+': '+B.r.join('/')].join('\n');
@@ -81,5 +89,5 @@ box.addEventListener('change',e=>{const t=e.target;
  else if(t.id==='ogRi'||t.id==='ogRl'){const q=v=>Math.min(100,Math.max(0,Math.round(+v)||0));let a=q(el('ogRi').value),b=q(el('ogRl').value);if(a+b>100){if(t.id==='ogRi')b=100-a;else a=100-b}S.r=[a,b]}
  else return;
  keep();result();refocus('#'+t.id)});
-el('ogD').open=!own().length;draw();
+el('ogD').open=!S.done;draw();
 }}
