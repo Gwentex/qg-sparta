@@ -185,6 +185,7 @@ a{color:var(--sky)}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,20,31,.96) 0%,rgba(10,20,31,.82) 38%,rgba(10,20,31,.25) 75%,rgba(10,20,31,.45) 100%),linear-gradient(0deg,rgba(15,27,39,1) 0%,transparent 35%)}
 .hero .wrap{padding-top:34px;padding-bottom:36px}
 h1{font-size:clamp(64px,10vw,124px);line-height:.88;letter-spacing:-.01em;font-weight:700}
+h1 .grc{height:.82em;width:auto;vertical-align:.08em;margin-right:.2em;filter:drop-shadow(0 0 .1em rgba(255,196,90,.45)) drop-shadow(0 0 .25em rgba(255,120,40,.18))}
 .tag{font-family:"Barlow Condensed",sans-serif;background:none;color:var(--brass);border:2px solid var(--brass);border-radius:4px;font-size:.38em;padding:.05em .25em;vertical-align:.95em;margin-right:.18em}
 .top p{color:#c4d6e4;font-size:17px;margin-top:10px}
 .clock{font-size:26px;font-weight:700}
@@ -412,6 +413,8 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
 .rksel.R5{background-color:var(--brass,#c9a35b);color:#241a06}.rksel.R4{background-color:#8a6d3b;color:#fff}
 .rksel.unv{outline:1px dashed rgba(255,154,143,.7);outline-offset:1px}
 
+.fwho{display:none;gap:10px;margin:12px 0 4px}.fwho h4{margin:6px 0 0;font:600 17px/1.2 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:8px}.fwho h4 .tchip{font-size:13px}
+.fwho .wb{border-left:4px solid var(--c);background:rgba(11,22,34,.6);border-radius:0 8px 8px 0;padding:7px 10px}.fwho .wb b{display:block;font:600 15px/1.2 "Barlow Condensed",sans-serif}.fwho .wb span{display:block;font-size:14px;line-height:1.35;color:#eef3f7}.fwho .wb small{display:block;opacity:.75;font-size:12.5px;margin-top:2px}
 .fteam{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 10px;background:rgba(255,155,74,.06)}
 .fteam .tsel{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fteam .tsel select{flex:1;min-width:160px}
 .fteam .tck{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;margin:8px 0}.fteam .tck label{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;margin:0;white-space:nowrap}.fteam .tck input{width:18px;height:18px;min-height:0;flex:none;margin:0;padding:0}.fteam .tck small{opacity:.7;overflow:hidden;text-overflow:ellipsis}
@@ -546,7 +549,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 #fMap .dep::before{content:"";display:block;width:34px;height:34px;margin:0 auto 10px;rotate:45deg;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 28%,transparent)}
 #fMap .dep span{display:block;font:600 13px/1 "Barlow Condensed",sans-serif;color:#e8f2f8;text-shadow:0 1px 2px #000}
 #fMap .wk{width:12px;height:12px;border:2px solid #ffa94d;background:rgba(255,169,77,.25)}
-@media(max-width:700px){#fMap{aspect-ratio:3/5.7}#fMap .bld,#fMap .wk,#fMap .dep{top:calc(var(--y)*.88)}#fMap .bld{width:21%;left:var(--xm)}#fMap .bld.role{top:92.3%}#fMap .dep::before{width:14px;height:14px;margin:0}#fMap .bld.main{width:30%}#fMap .bld b{font-size:11.5px;line-height:1.05}#fMap .wk{width:8px;height:8px}#fMap .dep span{display:none}}
+@media(max-width:700px){#fMap{aspect-ratio:3/6.6}#fMap .tchip{display:none}.fwho{display:grid}#fMap .bld,#fMap .wk,#fMap .dep{top:calc(var(--y)*.88)}#fMap .bld{width:21%;left:var(--xm)}#fMap .bld.role{top:92.3%}#fMap .dep::before{width:14px;height:14px;margin:0}#fMap .bld.main{width:30%}#fMap .bld b{font-size:11.5px;line-height:1.05}#fMap .wk{width:8px;height:8px}#fMap .dep span{display:none}}
 /* Crazy Joe : l'engin avance, flammes et braises dessinées par-dessus */
 .nxscene{container-type:size}
 .nxscene i.joe::after{display:none}
@@ -624,7 +627,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 #gate{position:fixed;inset:0;z-index:900;overflow:auto;background:rgba(8,14,22,.82);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px}#gate[hidden]{display:none}body.gated>*:not(#gate):not(dialog){visibility:hidden}
 .gbox{position:relative;max-width:620px;width:100%;background:var(--panel,#0f1b27);border:1px solid var(--line);border-radius:14px;padding:24px 22px}.gbox h2{margin:0 0 6px}.gbox section{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.gbox h3{margin:0 0 8px}
 .gform .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}.gform{display:grid;gap:10px}.gform label{display:grid;gap:4px;font-size:14px}.gform.g2{grid-template-columns:1fr 1fr}.gform.g2 button{grid-column:1/-1}@media(max-width:520px){.gform.g2{grid-template-columns:1fr}}
-.gst{padding:10px 12px;border-radius:8px;background:rgba(143,208,245,.1)}.gst.ok{background:rgba(110,200,120,.14)}.gst.no{background:rgba(255,110,90,.14)}.gerr{color:#ff9b8a}.gwarn{color:#ffb36b;font-size:13px}.gx{position:absolute;top:10px;right:10px}.gofc{margin:16px 0 0;text-align:right}.lockchk{display:flex;gap:8px;align-items:center;margin:6px 0}
+.gst{padding:10px 12px;border-radius:8px;background:rgba(143,208,245,.1)}.gst.ok{background:rgba(110,200,120,.14)}.gst.no{background:rgba(255,110,90,.14)}.gerr{color:#ff9b8a}.gwarn{color:#ffb36b;font-size:13px}.gx{position:absolute;top:10px;right:10px}.closable .gbox h2{padding-right:48px}.gofc{margin:16px 0 0;text-align:right}.lockchk{display:flex;gap:8px;align-items:center;margin:6px 0}
 .smwrap{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#1d3550,#0a1522 75%);border:1px solid var(--line)}.smwrap svg{display:block;width:100%;height:auto;aspect-ratio:2520/1380;touch-action:none;cursor:grab;user-select:none}.smwrap svg:active{cursor:grabbing}
 @media(max-width:700px){.smwrap svg{aspect-ratio:1/1}}
 .smzoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}.smzoom button{width:38px;height:38px;padding:0;font-size:20px;background:rgba(11,22,34,.8)}
@@ -668,7 +671,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
   <div class="wrap">
     <div class="top">
       <div>
-        <h1><span class="tag">GRC</span>SP<img class="casque" src="img/casque.webp" alt="A" width="296" height="572">RTA</h1>
+        <h1><img class="grc" src="img/grc-128.webp" srcset="img/grc-128.webp 1x, img/grc-256.webp 2x" alt="GRC" width="128" height="128">SP<img class="casque" src="img/casque.webp" alt="A" width="296" height="572">RTA</h1>
         <p>QG de l'alliance · Région 782 · <span id="hdrStats">planning des événements et registre des membres</span></p>
         <button type="button" class="vxbtn" id="vxBtn" hidden>Voir les vœux 2027</button>
       </div>
@@ -800,6 +803,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
     </div>
     <div class="mapwrap">
       <div class="map" id="fMap"></div>
+      <div class="fwho" id="fWho"></div>
       <p class="note">Disposition relevée dans le guide du jeu. Les petits losanges orange sont les emplacements possibles des ateliers d'armes, qui apparaissent pendant la bataille. Clique sur un bâtiment pour ses consignes.</p>
     </div>
     <div class="fgrid">
@@ -1572,7 +1576,10 @@ function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{}
  if(f==='leg')rows=rows.filter(m=>fOf(m).legion===L);if(f==='none')rows=rows.filter(m=>!fOf(m).legion&&!fOf(m).av);if(f==='self')rows=rows.filter(m=>fOf(m).av);
  const opt=(v,cur,t)=>`<option value="${v}"${String(cur||'')===v?' selected':''}>${t}</option>`;
  $('fList').innerHTML=rows.map(m=>{const s=fOf(m);return `<div class="frow" data-fm="${esc(m.id)}"><div><b>${esc(m.name)}</b><br><small>${pow(m)?fmtP(pow(m)):'—'} · ${esc(m.fc||'—')}${s.av?' · '+({oui:'✔ présent','peut-etre':'? peut-être',non:'✘ absent'}[s.av]||'')+(s.wish?' · veut L'+esc(s.wish):''):''}${s.snote?' · '+esc(s.snote):''}</small></div><select data-f="legion" aria-label="Légion">${opt('','', '—')}${opt('1',s.legion,'L1')}${opt('2',s.legion,'L2')}</select><select data-f="role" aria-label="Rôle">${s.legion?'':opt('','','—')}${opt('main',s.legion?(s.role||'main'):'x','Titulaire')}${opt('sub',s.role,'Remplaçant')}</select><select data-f="post" aria-label="Poste">${opt('',s.post,'—')}${FB.map(b=>opt(b.k,s.post,b.n)).join('')}</select></div>`}).join('')||'<p class="empty">Aucun joueur.</p>';
- $('fMap').innerHTML='<i class="dep b"><span>Départ bleu</span></i><i class="dep r"><span>Départ rouge</span></i>'+FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>fOf(m).post===b.k);return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--c:${b.c}">${medal(b)}<b>${b.n}</b><em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(dn(m))).join(', '):'Personne'}</span>${tChip((pl.bnotes||{})[b.k])}</button>`}).join('')}
+ $('fMap').innerHTML='<i class="dep b"><span>Départ bleu</span></i><i class="dep r"><span>Départ rouge</span></i>'+FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>fOf(m).post===b.k);return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--c:${b.c}">${medal(b)}<b>${b.n}</b><em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(dn(m))).join(', '):'Personne'}</span>${tChip((pl.bnotes||{})[b.k])}</button>`}).join('');
+ const grp={};FB.forEach(b=>{const who=main.filter(m=>fOf(m).post===b.k);if(!who.length)return;const n=(pl.bnotes||{})[b.k]||'',t=(n.split(/\s*[:(]/)[0].trim().match(/^(Équipe|Team|Rallyes).*/i)||[''])[0];(grp[t]=grp[t]||[]).push({b,who,rest:t?n.slice(t.length).replace(/^\s*:\s*/,'').trim():n})});
+ const ks=Object.keys(grp).sort((a,b)=>(!a)-(!b)||a.localeCompare(b,'fr'));
+ $('fWho').innerHTML=ks.length?'<h3 style="margin:0">Qui va où</h3>'+ks.map(k=>`<h4>${k?tChip(k):'Autres postes'}</h4>`+grp[k].map(x=>`<div class="wb" style="--c:${x.b.c}"><b>${x.b.n}</b><span>${x.who.map(m=>esc(dn(m))).join(', ')}</span>${x.rest?`<small>${esc(x.rest)}</small>`:''}</div>`).join('')).join(''):''}
 async function saveSign(id,patch){const cur={...(fsign[id]||{id}),...patch};if(!cur.legion){cur.role='';cur.post=''}
  fsign[id]=cur;renderFond();try{if(db)await db.doc('fonderie/'+id).set(cur);else LSs('qg-fsign',fsign)}catch{setSync("Échec de l'enregistrement")}}
 async function savePlan(patch){const k='leg'+curLeg;fplan[k]={...(fplan[k]||{}),...patch,k};try{if(db)await db.doc('fplan/'+k).set(fplan[k]);else LSs('qg-fplan',fplan)}catch{setSync("Échec de l'enregistrement")}}
