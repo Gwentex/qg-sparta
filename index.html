@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<script src="i18n.js?v=17"></script>
+<script src="i18n.js?v=18"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -420,6 +420,7 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
 .discde{display:inline-flex;align-items:center;gap:6px;font-size:14px;margin:0 8px 0 0;cursor:pointer}.discde input{width:18px;height:18px;min-height:0;margin:0}.fwho.all{display:grid}.fwho{display:none;gap:10px;margin:12px 0 4px}.fwho h4{margin:6px 0 0;font:600 17px/1.2 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:8px}.fwho h4 .tchip{font-size:13px}
 .fwho .wb{border-left:4px solid var(--c);background:rgba(11,22,34,.6);border-radius:0 8px 8px 0;padding:7px 10px}.fwho .wb b{display:block;font:600 15px/1.2 "Barlow Condensed",sans-serif}.fwho .wb span{display:block;font-size:14px;line-height:1.35;color:#eef3f7}.fwho .wb small{display:block;opacity:.75;font-size:12.5px;margin-top:2px}
 .fteam{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 10px;background:rgba(255,155,74,.06)}
+.fteam .tall{display:flex;gap:8px;align-items:center;margin:4px 0 2px;font-size:14px;cursor:pointer}
 .fteam .tsel{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fteam .tsel select{flex:1;min-width:160px}
 .fteam .tck{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px;margin:8px 0}.fteam .tck label{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;margin:0;white-space:nowrap}.fteam .tck input{width:18px;height:18px;min-height:0;flex:none;margin:0;padding:0}.fteam .tck small{opacity:.7;overflow:hidden;text-overflow:ellipsis}
 .tcard{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:10px 0}.tcard .th{display:flex;gap:8px;align-items:center}.tcard .th input{flex:1;font-weight:600}
@@ -1661,11 +1662,13 @@ function teamRender(k){const C=TC[k],box=$(k+'Team'),B0=C.cur();if(!box||!B0)ret
  if(!T.some(t=>t.id===tSel[k]))tSel[k]=(T.find(t=>t.n===cur)||{}).id||'';
  const t=T.find(x=>x.id===tSel[k]);const bn=key=>(C.B().find(b=>b.k===key)||{}).n||key;
  box.innerHTML=`<div class="tsel"><select data-tsel aria-label="Équipe"><option value="">Placer une équipe ici…</option>${T.map(x=>`<option value="${esc(x.id)}"${x.id===tSel[k]?' selected':''}>${esc(x.n)} (${x.ids.length})</option>`).join('')}</select><button type="button" class="ghost" data-tman>Gérer les équipes</button></div>`+
- (t?`<div class="tck">${t.ids.map(id=>{const m=mOf(id),o=C.of(m),here=o.legion===L&&o.post===B0.k,away=o.legion===L&&o.post&&!here;
+ (t?`${t.ids.length>1?`<label class="tall"><input type="checkbox" data-tall${t.ids.every(id=>{const o=C.of(mOf(id));return !(o.legion===L&&o.post&&o.post!==B0.k)})?' checked':''}><b>Toute l'équipe</b></label>`:''}<div class="tck">${t.ids.map(id=>{const m=mOf(id),o=C.of(m),here=o.legion===L&&o.post===B0.k,away=o.legion===L&&o.post&&!here;
    return `<label><input type="checkbox" data-tm="${esc(id)}"${away?'':' checked'}>${esc(dn(m))} <small>${here?'déjà ici':away?'sur '+esc(bn(o.post)):o.legion&&o.legion!==L?'Légion '+o.legion:''}</small></label>`}).join('')||'<span class="note">Équipe vide.</span>'}</div>
   <div class="tsel"><button type="button" class="primary" data-tgo${t.ids.length?'':' disabled'}>Placer les joueurs cochés ici</button><span class="note" style="margin:0">Les joueurs décochés gardent leur poste.</span></div>`:'')}
 ['fb','bb'].forEach(k=>{const C=TC[k],dlg=$(k+'Dlg');
- dlg.addEventListener('change',e=>{if(e.target.matches('[data-tsel]')){tSel[k]=e.target.value;teamRender(k)}});
+ dlg.addEventListener('change',e=>{if(e.target.matches('[data-tsel]')){tSel[k]=e.target.value;teamRender(k)}
+  const box=$(k+'Team');if(e.target.matches('[data-tall]'))box.querySelectorAll('[data-tm]').forEach(x=>x.checked=e.target.checked);
+  if(e.target.matches('[data-tm]')){const a=box.querySelector('[data-tall]');if(a)a.checked=[...box.querySelectorAll('[data-tm]')].every(x=>x.checked)}});
  dlg.addEventListener('click',async e=>{if(e.target.closest('[data-tman]')){ftOpen(k);return}
   if(!e.target.closest('[data-tgo]'))return;const t=teamsOf(k).find(x=>x.id===tSel[k]);if(!t)return;e.target.disabled=true;const B0=C.cur(),L=C.leg();
   const ids=[...$(k+'Team').querySelectorAll('[data-tm]:checked')].map(x=>x.dataset.tm);
@@ -2290,7 +2293,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
 (()=>{let downOut=null;const out=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
  const top=()=>[...document.querySelectorAll('dialog[open]')].pop();
- document.addEventListener('input',e=>{const d=e.target.closest&&e.target.closest('dialog');if(d&&e.target.type!=='file')d.dataset.dirty='1'},true);
+ document.addEventListener('input',e=>{const d=e.target.closest&&e.target.closest('dialog');if(d&&(e.target.tagName==='TEXTAREA'||(e.target.tagName==='INPUT'&&!/^(file|checkbox|radio|range|color)$/.test(e.target.type))))d.dataset.dirty='1'},true);
  document.addEventListener('submit',e=>{const d=e.target.closest&&e.target.closest('dialog');if(d)delete d.dataset.dirty},true);
  new MutationObserver(ms=>ms.forEach(m=>{const d=m.target;if(d.open){delete d.dataset.dirty;delete d.dataset.warned;d.querySelector('.dlgwarn')?.remove()}})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
  document.addEventListener('pointerdown',e=>{const d=top();downOut=d&&e.target===d&&out(d,e)?d:null},true);

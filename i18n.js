@@ -685,6 +685,7 @@ const I18N={
 "Tu as tapé du texte sans enregistrer. Clique sur Enregistrer, ou clique encore à côté pour fermer sans enregistrer.":["You typed text without saving. Click Save, or click outside again to close without saving.","Du hast Text eingegeben, ohne zu speichern. Klicke auf Speichern oder klicke noch einmal daneben, um ohne Speichern zu schließen."],
 "Une nouvelle version du site est disponible.":["A new version of the site is available.","Eine neue Version der Seite ist verfügbar."],
 "Recharger":["Reload","Neu laden"],
+"Toute l'équipe":["Whole team","Ganzes Team"],
 "1er contrôle +{0} ·":["First control +{0} ·","Erstkontrolle +{0} ·"],
 "Fonderie impériale":["Imperial Foundry","Kaiserliche Gießerei"],
 "Grosse source de points en continu.":["Large, steady source of points.","Große, stetige Punktequelle."],
