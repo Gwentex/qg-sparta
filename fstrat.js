@@ -51,12 +51,32 @@ gen.addEventListener('click',async()=>{if(lv()<1)return;const p=plan(Q().curLeg)
  $('fNote').value=p.text+(cur&&!cur.startsWith('Stratégie Légion')?'\n\n'+cur:'');$('fNote').focus();
  for(const [id,k] of Object.entries(p.posts))await Q().saveSign(id,{post:k});
  $('fSaved').textContent='Stratégie proposée : relis-la, modifie-la si besoin, puis Enregistrer. Les postes déjà posés n\'ont pas changé.'});
+
+// Image de la carte de la légion (dessinée en canvas) jointe à l'annonce Discord.
+const ldImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+async function mapPng(L){const W=1600,H=1200,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const bg=g.createRadialGradient(W/2,H/2,80,W/2,H/2,W*.65);bg.addColorStop(0,'#3a2a26');bg.addColorStop(1,'#0f1b27');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ try{await document.fonts.load('600 20px "Barlow Condensed"');await document.fonts.load('500 18px Barlow')}catch{}
+ const pl=Q().fplan['leg'+L]||{},bn=pl.bnotes||{},ms=Q().members.filter(m=>{const f=Q().fOf(m);return f.legion===L&&f.role!=='sub'});
+ const TC=['#ff9b4a','#5cc3fe','#7dffb5','#e58cff','#ffde46','#ff7a7a'];const tc=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return TC[h%TC.length]};
+ const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
+ const wrap=(t,max)=>{const out=[];let cur='';for(const w of t.split(', ')){const n=cur?cur+', '+w:w;if(g.measureText(n).width>max&&cur){out.push(cur+',');cur=w}else cur=n}if(cur)out.push(cur);return out};
+ g.textAlign='center';g.textBaseline='middle';
+ for(const b of Object.values(Q().FBk)){const cx=b.x/100*W,cy=b.y/100*(H-140)+40,main=b.k==='fonderie',sz=main?240:150;
+  const im=await ldImg('img/'+b.k.replace(/\d$/,'')+'.webp');if(im)g.drawImage(im,cx-sz/2,cy-sz*.62,sz,sz);
+  let y=cy+sz*.36;g.font='600 '+(main?26:22)+'px "Barlow Condensed",sans-serif';const tw=g.measureText(b.n).width+18;g.fillStyle='rgba(11,22,34,.92)';rr(cx-tw/2,y-16,tw,32,5);g.fill();g.fillStyle=b.c;g.fillRect(cx-tw/2,y+14,tw,3);g.fillStyle='#fff';g.fillText(b.n,cx,y);
+  const who=ms.filter(m=>Q().fOf(m).post===b.k).map(m=>m.name);y+=30;
+  if(who.length){g.font='500 19px Barlow,sans-serif';const ls=wrap(who.join(', '),300),lw=Math.max(...ls.map(l=>g.measureText(l).width))+18;g.fillStyle='rgba(11,22,34,.85)';rr(cx-lw/2,y-14,lw,ls.length*24+6,5);g.fill();g.fillStyle='#eef3f7';ls.forEach((l,i)=>g.fillText(l,cx,y+i*24));y+=ls.length*24+12}
+  const t=(bn[b.k]||'').split(/\s*[:(]/)[0].trim();if(/^(Équipe|Team)/i.test(t)){g.font='600 18px "Barlow Condensed",sans-serif';const w=g.measureText(t).width+16;g.fillStyle=tc(t);rr(cx-w/2,y-12,w,24,4);g.fill();g.fillStyle='#0f1b27';g.fillText(t,cx,y)}}
+ g.font='600 30px "Barlow Condensed",sans-serif';g.textAlign='left';g.fillStyle='#ff9b4a';g.fillText('Bataille de la Fonderie · Légion '+L+(pl.time?' · '+pl.time:''),28,H-36);g.textAlign='right';g.fillStyle='#c9a35b';g.font='500 20px Barlow,sans-serif';g.fillText('qg-sparta.web.app',W-28,H-36);
+ return new Promise(r=>c.toBlob(r,'image/png'))}
+window.fstratMap=mapPng;
 async function hook(){const FB=window.__FB;if(!FB)return '';try{const s=await FB.F.getDoc(FB.F.doc(FB.fs,'secret/discord'));return s.exists()?s.data().url||'':''}catch{return ''}}
 ann.addEventListener('click',async()=>{if(lv()<1)return;const url=await hook();if(!url){$('fSaved').textContent="Aucun salon Discord n'est relié : le Chef l'ajoute dans Admin.";return}
  const pl=Q().fplan['leg'+Q().curLeg]||{};const txt=($('fNote').value.trim()||pl.note||'').slice(0,1800);if(!txt){$('fSaved').textContent='Rien à annoncer : la consigne est vide.';return}
  if(ann.dataset.ask!=='1'){ann.dataset.ask='1';ann.textContent='Confirmer l\'annonce';$('fSaved').textContent='Clique encore pour publier la consigne dans le salon Discord de l\'alliance.';setTimeout(()=>{ann.dataset.ask='';ann.textContent='Annoncer sur Discord'},8000);return}
  ann.dataset.ask='';ann.textContent='Annoncer sur Discord';
- try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'QG SPARTA',content:`**Bataille de la Fonderie${pl.time?' · '+pl.time:''}**\n${txt}\n\nhttps://qg-sparta.web.app/#batailles`,allowed_mentions:{parse:[]}})});$('fSaved').textContent=r.ok?'Annoncé sur Discord.':'Discord a refusé l\'annonce ('+r.status+').'}catch{$('fSaved').textContent="L'annonce n'est pas partie."}});
+ try{const L=Q().curLeg,fd=new FormData();fd.append('payload_json',JSON.stringify({username:'QG SPARTA',content:`**Bataille de la Fonderie · Légion ${L}${pl.time?' · '+pl.time:''}**\n${txt}\n\nhttps://qg-sparta.web.app/#batailles`,allowed_mentions:{parse:[]},attachments:[{id:0,filename:'fonderie-legion'+L+'.png'}]}));const png=await mapPng(L);if(png)fd.append('files[0]',png,'fonderie-legion'+L+'.png');const r=await fetch(url,{method:'POST',body:fd});$('fSaved').textContent=r.ok?'Annoncé sur Discord.':'Discord a refusé l\'annonce ('+r.status+').'}catch{$('fSaved').textContent="L'annonce n'est pas partie."}});
 // Admin : le Chef relie le salon Discord (adresse du webhook, jamais affichée en entier).
 const adm=$('accPanel');
 if(adm){const box=document.createElement('div');box.className='panel';box.id='discPanel';box.style.marginTop='18px';box.hidden=true;adm.parentNode.insertBefore(box,adm);
