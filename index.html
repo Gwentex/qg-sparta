@@ -185,6 +185,8 @@ a{color:var(--sky)}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,20,31,.96) 0%,rgba(10,20,31,.82) 38%,rgba(10,20,31,.25) 75%,rgba(10,20,31,.45) 100%),linear-gradient(0deg,rgba(15,27,39,1) 0%,transparent 35%)}
 .hero .wrap{padding-top:34px;padding-bottom:36px}
 h1{font-size:clamp(64px,10vw,124px);line-height:.88;letter-spacing:-.01em;font-weight:700}
+/* Couleur des lettres SPARTA : classe du titre "gold" (or du logo GRC), "metal" (bronze du casque) ou aucune (blanc) */
+h1.gold .lt{background:linear-gradient(180deg,#fffdf0 0%,#fcf78f 12%,#ffee49 22%,#fbd60b 32%,#fdb805 45%,#f28c03 58%,#ec8101 66%,#fca204 80%,#ffdd05 92%,#ea7800 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.014em rgba(119,34,0,.7);text-shadow:none;filter:drop-shadow(0 .03em .02em rgba(40,0,0,.6)) drop-shadow(0 0 .12em rgba(255,190,40,.22))}
 /* Lettres en bronze comme le casque : enlever la classe "metal" du titre pour revenir aux lettres blanches */
 h1.metal .lt{background:linear-gradient(180deg,#fff4d6 0%,#f5c879 20%,#c07d38 45%,#6e3c18 55%,#a7662d 72%,#f3c47a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.012em rgba(70,34,12,.55);text-shadow:none;filter:drop-shadow(0 .03em .02em rgba(0,0,0,.55)) drop-shadow(0 0 .12em rgba(255,150,60,.18))}
 h1 .grc{height:.76em;width:auto;vertical-align:-.045em;margin-right:.2em;filter:drop-shadow(0 0 .1em rgba(255,196,90,.45)) drop-shadow(0 0 .25em rgba(255,120,40,.18))}
@@ -673,7 +675,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
   <div class="wrap">
     <div class="top">
       <div>
-        <h1 class="metal"><img class="grc" src="img/grc-128.webp" srcset="img/grc-128.webp 1x, img/grc-256.webp 2x" alt="GRC" width="128" height="128"><span class="lt">SP</span><img class="casque" src="img/casque.webp" alt="A" width="296" height="572"><span class="lt">RTA</span></h1>
+        <h1 class="gold"><img class="grc" src="img/grc-128.webp" srcset="img/grc-128.webp 1x, img/grc-256.webp 2x" alt="GRC" width="128" height="128"><span class="lt">SP</span><img class="casque" src="img/casque.webp" alt="A" width="296" height="572"><span class="lt">RTA</span></h1>
         <p>QG de l'alliance · Région 782 · <span id="hdrStats">planning des événements et registre des membres</span></p>
         <button type="button" class="vxbtn" id="vxBtn" hidden>Voir les vœux 2027</button>
       </div>
