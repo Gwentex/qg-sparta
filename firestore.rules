@@ -54,6 +54,17 @@ service cloud.firestore {
       allow create, update: if ok()
         || (notDel() && request.resource.data.get('post', '') == (resource == null ? '' : resource.data.get('post', '')));
     }
+    // Présence en direct : chaque appareil écrit sa ligne, seul le chef lit
+    match /presence/{id} {
+      allow read, delete: if chef();
+      allow create, update: if request.resource.data.keys().hasOnly(['id','n','o','r','p','m','at'])
+        && request.resource.data.id == id && id.size() <= 30
+        && request.resource.data.n is string && request.resource.data.n.size() <= 40
+        && request.resource.data.o is string && request.resource.data.o.size() <= 40
+        && request.resource.data.r is string && request.resource.data.r.size() <= 5
+        && request.resource.data.p is string && request.resource.data.p.size() <= 20
+        && request.resource.data.m is bool && request.resource.data.at is int;
+    }
     match /{col}/{id} {
       allow read: if col in ['events','fplan','bplan','slots','carte','shops','evtplan','fimg'] || (col == 'recrues' && ok());
       allow create, update: if ok() && col in ['events','fplan','bplan','slots','carte','shops','evtplan','fimg','recrues'];
