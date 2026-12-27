@@ -805,7 +805,8 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
         <label>Légion<select id="fLeg"><option value="1">Légion 1</option><option value="2">Légion 2</option></select></label>
         <label>Horaire de la légion<input id="fTime" placeholder="Ex. ven. 21h00"></label>
         <label class="offonly" style="display:none">Adversaire<input id="fOpp" placeholder="Ex. [ABC] Nom, région 790"></label>
-        <label class="offonly" style="display:none">Puissance adverse (M)<input id="fOppP" type="number" min="0" step="0.1" placeholder="Ex. 2500"></label>
+        <label class="offonly" style="display:none">Chiffre du jeu : nous / eux<span style="display:flex;gap:4px"><input id="fGUs" type="number" min="0" placeholder="262484" style="width:90px"><input id="fGOp" type="number" min="0" placeholder="270138" style="width:90px"></span></label>
+        <label class="offonly" style="display:none">Joueurs : nous / eux<span style="display:flex;gap:4px"><input id="fGUsN" type="number" min="0" placeholder="21" style="width:60px"><input id="fGOpN" type="number" min="0" placeholder="30" style="width:60px"></span></label>
       </div>
     </div>
     <div class="card" style="margin-bottom:16px">
@@ -1631,10 +1632,10 @@ function tChip(n,T){const t=(n||'').split(/\s*[:(]/)[0].trim();if(!isTeam(t))ret
 function tChips(names,T){return names.map(n=>`<s class="tchip" style="--tc:${teamCol(n,T)}">${esc(n)}</s>`).join('')}
 function tHalo(names,T){if(!names.length)return '';const cs=names.map(n=>teamCol(n,T));const g=cs.length===1?cs[0]:`conic-gradient(${cs.map((c,i)=>`${c} ${(i*100/cs.length).toFixed(1)}% ${((i+1)*100/cs.length).toFixed(1)}%`).join(',')})`;return `<i class="thalo" style="background:${g};--tc:${cs[0]}"></i>`}
 function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{},maxM=+(pl.maxM||30),maxS=+(pl.maxS||10);
- if(document.activeElement!==$('fTime'))$('fTime').value=pl.time||'';if(document.activeElement!==$('fOpp'))$('fOpp').value=pl.opp||'';if(document.activeElement!==$('fOppP'))$('fOppP').value=pl.oppP||'';if(document.activeElement!==$('fNote'))$('fNote').value=pl.note||'';
+ if(document.activeElement!==$('fTime'))$('fTime').value=pl.time||'';if(document.activeElement!==$('fOpp'))$('fOpp').value=pl.opp||'';const G=pl.game||{};for(const[id,k]of[['fGUs','us'],['fGOp','op'],['fGUsN','usN'],['fGOpN','opN']])if(document.activeElement!==$(id))$(id).value=G[k]||'';if(document.activeElement!==$('fNote'))$('fNote').value=pl.note||'';
  $('fMaxM').textContent=maxM;$('fMaxS').textContent=maxS;
  const inL=members.filter(m=>fOf(m).legion===L),main=inL.filter(m=>fOf(m).role!=='sub'),sub=inL.filter(m=>fOf(m).role==='sub');
- $('fMain').textContent=main.length;$('fSub').textContent=sub.length;const ourP=main.reduce((s,m)=>s+pow(m),0);$('fPow').textContent=fmtP(ourP);{const op=+pl.oppP||0;$('fOppBox').hidden=!op&&!pl.opp;$('fOppN').textContent=op?fmtP(op):'—';$('fOppL').textContent='puissance de l\'adversaire'+(pl.opp?' · '+pl.opp:'')+(op&&ourP?' ('+(ourP>=op?'+':'−')+fmtP(Math.abs(ourP-op))+' pour nous)':'')}$('fFree').textContent=main.filter(m=>!fOf(m).post).length;
+ $('fMain').textContent=main.length;$('fSub').textContent=sub.length;const ourP=main.reduce((s,m)=>s+pow(m),0);$('fPow').textContent=fmtP(ourP);{const G=pl.game||{},nb=v=>(+v).toLocaleString('fr-FR');$('fOppBox').hidden=!G.op&&!pl.opp;$('fOppN').textContent=G.op?nb(G.op):'—';$('fOppL').textContent='adversaire : '+(pl.opp||'???')+(G.opN?' · '+G.opN+' joueurs':'')+(G.us?' — nous : '+nb(G.us)+(G.usN?' · '+G.usN+' joueurs':''):'')+' (chiffre affiché dans le jeu)'}$('fFree').textContent=main.filter(m=>!fOf(m).post).length;
  $('fMain').style.color=main.length>maxM?'#ff9a8f':'';$('fSub').style.color=sub.length>maxS?'#ff9a8f':'';
  const f=$('fFilter').value;let rows=[...members].sort((a,b)=>pow(b)-pow(a));
  if(f==='leg')rows=rows.filter(m=>fOf(m).legion===L);if(f==='none')rows=rows.filter(m=>!fOf(m).legion&&!fOf(m).av);if(f==='self')rows=rows.filter(m=>fOf(m).av);
@@ -1650,7 +1651,7 @@ $('fList').addEventListener('change',e=>{const r=e.target.closest('[data-fm]');i
  const patch={[k]:v};if(k==='legion'&&v&&!fsign[r.dataset.fm]?.role)patch.role='main';if(k!=='legion'&&!fsign[r.dataset.fm]?.legion)patch.legion=curLeg;saveSign(r.dataset.fm,patch)});
 $('fLeg').addEventListener('change',()=>{curLeg=$('fLeg').value;renderFond()});$('fFilter').addEventListener('change',renderFond);
 $('fTime').addEventListener('change',()=>savePlan({time:$('fTime').value.trim()}));
-$('fOpp').addEventListener('change',()=>savePlan({opp:$('fOpp').value.trim()}));$('fOppP').addEventListener('change',()=>savePlan({oppP:+$('fOppP').value||0}));
+$('fOpp').addEventListener('change',()=>savePlan({opp:$('fOpp').value.trim()}));for(const[id,k]of[['fGUs','us'],['fGOp','op'],['fGUsN','usN'],['fGOpN','opN']])$(id).addEventListener('change',()=>{const G={...((fplan['leg'+curLeg]||{}).game||{})};G[k]=+$(id).value||0;savePlan({game:G})});
 $('fSave').addEventListener('click',async()=>{await savePlan({note:$('fNote').value.trim()});$('fSaved').textContent='Enregistré.'});
 $('fAuto').addEventListener('click',async()=>{const pl=fplan['leg'+curLeg]||{},maxM=+(pl.maxM||30),maxS=+(pl.maxS||10);
  const free=[...members].filter(m=>!fOf(m).legion).sort((a,b)=>pow(b)-pow(a));let nm=members.filter(m=>fOf(m).legion===curLeg&&fOf(m).role!=='sub').length,ns=members.filter(m=>fOf(m).legion===curLeg&&fOf(m).role==='sub').length;
