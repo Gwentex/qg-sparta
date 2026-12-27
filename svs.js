@@ -44,7 +44,7 @@ function bind(){
  box.querySelectorAll('[data-al]').forEach(b=>b.addEventListener('click',()=>{fAl=fAl===b.dataset.al?'':b.dataset.al;render()}));
 }
 window.svsSet=d=>{S={...S,...d};if(!box.contains(document.activeElement)||!document.activeElement.matches('#svSt,#svNote'))render()};
-window.svsRender=render;
+window.svsRender=render;window.svsData=()=>S;
 try{const v=JSON.parse(localStorage.getItem('qg-evt-svs')||'null');if(v)S={...S,...v}}catch{}
 render();
 }

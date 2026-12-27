@@ -364,7 +364,10 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
 @media(prefers-reduced-motion:reduce){#nextBox.swap #nxT,#nextBox.swap #nxC,#nextBox.swap #nxW{animation:none}}
 
 #nextBox{display:flex;flex-direction:column;min-height:0;padding:16px 20px}
-#nextBox>.k,#nextBox>.t,#nextBox>.cd,#nextBox>.w,#nextBox>.nxdots{position:relative;z-index:1;max-width:62%}
+#nextBox>.k,#nextBox>.t,#nextBox>.cd,#nextBox>.w,#nextBox>.nxdots,#nextBox>.nxvs{position:relative;z-index:1;max-width:62%}
+.nxvs{--us:#5cb4ff;--them:#ff5a6c;display:grid;gap:6px;margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(11,22,34,.72);border:1px solid var(--line);color:inherit;text-decoration:none}.nxvs[hidden]{display:none}.nxvs:hover{border-color:var(--ember)}
+.nxvr{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:8px;align-items:center;font-size:13px}.nxvr>small{color:#9fb2c4;white-space:nowrap}.nxvr b{font:600 17px/1.1 'Barlow Condensed',sans-serif;overflow-wrap:anywhere}.nxvr .vu{color:var(--us);text-align:right}.nxvr .vt{color:var(--them)}.nxvr .vs{font:800 13px 'Barlow Condensed',sans-serif;color:var(--ember)}.nxvr b.w::after{content:' ✓';color:#7fe0a0;font-size:12px}
+.nxvb{height:5px;border-radius:99px;background:var(--them);overflow:hidden;grid-column:1/-1}.nxvb i{display:block;height:100%;background:var(--us)}.nxvx{font-size:12px;color:#c9d3dc;display:flex;flex-wrap:wrap;gap:4px 12px}.nxvx em{font-style:normal;color:#9fb2c4}.nxvx b{font-weight:600}.nxvx .vu{color:var(--us)}.nxvx .vt{color:var(--them)}
 .chest{position:absolute;inset:4% 0;display:none;align-items:center;justify-content:center}#nextBox.gift .chest{display:flex}#nextBox.gift #nxImg{display:none}
 .chest img{position:absolute;max-height:92%;max-width:100%;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.6))}
 .chest .c0{opacity:0}.chest .c1{opacity:1;animation:chfloat 4s ease-in-out infinite!important}
@@ -395,7 +398,7 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
 .nxart::before,.nxart::after{content:"";position:absolute;inset:0;background-image:radial-gradient(2px 2px at 20% 10%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 30%,#fff,transparent),radial-gradient(2px 2px at 40% 60%,#fff,transparent),radial-gradient(1px 1px at 85% 75%,#fff,transparent),radial-gradient(1.5px 1.5px at 10% 85%,#fff,transparent);opacity:.55;animation:nxsnow 9s linear infinite}
 .nxart::after{animation-duration:14s;animation-delay:-5s;opacity:.35;transform:scale(1.3)}
 @keyframes nxsnow{from{background-position:0 -160px}to{background-position:0 160px}}
-@media(max-width:760px){.nxart{right:2%;width:36%}#nextBox>.k,#nextBox>.t,#nextBox>.cd,#nextBox>.w,#nextBox>.nxdots{max-width:none}}
+@media(max-width:760px){.nxart{right:2%;width:36%}#nextBox>.k,#nextBox>.t,#nextBox>.cd,#nextBox>.w,#nextBox>.nxdots,#nextBox>.nxvs{max-width:none}}
 @media(prefers-reduced-motion:reduce){.nxart img,.nxglow,.nxart::before,.nxart::after,#nextBox.swap .nxart img{animation:none}}
 @media(min-width:761px){.hero .next{--nw:min(1840px,calc(100vw - 56px));width:var(--nw);margin-left:calc((100% - var(--nw))/2);grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
 .next .big .cd{font-size:clamp(44px,6.5vw,72px)}
@@ -750,6 +753,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
         <div class="t" id="nxT">Aucun événement prévu</div>
         <div class="cd" id="nxC">—</div>
         <div class="w" id="nxW">Ajoute un événement dans l'onglet Planning.</div>
+        <a class="nxvs" id="nxVs" href="#batailles" hidden></a>
         <div class="nxdots" id="nxDots" role="tablist" aria-label="Événements de la semaine"></div>
       </div>
       <div class="soon">
@@ -1484,12 +1488,22 @@ function joeFx(host){
    else if(p.k===2){glow(p.x,p.y,p.s*4,'255,110,30',.4*p.l);g.fillStyle=`rgba(255,215,130,${p.l})`;g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fill()}}};
  joeRaf=requestAnimationFrame(step)}
 function nxScene(n){const k=n&&!n.gift?(SCENE_ID[n.e.id]||SCENE[n.e.type]||''):'';if(k===sceneCur)return;sceneCur=k;const L=$('nxScene').children;L[sceneI].classList.remove('on');sceneI^=1;const e=L[sceneI];if(k){e.style.setProperty('--im',`url(img/jeu/ev-${k}.webp)`);e.classList.toggle('joe',k==='joe');if(k!=='joe'&&joeEl&&joeEl.parentNode===e)joeEl.remove();joeFx(k==='joe'?e:null);e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}else joeFx(null);$('nextBox').classList.toggle('scene',!!k)}
+// Résumé « nous contre eux » sur les diapositives des batailles (Fonderie, SvS), avec les données des pages Batailles.
+function nxVs(n){const el=$('nxVs');if(!el)return;let h='',bv='';const ty=n&&!n.gift?n.e.type:'';const nb=v=>(+v).toLocaleString('fr-FR');
+ const row=(lab,a,b,fa,fb)=>{const w=a>b?'u':b>a?'t':'';return `<div class="nxvr"><small>${lab}</small><b class="vu${w==='u'?' w':''}">${fa}</b><span class="vs">VS</span><b class="vt${w==='t'?' w':''}">${fb}</b>${a+b>0?`<div class="nxvb"><i style="width:${Math.round(a/(a+b)*1000)/10}%"></i></div>`:''}</div>`};
+ if(ty==='fonderie'){bv='fonderie';for(const L of ['1','2']){const p=fplan['leg'+L]||{},G=p.game||{};if(!G.us&&!G.op)continue;h+=row('Légion '+L,+G.us||0,+G.op||0,G.us?nb(G.us):'—',G.op?nb(G.op):'—')+`<div class="nxvx"><span><em>Joueurs</em> <b class="vu">${G.usN||'—'}</b> contre <b class="vt">${G.opN||'—'}</b></span><span><em>Adversaire</em> ${esc(p.opp||'???')}</span>${p.time?`<span><em>Horaire</em> ${esc(p.time)}</span>`:''}</div>`}
+  if(h)h+=`<div class="nxvx"><em>Chiffres affichés dans le jeu · détails dans Batailles › Fonderie</em></div>`}
+ if(ty==='svs'&&window.svsData){const S=svsData(),a=S.ours,b=S.enemy;if(S.state&&a&&b&&String(b.state)===String(S.state)){bv='chateau';const sm=x=>(x.players||[]).reduce((s,y)=>s+(+y.p||0),0),s10=x=>(x.players||[]).slice(0,10).reduce((s,y)=>s+(+y.p||0),0);
+  h+=row('Top 100',sm(a),sm(b),'#782 · '+fmtP(sm(a)),'#'+esc(S.state)+' · '+fmtP(sm(b)))+row('Top 10',s10(a),s10(b),fmtP(s10(a)),fmtP(s10(b)));
+  const pa=(a.players||[])[0],pb=(b.players||[])[0],la=(a.allies||[])[0],lb=(b.allies||[])[0];
+  h+=`<div class="nxvx"><span><em>Plus fort</em> <b class="vu">${pa?esc(pa.n)+' '+fmtP(pa.p):'—'}</b> · <b class="vt">${pb?esc(pb.n)+' '+fmtP(pb.p):'—'}</b></span><span><em>Alliance n° 1</em> <b class="vu">${la?'['+esc(la.t)+'] '+fmtP(la.p):'—'}</b> · <b class="vt">${lb?'['+esc(lb.t)+'] '+fmtP(lb.p):'—'}</b></span></div><div class="nxvx"><em>Classements wosatlas · détails dans Batailles › Château SvS</em></div>`}}
+ el.hidden=!h;el.dataset.bv=bv;if(el._h!==h){el.innerHTML=h;el._h=h}}
 function renderHero(){const now=parisNow();{const u=new Date();$('clock').textContent='UTC · '+dayLabel(now)+' · '+hm0(now)}
  const up=upcoming(now,now+60*DAY);const vu=new Set(),wk=upcoming(now,now+7*DAY).filter(o=>!vu.has(o.e.id)&&vu.add(o.e.id));if(!heroAt)heroAt=now;const first=up.find(o=>!o.e.auto||o.e.dur)||up[0];
  const gs=activeCodes().map(c=>({gift:c,e:{id:'gc_'+c.code,name:'Code cadeau'},t:0}));const sl=wk.length+gs.length>1?[...wk.slice(0,1),...gs,...wk.slice(1)]:[];if(sl.length){if(heroPause<Date.now()&&now-heroAt>=5000){heroIdx=(heroIdx+1)%sl.length;heroAt=now}heroIdx%=sl.length}
  const n=sl.length?sl[heroIdx]:first;$('nxK').textContent=n&&n.gift?'Code cadeau · '+(heroIdx+1)+' sur '+sl.length:sl.length?'Cette semaine · '+(heroIdx+1)+' sur '+sl.length+(heroIdx===0?' · le prochain':''):'Prochain événement';
  $('nxDots').innerHTML=sl.map((o,i)=>`<button type="button" data-nx="${i}"${o.gift?' class="gc"':''} aria-label="${esc(o.gift?'Code cadeau '+o.gift.code:evName(o.e))}"${i===heroIdx?' aria-current="true"':''}></button>`).join('');
- const ART={ours:'ours',joe:'joe',svs:'capitale',chateau:'chateau',fonderie:'fonderie',canyon:'citadelle',mobil:'mobile',forteresse:'forteresse',tyran:'dragonite',autre:'casque'};nxScene(n);{const k=n?(n.gift?'cadeau':ART[n.e.type]||'casque'):'casque';const src='img/'+k+'.webp';if($('nxImg').getAttribute('src')!==src)$('nxImg').setAttribute('src',src);$('nextBox').classList.toggle('gift',!!(n&&n.gift));$('nxGlow').style.setProperty('--gc',n&&n.gift?'#8fd0f5':(T[n?.e?.type]||T.autre).c)}
+ const ART={ours:'ours',joe:'joe',svs:'capitale',chateau:'chateau',fonderie:'fonderie',canyon:'citadelle',mobil:'mobile',forteresse:'forteresse',tyran:'dragonite',autre:'casque'};nxScene(n);nxVs(n);{const k=n?(n.gift?'cadeau':ART[n.e.type]||'casque'):'casque';const src='img/'+k+'.webp';if($('nxImg').getAttribute('src')!==src)$('nxImg').setAttribute('src',src);$('nextBox').classList.toggle('gift',!!(n&&n.gift));$('nxGlow').style.setProperty('--gc',n&&n.gift?'#8fd0f5':(T[n?.e?.type]||T.autre).c)}
  const hk=n?n.e.id+'@'+n.t:'';if(hk!==lastHero){lastHero=hk;$('nextBox').classList.remove('swap');void $('nextBox').offsetWidth;$('nextBox').classList.add('swap')}
  $('nxC').classList.toggle('gcode',!!(n&&n.gift));if(n&&n.gift){const g=n.gift;$('nxT').textContent='Code cadeau à échanger';$('nxT').title='';$('nxT').style.color='#8fd0f5';$('nxC').textContent=g.code;$('nxC').title='Cliquer pour copier';$('nxW').textContent=(g.txt?g.txt+' · ':'')+(g.until?"valable jusqu'au "+dayLabel(wall(g.until,'12:00'))+' · ':'')+'à échanger sur wos-giftcode.centurygame.com'}
  else if(n){$('nxC').title='';const ty=T[n.e.type]||T.autre;const nm=evName(n.e),mm=/^(.*?)\s*\((.*)\)$/.exec(nm);const title=(mm?mm[1]:nm).replace(/\s*:\s*/,' : ');$('nxT').textContent=title;$('nxT').title=nm;$('nxT').style.color=ty.c;$('nxC').textContent=cdTxt(n.t-now);$('nxW').textContent=dayLabel(n.t)+' à '+hm(n.t)+(mm?' · '+mm[2]:'')+(n.e.note?' · '+n.e.note:'')}
@@ -1711,6 +1725,7 @@ $('fSave').addEventListener('click',async()=>{await savePlan({note:$('fNote').va
 $('fAuto').addEventListener('click',async()=>{const pl=fplan['leg'+curLeg]||{},maxM=+(pl.maxM||30),maxS=+(pl.maxS||10);
  const free=[...members].filter(m=>!fOf(m).legion).sort((a,b)=>pow(b)-pow(a));let nm=members.filter(m=>fOf(m).legion===curLeg&&fOf(m).role!=='sub').length,ns=members.filter(m=>fOf(m).legion===curLeg&&fOf(m).role==='sub').length;
  for(const m of free){if(nm<maxM){await saveSign(m.id,{legion:curLeg,role:'main'});nm++}else if(ns<maxS){await saveSign(m.id,{legion:curLeg,role:'sub'});ns++}else break}});
+$('nxVs').addEventListener('click',()=>{const v=$('nxVs').dataset.bv;if(v){curBv=v;setTimeout(()=>{try{renderBat()}catch{}},0)}});
 $('fMlang').addEventListener('click',e=>{const x=e.target.closest('[data-ml]');if(!x)return;window.QG_SETMLANG?.(x.dataset.ml);renderFond()});
 $('fMap').addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(!b)return;curB=FBk[b.dataset.fb];const pl=fplan['leg'+curLeg]||{};
  $('fbTitle').textContent=curB.n+' · Légion '+curLeg;$('fbInfo').textContent=curB.d+(curB.ph?' Phase '+curB.ph+'.':'');
@@ -2389,7 +2404,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 })()</script>
 <script src="experts.js?v=1"></script>
 <script src="ours.js?v=3"></script>
-<script src="svs.js?v=4"></script>
+<script src="svs.js?v=5"></script>
 <script src="smap.js?v=7"></script>
 <script src="presence.js?v=2"></script>
 <script src="acces.js?v=4"></script>
