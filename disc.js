@@ -24,8 +24,8 @@ const noPing=s=>s.replace(/@(everyone|here)/gi,'@\u200b$1');
 // o = {title, titleDe, time, note, teams (repli si la consigne n'a pas de lignes d'équipe : [{n, zone, names}]), de (bool), link}
 // Choix du Chef (27/12) : on envoie la consigne telle qu'elle est écrite, sans traduction ni texte ajouté (Discord traduit lui-même).
 // L'ancienne mise en page (titres, équipes, version allemande) reste disponible dans buildRich.
-// Choix du Chef (27/12, suite) : sous la consigne, un bloc par bâtiment occupé avec ses joueurs (o.posts = [{n, names}]).
-function build(o){const P=(o.posts||[]).filter(x=>x.names).map(x=>`**${x.n}**\n${x.names}`);return chunks(noPing([String(o.note||'').trim(),...P].filter(Boolean).join('\n\n')))}
+// Choix du Chef (27/12, 16:15 UTC) : pas de liste des bâtiments et joueurs, seulement la consigne telle qu'elle est écrite (l'image de la carte montre les postes).
+function build(o){return chunks(noPing(String(o.note||'').trim()))}
 function buildRich(o){const P=parse(o.note);const teams=P.teams.length?P.teams:(o.teams||[]);const h=when(o.time);
  const blocks=t=>teams.map(x=>`**${x.n}**\n${x.zone?(t==='de'?'Bereich: '+deZone(x.zone.split(',')[0]):'Zone : '+zfr(x.zone))+'\n':''}${x.names}`);
  const fr=[h?'# '+h:'','## '+o.title,...blocks('fr'),...P.para,o.link||''].filter(Boolean).join('\n\n');
