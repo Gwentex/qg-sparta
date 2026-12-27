@@ -54,21 +54,26 @@ gen.addEventListener('click',async()=>{if(lv()<1)return;const p=plan(Q().curLeg)
 
 // Image de la carte de la légion (dessinée en canvas) jointe à l'annonce Discord.
 const ldImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
-async function mapPng(L){const W=1600,H=1200,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
- const bg=g.createRadialGradient(W/2,H/2,80,W/2,H/2,W*.65);bg.addColorStop(0,'#3a2a26');bg.addColorStop(1,'#0f1b27');g.fillStyle=bg;g.fillRect(0,0,W,H);
+async function mapPng(L){const W=1400,H=1400,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ g.fillStyle='#c9d6e0';g.fillRect(0,0,W,H);const bgi=await ldImg('img/fonderie-carte.webp');if(bgi)g.drawImage(bgi,0,0,W,H);
  try{await document.fonts.load('600 20px "Barlow Condensed"');await document.fonts.load('500 18px Barlow')}catch{}
  const pl=Q().fplan['leg'+L]||{},bn=pl.bnotes||{},ms=Q().members.filter(m=>{const f=Q().fOf(m);return f.legion===L&&f.role!=='sub'});
  const TC=['#ff9b4a','#5cc3fe','#7dffb5','#e58cff','#ffde46','#ff7a7a'];const tc=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return TC[h%TC.length]};
  const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
  const wrap=(t,max)=>{const out=[];let cur='';for(const w of t.split(', ')){const n=cur?cur+', '+w:w;if(g.measureText(n).width>max&&cur){out.push(cur+',');cur=w}else cur=n}if(cur)out.push(cur);return out};
+ const box=(txt,cx,y,font,fg,bg,pad)=>{g.font=font;const w=g.measureText(txt).width+(pad||16);g.fillStyle=bg;rr(cx-w/2,y-15,w,30,5);g.fill();g.fillStyle=fg;g.fillText(txt,cx,y);return w};
+ const fr=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0');
  g.textAlign='center';g.textBaseline='middle';
- for(const b of Object.values(Q().FBk)){const cx=b.x/100*W,cy=b.y/100*(H-140)+40,main=b.k==='fonderie',sz=main?240:150;
-  const im=await ldImg('img/'+b.k.replace(/\d$/,'')+'.webp');if(im)g.drawImage(im,cx-sz/2,cy-sz*.62,sz,sz);
-  let y=cy+sz*.36;g.font='600 '+(main?26:22)+'px "Barlow Condensed",sans-serif';const tw=g.measureText(b.n).width+18;g.fillStyle='rgba(11,22,34,.92)';rr(cx-tw/2,y-16,tw,32,5);g.fill();g.fillStyle=b.c;g.fillRect(cx-tw/2,y+14,tw,3);g.fillStyle='#fff';g.fillText(b.n,cx,y);
-  const who=ms.filter(m=>Q().fOf(m).post===b.k).map(m=>m.aka||m.name);y+=30;
-  if(who.length){g.font='500 19px Barlow,sans-serif';const ls=wrap(who.join(', '),300),lw=Math.max(...ls.map(l=>g.measureText(l).width))+18;g.fillStyle='rgba(11,22,34,.85)';rr(cx-lw/2,y-14,lw,ls.length*24+6,5);g.fill();g.fillStyle='#eef3f7';ls.forEach((l,i)=>g.fillText(l,cx,y+i*24));y+=ls.length*24+12}
+ for(const b of Object.values(Q().FBk)){if(b.ph===0&&!ms.some(m=>Q().fOf(m).post===b.k))continue;
+  const main=b.k==='fonderie',sz=main?210:130,cx=Math.min(W-150,Math.max(150,b.x/100*W)),cy=Math.min(H-170,b.y/100*H)-sz*.3;
+  const im=await ldImg('img/'+b.k.replace(/\d$/,'')+'.webp');if(im)g.drawImage(im,cx-sz/2,cy-sz*.55,sz,sz);
+  let y=cy+sz*.42;box(b.n,cx,y,'600 '+(main?27:23)+'px "Barlow Condensed",sans-serif',b.c,'rgba(11,22,34,.9)');
+  if(b.fc){y+=28;box('1er contrôle +'+fr(b.fc)+'  ·  +'+fr(b.pm)+'/min',cx,y,'600 17px "Barlow Condensed",sans-serif','#f2f5f8','rgba(11,22,34,.8)',14)}
+  const who=ms.filter(m=>Q().fOf(m).post===b.k).map(m=>m.aka||m.name);y+=32;
+  if(who.length){g.font='500 19px Barlow,sans-serif';const ls=wrap(who.join(', '),290),lw=Math.max(...ls.map(l=>g.measureText(l).width))+18;g.fillStyle='rgba(11,22,34,.88)';rr(cx-lw/2,y-14,lw,ls.length*24+6,5);g.fill();g.fillStyle='#eef3f7';ls.forEach((l,i)=>g.fillText(l,cx,y+i*24));y+=ls.length*24+12}
   const t=(bn[b.k]||'').split(/\s*[:(]/)[0].trim();if(/^(Équipe|Team)/i.test(t)){g.font='600 18px "Barlow Condensed",sans-serif';const w=g.measureText(t).width+16;g.fillStyle=tc(t);rr(cx-w/2,y-12,w,24,4);g.fill();g.fillStyle='#0f1b27';g.fillText(t,cx,y)}}
- g.font='600 30px "Barlow Condensed",sans-serif';g.textAlign='left';g.fillStyle='#ff9b4a';g.fillText('Bataille de la Fonderie · Légion '+L+(pl.time?' · '+pl.time:''),28,H-36);g.textAlign='right';g.fillStyle='#c9a35b';g.font='500 20px Barlow,sans-serif';g.fillText('qg-sparta.web.app',W-28,H-36);
+ g.fillStyle='rgba(11,22,34,.85)';g.fillRect(0,H-64,W,64);
+ g.font='600 30px "Barlow Condensed",sans-serif';g.textAlign='left';g.fillStyle='#ff9b4a';g.fillText('Bataille de la Fonderie · Légion '+L+(pl.time?' · '+pl.time:''),28,H-32);g.textAlign='right';g.fillStyle='#c9a35b';g.font='500 20px Barlow,sans-serif';g.fillText('qg-sparta.web.app',W-28,H-32);
  return new Promise(r=>c.toBlob(r,'image/png'))}
 window.fstratMap=mapPng;
 async function hook(){const FB=window.__FB;if(!FB)return '';try{const s=await FB.F.getDoc(FB.F.doc(FB.fs,'secret/discord'));if(s.exists())window.__discChan=s.data().chan||'';return s.exists()?s.data().url||'':''}catch{return ''}}

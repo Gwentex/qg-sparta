@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<script src="i18n.js?v=14"></script>
+<script src="i18n.js?v=15"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -540,7 +540,11 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 @media(max-width:760px){.nxscene i::after{width:74%;opacity:.6}.nxscene i.on{opacity:1}}
 @media(prefers-reduced-motion:reduce){.nxscene i.on::after{animation:none}}
 /* Fonderie : terrain et positions du jeu */
-#fMap{aspect-ratio:16/12;background:radial-gradient(ellipse at 50% 50%,rgba(255,138,60,.2),transparent 30%),radial-gradient(ellipse 62% 66% at 50% 50%,#5b4a58,#40394a 58%,#1b2a3a 84%)}
+#fMap{aspect-ratio:1/1;width:min(100%,940px);margin:0 auto;background:#c9d6e0 url(img/fonderie-carte.webp) center/cover no-repeat}
+#fMap .bld b{color:var(--c);text-shadow:0 1px 2px #000}
+#fMap .fpt{display:block;width:max-content;margin:2px auto 0;padding:1px 6px;border-radius:4px;background:rgba(11,22,34,.78);font:600 12px/1.2 "Barlow Condensed",sans-serif;font-style:normal;color:#f2f5f8;text-shadow:0 1px 1px #000}
+#fMap .fpt u{text-decoration:none;color:var(--c)}
+#fMap .bld em{color:#0b1622}
 #fMap::before{display:none}
 #fMap .bld{width:min(10.5%,124px);left:var(--x);top:var(--y)}
 #fMap .bld.main{width:min(17%,200px)}
@@ -549,11 +553,11 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 #fMap .dep,#fMap .wk{position:absolute;top:var(--y);translate:-50% -50%}
 #fMap .wk{rotate:45deg}
 #fMap .dep{--y:50%;--c:#4fd0e6;font-style:normal;text-align:center}
-#fMap .dep.b{left:4.6%}#fMap .dep.r{left:95.4%;--c:#ff5a6c}
+#fMap .dep.b{left:4.6%;--y:36%}#fMap .dep.r{left:95.4%;--y:68%;--c:#ff5a6c}
 #fMap .dep::before{content:"";display:block;width:34px;height:34px;margin:0 auto 10px;rotate:45deg;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 28%,transparent)}
 #fMap .dep span{display:block;font:600 13px/1 "Barlow Condensed",sans-serif;color:#e8f2f8;text-shadow:0 1px 2px #000}
 #fMap .wk{width:12px;height:12px;border:2px solid #ffa94d;background:rgba(255,169,77,.25)}
-@media(max-width:700px){#fMap{aspect-ratio:3/6.6}#fMap .tchip{display:none}.fwho{display:grid}#fMap .bld,#fMap .wk,#fMap .dep{top:calc(var(--y)*.88)}#fMap .bld{width:21%;left:var(--xm)}#fMap .bld.role{top:92.3%}#fMap .dep::before{width:14px;height:14px;margin:0}#fMap .bld.main{width:30%}#fMap .bld b{font-size:11.5px;line-height:1.05}#fMap .wk{width:8px;height:8px}#fMap .dep span{display:none}}
+@media(max-width:700px){#fMap{aspect-ratio:3/6.6;width:100%;background-image:url(img/fonderie-carte-800.webp)}#fMap .fpt{font-size:10.5px;padding:0 4px}#fMap .tchip{display:none}.fwho{display:grid}#fMap .wk,#fMap .dep{top:calc(var(--y)*.88)}#fMap .bld{top:calc(var(--ym)*.88)}#fMap .fpt .fc1{display:none}#fMap .bld{width:21%;left:var(--xm)}#fMap .bld.role{top:92.3%}#fMap .dep::before{width:14px;height:14px;margin:0}#fMap .bld.main{width:30%}#fMap .bld b{font-size:11.5px;line-height:1.05}#fMap .wk{width:8px;height:8px}#fMap .dep span{display:none}}
 /* Crazy Joe : l'engin avance, flammes et braises dessinées par-dessus */
 .nxscene{container-type:size}
 .nxscene i.joe::after{display:none}
@@ -1552,21 +1556,22 @@ function medal(b){const own=fimg[baseK(b.k)]?.src;
  return `<span class="medal" style="--c:${b.c}"><img class="art${own?' own':''}" src="${own?esc(own):'img/'+bImg(b.k)+'.webp'}" alt="" loading="lazy">${b.ph?`<i class="ph">Phase ${b.ph}</i>`:''}</span>`}
 
 const FB=[
- {k:'fonderie',n:'Fonderie impériale',d:'Grosse source de points en continu.',ph:2,x:50,y:50,c:'#ffde46'},
- {k:'proto1',n:'Site de prototype O',d:"Source de points d'arsenal.",ph:1,x:27,y:38,c:'#5cc3fe'},
- {k:'proto2',n:'Site de prototype E',d:"Source de points d'arsenal.",ph:1,x:73,y:62,c:'#5cc3fe'},
- {k:'repar1',n:'Atelier de réparation O',d:'Génère des points tant qu\'il est tenu.',ph:1,x:14,y:58,c:'#7dffb5'},
- {k:'repar2',n:'Atelier de réparation E',d:'Génère des points tant qu\'il est tenu.',ph:1,x:86,y:42,c:'#7dffb5'},
- {k:'repar3',n:'Atelier de réparation N',d:'Génère des points tant qu\'il est tenu.',ph:1,x:67,xm:75,y:12,c:'#7dffb5'},
- {k:'repar4',n:'Atelier de réparation S',d:'Génère des points tant qu\'il est tenu.',ph:1,x:33,xm:25,y:88,c:'#7dffb5'},
- {k:'chaud',n:'Salle des chaudières',d:'Réduit le temps pour occuper les bâtiments.',ph:1,x:33,xm:25,y:12,c:'#ff9a5c'},
- {k:'transit',n:'Station de transit',d:'Accélère la recharge des téléportations.',ph:1,x:67,xm:75,y:88,c:'#ae7de6'},
- {k:'muni',n:'Entrepôt de munitions',d:'Améliore l\'efficacité au combat.',ph:2,x:50,y:76,c:'#ff7a7a'},
- {k:'merc',n:'Camp de mercenaires',d:'Envoie des mercenaires sur les bâtiments ennemis.',ph:2,x:50,y:23,c:'#c98a4b'},
+ {k:'fonderie',n:'Fonderie impériale',d:'Grosse source de points en continu.',ph:2,x:50,y:47,ym:50,c:'#ffa04a',fc:9000,pm:1800},
+ {k:'proto1',n:'Site de prototype O',d:"Source de points d'arsenal.",ph:1,x:21,xm:26,y:40,ym:38,c:'#b98cff',fc:6000,pm:1200},
+ {k:'proto2',n:'Site de prototype E',d:"Source de points d'arsenal.",ph:1,x:80,xm:74,y:66,ym:62,c:'#b98cff',fc:6000,pm:1200},
+ {k:'repar1',n:'Atelier de réparation O',d:'Génère des points tant qu\'il est tenu.',ph:1,x:11,xm:17,y:60,ym:58,c:'#5cb4ff',fc:3000,pm:600},
+ {k:'repar2',n:'Atelier de réparation E',d:'Génère des points tant qu\'il est tenu.',ph:1,x:89,xm:83,y:43,ym:42,c:'#5cb4ff',fc:3000,pm:600},
+ {k:'repar3',n:'Atelier de réparation N',d:'Génère des points tant qu\'il est tenu.',ph:1,x:66,xm:75,y:16,ym:12,c:'#5cb4ff',fc:3000,pm:600},
+ {k:'repar4',n:'Atelier de réparation S',d:'Génère des points tant qu\'il est tenu.',ph:1,x:33,xm:25,y:84,ym:88,c:'#5cb4ff',fc:3000,pm:600},
+ {k:'chaud',n:'Salle des chaudières',d:'Réduit le temps pour occuper les bâtiments.',ph:1,x:34,xm:25,y:16,ym:12,c:'#62d96b',fc:1200,pm:240},
+ {k:'transit',n:'Station de transit',d:'Accélère la recharge des téléportations.',ph:1,x:66,xm:75,y:84,ym:88,c:'#62d96b',fc:1200,pm:240},
+ {k:'muni',n:'Entrepôt de munitions',d:'Améliore l\'efficacité au combat.',ph:2,x:50,y:75,ym:76,c:'#62d96b',fc:1200,pm:240},
+ {k:'merc',n:'Camp de mercenaires',d:'Envoie des mercenaires sur les bâtiments ennemis.',ph:2,x:50,y:28,ym:23,c:'#62d96b',fc:1200,pm:240},
  {k:'mobile',n:'Attaque mobile',d:'Joueurs qui se téléportent là où ça chauffe.',ph:0,x:9,xm:25,y:88,c:'#ffffff'},
  {k:'collecte',n:'Ramassage',d:"Récupère les fournitures d'arsenal et les ateliers d'armes.",ph:0,x:91,xm:75,y:88,c:'#9aa7b0'}];
 // Emplacements possibles des ateliers d'armes (guide du jeu)
 const FBW=[[21,25],[35,30],[67,29],[77,34],[22,68],[34,72],[64,68],[77,77]];
+const nbk=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0');
 const FBk=Object.fromEntries(FB.map(b=>[b.k,b]));
 let fsign={},fplan={},curLeg='1',curB=null;
 const fOf=m=>fsign[m.id]||{};
@@ -1583,7 +1588,7 @@ function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{}
  if(f==='leg')rows=rows.filter(m=>fOf(m).legion===L);if(f==='none')rows=rows.filter(m=>!fOf(m).legion&&!fOf(m).av);if(f==='self')rows=rows.filter(m=>fOf(m).av);
  const opt=(v,cur,t)=>`<option value="${v}"${String(cur||'')===v?' selected':''}>${t}</option>`;
  $('fList').innerHTML=rows.map(m=>{const s=fOf(m);return `<div class="frow" data-fm="${esc(m.id)}"><div><b>${esc(m.name)}</b><br><small>${pow(m)?fmtP(pow(m)):'—'} · ${esc(m.fc||'—')}${s.av?' · '+({oui:'✔ présent','peut-etre':'? peut-être',non:'✘ absent'}[s.av]||'')+(s.wish?' · veut L'+esc(s.wish):''):''}${s.snote?' · '+esc(s.snote):''}</small></div><select data-f="legion" aria-label="Légion">${opt('','', '—')}${opt('1',s.legion,'L1')}${opt('2',s.legion,'L2')}</select><select data-f="role" aria-label="Rôle">${s.legion?'':opt('','','—')}${opt('main',s.legion?(s.role||'main'):'x','Titulaire')}${opt('sub',s.role,'Remplaçant')}</select><select data-f="post" aria-label="Poste">${opt('',s.post,'—')}${FB.map(b=>opt(b.k,s.post,b.n)).join('')}</select></div>`}).join('')||'<p class="empty">Aucun joueur.</p>';
- $('fMap').innerHTML='<i class="dep b"><span>Départ bleu</span></i><i class="dep r"><span>Départ rouge</span></i>'+FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>fOf(m).post===b.k);return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--c:${b.c}">${medal(b)}<b>${b.n}</b><em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(dn(m))).join(', '):'Personne'}</span>${tChip((pl.bnotes||{})[b.k])}</button>`}).join('');
+ $('fMap').innerHTML='<i class="dep b"><span>Départ bleu</span></i><i class="dep r"><span>Départ rouge</span></i>'+FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>fOf(m).post===b.k);return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--ym:${b.ym||b.y}%;--c:${b.c}">${medal(b)}<b>${b.n}</b>${b.fc?`<i class="fpt"><span class="fc1">1er contrôle +${nbk(b.fc)} · </span><u>+${nbk(b.pm)}/min</u></i>`:''}<em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(dn(m))).join(', '):'Personne'}</span>${tChip((pl.bnotes||{})[b.k])}</button>`}).join('');
  $('fWho').innerHTML=whoHtml(FB,b=>main.filter(m=>fOf(m).post===b.k),pl.bnotes||{})}
 async function saveSign(id,patch){const cur={...(fsign[id]||{id}),...patch};if(!cur.legion){cur.role='';cur.post=''}
  fsign[id]=cur;renderFond();try{if(db)await db.doc('fonderie/'+id).set(cur);else LSs('qg-fsign',fsign)}catch{setSync("Échec de l'enregistrement")}}
@@ -2276,7 +2281,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="presence.js?v=2"></script>
 <script src="acces.js?v=4"></script>
 <script src="disc.js?v=2"></script>
-<script src="fstrat.js?v=5"></script>
+<script src="fstrat.js?v=6"></script>
 <script src="bstrat.js?v=1"></script>
 </body>
 </html>

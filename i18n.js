@@ -682,6 +682,7 @@ const I18N={
 "Copié.":["Copied.","Kopiert."],
 "Sélectionné : fais Ctrl+C.":["Selected: press Ctrl+C.","Ausgewählt: Drücke Strg+C."],
 "Phase {0}":["Phase {0}","Phase {0}"],
+"1er contrôle +{0} ·":["First control +{0} ·","Erstkontrolle +{0} ·"],
 "Fonderie impériale":["Imperial Foundry","Kaiserliche Gießerei"],
 "Grosse source de points en continu.":["Large, steady source of points.","Große, stetige Punktequelle."],
 "Site de prototype O":["Prototype Site W","Prototyp-Standort W"],
