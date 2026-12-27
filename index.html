@@ -479,6 +479,7 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
  #mt td:nth-child(10) button{min-height:34px;padding:4px 12px}
  .gcard b{font-size:30px}
 }
+.tchip{display:inline-block;text-decoration:none;font:600 11px/1.2 'Barlow Condensed',sans-serif;color:#0f1b27;background:var(--tc);border-radius:4px;padding:2px 6px;margin:3px auto 0;position:relative;z-index:2;box-shadow:0 0 10px color-mix(in srgb,var(--tc) 55%,transparent)}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><style>
 .nxscene{position:absolute;inset:0 0 0 auto;width:66%;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(90deg,transparent,#000 48%);mask:linear-gradient(90deg,transparent,#000 48%)}
 .nxscene i{position:absolute;inset:0;background:center 35%/cover no-repeat;opacity:0;transition:opacity .9s ease}
@@ -1542,6 +1543,8 @@ const FBW=[[21,25],[35,30],[67,29],[77,34],[22,68],[34,72],[64,68],[77,77]];
 const FBk=Object.fromEntries(FB.map(b=>[b.k,b]));
 let fsign={},fplan={},curLeg='1',curB=null;
 const fOf=m=>fsign[m.id]||{};
+const TCOL=['#ff9b4a','#5cc3fe','#7dffb5','#e58cff','#ffde46','#ff7a7a'];
+function tChip(n){const t=(n||'').split(/\s*[:(]/)[0].trim();if(!/^(Équipe|Team|Rallyes)/i.test(t))return '';let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return `<s class="tchip" style="--tc:${TCOL[h%TCOL.length]}">${esc(t)}</s>`}
 function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{},maxM=+(pl.maxM||30),maxS=+(pl.maxS||10);
  if(document.activeElement!==$('fTime'))$('fTime').value=pl.time||'';if(document.activeElement!==$('fNote'))$('fNote').value=pl.note||'';
  $('fMaxM').textContent=maxM;$('fMaxS').textContent=maxS;
@@ -1552,7 +1555,7 @@ function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{}
  if(f==='leg')rows=rows.filter(m=>fOf(m).legion===L);if(f==='none')rows=rows.filter(m=>!fOf(m).legion&&!fOf(m).av);if(f==='self')rows=rows.filter(m=>fOf(m).av);
  const opt=(v,cur,t)=>`<option value="${v}"${String(cur||'')===v?' selected':''}>${t}</option>`;
  $('fList').innerHTML=rows.map(m=>{const s=fOf(m);return `<div class="frow" data-fm="${esc(m.id)}"><div><b>${esc(m.name)}</b><br><small>${pow(m)?fmtP(pow(m)):'—'} · ${esc(m.fc||'—')}${s.av?' · '+({oui:'✔ présent','peut-etre':'? peut-être',non:'✘ absent'}[s.av]||'')+(s.wish?' · veut L'+esc(s.wish):''):''}${s.snote?' · '+esc(s.snote):''}</small></div><select data-f="legion" aria-label="Légion">${opt('','', '—')}${opt('1',s.legion,'L1')}${opt('2',s.legion,'L2')}</select><select data-f="role" aria-label="Rôle">${s.legion?'':opt('','','—')}${opt('main',s.legion?(s.role||'main'):'x','Titulaire')}${opt('sub',s.role,'Remplaçant')}</select><select data-f="post" aria-label="Poste">${opt('',s.post,'—')}${FB.map(b=>opt(b.k,s.post,b.n)).join('')}</select></div>`}).join('')||'<p class="empty">Aucun joueur.</p>';
- $('fMap').innerHTML='<i class="dep b"><span>Départ bleu</span></i><i class="dep r"><span>Départ rouge</span></i>'+FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>fOf(m).post===b.k);return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--c:${b.c}">${medal(b)}<b>${b.n}</b><em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(m.name)).join(', '):'Personne'}</span></button>`}).join('')}
+ $('fMap').innerHTML='<i class="dep b"><span>Départ bleu</span></i><i class="dep r"><span>Départ rouge</span></i>'+FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>fOf(m).post===b.k);return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--c:${b.c}">${medal(b)}<b>${b.n}</b><em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(m.name)).join(', '):'Personne'}</span>${tChip((pl.bnotes||{})[b.k])}</button>`}).join('')}
 async function saveSign(id,patch){const cur={...(fsign[id]||{id}),...patch};if(!cur.legion){cur.role='';cur.post=''}
  fsign[id]=cur;renderFond();try{if(db)await db.doc('fonderie/'+id).set(cur);else LSs('qg-fsign',fsign)}catch{setSync("Échec de l'enregistrement")}}
 async function savePlan(patch){const k='leg'+curLeg;fplan[k]={...(fplan[k]||{}),...patch,k};try{if(db)await db.doc('fplan/'+k).set(fplan[k]);else LSs('qg-fplan',fplan)}catch{setSync("Échec de l'enregistrement")}}
