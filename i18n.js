@@ -1157,8 +1157,14 @@ const I18N={
 "SvS : préparation":["SvS: preparation","SvS: Vorbereitung"],
 "Championnat d'alliance":["Alliance Championship","Allianzmeisterschaft"],
 "Bastion du territoire {0}":["{0} territory bastion","Bastion im Gebiet {0}"],
-"Cette semaine":["This week","Diese Woche"]
+"Cette semaine":["This week","Diese Woche"],
+"Langue de la carte":["Map language","Kartensprache"],
+"Équipe":["Team","Team"]
 };
+// Langue de la carte de la Fonderie (site et image Discord) : anglais par défaut, au choix sur la carte, indépendante de la langue du site.
+(function(){const ML=['fr','en','de'];let m='en';try{const s=localStorage.getItem('qg-maplang');if(ML.includes(s))m=s}catch{}
+window.QG_MLANG=()=>m;window.QG_SETMLANG=v=>{if(!ML.includes(v))return;m=v;try{localStorage.setItem('qg-maplang',v)}catch{}};
+window.QG_MT=(s,...a)=>{let t=s;if(m!=='fr'){const e=I18N[s];if(e)t=e[m==='en'?0:1]}return t.replace(/\{(\d)(?:\?([^|}]*)\|([^}]*))?\}/g,(_,i,x,y)=>{const g=a[+i];return x!==undefined?(g?x:y):(g??'')})}})();
 (function(){
 const LANGS=['fr','en','de'];
 let lang='fr';

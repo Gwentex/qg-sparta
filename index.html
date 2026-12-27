@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<script src="i18n.js?v=19"></script>
+<script src="i18n.js?v=21"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -553,6 +553,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 @media(max-width:760px){.nxscene i::after{width:74%;opacity:.6}.nxscene i.on{opacity:1}}
 @media(prefers-reduced-motion:reduce){.nxscene i.on::after{animation:none}}
 /* Fonderie : terrain et positions du jeu */
+#fMlang{display:flex;gap:4px;align-items:center;justify-content:flex-end;margin:0 auto 6px;width:min(100%,940px);font-size:13px;color:#aab4bd}#fMlang span{margin-right:4px}#fMlang button{min-height:32px;min-width:40px;padding:4px 8px;font-size:13px;background:transparent;border:1px solid var(--line);color:#c9d3dc;border-radius:6px;cursor:pointer}#fMlang button[aria-pressed=true]{background:#ff9b4a;color:#0f1b27;border-color:#ff9b4a;font-weight:700}
 #fMap{aspect-ratio:1/1;width:min(100%,940px);margin:0 auto;background:#c9d6e0 url(img/fonderie-carte.webp) center/cover no-repeat}
 #fMap .bld b{color:var(--c);text-shadow:0 1px 2px #000}
 #fMap .fpt{display:block;width:max-content;margin:2px auto 0;padding:1px 6px;border-radius:4px;background:rgba(11,22,34,.78);font:600 12px/1.2 "Barlow Condensed",sans-serif;font-style:normal;color:#f2f5f8;text-shadow:0 1px 1px #000}
@@ -824,7 +825,8 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
       <div class="stat"><div class="n" id="fFree">0</div><div class="l">titulaires sans poste</div></div>
     </div>
     <div class="mapwrap">
-      <div class="map" id="fMap"></div>
+      <div class="mlang" id="fMlang" role="group" aria-label="Langue de la carte"><span>Langue de la carte</span><button type="button" data-ml="en" translate="no">EN</button><button type="button" data-ml="fr" translate="no">FR</button><button type="button" data-ml="de" translate="no">DE</button></div>
+      <div class="map" id="fMap" translate="no"></div>
       <div class="fwho" id="fWho"></div>
       <p class="note">Disposition relevée dans le guide du jeu. Les petits losanges orange sont les emplacements possibles des ateliers d'armes, qui apparaissent pendant la bataille. Clique sur un bâtiment pour ses consignes.</p>
     </div>
@@ -1152,7 +1154,6 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
   <section class="view" id="v-liens" hidden>
     <h2 style="margin-bottom:16px">Liens utiles</h2>
     <div class="links">
-      <a href="https://wosatlas.com/fr"><b>WOS Atlas</b><span>Cartes, infos par état et outils</span></a>
       <a href="https://wostools.net/fr"><b>WOS Tools</b><span>Calculateurs, codes cadeaux</span></a>
       <a href="https://whiteoutsurvival.wiki/fr/building/centre-de-recherche"><b>Wiki Whiteout Survival</b><span>Bâtiments, recherches, héros</span></a>
       <a href="https://www.whiteoutsurvival-community.com/fr/"><b>Communauté WOS</b><span>Guides et actualités en français</span></a>
@@ -1636,7 +1637,8 @@ function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{}
  if(f==='leg')rows=rows.filter(m=>fOf(m).legion===L);if(f==='none')rows=rows.filter(m=>!fOf(m).legion&&!fOf(m).av);if(f==='self')rows=rows.filter(m=>fOf(m).av);
  const opt=(v,cur,t)=>`<option value="${v}"${String(cur||'')===v?' selected':''}>${t}</option>`;
  $('fList').innerHTML=rows.map(m=>{const s=fOf(m);return `<div class="frow" data-fm="${esc(m.id)}"><div><b>${esc(m.name)}</b><br><small>${pow(m)?fmtP(pow(m)):'—'} · ${esc(m.fc||'—')}${s.av?' · '+({oui:'✔ présent','peut-etre':'? peut-être',non:'✘ absent'}[s.av]||'')+(s.wish?' · veut L'+esc(s.wish):''):''}${s.snote?' · '+esc(s.snote):''}${XP(s).length?' · aussi : '+XP(s).map(k=>esc((FBk[k]||{}).n||k)).join(', '):''}</small></div><select data-f="legion" aria-label="Légion">${opt('','', '—')}${opt('1',s.legion,'L1')}${opt('2',s.legion,'L2')}</select><select data-f="role" aria-label="Rôle">${s.legion?'':opt('','','—')}${opt('main',s.legion?(s.role||'main'):'x','Titulaire')}${opt('sub',s.role,'Remplaçant')}</select><select data-f="post" aria-label="Poste">${opt('',s.post,'—')}${FB.map(b=>opt(b.k,s.post,b.n)).join('')}</select></div>`}).join('')||'<p class="empty">Aucun joueur.</p>';
- const FT=teamsOf('fb');$('fMap').innerHTML=FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>atP(fOf(m),b.k)),solo=b.ph===0,tn=who.length&&!solo?bTeams(FT,who,(pl.bnotes||{})[b.k]):[],imp=b.k==='fonderie'||solo,IMP=solo?'#ff7ad9':'#ff4d4d';return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${tn.length||imp?' tm':''}${who.length||imp?'':' vide'}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--ym:${b.ym||b.y}%;--c:${b.c}${imp?';--tc:'+IMP:tn.length?';--tc:'+teamCol(tn[0],FT):''}">${medal(b,imp?`<i class="thalo" style="background:${IMP};--tc:${IMP}"></i>`:tHalo(tn,FT))}<b>${b.n}</b>${b.fc?`<i class="fpt"><span class="fc1">1er contrôle +${nbk(b.fc)} · </span><u>+${nbk(b.pm)}/min</u></i>`:''}<em>${who.length} joueur${who.length>1?'s':''}</em>${solo?(who.length?`<span>${who.map(m=>esc(dn(m))).join(', ')}</span>`:'<span>Personne</span>'):whoSpan(who,FT)}${tChips(tn,FT)}</button>`}).join('');
+ const MT=window.QG_MT||(t=>t),ML=window.QG_MLANG?.()||'fr';document.querySelectorAll('#fMlang [data-ml]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.ml===ML)));
+ const FT=teamsOf('fb');$('fMap').innerHTML=FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>atP(fOf(m),b.k)),solo=b.ph===0,tn=who.length&&!solo?bTeams(FT,who,(pl.bnotes||{})[b.k]):[],imp=b.k==='fonderie'||solo,IMP=solo?'#ff7ad9':'#ff4d4d';return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${tn.length||imp?' tm':''}${who.length||imp?'':' vide'}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--ym:${b.ym||b.y}%;--c:${b.c}${imp?';--tc:'+IMP:tn.length?';--tc:'+teamCol(tn[0],FT):''}">${medal(b,imp?`<i class="thalo" style="background:${IMP};--tc:${IMP}"></i>`:tHalo(tn,FT))}<b>${MT(b.n)}</b>${b.fc?`<i class="fpt"><span class="fc1">${MT('1er contrôle +{0} ·',nbk(b.fc))} </span><u>+${nbk(b.pm)}/min</u></i>`:''}<em>${MT('{0} joueur{1}',who.length,who.length>1?'s':'')}</em>${solo?(who.length?`<span>${who.map(m=>esc(dn(m))).join(', ')}</span>`:`<span>${MT('Personne')}</span>`):whoSpan(who,FT)}${tChips(tn,FT)}</button>`}).join('').replace(/>Personne</g,'>'+MT('Personne')+'<').replace(/>Équipe /g,'>'+MT('Équipe')+' ');
  $('fWho').innerHTML=whoHtml(FB,b=>main.filter(m=>atP(fOf(m),b.k)),pl.bnotes||{},teamsOf('fb'))}
 async function saveSign(id,patch){const cur={...(fsign[id]||{id}),...patch};if(!cur.legion){cur.role='';cur.post='';cur.xp=[]}if(!cur.post&&XP(cur).length){cur.post=cur.xp[0];cur.xp=cur.xp.slice(1)}cur.xp=XP(cur).filter(k=>k!==cur.post)
  fsign[id]=cur;renderFond();try{if(db)await db.doc('fonderie/'+id).set(cur);else LSs('qg-fsign',fsign)}catch{setSync("Échec de l'enregistrement")}}
@@ -1649,6 +1651,7 @@ $('fSave').addEventListener('click',async()=>{await savePlan({note:$('fNote').va
 $('fAuto').addEventListener('click',async()=>{const pl=fplan['leg'+curLeg]||{},maxM=+(pl.maxM||30),maxS=+(pl.maxS||10);
  const free=[...members].filter(m=>!fOf(m).legion).sort((a,b)=>pow(b)-pow(a));let nm=members.filter(m=>fOf(m).legion===curLeg&&fOf(m).role!=='sub').length,ns=members.filter(m=>fOf(m).legion===curLeg&&fOf(m).role==='sub').length;
  for(const m of free){if(nm<maxM){await saveSign(m.id,{legion:curLeg,role:'main'});nm++}else if(ns<maxS){await saveSign(m.id,{legion:curLeg,role:'sub'});ns++}else break}});
+$('fMlang').addEventListener('click',e=>{const x=e.target.closest('[data-ml]');if(!x)return;window.QG_SETMLANG?.(x.dataset.ml);renderFond()});
 $('fMap').addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(!b)return;curB=FBk[b.dataset.fb];const pl=fplan['leg'+curLeg]||{};
  $('fbTitle').textContent=curB.n+' · Légion '+curLeg;$('fbInfo').textContent=curB.d+(curB.ph?' Phase '+curB.ph+'.':'');
  pickRender('fb');
@@ -2331,7 +2334,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="presence.js?v=2"></script>
 <script src="acces.js?v=4"></script>
 <script src="disc.js?v=3"></script>
-<script src="fstrat.js?v=14"></script>
+<script src="fstrat.js?v=16"></script>
 <script src="bstrat.js?v=3"></script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
