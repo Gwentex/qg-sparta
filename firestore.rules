@@ -99,8 +99,12 @@ service cloud.firestore {
       allow read: if (open() && col in ['events','fplan','bplan','slots','carte','shops','evtplan','fimg']) || (col == 'recrues' && ok());
       allow create, update: if ok() && col in ['events','fplan','bplan','slots','carte','shops','evtplan','fimg','recrues'];
       // Candidature publique (page d'entrée) : création seule, jamais lisible sans code officier
-      allow create: if col == 'recrues' && request.resource.data.keys().hasOnly(['id','name','pid','state','power','fc','note','status','src','at'])
+      // Anti-spam : une seule candidature par appareil (id = 'w' + uid anonyme), jamais modifiable ensuite par le visiteur
+      allow create: if col == 'recrues' && request.auth != null && id == 'w' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['id','name','pid','state','power','fc','lang','note','status','src','at'])
         && request.resource.data.id == id && request.resource.data.status == 'Candidature' && request.resource.data.src == 'web'
+        && request.resource.data.get('lang', '') is string && request.resource.data.get('lang', '').size() <= 20
+        && request.resource.data.at is int
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
         && request.resource.data.note is string && request.resource.data.note.size() <= 200
         && request.resource.data.pid is string && request.resource.data.pid.size() <= 12

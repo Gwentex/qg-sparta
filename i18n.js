@@ -2,6 +2,11 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"Fermer l'aperçu":["Close preview", "Vorschau schließen"],
+"Voir ce que voit un visiteur":["See what a visitor sees", "Ansicht als Besucher"],
+"Langue(s) parlée(s)":["Language(s) spoken", "Gesprochene Sprache(n)"],
+"Ta candidature est déjà envoyée. Un officier te contactera dans le jeu.":["Your application is already sent. An officer will contact you in game.", "Deine Bewerbung ist schon gesendet. Ein Offizier meldet sich im Spiel."],
+"Candidature":["Application", "Bewerbung"],
 "Équipes":["Teams", "Teams"],
 "Gérer les équipes":["Manage teams", "Teams verwalten"],
 "Placer une équipe ici…":["Place a team here…", "Team hier platzieren…"],
