@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<script src="i18n.js?v=22"></script>
+<script src="i18n.js?v=23"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -368,6 +368,7 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
 .nxvs{--us:#5cb4ff;--them:#ff5a6c;display:grid;gap:6px;margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(11,22,34,.72);border:1px solid var(--line);color:inherit;text-decoration:none}.nxvs[hidden]{display:none}.nxvs:hover,.nxvs:focus-visible{border-color:var(--ember);outline:none}.nxvs:hover .nxcta svg{transform:translateX(3px)}
 .nxtip{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}.nxtip img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,.14)}.nxtip b{display:block;font:700 18px/1.15 'Barlow Condensed',sans-serif;color:#fff}.nxtip span{display:block;font-size:13px;line-height:1.4;color:#c9d3dc;margin-top:3px}
 .nxchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.nxchips i{font-style:normal;font-size:11.5px;padding:2px 8px;border-radius:99px;background:rgba(255,155,74,.14);border:1px solid rgba(255,155,74,.35);color:#ffd2ad}
+.nxtip.noim{grid-template-columns:1fr}.nxhero{display:flex;margin-bottom:2px}.nxhero img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #1b2a3a;box-shadow:0 0 0 1px rgba(255,155,74,.45);margin-right:-8px;background:#223345}
 .nxchips i.todo{background:none;border-style:dashed;color:#9fb2c4}
 @media(max-width:760px){.nxtip{grid-template-columns:1fr}.nxtip img{display:none}}
 .nxcta{display:flex;align-items:center;justify-content:flex-end;gap:4px;font:700 14px 'Barlow Condensed',sans-serif;color:var(--ember);letter-spacing:.02em}.nxcta svg{transition:transform .2s}
@@ -1503,10 +1504,10 @@ function nxVs(n){const el=$('nxVs');if(!el)return;let h='',bv='';const ty=n&&!n.
   const pa=(a.players||[])[0],pb=(b.players||[])[0],la=(a.allies||[])[0],lb=(b.allies||[])[0];
   h+=`<div class="nxvx"><span><em>Plus fort</em> <b class="vu">${pa?esc(pa.n)+' '+fmtP(pa.p):'—'}</b> · <b class="vt">${pb?esc(pb.n)+' '+fmtP(pb.p):'—'}</b></span><span><em>Alliance n° 1</em> <b class="vu">${la?'['+esc(la.t)+'] '+fmtP(la.p):'—'}</b> · <b class="vt">${lb?'['+esc(lb.t)+'] '+fmtP(lb.p):'—'}</b></span></div><div class="nxvx"><em>Classements wosatlas · détails dans Batailles › Château SvS</em></div>`}}
  let go=bv,cta=bv==='fonderie'?'Voir la Fonderie':'Voir le Château SvS',hr='#batailles';
- const tip=(im,ti,tx,chips)=>`<div class="nxtip"><img src="${im}" alt="" width="64" height="64"><div><b>${ti}</b><span>${tx}</span>${chips?`<div class="nxchips">${chips.map(c=>c[0]==='!'?`<i class="todo">${c.slice(1)}</i>`:`<i>${c}</i>`).join('')}</div>`:''}</div></div>`;
+ const tip=(im,ti,tx,chips)=>`<div class="nxtip${im?'':' noim'}">${im?`<img src="${im}" alt="" width="64" height="64">`:''}<div><b>${ti}</b><span>${tx}</span>${chips?`<div class="nxchips">${chips.map(c=>c[0]==='!'?`<i class="todo">${c.slice(1)}</i>`:`<i>${c}</i>`).join('')}</div>`:''}</div></div>`;
  if(ty==='chant'){go='chant';hr='#evts';cta='Voir le tuto';h=tip('img/jeu/ev-chant.webp','Tuto et stratégie sur le QG',"Prépare ta Ligue pas à pas, avec les trois équipes à monter et la bonne répartition des troupes.",['6 étapes','3 équipes types','Calcul des troupes','Match animé'])}
- if(ty==='ours'){go='bear';hr='#evts';cta="Ouvrir l'outil de l'Ours";let nc=0;try{nc=(bear.caps||[]).length}catch{}
-  h=tip('img/jeu/ev-ours.webp',"Un outil pour régler tes marches","Le minuteur donne l'heure de lancement de chaque capitaine selon son temps de marche, pour que les rallyes frappent l'un après l'autre. Le générateur propose tes formations.",['Minuteur de rallyes','Ordre des frappes','Formations',nc?nc+' capitaine'+(nc>1?'s':'')+' prêt'+(nc>1?'s':''):'!Ajoute tes capitaines'])}
+ if(ty==='ours'){go='bear';hr='#evts';cta='Trouver mes formations';let nh=0;try{nh=Object.keys((JSON.parse(localStorage.getItem('qg-ours')||'{}').h)||{}).length}catch{}
+  h=`<div class="nxhero" aria-hidden="true">${['jeronimo','natalia','molly','philly','alonso','mia'].map(n=>`<img src="img/heros/${n}.webp" alt="" width="160" height="160">`).join('')}</div>`+tip('',"Mes formations pour l'Ours","Renseigne tes héros avec leurs étoiles : le QG te donne tes meilleures formations pour l'Ours. Tout reste sur ton appareil.",[nh?nh+' héros enregistré'+(nh>1?'s':''):'!Ajoute tes héros','Rallye principal','Rejoindre un rallye'])}
  if(h)h+=`<div class="nxcta"><span>${cta}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
  el.hidden=!h;el.dataset.go=go;el.setAttribute('href',hr);el.classList.toggle('tipmode',ty==='chant'||ty==='ours');if(el._h!==h){el.innerHTML=h;el._h=h}}
 function renderHero(){const now=parisNow();{const u=new Date();$('clock').textContent='UTC · '+dayLabel(now)+' · '+hm0(now)}
@@ -1736,7 +1737,7 @@ $('fSave').addEventListener('click',async()=>{await savePlan({note:$('fNote').va
 $('fAuto').addEventListener('click',async()=>{const pl=fplan['leg'+curLeg]||{},maxM=+(pl.maxM||30),maxS=+(pl.maxS||10);
  const free=[...members].filter(m=>!fOf(m).legion).sort((a,b)=>pow(b)-pow(a));let nm=members.filter(m=>fOf(m).legion===curLeg&&fOf(m).role!=='sub').length,ns=members.filter(m=>fOf(m).legion===curLeg&&fOf(m).role==='sub').length;
  for(const m of free){if(nm<maxM){await saveSign(m.id,{legion:curLeg,role:'main'});nm++}else if(ns<maxS){await saveSign(m.id,{legion:curLeg,role:'sub'});ns++}else break}});
-$('nxVs').addEventListener('click',()=>{const v=$('nxVs').dataset.go;if(!v)return;setTimeout(()=>{try{if(v==='fonderie'||v==='chateau'){const b=document.querySelector(`#bTabs [data-bv="${v}"]`);if(b)b.click()}else{const b=document.querySelector(`#evTabs [data-et="${v}"]`);if(b)b.click();if(v==='chant')$('chTuto').scrollIntoView();else $('et-bear').scrollIntoView()}}catch{}},0)});
+$('nxVs').addEventListener('click',()=>{const v=$('nxVs').dataset.go;if(!v)return;setTimeout(()=>{try{if(v==='fonderie'||v==='chateau'){const b=document.querySelector(`#bTabs [data-bv="${v}"]`);if(b)b.click()}else{const b=document.querySelector(`#evTabs [data-et="${v}"]`);if(b)b.click();if(v==='chant')$('chTuto').scrollIntoView();else $('oursGen').scrollIntoView()}}catch{}},0)});
 $('fMlang').addEventListener('click',e=>{const x=e.target.closest('[data-ml]');if(!x)return;window.QG_SETMLANG?.(x.dataset.ml);renderFond()});
 $('fMap').addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(!b)return;curB=FBk[b.dataset.fb];const pl=fplan['leg'+curLeg]||{};
  $('fbTitle').textContent=curB.n+' · Légion '+curLeg;$('fbInfo').textContent=curB.d+(curB.ph?' Phase '+curB.ph+'.':'');
