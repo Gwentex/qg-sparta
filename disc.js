@@ -22,7 +22,10 @@ function parse(note){const [fr,...rest]=String(note||'').split(/\n-{3,}\n?/);con
 function chunks(txt){if(txt.length<=MAX)return [txt];const out=[];let cur='';for(const b of txt.split('\n\n')){if((cur+'\n\n'+b).length>MAX&&cur){out.push(cur);cur=b}else cur=cur?cur+'\n\n'+b:b}if(cur)out.push(cur);return out}
 const noPing=s=>s.replace(/@(everyone|here)/gi,'@\u200b$1');
 // o = {title, titleDe, time, note, teams (repli si la consigne n'a pas de lignes d'équipe : [{n, zone, names}]), de (bool), link}
-function build(o){const P=parse(o.note);const teams=P.teams.length?P.teams:(o.teams||[]);const h=when(o.time);
+// Choix du Chef (27/12) : on envoie la consigne telle qu'elle est écrite, sans traduction ni texte ajouté (Discord traduit lui-même).
+// L'ancienne mise en page (titres, équipes, version allemande) reste disponible dans buildRich.
+function build(o){return chunks(noPing(String(o.note||'').trim()))}
+function buildRich(o){const P=parse(o.note);const teams=P.teams.length?P.teams:(o.teams||[]);const h=when(o.time);
  const blocks=t=>teams.map(x=>`**${x.n}**\n${x.zone?(t==='de'?'Bereich: '+deZone(x.zone.split(',')[0]):'Zone : '+zfr(x.zone))+'\n':''}${x.names}`);
  const fr=[h?'# '+h:'','## '+o.title,...blocks('fr'),...P.para,o.link||''].filter(Boolean).join('\n\n');
  const parts=chunks(noPing(fr));
@@ -40,14 +43,13 @@ async function send(url,parts,png,fname,oldIds){const ids=[];const old=oldIds||[
  for(const id of old.slice(parts.length))if(id)try{await fetch(base(url)+'/messages/'+id,{method:'DELETE'})}catch{}
  return ids}
 // Case « Ajouter la version allemande » et bouton « Remplacer l'annonce précédente », à côté du bouton Annoncer.
-function ui(ann){const w=document.createElement('label');w.className='discde';w.innerHTML='<input type="checkbox"> Ajouter la version allemande';const cb=w.querySelector('input');
- cb.checked=localStorage.getItem('qg-disc-de')!=='0';cb.addEventListener('change',()=>localStorage.setItem('qg-disc-de',cb.checked?'1':'0'));
+function ui(ann){const w=document.createElement('span');w.className='discde';
  const rep=document.createElement('button');rep.type='button';rep.className='ghost';rep.textContent="Remplacer l'annonce précédente";rep.hidden=true;
  const ch=document.createElement('span');ch.className='note discch';ch.style.margin='0 8px 0 0';w.appendChild(ch);labs.push(ch);
- ann.parentNode.insertBefore(w,ann);ann.parentNode.insertBefore(rep,ann.nextSibling);refresh();return {de:()=>cb.checked,rep,box:w}}
+ ann.parentNode.insertBefore(w,ann);ann.parentNode.insertBefore(rep,ann.nextSibling);refresh();return {de:()=>false,rep,box:w}}
 // Nom du salon relié (affiché à côté du bouton), lu dans secret/discord (officiers seulement).
 const labs=[];async function refresh(){const FB=window.__FB;let c=window.__discChan;
  if(c===undefined&&FB&&FB.who){try{await FB.ready;const s=await FB.F.getDoc(FB.F.doc(FB.fs,'secret/discord'));c=window.__discChan=s.exists()?(s.data().url?(s.data().chan||'salon relié'):''):''}catch{c=''}}
  labs.forEach(l=>{l.textContent=c?' · Salon : '+c:''})}
-window.QGDisc={build,send,parse,when,ui,refresh};
+window.QGDisc={build,buildRich,send,parse,when,ui,refresh};
 })();
