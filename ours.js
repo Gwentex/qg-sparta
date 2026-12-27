@@ -15,6 +15,8 @@ const MAIN={i:'Jeronimo Hector Natalia Flint Magnus',l:'Dominic Mia Karol Sonya 
 // Héros utiles en premier quand on rejoint un rallye, du meilleur groupe au moins bon
 const LEAD=['Jessie Jasser Jeronimo Seo-yoon Hervor Rufus','Blanchette Bradley Gwen Magnus Sonya Dominic','Reina Philly Norah Gregory'].map(s=>s.split(' '));
 const ratioFor=g=>g>=9?[5,5]:g>=7?[10,10]:g>=4?[10,30]:g===3?[10,20]:g===2?[20,30]:[30,30];
+// Portraits : déposer img/heros/<nom>.webp (carré, 160 px, minuscules, tiret pour l'espace) puis ajouter le nom du héros ici. Sans portrait : emblème du type.
+const PORT=new Set([]);
 const box=document.getElementById('oursGen');
 if(box){
 let S={h:{},m:{},r:null,n:6};
@@ -22,6 +24,7 @@ try{const v=JSON.parse(localStorage.getItem('qg-ours')||'null');if(v&&v.h){S={..
 const keep=()=>{try{localStorage.setItem('qg-ours',JSON.stringify(S))}catch{}};
 const el=id=>document.getElementById(id);
 const ico=c=>`<svg class="ogi ${c}" viewBox="0 0 24 24" role="img" aria-label="${CLS[c][0]}"><path d="${CLS[c][1]}"/></svg>`;
+const pic=h=>`<span class="ogp ${h.c}">${PORT.has(h.n)?`<img src="img/heros/${h.n.toLowerCase().replace(' ','-')}.webp" alt="" width="160" height="160" loading="lazy">${ico(h.c)}`:ico(h.c)}</span>`;
 const own=()=>HEROES.filter(h=>S.h[h.n]);
 function ranked(c){const o=MAIN[c].split(' ');
  const v=h=>{const i=o.indexOf(h.n);return (i<0?o.length+(17-h.g)/2:i)+(5-S.h[h.n])*1.5};
@@ -39,9 +42,9 @@ function build(){const main={};
   p.forEach(h=>used.add(h.n));p.sort((a,b)=>force(b)-force(a));out.push({lead:p[0],ok:0,rest:p.slice(1)})}
  const g=Math.max(0,...own().map(h=>h.g)),r=S.r||ratioFor(g);
  return {main,join:out,r:[r[0],r[1],100-r[0]-r[1]]}}
-const stars=n=>'★'.repeat(S.h[n]);
-const chip=(h,first)=>`<div class="ogh${first?' first':''}">${ico(h.c)}<div><b translate="no">${h.n}</b><small translate="no">${stars(h.n)}</small></div>${first?'<em>En premier</em>':''}</div>`;
-const tile=h=>{const s=S.h[h.n]||0;return `<div class="ogt${s?' on':''}"><button type="button" class="ogn" data-oh="${h.n}" aria-pressed="${!!s}">${ico(h.c)}<span translate="no">${h.n}</span></button><div class="ogs" role="group" aria-label="Étoiles">${[1,2,3,4,5].map(i=>`<button type="button" data-os="${h.n}|${i}" aria-label="${i} ★" aria-pressed="${s===i}" class="${i<=s?'f':''}">★</button>`).join('')}</div></div>`};
+const stars=n=>`<span class="ogst" role="img" aria-label="${S.h[n]} ★">${[1,2,3,4,5].map(i=>`<i class="os${i<=S.h[n]?' f':''}"></i>`).join('')}</span>`;
+const chip=(h,first)=>`<div class="ogh${first?' first':''}">${pic(h)}<div><b translate="no">${h.n}</b>${stars(h.n)}</div>${first?'<em>En premier</em>':''}</div>`;
+const tile=h=>{const s=S.h[h.n]||0;return `<div class="ogt${s?' on':''}"><button type="button" class="ogn" data-oh="${h.n}" aria-pressed="${!!s}">${pic(h)}<span translate="no">${h.n}</span></button><div class="ogs" role="group" aria-label="Étoiles">${[1,2,3,4,5].map(i=>`<button type="button" data-os="${h.n}|${i}" aria-label="${i} ★" aria-pressed="${s===i}" ><i class="os${i<=s?' f':''}"></i></button>`).join('')}</div></div>`};
 box.innerHTML=`<h3>Mes formations pour l'Ours</h3>
 <p class="note"><span>Renseigne tous tes héros avec leurs étoiles, puis lance l'analyse.</span> <span>Le QG te donne tes meilleures formations pour l'Ours.</span> <span>Rien n'est partagé, tout reste sur cet appareil.</span></p>
 <details id="ogD"><summary><span>1. Mes héros</span> <b id="ogC"></b></summary>
