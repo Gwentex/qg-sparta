@@ -1634,7 +1634,7 @@ function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{}
  if(f==='leg')rows=rows.filter(m=>fOf(m).legion===L);if(f==='none')rows=rows.filter(m=>!fOf(m).legion&&!fOf(m).av);if(f==='self')rows=rows.filter(m=>fOf(m).av);
  const opt=(v,cur,t)=>`<option value="${v}"${String(cur||'')===v?' selected':''}>${t}</option>`;
  $('fList').innerHTML=rows.map(m=>{const s=fOf(m);return `<div class="frow" data-fm="${esc(m.id)}"><div><b>${esc(m.name)}</b><br><small>${pow(m)?fmtP(pow(m)):'—'} · ${esc(m.fc||'—')}${s.av?' · '+({oui:'✔ présent','peut-etre':'? peut-être',non:'✘ absent'}[s.av]||'')+(s.wish?' · veut L'+esc(s.wish):''):''}${s.snote?' · '+esc(s.snote):''}${XP(s).length?' · aussi : '+XP(s).map(k=>esc((FBk[k]||{}).n||k)).join(', '):''}</small></div><select data-f="legion" aria-label="Légion">${opt('','', '—')}${opt('1',s.legion,'L1')}${opt('2',s.legion,'L2')}</select><select data-f="role" aria-label="Rôle">${s.legion?'':opt('','','—')}${opt('main',s.legion?(s.role||'main'):'x','Titulaire')}${opt('sub',s.role,'Remplaçant')}</select><select data-f="post" aria-label="Poste">${opt('',s.post,'—')}${FB.map(b=>opt(b.k,s.post,b.n)).join('')}</select></div>`}).join('')||'<p class="empty">Aucun joueur.</p>';
- const FT=teamsOf('fb');$('fMap').innerHTML=FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>atP(fOf(m),b.k)),tn=who.length?bTeams(FT,who,(pl.bnotes||{})[b.k]):[],imp=b.k==='fonderie',IMP='#ff4d4d';return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${tn.length||imp?' tm':''}${who.length||imp?'':' vide'}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--ym:${b.ym||b.y}%;--c:${b.c}${imp?';--tc:'+IMP:tn.length?';--tc:'+teamCol(tn[0],FT):''}">${medal(b,imp?`<i class="thalo" style="background:${IMP};--tc:${IMP}"></i>`:tHalo(tn,FT))}<b>${b.n}</b>${b.fc?`<i class="fpt"><span class="fc1">1er contrôle +${nbk(b.fc)} · </span><u>+${nbk(b.pm)}/min</u></i>`:''}<em>${who.length} joueur${who.length>1?'s':''}</em>${whoSpan(who,FT)}${tChips(tn,FT)}</button>`}).join('');
+ const FT=teamsOf('fb');$('fMap').innerHTML=FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>atP(fOf(m),b.k)),solo=b.ph===0,tn=who.length&&!solo?bTeams(FT,who,(pl.bnotes||{})[b.k]):[],imp=b.k==='fonderie'||solo,IMP=solo?'#ff7ad9':'#ff4d4d';return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${tn.length||imp?' tm':''}${who.length||imp?'':' vide'}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--ym:${b.ym||b.y}%;--c:${b.c}${imp?';--tc:'+IMP:tn.length?';--tc:'+teamCol(tn[0],FT):''}">${medal(b,imp?`<i class="thalo" style="background:${IMP};--tc:${IMP}"></i>`:tHalo(tn,FT))}<b>${b.n}</b>${b.fc?`<i class="fpt"><span class="fc1">1er contrôle +${nbk(b.fc)} · </span><u>+${nbk(b.pm)}/min</u></i>`:''}<em>${who.length} joueur${who.length>1?'s':''}</em>${solo?(who.length?`<span>${who.map(m=>esc(dn(m))).join(', ')}</span>`:'<span>Personne</span>'):whoSpan(who,FT)}${tChips(tn,FT)}</button>`}).join('');
  $('fWho').innerHTML=whoHtml(FB,b=>main.filter(m=>atP(fOf(m),b.k)),pl.bnotes||{},teamsOf('fb'))}
 async function saveSign(id,patch){const cur={...(fsign[id]||{id}),...patch};if(!cur.legion){cur.role='';cur.post='';cur.xp=[]}if(!cur.post&&XP(cur).length){cur.post=cur.xp[0];cur.xp=cur.xp.slice(1)}cur.xp=XP(cur).filter(k=>k!==cur.post)
  fsign[id]=cur;renderFond();try{if(db)await db.doc('fonderie/'+id).set(cur);else LSs('qg-fsign',fsign)}catch{setSync("Échec de l'enregistrement")}}
@@ -1698,7 +1698,7 @@ const teamsOf=k=>((TC[k||tk].plan()).teams||[]).map(t=>({...t,ids:(t.ids||[]).fi
 const mOf=id=>members.find(m=>m.id===id)||{id,name:id};
 const tLabel=n=>(n||'').split(/\s*[:(]/)[0].trim();
 const tSel={fb:'',bb:''};
-function teamRender(k){const C=TC[k],box=$(k+'Team'),B0=C.cur();if(!box||!B0)return;box.hidden=lvl<1;if(lvl<1)return;const T=teamsOf(k),L=C.leg();
+function teamRender(k){const C=TC[k],box=$(k+'Team'),B0=C.cur();if(!box||!B0)return;box.hidden=lvl<1||B0.ph===0;if(box.hidden)return;const T=teamsOf(k),L=C.leg();
  if(!T.length){box.innerHTML=`<div class="tsel"><span class="note" style="margin:0">Aucune équipe pour l'instant.</span><button type="button" class="ghost" data-tman>Créer des équipes</button></div>`;return}
  const cur=tLabel((C.plan().bnotes||{})[B0.k]);
  if(!T.some(t=>t.id===tSel[k]))tSel[k]=(T.find(t=>t.n===cur)||{}).id||'';
@@ -2329,7 +2329,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="presence.js?v=2"></script>
 <script src="acces.js?v=4"></script>
 <script src="disc.js?v=3"></script>
-<script src="fstrat.js?v=13"></script>
+<script src="fstrat.js?v=14"></script>
 <script src="bstrat.js?v=3"></script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
