@@ -594,6 +594,8 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 .taltop{display:flex;gap:14px;margin:0 0 12px}.taltop figure{margin:0;text-align:center;font-size:13px;color:var(--mute)}.taltop img{display:block;margin:0 auto 4px;height:54px}
 .evnext{margin-bottom:14px}.evnext .srow{grid-template-columns:auto minmax(0,1fr) auto}
 @media(max-width:460px){.eq{padding:12px 8px;gap:4px}.eqs{width:64px}.eqs .f{height:64px}.eqs .f img{max-width:50px;max-height:50px}.eqs .s{top:45px}.eqs .t img{width:17px;height:19px}.eqm .g{height:104px}.eqm b{font-size:20px}}
+.smap{max-width:860px;margin:0 auto}.smap svg{width:100%;aspect-ratio:1;display:block;background:#0e1a26;border-radius:8px}.smap text{fill:rgba(220,235,245,.5)}.smap .sml{fill:#fff;stroke:#0b1622;paint-order:stroke;font-weight:700}
+.smleg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.smleg button,.smleg span{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--line);background:#132232;color:inherit;font:inherit;font-size:13px;cursor:pointer}.smleg span{cursor:default}.smleg button.on{border-color:var(--ember);background:#2a2018}.smleg i{width:10px;height:10px;border-radius:50%;display:inline-block}
 /* Adversaire du SvS (svs.js) */
 .svg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}.svcmp{width:100%;border-collapse:collapse}.svcmp th,.svcmp td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.svcmp thead th{font-family:'Barlow Condensed',sans-serif;font-size:15px;color:var(--brass)}.svcmp tbody th{font-weight:600;color:#b9c8d6}.svcmp td.win{color:#7fe0a0;font-weight:700}
 .svals{display:flex;flex-wrap:wrap;gap:6px}.sval{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:#132232;color:inherit;cursor:pointer;text-align:left;font:inherit;font-size:13px}.sval span{font-size:12px;color:#9fb2c4}.sval.on{border-color:var(--ember);background:#2a2018}
@@ -997,6 +999,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
       </div>
     </div>
     <div id="st-map" hidden>
+      <div class="card" style="margin-bottom:16px"><h3>Carte de toute la région 782</h3><p class="note" style="margin:6px 0 10px">Les villes des chefs de la région, colorées par alliance. Survole un point pour voir le pseudo, la puissance et les coordonnées. Touche une alliance pour la mettre en avant.</p><div id="smapBox"></div></div>
       <div class="calc">
         <div class="card"><h3>Territoire de l'alliance</h3><p class="note" style="margin:6px 0 10px">Place le QG, les drapeaux, les bâtiments et les cibles avec leurs coordonnées X et Y du jeu. La carte se recentre toute seule.</p>
           <div class="mapsvg" id="mapBox"></div><div class="legend" id="mapLeg"></div><label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="mpNames"> Afficher le nom de tous les membres (sinon, survole un point)</label><label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:14px"><input type="checkbox" id="mpAll"> Voir toute la carte <small id="mpOff" style="color:var(--mute)"></small></label></div>
@@ -2118,7 +2121,7 @@ const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur
  db.collection('members').onSnapshot(s=>{members=s.docs.map(x=>x.data());render();renderSlots();renderFond();renderBat()},()=>setSync('Erreur de lecture'));
  db.collection('fonderie').onSnapshot(s=>{fsign=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data()]));renderFond()},()=>setSync('Erreur de lecture'));
  db.collection('fplan').onSnapshot(s=>{fplan=Object.fromEntries(s.docs.map(x=>[x.data().k,x.data()]));renderFond()},()=>{});
- db.collection('evtplan').onSnapshot(s=>{s.docs.forEach(x=>{const d=x.data();if(d.id==='plan')bear=d;if(d.id==='joe')joe=d;if(d.id==='state')stAge=d;if(d.id==='cal'){cal={...cal,...d,hours:d.hours||{},off:d.off||{}};render()}if(d.id==='svs'&&window.svsSet)svsSet(d);if(d.id==='codes'){gcodes={...d,list:d.list||[]};renderCodes();if(document.activeElement!==$('gcTxt'))$('gcTxt').value=gcText();renderHero()}});renderBear();renderJoe();renderTl()},()=>{});
+ db.collection('evtplan').onSnapshot(s=>{s.docs.forEach(x=>{const d=x.data();if(d.id==='plan')bear=d;if(d.id==='joe')joe=d;if(d.id==='state')stAge=d;if(d.id==='cal'){cal={...cal,...d,hours:d.hours||{},off:d.off||{}};render()}if(d.id==='svs'&&window.svsSet)svsSet(d);if(d.id==='smap'&&window.smapSet)smapSet(d);if(d.id==='codes'){gcodes={...d,list:d.list||[]};renderCodes();if(document.activeElement!==$('gcTxt'))$('gcTxt').value=gcText();renderHero()}});renderBear();renderJoe();renderTl()},()=>{});
  db.collection('shops').onSnapshot(s=>{const o=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data()]));shops=Object.keys(o).length?o:{alliance:SHOP0};renderShop()},()=>{});
  db.collection('carte').onSnapshot(s=>{pts=s.docs.map(x=>x.data());renderMap()},()=>{});
  db.collection('recrues').onSnapshot(s=>{recs=s.docs.map(x=>x.data());renderRec()},()=>{});
@@ -2145,5 +2148,6 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="experts.js?v=1"></script>
 <script src="ours.js?v=2"></script>
 <script src="svs.js?v=1"></script>
+<script src="smap.js?v=1"></script>
 </body>
 </html>
