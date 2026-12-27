@@ -1,0 +1,48 @@
+// Annonces Discord des batailles (mise en page des posts de Spouki) : date en grand titre, bataille en 2e titre,
+// un bloc par équipe (nom, zone, joueurs), puis la stratégie en courts paragraphes. Version allemande en 2e message (case à cocher).
+// Le webhook garde l'identifiant des messages envoyés (dans le plan de la bataille) pour pouvoir les remplacer ensuite.
+(()=>{
+const DE_ZONE=[[/en bas à gauche/i,'links unten'],[/en bas à droite/i,'rechts unten'],[/en haut à gauche/i,'links oben'],[/en haut à droite/i,'rechts oben'],[/en haut au milieu/i,'oben Mitte'],[/en bas au milieu/i,'unten Mitte'],[/au (centre|milieu)/i,'Mitte'],[/à gauche/i,'links'],[/à droite/i,'rechts']];
+const deZone=z=>{for(const [r,v] of DE_ZONE)if(r.test(z))return z.replace(r,v);return z};
+const MAX=1900;
+const zfr=z=>{const c=z.indexOf(',');return c>0?z.slice(0,c).trim()+' ('+z.slice(c+1).trim()+')':z};
+// « 27/12 · 19:00 UTC » à partir de « dim. 27/12 19h00 UTC »
+function when(t){const m=/(\d{1,2}\/\d{1,2})\D+?(\d{1,2})\s*[h:]\s*(\d{2})/.exec(t||'');return m?`${m[1]} · ${m[2].padStart(2,'0')}:${m[3]} UTC`:(t||'')}
+const sent=s=>s.replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+(?=[A-ZÀ-ÝÄÖÜ0-9«"])/).map(x=>x.trim()).filter(Boolean);
+// Lit la consigne : lignes « • Équipe X (zone, bâtiments) : joueurs », le reste en paragraphes, la partie après « --- » / « DE : » en allemand.
+function parse(note){const [fr,...rest]=String(note||'').split(/\n-{3,}\n?/);const de=rest.join('\n').replace(/^\s*DE\s*:\s*/i,'').trim();
+ const teams=[],para=[];
+ for(const line of fr.split('\n')){const l=line.trim();if(!l)continue;
+  const m=/^[•\-*]\s*(.+?)\s*:\s*(.+)$/.exec(l);
+  if(m){let lab=m[1],zone='';const p=/^(.*?)\s*\((.*)\)\s*$/.exec(lab);if(p){lab=p[1];zone=p[2]}else{const c=lab.indexOf(',');if(c>0){zone=lab.slice(c+1).trim();lab=lab.slice(0,c).trim()}}
+   teams.push({n:lab.trim(),zone,names:m[2].trim()});continue}
+  for(const s of sent(l))if(!/^(Légion \d|Stratégie )/i.test(s)&&!/^Base\s*:/i.test(s)&&!/^(dim|lun|mar|mer|jeu|ven|sam)?\.?\s*\d{1,2}\/\d{1,2}[\s,]*(\d{1,2}\s*h\s*\d{2})?\s*UTC\.?$/i.test(s))para.push(s)}
+ return {teams,para,de:de?sent(de):[]}}
+// Coupe un texte trop long en morceaux sous la limite de Discord, aux lignes vides.
+function chunks(txt){if(txt.length<=MAX)return [txt];const out=[];let cur='';for(const b of txt.split('\n\n')){if((cur+'\n\n'+b).length>MAX&&cur){out.push(cur);cur=b}else cur=cur?cur+'\n\n'+b:b}if(cur)out.push(cur);return out}
+const noPing=s=>s.replace(/@(everyone|here)/gi,'@\u200b$1');
+// o = {title, titleDe, time, note, teams (repli si la consigne n'a pas de lignes d'équipe : [{n, zone, names}]), de (bool), link}
+function build(o){const P=parse(o.note);const teams=P.teams.length?P.teams:(o.teams||[]);const h=when(o.time);
+ const blocks=t=>teams.map(x=>`**${x.n}**\n${x.zone?(t==='de'?'Bereich: '+deZone(x.zone.split(',')[0]):'Zone : '+zfr(x.zone))+'\n':''}${x.names}`);
+ const fr=[h?'# '+h:'','## '+o.title,...blocks('fr'),...P.para,o.link||''].filter(Boolean).join('\n\n');
+ const parts=chunks(noPing(fr));
+ if(o.de){const de=[h?'# '+h:'','## '+(o.titleDe||o.title),...blocks('de').map(b=>b.replace(/^\*\*Équipe /,'**Team ')),...P.de].filter(Boolean).join('\n\n');parts.push(...chunks(noPing(de)))}
+ return parts}
+const base=u=>u.replace(/\?.*$/,'');
+// Envoie (ou remplace) les messages. oldIds : messages précédents de ce webhook pour cette bataille. Renvoie les nouveaux ids.
+async function send(url,parts,png,fname,oldIds){const ids=[];const old=oldIds||[];
+ for(let i=0;i<parts.length;i++){const fd=new FormData(),withImg=i===0&&png;
+  fd.append('payload_json',JSON.stringify({username:'QG SPARTA',content:parts[i],allowed_mentions:{parse:[]},attachments:withImg?[{id:0,filename:fname}]:[]}));
+  if(withImg)fd.append('files[0]',png,fname);
+  const edit=old[i];const r=await fetch(edit?base(url)+'/messages/'+edit:base(url)+'?wait=true',{method:edit?'PATCH':'POST',body:fd});
+  if(!r.ok){if(edit&&r.status===404){old[i]=null;i--;continue}throw new Error('Discord '+r.status)}
+  const j=await r.json().catch(()=>({}));ids.push(j.id||edit)}
+ for(const id of old.slice(parts.length))if(id)try{await fetch(base(url)+'/messages/'+id,{method:'DELETE'})}catch{}
+ return ids}
+// Case « Ajouter la version allemande » et bouton « Remplacer l'annonce précédente », à côté du bouton Annoncer.
+function ui(ann){const w=document.createElement('label');w.className='discde';w.innerHTML='<input type="checkbox"> Ajouter la version allemande';const cb=w.querySelector('input');
+ cb.checked=localStorage.getItem('qg-disc-de')!=='0';cb.addEventListener('change',()=>localStorage.setItem('qg-disc-de',cb.checked?'1':'0'));
+ const rep=document.createElement('button');rep.type='button';rep.className='ghost';rep.textContent="Remplacer l'annonce précédente";rep.hidden=true;
+ ann.parentNode.insertBefore(w,ann);ann.parentNode.insertBefore(rep,ann.nextSibling);return {de:()=>cb.checked,rep,box:w}}
+window.QGDisc={build,send,parse,when,ui};
+})();

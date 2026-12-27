@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<script src="i18n.js?v=13"></script>
+<script src="i18n.js?v=14"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -417,7 +417,7 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
 .rksel.R5{background-color:var(--brass,#c9a35b);color:#241a06}.rksel.R4{background-color:#8a6d3b;color:#fff}
 .rksel.unv{outline:1px dashed rgba(255,154,143,.7);outline-offset:1px}
 
-.fwho{display:none;gap:10px;margin:12px 0 4px}.fwho h4{margin:6px 0 0;font:600 17px/1.2 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:8px}.fwho h4 .tchip{font-size:13px}
+.discde{display:inline-flex;align-items:center;gap:6px;font-size:14px;margin:0 8px 0 0;cursor:pointer}.discde input{width:18px;height:18px;min-height:0;margin:0}.fwho.all{display:grid}.fwho{display:none;gap:10px;margin:12px 0 4px}.fwho h4{margin:6px 0 0;font:600 17px/1.2 "Barlow Condensed",sans-serif;display:flex;align-items:center;gap:8px}.fwho h4 .tchip{font-size:13px}
 .fwho .wb{border-left:4px solid var(--c);background:rgba(11,22,34,.6);border-radius:0 8px 8px 0;padding:7px 10px}.fwho .wb b{display:block;font:600 15px/1.2 "Barlow Condensed",sans-serif}.fwho .wb span{display:block;font-size:14px;line-height:1.35;color:#eef3f7}.fwho .wb small{display:block;opacity:.75;font-size:12.5px;margin-top:2px}
 .fteam{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 10px;background:rgba(255,155,74,.06)}
 .fteam .tsel{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.fteam .tsel select{flex:1;min-width:160px}
@@ -855,6 +855,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
     <div class="mapwrap">
       <div class="rallybar" id="bRallyBar"><button type="button" class="ghost" id="bRallyBtn">Placer le point de rassemblement</button><span class="note" id="bRallyInfo"></span></div>
       <div class="map" id="bMap"></div>
+      <div class="fwho all" id="bWho"></div>
       <p class="note" id="bLegend"></p>
     </div>
     <div class="fgrid">
@@ -864,6 +865,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
           <div class="tools">
             <select id="bFilter" aria-label="Filtre"><option value="all">Tous les membres</option><option value="leg">Placés</option><option value="self">Inscrits eux-mêmes</option><option value="none">Non inscrits</option></select>
             <button type="button" class="ghost" id="bAuto">Remplir avec les plus forts</button>
+            <button type="button" class="ghost" id="bTeams" hidden>Équipes</button>
           </div>
         </div>
         <div class="frow"><small>Joueur</small><small id="bColL">Légion</small><small>Rôle</small><small>Poste</small></div>
@@ -1192,6 +1194,7 @@ if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector(
   <h3 id="bbTitle">Bâtiment</h3>
   <p class="note" id="bbInfo" style="margin:0"></p>
   <div id="bbPlayers" class="pchips"></div>
+  <div id="bbTeam" class="fteam" hidden></div>
   <div class="pick"><div class="combo"><input id="bbAdd" placeholder="Choisir un membre (clique ou tape son pseudo)" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="bbCb" aria-autocomplete="list"><ul class="cbl" id="bbCb" role="listbox" hidden></ul></div><button type="button" class="ghost" id="bbAddBtn">Ajouter</button></div>
   <div class="pnote" id="bbSugT">Suggestions (joueurs libres, les plus forts d'abord) :</div>
   <div id="bbSug" class="psug"></div>
@@ -1581,9 +1584,7 @@ function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{}
  const opt=(v,cur,t)=>`<option value="${v}"${String(cur||'')===v?' selected':''}>${t}</option>`;
  $('fList').innerHTML=rows.map(m=>{const s=fOf(m);return `<div class="frow" data-fm="${esc(m.id)}"><div><b>${esc(m.name)}</b><br><small>${pow(m)?fmtP(pow(m)):'—'} · ${esc(m.fc||'—')}${s.av?' · '+({oui:'✔ présent','peut-etre':'? peut-être',non:'✘ absent'}[s.av]||'')+(s.wish?' · veut L'+esc(s.wish):''):''}${s.snote?' · '+esc(s.snote):''}</small></div><select data-f="legion" aria-label="Légion">${opt('','', '—')}${opt('1',s.legion,'L1')}${opt('2',s.legion,'L2')}</select><select data-f="role" aria-label="Rôle">${s.legion?'':opt('','','—')}${opt('main',s.legion?(s.role||'main'):'x','Titulaire')}${opt('sub',s.role,'Remplaçant')}</select><select data-f="post" aria-label="Poste">${opt('',s.post,'—')}${FB.map(b=>opt(b.k,s.post,b.n)).join('')}</select></div>`}).join('')||'<p class="empty">Aucun joueur.</p>';
  $('fMap').innerHTML='<i class="dep b"><span>Départ bleu</span></i><i class="dep r"><span>Départ rouge</span></i>'+FBW.map(([x,y])=>`<i class="wk" style="left:${x}%;--y:${y}%"></i>`).join('')+FB.map(b=>{const who=main.filter(m=>fOf(m).post===b.k);return `<button type="button" class="bld${b.k==='fonderie'?' main':''}${b.ph===0?' role':''}" data-fb="${b.k}" style="--x:${b.x}%;--xm:${b.xm||b.x}%;--y:${b.y}%;--c:${b.c}">${medal(b)}<b>${b.n}</b><em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(dn(m))).join(', '):'Personne'}</span>${tChip((pl.bnotes||{})[b.k])}</button>`}).join('');
- const grp={};FB.forEach(b=>{const who=main.filter(m=>fOf(m).post===b.k);if(!who.length)return;const n=(pl.bnotes||{})[b.k]||'',t=(n.split(/\s*[:(]/)[0].trim().match(/^(Équipe|Team|Rallyes).*/i)||[''])[0];(grp[t]=grp[t]||[]).push({b,who,rest:t?n.slice(t.length).replace(/^\s*:\s*/,'').trim():n})});
- const ks=Object.keys(grp).sort((a,b)=>(!a)-(!b)||a.localeCompare(b,'fr'));
- $('fWho').innerHTML=ks.length?'<h3 style="margin:0">Qui va où</h3>'+ks.map(k=>`<h4>${k?tChip(k):'Autres postes'}</h4>`+grp[k].map(x=>`<div class="wb" style="--c:${x.b.c}"><b>${x.b.n}</b><span>${x.who.map(m=>esc(dn(m))).join(', ')}</span>${x.rest?`<small>${esc(x.rest)}</small>`:''}</div>`).join('')).join(''):''}
+ $('fWho').innerHTML=whoHtml(FB,b=>main.filter(m=>fOf(m).post===b.k),pl.bnotes||{})}
 async function saveSign(id,patch){const cur={...(fsign[id]||{id}),...patch};if(!cur.legion){cur.role='';cur.post=''}
  fsign[id]=cur;renderFond();try{if(db)await db.doc('fonderie/'+id).set(cur);else LSs('qg-fsign',fsign)}catch{setSync("Échec de l'enregistrement")}}
 async function savePlan(patch){const k='leg'+curLeg;fplan[k]={...(fplan[k]||{}),...patch,k};try{if(db)await db.doc('fplan/'+k).set(fplan[k]);else LSs('qg-fplan',fplan)}catch{setSync("Échec de l'enregistrement")}}
@@ -1598,7 +1599,7 @@ $('fAuto').addEventListener('click',async()=>{const pl=fplan['leg'+curLeg]||{},m
 $('fMap').addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(!b)return;curB=FBk[b.dataset.fb];const pl=fplan['leg'+curLeg]||{};
  $('fbTitle').textContent=curB.n+' · Légion '+curLeg;$('fbInfo').textContent=curB.d+(curB.ph?' Phase '+curB.ph+'.':'');
  pickRender('fb');
- $('fbNote').value=(pl.bnotes||{})[curB.k]||'';fbTeamSel='';teamRender();$('fbDlg').showModal()});
+ $('fbNote').value=(pl.bnotes||{})[curB.k]||'';tSel.fb='';teamRender('fb');$('fbDlg').showModal()});
 
 // ---------- attribuer des joueurs en cliquant sur un bâtiment ----------
 
@@ -1634,30 +1635,38 @@ async function pickAdd(k,id){const P=PK[k],cur=P.of(members.find(m=>m.id===id)||
  ul.addEventListener('mousedown',e=>{const li=e.target.closest('[data-cb]');if(li){e.preventDefault();choose(li.dataset.cb)}});
  $(k+'AddBtn').addEventListener('click',()=>{if(!ul.hidden&&items[hi]&&!inp.value.trim())return choose(items[hi].id);add()});
  $(k+'Add').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});$(k+'Add').addEventListener('input',()=>$(k+'Add').setCustomValidity(''))});
-// ---------- équipes : un groupe de joueurs placé d'un coup sur un bâtiment ----------
-const teamsOf=L=>((fplan['leg'+(L||curLeg)]||{}).teams||[]).map(t=>({...t,ids:(t.ids||[]).filter(id=>members.some(m=>m.id===id&&!m._del))}));
+// ---------- équipes : un groupe de joueurs placé d'un coup sur un bâtiment (Fonderie et autres batailles) ----------
+// fb = Fonderie (fplan/leg<L>.teams), bb = Canyon, Château, Tyran (bplan/<ev>_leg<L>.teams)
+const TC={
+ fb:{plan:()=>fplan['leg'+curLeg]||{},save:p=>savePlan(p),of:m=>fOf(m),put:(id,p)=>saveSign(id,p),leg:()=>curLeg,B:()=>FB,cur:()=>curB,role:()=>'main',
+  title:()=>'Équipes · Légion '+curLeg,redraw:()=>{renderFond();if($('fbDlg').open)pickRender('fb')}},
+ bb:{plan:()=>bplan[curBv+'_leg'+curBL]||{},save:p=>saveBP(p),of:m=>bOf(m),put:(id,p)=>saveBS(id,p),leg:()=>curBL,B:()=>bEv().B,cur:()=>curBB,role:()=>bEv().roles[0][0]==='main'?'main':'join',
+  title:()=>'Équipes · '+bEv().n+(bEv().legs.length>1?' · Légion '+curBL:''),redraw:()=>{renderBat();if($('bbDlg').open)pickRender('bb')}}};
+let tk='fb';
+const teamsOf=k=>((TC[k||tk].plan()).teams||[]).map(t=>({...t,ids:(t.ids||[]).filter(id=>members.some(m=>m.id===id&&!m._del))}));
 const mOf=id=>members.find(m=>m.id===id)||{id,name:id};
 const tLabel=n=>(n||'').split(/\s*[:(]/)[0].trim();
-let fbTeamSel='';
-function teamRender(){const box=$('fbTeam');if(!box||!curB)return;box.hidden=lvl<1;if(lvl<1)return;const T=teamsOf();
- if(!T.length){box.innerHTML=`<div class="tsel"><span class="note" style="margin:0">Aucune équipe pour la légion ${curLeg}.</span><button type="button" class="ghost" data-tman>Créer des équipes</button></div>`;return}
- const cur=tLabel(((fplan['leg'+curLeg]||{}).bnotes||{})[curB.k]);
- if(!T.some(t=>t.id===fbTeamSel))fbTeamSel=(T.find(t=>t.n===cur)||{}).id||'';
- const t=T.find(x=>x.id===fbTeamSel);
- box.innerHTML=`<div class="tsel"><select id="fbTeamS" aria-label="Équipe"><option value="">Placer une équipe ici…</option>${T.map(x=>`<option value="${esc(x.id)}"${x.id===fbTeamSel?' selected':''}>${esc(x.n)} (${x.ids.length})</option>`).join('')}</select><button type="button" class="ghost" data-tman>Gérer les équipes</button></div>`+
- (t?`<div class="tck">${t.ids.map(id=>{const m=mOf(id),o=fOf(m),here=o.legion===curLeg&&o.post===curB.k,away=o.legion===curLeg&&o.post&&!here;
-   return `<label><input type="checkbox" data-tm="${esc(id)}"${away?'':' checked'}>${esc(dn(m))} <small>${here?'déjà ici':away?'sur '+esc((FBk[o.post]||{}).n||o.post):o.legion&&o.legion!==curLeg?'Légion '+o.legion:''}</small></label>`}).join('')||'<span class="note">Équipe vide.</span>'}</div>
-  <div class="tsel"><button type="button" class="primary" id="fbTeamGo"${t.ids.length?'':' disabled'}>Placer les joueurs cochés ici</button><span class="note" style="margin:0">Les joueurs décochés gardent leur poste.</span></div>`:'')}
-$('fbDlg').addEventListener('change',e=>{if(e.target.id==='fbTeamS'){fbTeamSel=e.target.value;teamRender()}});
-$('fbDlg').addEventListener('click',async e=>{if(e.target.closest('[data-tman]')){ftOpen();return}
- if(e.target.id!=='fbTeamGo')return;const t=teamsOf().find(x=>x.id===fbTeamSel);if(!t)return;e.target.disabled=true;
- const ids=[...$('fbTeam').querySelectorAll('[data-tm]:checked')].map(x=>x.dataset.tm);
- for(const id of ids){const o=fOf(mOf(id));await saveSign(id,{legion:curLeg,role:o.legion===curLeg&&o.role?o.role:'main',post:curB.k})}
- const old=$('fbNote').value.trim(),lab=tLabel(old),rest=/^(Équipe|Team|Rallyes)/i.test(lab)?old.slice(lab.length).replace(/^\s*:\s*/,'').trim():old;
- const nn=t.n+(rest?(rest.startsWith('(')?' ':' : ')+rest:'');$('fbNote').value=nn;
- const pl=fplan['leg'+curLeg]||{};await savePlan({bnotes:{...(pl.bnotes||{}),[curB.k]:nn}});renderFond();pickRender('fb');teamRender()});
-async function saveTeams(T){await savePlan({teams:T.map(t=>({id:t.id,n:t.n,ids:t.ids}))});ftRender();renderFond();if($('fbDlg').open)teamRender()}
-function ftOpen(){$('ftTitle').textContent='Équipes · Légion '+curLeg;ftRender();if(!$('ftDlg').open)$('ftDlg').showModal()}
+const tSel={fb:'',bb:''};
+function teamRender(k){const C=TC[k],box=$(k+'Team'),B0=C.cur();if(!box||!B0)return;box.hidden=lvl<1;if(lvl<1)return;const T=teamsOf(k),L=C.leg();
+ if(!T.length){box.innerHTML=`<div class="tsel"><span class="note" style="margin:0">Aucune équipe pour l'instant.</span><button type="button" class="ghost" data-tman>Créer des équipes</button></div>`;return}
+ const cur=tLabel((C.plan().bnotes||{})[B0.k]);
+ if(!T.some(t=>t.id===tSel[k]))tSel[k]=(T.find(t=>t.n===cur)||{}).id||'';
+ const t=T.find(x=>x.id===tSel[k]);const bn=key=>(C.B().find(b=>b.k===key)||{}).n||key;
+ box.innerHTML=`<div class="tsel"><select data-tsel aria-label="Équipe"><option value="">Placer une équipe ici…</option>${T.map(x=>`<option value="${esc(x.id)}"${x.id===tSel[k]?' selected':''}>${esc(x.n)} (${x.ids.length})</option>`).join('')}</select><button type="button" class="ghost" data-tman>Gérer les équipes</button></div>`+
+ (t?`<div class="tck">${t.ids.map(id=>{const m=mOf(id),o=C.of(m),here=o.legion===L&&o.post===B0.k,away=o.legion===L&&o.post&&!here;
+   return `<label><input type="checkbox" data-tm="${esc(id)}"${away?'':' checked'}>${esc(dn(m))} <small>${here?'déjà ici':away?'sur '+esc(bn(o.post)):o.legion&&o.legion!==L?'Légion '+o.legion:''}</small></label>`}).join('')||'<span class="note">Équipe vide.</span>'}</div>
+  <div class="tsel"><button type="button" class="primary" data-tgo${t.ids.length?'':' disabled'}>Placer les joueurs cochés ici</button><span class="note" style="margin:0">Les joueurs décochés gardent leur poste.</span></div>`:'')}
+['fb','bb'].forEach(k=>{const C=TC[k],dlg=$(k+'Dlg');
+ dlg.addEventListener('change',e=>{if(e.target.matches('[data-tsel]')){tSel[k]=e.target.value;teamRender(k)}});
+ dlg.addEventListener('click',async e=>{if(e.target.closest('[data-tman]')){ftOpen(k);return}
+  if(!e.target.closest('[data-tgo]'))return;const t=teamsOf(k).find(x=>x.id===tSel[k]);if(!t)return;e.target.disabled=true;const B0=C.cur(),L=C.leg();
+  const ids=[...$(k+'Team').querySelectorAll('[data-tm]:checked')].map(x=>x.dataset.tm);
+  for(const id of ids){const o=C.of(mOf(id));await C.put(id,{legion:L,role:o.legion===L&&o.role?o.role:C.role(),post:B0.k})}
+  const old=$(k+'Note').value.trim(),lab=tLabel(old),rest=/^(Équipe|Team|Rallyes)/i.test(lab)?old.slice(lab.length).replace(/^\s*:\s*/,'').trim():old;
+  const nn=t.n+(rest?(rest.startsWith('(')?' ':' : ')+rest:'');$(k+'Note').value=nn;
+  await C.save({bnotes:{...(C.plan().bnotes||{}),[B0.k]:nn}});C.redraw();teamRender(k)})});
+async function saveTeams(T){await TC[tk].save({teams:T.map(t=>({id:t.id,n:t.n,ids:t.ids}))});ftRender();TC[tk].redraw();if($(tk+'Dlg').open)teamRender(tk)}
+function ftOpen(k){tk=k||tk;$('ftTitle').textContent=TC[tk].title();ftRender();if(!$('ftDlg').open)$('ftDlg').showModal()}
 function ftRender(){const T=teamsOf();
  $('ftList').innerHTML=T.map(t=>`<div class="tcard" data-tid="${esc(t.id)}"><div class="th"><input data-tn value="${esc(t.n)}" maxlength="40" aria-label="Nom de l'équipe"><button type="button" class="ghost" data-tdel>Supprimer</button></div>
   <div class="pchips">${t.ids.map(id=>{const m=mOf(id);return `<span class="plc on">${avHtml(m,'pav')}${esc(dn(m))} · ${fmtP(pow(m))}<button type="button" data-trm="${esc(id)}" aria-label="Retirer ${esc(dn(m))}">×</button></span>`}).join('')||'<span class="plc empty">Personne pour l\'instant.</span>'}</div>
@@ -1672,13 +1681,18 @@ $('ftList').addEventListener('click',async e=>{const card=e.target.closest('[dat
  if(e.target.closest('[data-taddb]'))await ftAdd(card)});
 $('ftList').addEventListener('change',async e=>{if(e.target.matches('[data-tadd]')){if(e.target.value.trim())await ftAdd(e.target.closest('[data-tid]'));return}
  if(!e.target.matches('[data-tn]'))return;const T=teamsOf(),t=T.find(x=>x.id===e.target.closest('[data-tid]').dataset.tid),v=e.target.value.trim().slice(0,40);if(!t||!v||v===t.n)return;
- const pl=fplan['leg'+curLeg]||{},bn={...(pl.bnotes||{})};for(const k in bn)if(tLabel(bn[k])===t.n)bn[k]=v+bn[k].slice(t.n.length);t.n=v;await savePlan({bnotes:bn});await saveTeams(T)});
+ const bn={...(TC[tk].plan().bnotes||{})};for(const k in bn)if(tLabel(bn[k])===t.n)bn[k]=v+bn[k].slice(t.n.length);t.n=v;await TC[tk].save({bnotes:bn});await saveTeams(T)});
 $('ftNew').addEventListener('click',async()=>{const T=teamsOf();let i=T.length+1;while(T.some(t=>t.n==='Équipe '+i))i++;T.push({id:'t'+Date.now().toString(36),n:'Équipe '+i,ids:[]});await saveTeams(T);const l=$('ftList').querySelectorAll('[data-tn]');l[l.length-1]?.select()});
-$('ftFromMap').addEventListener('click',async()=>{const pl=fplan['leg'+curLeg]||{},T=teamsOf();let add=0;
- for(const b of FB){const n=tLabel((pl.bnotes||{})[b.k]);if(!/^(Équipe|Team)/i.test(n))continue;let t=T.find(x=>x.n===n);if(!t){t={id:'t'+Date.now().toString(36)+T.length,n,ids:[]};T.push(t);add++}
-  for(const m of members)if(fOf(m).legion===curLeg&&fOf(m).post===b.k&&!t.ids.includes(m.id)){T.forEach(x=>x.ids=x.ids.filter(y=>y!==m.id));t.ids.push(m.id)}}
+$('ftFromMap').addEventListener('click',async()=>{const C=TC[tk],pl=C.plan(),T=teamsOf(),L=C.leg();let add=0;
+ for(const b of C.B()){const n=tLabel((pl.bnotes||{})[b.k]);if(!/^(Équipe|Team)/i.test(n))continue;let t=T.find(x=>x.n===n);if(!t){t={id:'t'+Date.now().toString(36)+T.length,n,ids:[]};T.push(t);add++}
+  for(const m of members)if(C.of(m).legion===L&&C.of(m).post===b.k&&!t.ids.includes(m.id)){T.forEach(x=>x.ids=x.ids.filter(y=>y!==m.id));t.ids.push(m.id)}}
  await saveTeams(T);setSync(add?add+' équipe(s) reprise(s) de la carte':'Équipes mises à jour depuis la carte')});
-$('fTeams').addEventListener('click',ftOpen);
+$('fTeams').addEventListener('click',()=>ftOpen('fb'));
+$('bTeams').addEventListener('click',()=>ftOpen('bb'));
+// « Qui va où » : la liste des postes, groupée par équipe (Fonderie sur téléphone, autres batailles partout)
+function whoHtml(B,who,notes){const grp={};B.forEach(b=>{const w=who(b);if(!w.length)return;const n=notes[b.k]||'',t=(tLabel(n).match(/^(Équipe|Team|Rallyes).*/i)||[''])[0];(grp[t]=grp[t]||[]).push({b,w,rest:t?n.slice(t.length).replace(/^\s*:\s*/,'').trim():n})});
+ const ks=Object.keys(grp).sort((a,b)=>(!a)-(!b)||a.localeCompare(b,'fr'));
+ return ks.length?'<h3 style="margin:0">Qui va où</h3>'+ks.map(k=>`<h4>${k?tChip(k):'Autres postes'}</h4>`+grp[k].map(x=>`<div class="wb" style="--c:${x.b.c}"><b>${esc(x.b.n)}</b><span>${x.w.map(m=>esc(dn(m))).join(', ')}</span>${x.rest?`<small>${esc(x.rest)}</small>`:''}</div>`).join('')).join(''):''}
 $('fbForm').addEventListener('submit',async e=>{e.preventDefault();$('fbDlg').close();const pl=fplan['leg'+curLeg]||{};await savePlan({bnotes:{...(pl.bnotes||{}),[curB.k]:$('fbNote').value.trim()}})});
 async function saveImg(k,src){if(src)fimg[k]={k,src};else delete fimg[k];renderFond();
  try{if(db){if(src)await db.doc('fimg/'+k).set({k,src});else await db.doc('fimg/'+k).delete()}else LSs('qg-fimg',fimg)}catch{setSync("Échec de l'enregistrement de l'image")}}
@@ -1745,11 +1759,12 @@ function renderBat(){if(!$('bList'))return;document.querySelectorAll('#bTabs [da
   `<select data-b="legion" aria-label="${multi?'Légion':'Inscrit'}">${opt('','', '—')}${E.legs.map(l=>opt(l,s2.legion,multi?'L'+l:'Oui')).join('')}</select>`+
   `<select data-b="role" aria-label="Rôle">${s2.legion?'':opt('','','—')}${E.roles.map(([k,t],i)=>opt(k,s2.legion?(s2.role||E.roles[0][0]):'x',t)).join('')}</select>`+
   `<select data-b="post" aria-label="Poste">${opt('',s2.post,'—')}${E.graph?postCC(E,opt,s2.post):E.B.map(b=>opt(b.k,s2.post,b.n)).join('')}</select></div>`}).join('')||'<p class="empty">Aucun joueur.</p>';
+ $('bWho').innerHTML=whoHtml(E.B,b=>inL.filter(m=>bOf(m).post===b.k&&bOf(m).role!=='sub'),pl.bnotes||{});
  if(E.graph){renderCC(E,inL,pl);return}
  $('bMap').classList.remove('cc');$('bTerrW').style.display='none';
  const mainB=E.B.find(b=>b.main)||E.B[0];
  $('bMap').innerHTML='<svg class="roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+E.B.filter(b=>b!==mainB&&b.ph!==0).map(b=>`<line x1="${mainB.x}" y1="${mainB.y}" x2="${b.x}" y2="${b.y}" vector-effect="non-scaling-stroke"/>`).join('')+'</svg>'+
-  E.B.map(b=>{const who=inL.filter(m=>bOf(m).post===b.k&&bOf(m).role!=='sub');return `<button type="button" class="bld${b.main?' main':''}${b.ph===0?' role':''}" data-bb="${b.k}" style="left:${b.x}%;top:${b.y}%;--c:${b.c}">${bMedal(b)}<b>${esc(b.n)}</b><em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(m.name)).join(', '):'Personne'}</span></button>`}).join('')+rallyHtml(pl)}
+  E.B.map(b=>{const who=inL.filter(m=>bOf(m).post===b.k&&bOf(m).role!=='sub');return `<button type="button" class="bld${b.main?' main':''}${b.ph===0?' role':''}" data-bb="${b.k}" style="left:${b.x}%;top:${b.y}%;--c:${b.c}">${bMedal(b)}<b>${esc(b.n)}</b><em>${who.length} joueur${who.length>1?'s':''}</em><span>${who.length?who.map(m=>esc(dn(m))).join(', '):'Personne'}</span>${tChip((pl.bnotes||{})[b.k])}</button>`}).join('')+rallyHtml(pl)}
 
 const CC_ORD={Z:0,F:1,B:2,C:3,R:4,S:5};
 function postCC(E,opt,cur){const g={'':[],S:[],F:[],I:[]};E.B.forEach(b=>g[b.ter||''].push(b));return Object.entries(g).map(([t,l])=>`<optgroup label="${t?'Territoire '+CC_TERR[t][0]:'Centre'}">`+l.sort((a,b)=>CC_ORD[a.ty]-CC_ORD[b.ty]||parseInt(a.code.slice(1))-parseInt(b.code.slice(1))).map(b=>opt(b.k,cur,b.n)).join('')+'</optgroup>').join('')}
@@ -1758,7 +1773,7 @@ function renderCC(E,inL,pl){const ter=pl.terr||'';const byK=Object.fromEntries(E
  const segs=CC_E.split(' ').map(e=>{const [a,b]=e.split('-').map(c=>byK[c]);const t=a.ter&&b.ter?a.ter:'Z';const col=t==='Z'?'#8fd0f5':CC_TERR[t][1];const cls='r'+t+(ter&&t!=='Z'&&t!==ter?' foe':'')+(ter&&t===ter?' own':'');return {d:`M${a.x} ${a.y}L${b.x} ${b.y}`,col,cls,a:a.k,b:b.k}});
  const zones=Object.entries({S:[25,30],F:[75,30],I:[50,78]}).map(([t,[x,y]])=>`<div class="cczone${ter===t?' own':''}" style="left:${x}%;top:${y}%;--c:${CC_TERR[t][1]}"></div>`).join('')+Object.entries({S:[24,5],F:[76,5],I:[14,95]}).map(([t,[x,y]])=>`<span class="cclab${ter===t?' own':''}" style="left:${x}%;top:${y}%;--c:${CC_TERR[t][1]}">${CC_TERR[t][0]}${ter===t?' · nous':''}</span>`).join('');
  $('bMap').innerHTML=zones+'<svg class="roads ccroads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g class="case">'+segs.map(g=>`<path d="${g.d}" class="${g.cls}" data-a="${g.a}" data-b="${g.b}" vector-effect="non-scaling-stroke"/>`).join('')+'</g><g class="core">'+segs.map(g=>`<path d="${g.d}" class="${g.cls}" style="stroke:${g.col}" data-a="${g.a}" data-b="${g.b}" vector-effect="non-scaling-stroke"/>`).join('')+'</g></svg>'+E.B.map(b=>{const who=inL.filter(m=>bOf(m).post===b.k&&bOf(m).role!=='sub');const own=b.ter&&b.ter===ter;
-  const tip=b.n+' · '+(b.d.split(' · ')[1]||'')+(b.ph>1?' · phase '+b.ph:'')+(who.length?' · '+who.map(m=>m.name).join(', '):'');
+  const tip=b.n+' · '+(b.d.split(' · ')[1]||'')+(b.ph>1?' · phase '+b.ph:'')+(who.length?' · '+who.map(m=>dn(m)).join(', '):'');
   return `<button type="button" class="ccn t${b.ty}${own?' own':''}${ter&&b.ter&&!own?' foe':''}${who.length?' has':''}" data-bb="${b.k}" style="left:${b.x}%;top:${b.y}%;--c:${b.c}" title="${esc(tip)}" aria-label="${esc(tip)}">${b.img?`<img src="img/${b.img}.webp" alt="" loading="lazy">`:'<i></i>'}<small>${b.code==='100'?'Citadelle':b.code}</small>${who.length?`<em>${who.length}</em>`:''}</button>`}).join('');}
 async function saveBS(mid,patch){const id=curBv+'_'+mid;const cur={...(bsign[id]||{id,ev:curBv,mid}),...patch};if(!cur.legion){cur.role='';cur.post=''}
  bsign[id]=cur;renderBat();try{if(db)await db.doc('bsign/'+id).set(cur);else LSs('qg-bsign',bsign)}catch{setSync("Échec de l'enregistrement")}}
@@ -1792,7 +1807,7 @@ $('brDel').addEventListener('click',async()=>{$('brDlg').close();await saveBP({r
 $('bMap').addEventListener('click',e=>{if(rallyMode)return;const b=e.target.closest('[data-bb]');if(!b)return;const E=bEv();curBB=E.B.find(x=>x.k===b.dataset.bb);const pl=bplan[curBv+'_leg'+curBL]||{};
  $('bbTitle').textContent=curBB.n+(E.legs.length>1?' · Légion '+curBL:'');$('bbInfo').textContent=curBB.d+(curBB.ph?' Phase '+curBB.ph+'.':'');
  pickRender('bb');
- $('bbNote').value=(pl.bnotes||{})[curBB.k]||'';$('bbDlg').showModal()});
+ $('bbNote').value=(pl.bnotes||{})[curBB.k]||'';tSel.bb='';teamRender('bb');$('bbDlg').showModal()});
 $('bbForm').addEventListener('submit',async e=>{e.preventDefault();$('bbDlg').close();const pl=bplan[curBv+'_leg'+curBL]||{};await saveBP({bnotes:{...(pl.bnotes||{}),[curBB.k]:$('bbNote').value.trim()}})});
 $('bsForm').addEventListener('submit',async e=>{e.preventDefault();const k=norm($('bsName').value);const m=members.find(x=>norm(x.name)===k);
  if(!m){$('bsMsg').textContent="Pseudo introuvable dans la liste des membres : choisis-le dans la liste proposée.";return}
@@ -2152,7 +2167,7 @@ let rawDb=null;
 function wrapDb(d){return {collection:p=>d.collection(p),doc:p=>{const r=d.doc(p);return {get:(...a)=>r.get(...a),onSnapshot:(...a)=>r.onSnapshot(...a),
  set:async(v,o)=>{const x=await r.set(v,o);logW(p,'set',v);return x},update:async(v)=>{const x=await r.update(v);logW(p,'set',v);return x},delete:async()=>{const old=p.startsWith('members/')?members.find(m=>'members/'+m.id===p):null;const x=await r.delete();logW(p,'del',old);return x}}}}}
 function lvlName(){return lvl>=2?'Chef':lvl===1?'Officier R4':'Joueur'}
-function applyLvl(){if($('fTeams'))$('fTeams').hidden=lvl<1;if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAdm();if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&location.hash==='#admin')location.hash='#planning';
+function applyLvl(){if($('fTeams'))$('fTeams').hidden=lvl<1;if($('bTeams'))$('bTeams').hidden=lvl<1;if(window.bstratLvl)bstratLvl();if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAdm();if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&location.hash==='#admin')location.hash='#planning';
  $('admLvl').innerHTML=`Ton niveau : <span class="lvbadge">${lvlName()}</span>`;$('bkOwner').hidden=lvl<2;$('logClean').hidden=lvl<2;$('admHow').hidden=lvl<2;renderLog()}
 async function renderLog(){if(!$('logBody'))return;const f=$('logF').value;const L=logs.filter(x=>!f||x.col===f).sort((a,b)=>b.t-a.t).slice(0,300);
  const cols=[...new Set(logs.map(x=>x.col))];const cur=$('logF').value;$('logF').innerHTML='<option value="">Tout</option>'+cols.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(CNAME[c]||c)}</option>`).join('');
@@ -2238,7 +2253,7 @@ const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur
  db.collection('bplan').onSnapshot(s=>{bplan=Object.fromEntries(s.docs.map(x=>[x.data().k,x.data()]));renderBat()},()=>{});
  db.collection('slots').onSnapshot(s=>{slots=s.docs.map(x=>x.data());renderSlots()},()=>setSync('Erreur de lecture'));
 }catch(e){clearTimeout(timer);localMode('Données gardées sur cet appareil seulement')}})();
-window.__QG={get members(){return members},fOf,saveSign,FBk,get curLeg(){return curLeg},get fplan(){return fplan},pow,setSync,get lvl(){return lvl}};
+window.__QG={get members(){return members},fOf,saveSign,savePlan,FBk,get curLeg(){return curLeg},get fplan(){return fplan},pow,setSync,get lvl(){return lvl},bOf,saveBS,saveBP,BEV,get curBv(){return curBv},get curBL(){return curBL},get bplan(){return bplan},renderBat,fimg:()=>fimg,bImg,baseK,dn,tLabel};
 }
 </script>
 <!-- Statistiques anonymes (GoatCounter, sans cookie) : visites, onglets ouverts, lectures de la vidéo. N'envoie que des noms fixes, jamais de pseudo, de code ni l'adresse complète.
@@ -2260,6 +2275,8 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="smap.js?v=7"></script>
 <script src="presence.js?v=2"></script>
 <script src="acces.js?v=4"></script>
-<script src="fstrat.js?v=3"></script>
+<script src="disc.js?v=1"></script>
+<script src="fstrat.js?v=4"></script>
+<script src="bstrat.js?v=1"></script>
 </body>
 </html>

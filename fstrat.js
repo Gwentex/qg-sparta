@@ -72,11 +72,19 @@ async function mapPng(L){const W=1600,H=1200,c=document.createElement('canvas');
  return new Promise(r=>c.toBlob(r,'image/png'))}
 window.fstratMap=mapPng;
 async function hook(){const FB=window.__FB;if(!FB)return '';try{const s=await FB.F.getDoc(FB.F.doc(FB.fs,'secret/discord'));return s.exists()?s.data().url||'':''}catch{return ''}}
-ann.addEventListener('click',async()=>{if(lv()<1)return;const url=await hook();if(!url){$('fSaved').textContent="Aucun salon Discord n'est relié : le Chef l'ajoute dans Admin.";return}
- const pl=Q().fplan['leg'+Q().curLeg]||{};const txt=($('fNote').value.trim()||pl.note||'').slice(0,1800);if(!txt){$('fSaved').textContent='Rien à annoncer : la consigne est vide.';return}
- if(ann.dataset.ask!=='1'){ann.dataset.ask='1';ann.textContent='Confirmer l\'annonce';$('fSaved').textContent='Clique encore pour publier la consigne dans le salon Discord de l\'alliance.';setTimeout(()=>{ann.dataset.ask='';ann.textContent='Annoncer sur Discord'},8000);return}
- ann.dataset.ask='';ann.textContent='Annoncer sur Discord';
- try{const L=Q().curLeg,fd=new FormData();fd.append('payload_json',JSON.stringify({username:'QG SPARTA',content:`**Bataille de la Fonderie · Légion ${L}${pl.time?' · '+pl.time:''}**\n${txt}\n\nhttps://qg-sparta.web.app/#batailles`,allowed_mentions:{parse:[]},attachments:[{id:0,filename:'fonderie-legion'+L+'.png'}]}));const png=await mapPng(L);if(png)fd.append('files[0]',png,'fonderie-legion'+L+'.png');const r=await fetch(url,{method:'POST',body:fd});$('fSaved').textContent=r.ok?'Annoncé sur Discord.':'Discord a refusé l\'annonce ('+r.status+').'}catch{$('fSaved').textContent="L'annonce n'est pas partie."}});
+const D=window.QGDisc.ui(ann);
+window.fstratLvl=()=>{gen.hidden=lv()<1;ann.hidden=lv()<1;D.box.hidden=lv()<1;D.rep.hidden=lv()<1||!(((Q().fplan['leg'+Q().curLeg]||{}).disc||{}).ids||[]).length};
+function msg(){const L=Q().curLeg,pl=Q().fplan['leg'+L]||{};const note=$('fNote').value.trim()||pl.note||'';
+ const T=(pl.teams||[]).map(t=>({n:t.n,zone:'',names:t.ids.map(id=>Q().members.find(m=>m.id===id)).filter(Boolean).map(m=>m.aka||m.name).join(', ')}));
+ return {L,pl,note,parts:window.QGDisc.build({title:'Fonderie · Légion '+L,titleDe:'Gießerei · Legion '+L,time:pl.time,note,teams:T,de:D.de(),link:'https://qg-sparta.web.app/#batailles'})}}
+window.fstratMsg=()=>msg().parts;
+async function announce(btn,replace){if(lv()<1)return;const url=await hook();if(!url){$('fSaved').textContent="Aucun salon Discord n'est relié : le Chef l'ajoute dans Admin.";return}
+ const {L,pl,note,parts}=msg();if(!note){$('fSaved').textContent='Rien à annoncer : la consigne est vide.';return}
+ const lab=btn.textContent;if(btn.dataset.ask!=='1'){btn.dataset.ask='1';btn.dataset.lab=lab;btn.textContent='Confirmer';$('fSaved').textContent=replace?"Clique encore pour remplacer l'annonce déjà publiée dans Discord.":"Clique encore pour publier la consigne dans le salon Discord de l'alliance.";setTimeout(()=>{if(btn.dataset.ask==='1'){btn.dataset.ask='';btn.textContent=btn.dataset.lab}},8000);return}
+ btn.dataset.ask='';btn.textContent=btn.dataset.lab;
+ try{const png=await mapPng(L);const ids=await window.QGDisc.send(url,parts,png,'fonderie-legion'+L+'.png',replace?(pl.disc||{}).ids:null);await Q().savePlan({disc:{ids,at:Date.now()}});window.fstratLvl();$('fSaved').textContent=replace?'Annonce remplacée sur Discord.':'Annoncé sur Discord.'}
+ catch(e){$('fSaved').textContent=/Discord \d/.test(e.message)?"Discord a refusé l'annonce ("+e.message.slice(8)+').':"L'annonce n'est pas partie. Réessaie dans un moment."}}
+ann.addEventListener('click',()=>announce(ann,false));$('fLeg').addEventListener('change',()=>window.fstratLvl());D.rep.addEventListener('click',()=>announce(D.rep,true));
 // Admin : le Chef relie le salon Discord (adresse du webhook, jamais affichée en entier).
 const adm=$('accPanel');
 if(adm){const box=document.createElement('div');box.className='panel';box.id='discPanel';box.style.marginTop='18px';box.hidden=true;adm.parentNode.insertBefore(box,adm);

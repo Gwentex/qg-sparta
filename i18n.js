@@ -2,6 +2,13 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"Ajouter la version allemande":["Add the German version", "Deutsche Version hinzufügen"],
+"Remplacer l'annonce précédente":["Replace the previous announcement", "Vorherige Ankündigung ersetzen"],
+"Annoncer sur Discord":["Announce on Discord", "Auf Discord ankündigen"],
+"Générer la stratégie":["Generate the strategy", "Strategie erstellen"],
+"Qui va où":["Who goes where", "Wer geht wohin"],
+"Confirmer":["Confirm", "Bestätigen"],
+"Autres postes":["Other posts", "Andere Posten"],
 "Fermer l'aperçu":["Close preview", "Vorschau schließen"],
 "Voir ce que voit un visiteur":["See what a visitor sees", "Ansicht als Besucher"],
 "Langue(s) parlée(s)":["Language(s) spoken", "Gesprochene Sprache(n)"],
