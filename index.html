@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<script src="i18n.js?v=16"></script>
+<script src="i18n.js?v=17"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -492,6 +492,8 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
  .gcard b{font-size:30px}
 }
 .tchip{display:inline-block;text-decoration:none;font:600 11px/1.2 'Barlow Condensed',sans-serif;color:#0f1b27;background:var(--tc);border-radius:4px;padding:2px 6px;margin:3px auto 0;position:relative;z-index:2;box-shadow:0 0 10px color-mix(in srgb,var(--tc) 55%,transparent)}
+.dlgwarn{margin:0;padding:8px 10px;border-radius:6px;background:rgba(255,155,74,.15);border:1px solid #ff9b4a;color:#ffd2ad;font-size:14px}
+.newver{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:9999;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:10px;background:#172636;border:1px solid #ff9b4a;box-shadow:0 8px 24px #0008;color:#eef3f7;max-width:94vw}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><style>
 .nxscene{position:absolute;inset:0 0 0 auto;width:66%;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(90deg,transparent,#000 48%);mask:linear-gradient(90deg,transparent,#000 48%)}
 .nxscene i{position:absolute;inset:0;background:center 35%/cover no-repeat;opacity:0;transition:opacity .9s ease}
@@ -2284,5 +2286,22 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="disc.js?v=3"></script>
 <script src="fstrat.js?v=6"></script>
 <script src="bstrat.js?v=1"></script>
+<script>
+// Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
+(()=>{let downOut=null;const out=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+ const top=()=>[...document.querySelectorAll('dialog[open]')].pop();
+ document.addEventListener('input',e=>{const d=e.target.closest&&e.target.closest('dialog');if(d&&e.target.type!=='file')d.dataset.dirty='1'},true);
+ document.addEventListener('submit',e=>{const d=e.target.closest&&e.target.closest('dialog');if(d)delete d.dataset.dirty},true);
+ new MutationObserver(ms=>ms.forEach(m=>{const d=m.target;if(d.open){delete d.dataset.dirty;delete d.dataset.warned;d.querySelector('.dlgwarn')?.remove()}})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+ document.addEventListener('pointerdown',e=>{const d=top();downOut=d&&e.target===d&&out(d,e)?d:null},true);
+ document.addEventListener('click',e=>{const d=top();if(!d||d!==downOut||e.target!==d||!out(d,e))return;downOut=null;
+  if(d.dataset.dirty&&!d.dataset.warned){d.dataset.warned='1';let w=d.querySelector('.dlgwarn');if(!w){w=document.createElement('p');w.className='dlgwarn';w.textContent='Tu as tapé du texte sans enregistrer. Clique sur Enregistrer, ou clique encore à côté pour fermer sans enregistrer.';(d.querySelector('form')||d).appendChild(w)}w.scrollIntoView({block:'nearest'});return}
+  d.close()},true)})();
+// Nouvelle version du site : un bandeau propose de recharger (sans recharger tout seul, pour ne rien perdre).
+(()=>{const sig=h=>(h.match(/\.js\?v=\d+/g)||[]).join()+'|'+h.length;let mine=null,shown=false;
+ const chk=async()=>{if(shown||document.hidden)return;try{const h=await (await fetch('/?vc='+Date.now(),{cache:'no-store'})).text();const s=sig(h);if(mine===null){mine=s;return}
+  if(s!==mine){shown=true;const b=document.createElement('div');b.className='newver';b.innerHTML='<span>Une nouvelle version du site est disponible.</span> <button type="button" class="primary">Recharger</button>';b.querySelector('button').addEventListener('click',()=>location.reload());document.body.appendChild(b)}}catch{}};
+ chk();setInterval(chk,5*60*1000);document.addEventListener('visibilitychange',chk)})();
+</script>
 </body>
 </html>
