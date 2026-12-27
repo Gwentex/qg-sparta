@@ -1,11 +1,15 @@
 // Pont entre le site et Firebase : remplace window.claude pour la version GitHub.
 (function(){
-const F=window.FBX;const app=F.initializeApp(window.__FBCFG);const fs=F.initializeFirestore(app,{});const auth=F.getAuth(app);
+const F=window.FBX;const app=F.initializeApp(window.__FBCFG);// Cache sur l'appareil (IndexedDB) : le site s'affiche avec les dernières données connues, puis Firestore n'envoie que ce qui a changé.
+let fs;try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){fs=F.initializeFirestore(app,{})}
+// Si la base refuse les lectures (quota du jour atteint, réseau), on garde l'affichage et on réessaie plus tard.
+const fbErr=e=>{try{window.dispatchEvent(new CustomEvent('qg-fberr',{detail:{code:e&&e.code||'',msg:String(e&&e.message||e)}}))}catch{}};
+function listen(ref,cb,err){let un=null,wait=5*60000,dead=false;const go=()=>{if(dead)return;un=F.onSnapshot(ref,q=>{wait=5*60000;cb(q)},e=>{fbErr(e);err&&err(e);un=null;setTimeout(go,wait);wait=Math.min(wait*2,60*60000)})};go();return()=>{dead=true;un&&un()}}const auth=F.getAuth(app);
 let who=null;// {role,oid,name,mid}
 const strip=o=>{const r={...o};delete r._del;delete r._t;return r};
 const wrapQ=q=>({docs:q.docs.filter(d=>!d.data()._del).map(d=>({id:d.id,data:()=>strip(d.data())}))});
 const DB={
- collection:c=>({onSnapshot:(cb,err)=>F.onSnapshot(F.collection(fs,c),q=>cb(wrapQ(q)),e=>err&&err(e)),get:async()=>wrapQ(await F.getDocs(F.collection(fs,c)))}),
+ collection:c=>({onSnapshot:(cb,err)=>listen(F.collection(fs,c),q=>cb(wrapQ(q)),err),get:async()=>wrapQ(await F.getDocs(F.collection(fs,c)))}),
  doc:p=>{const r=F.doc(fs,p);return{
   get:async()=>{const s=await F.getDoc(r);const d=s.exists()?s.data():null;return{exists:!!d&&!d._del,data:()=>d&&strip(d)}},
   set:async v=>F.setDoc(r,{...v,_t:Date.now()}),
@@ -17,7 +21,7 @@ const USER={isOwner:async()=>{await ready;return who?.role==='chef'},canEdit:asy
  me:async()=>{await ready;return{id:who?'o_'+who.oid:null,name:who?.name||'',avatarUrl:'',color:'#ff9b4a',email:null,isOwner:who?.role==='chef',canEdit:who?.role==='chef'}},
  id:async()=>{await ready;return who?'o_'+who.oid:null},profiles:async ids=>Object.fromEntries([].concat(ids).map(i=>[i,{id:i,name:'',avatarUrl:'',isMe:false,guest:false,roles:null}]))};
 const DL={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}};
-window.__FB={fs,F,auth,ready,get who(){return who},
+window.__FB={fs,F,auth,ready,listen,wrapQ,get who(){return who},
  uid:()=>auth.currentUser?auth.currentUser.uid:null,
  reqAccess:async(name,mid)=>{const u=auth.currentUser||(await F.signInAnonymously(auth)).user;await F.setDoc(F.doc(fs,'acces/'+u.uid),{uid:u.uid,name:String(name).slice(0,40),mid:String(mid||'').slice(0,40),st:'attente',at:Date.now()});return u.uid},
  myAccess:async()=>{await ready;const u=auth.currentUser;if(!u)return null;try{const s=await F.getDoc(F.doc(fs,'acces/'+u.uid));return s.exists()?s.data():null}catch{return null}},
