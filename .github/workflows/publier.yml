@@ -28,3 +28,5 @@ jobs:
           service_account: publication-github@qg-sparta.iam.gserviceaccount.com
       # gha-creds-*.json est un fichier temporaire de l'étape précédente : il ne doit jamais être mis en ligne.
       - run: npx -y firebase-tools@16.0.1 deploy --only hosting --project qg-sparta --non-interactive
+      # Règles de sécurité de la base (firestore.rules), publiées à chaque changement comme le site.
+      - run: npx -y firebase-tools@16.0.1 deploy --only firestore:rules --project qg-sparta --non-interactive

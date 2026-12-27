@@ -1,0 +1,75 @@
+// Accès réservé aux membres de SPARTA : un joueur demande l'accès (pseudo), un officier valide d'un clic.
+// Quand le Chef verrouille le site (meta/lock), un visiteur non validé ne voit que l'entrée : demande d'accès et candidature (recrutement).
+// Le blocage réel est dans firestore.rules (fonctions member(), locked(), pub()).
+(async()=>{
+const FB=window.__FB;if(!FB)return;await FB.ready;
+const {F,fs}=FB;
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let locked=false,my=await FB.myAccess(),reqs={},unReq=null,unMy=null;
+window.__ACC={get my(){return my},get locked(){return locked}};
+const isOff=()=>!!FB.who;
+const allowed=()=>isOff()||(my&&my.st==='ok');
+// ---------- entrée (gate) ----------
+const gate=document.createElement('div');gate.id='gate';gate.hidden=true;document.body.appendChild(gate);
+function gateHtml(closable){
+ const st=my&&my.st;
+ const req=st==='attente'?`<p class="gst wait">Ta demande est envoyée (pseudo : <b>${e(my.name)}</b>). Un officier va la valider. Cette page s'ouvrira toute seule.</p>`
+  :st==='ok'?`<p class="gst ok">Ton accès est validé. Bienvenue !</p>`
+  :`${st==='non'?'<p class="gst no">Ta demande a été refusée. Vérifie ton pseudo et redemande, ou parle à un officier dans le jeu.</p>':''}
+   <form id="gReq" class="gform"><label>Mon pseudo dans le jeu<input id="gName" required maxlength="40" autocomplete="off" list="gMem"></label><datalist id="gMem">${memOpts()}</datalist><label>Mon ID de joueur (facultatif)<input id="gId" inputmode="numeric" maxlength="12"></label><button class="primary" type="submit">Demander l'accès</button></form>
+   <p class="note">Un officier vérifie dans le jeu que c'est bien toi, puis valide. Ensuite, c'est bon pour toujours sur cet appareil.</p>`;
+ return `<div class="gbox">${closable?'<button type="button" class="ghost gx" id="gClose" aria-label="Fermer">✕</button>':''}
+ <h2>QG de l'alliance [GRC] SPARTA</h2>
+ ${closable?'':'<p class="note">Le site est réservé aux membres de SPARTA.</p>'}
+ <section><h3>Je suis membre de SPARTA</h3>${req}</section>
+ ${closable?'':`<section><h3>Je veux rejoindre SPARTA</h3><p class="note">Région 782, alliance n° 1 de la région. Laisse ta candidature, un officier te contactera dans le jeu.</p>
+ <form id="gCand" class="gform g2"><label>Pseudo<input id="cName" required maxlength="40" autocomplete="off"></label><label>ID de joueur<input id="cId" inputmode="numeric" maxlength="12"></label><label>Région actuelle<input id="cSt" inputmode="numeric" maxlength="4"></label><label>Puissance (M)<input id="cPow" type="number" min="0" step="0.1"></label><label>Fourneau<input id="cFc" maxlength="8" placeholder="FC8"></label><label>Message<input id="cMsg" maxlength="200"></label><button class="primary" type="submit">Envoyer ma candidature</button></form><p class="note" id="cOk" role="status"></p></section>
+ <p class="gofc"><button type="button" class="ghost" id="gOff">Connexion officier</button></p>`}</div>`;
+}
+function memOpts(){try{return members.filter(m=>!m._del).map(m=>`<option value="${e(m.name)}">`).join('')}catch{return ''}}
+let gateOpen=false;
+function showGate(closable){gate.innerHTML=gateHtml(closable);gate.hidden=false;gate.className=closable?'closable':'';document.body.classList.toggle('gated',!closable);gateOpen=true;bindGate()}
+function hideGate(){gate.hidden=true;document.body.classList.remove('gated');gateOpen=false}
+function bindGate(){
+ const r=$('gReq');if(r)r.addEventListener('submit',async ev=>{ev.preventDefault();const n=$('gName').value.trim();if(!n)return;r.querySelector('button').disabled=true;try{await FB.reqAccess(n,$('gId').value.replace(/\D/g,''));my=await FB.myAccess();watchMy()}catch{alertMsg(r,"L'envoi a échoué. Réessaie dans un moment.")}refresh(true)});
+ const c=$('gCand');if(c)c.addEventListener('submit',async ev=>{ev.preventDefault();const id='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  try{await F.setDoc(F.doc(fs,'recrues/'+id),{id,name:$('cName').value.trim().slice(0,40),pid:$('cId').value.replace(/\D/g,'').slice(0,12),state:$('cSt').value.replace(/\D/g,'').slice(0,4),power:String($('cPow').value||'').slice(0,10),fc:$('cFc').value.trim().toUpperCase().slice(0,8),note:$('cMsg').value.trim().slice(0,200),status:'Candidature',src:'web',at:Date.now()});c.reset();$('cOk').textContent='Candidature envoyée. Merci !'}catch{$('cOk').textContent="L'envoi a échoué. Réessaie dans un moment."}});
+ const o=$('gOff');if(o)o.addEventListener('click',()=>{$('loMsg').textContent='';$('loCode').value='';$('loDlg').showModal()});
+ const x=$('gClose');if(x)x.addEventListener('click',hideGate);
+}
+function alertMsg(form,t){let p=form.querySelector('.gerr');if(!p){p=document.createElement('p');p.className='gerr';form.appendChild(p)}p.textContent=t}
+function refresh(keep){
+ if(locked&&!allowed()){if(!gateOpen||gate.classList.contains('closable')||keep)showGate(false)}
+ else if(gateOpen&&!gate.classList.contains('closable'))hideGate();
+ else if(gateOpen&&keep)showGate(true);
+ badge();
+}
+function watchMy(){if(unMy||!FB.uid())return;unMy=F.onSnapshot(F.doc(fs,'acces/'+FB.uid()),s=>{const was=my&&my.st;my=s.exists()?s.data():null;if(my&&my.st==='ok'&&was!=='ok'&&locked)location.reload();refresh(gateOpen)},()=>{})}
+if(FB.uid())watchMy();
+F.onSnapshot(F.doc(fs,'meta/lock'),s=>{locked=!!(s.exists()&&s.data().on);refresh();renderAdm()},()=>{});
+// ---------- bouton dans la barre (site encore ouvert) ----------
+function badge(){const b=$('offBar');if(!b||isOff())return;let a=$('accBtn');if(!a){a=document.createElement('button');a.type='button';a.className='ghost';a.id='accBtn';a.addEventListener('click',()=>showGate(true));b.prepend(a)}
+ a.textContent=my&&my.st==='ok'?'Membre SPARTA ✓':my&&my.st==='attente'?'Accès membre : en attente':'Accès membre SPARTA';a.disabled=!!(my&&my.st==='ok')}
+const obs=new MutationObserver(()=>{if(!$('accBtn'))badge()});const ob=$('offBar');if(ob)obs.observe(ob,{childList:true});
+badge();
+// ---------- Admin : demandes d'accès ----------
+const adm=$('accPanel');
+function renderAdm(){if(!adm)return;adm.hidden=!isOff();if(!isOff())return;
+ const L=Object.values(reqs),P=L.filter(r=>r.st==='attente').sort((a,b)=>a.at-b.at),OK=L.filter(r=>r.st==='ok').sort((a,b)=>a.name.localeCompare(b.name)),NO=L.filter(r=>r.st==='non');
+ const chef=FB.who&&FB.who.role==='chef',fmt=t=>t?new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+ const known=n=>{try{return members.some(m=>m.name.toLowerCase()===String(n).toLowerCase())}catch{return false}};
+ const row=(r,btns)=>`<tr><td><b>${e(r.name)}</b>${known(r.name)?' <span class="note">· dans la liste des membres</span>':' <span class="gwarn">· pseudo absent de la liste</span>'}${r.mid?` <span class="note">ID ${e(r.mid)}</span>`:''}</td><td class="note">${fmt(r.at)}</td><td style="text-align:right;white-space:nowrap">${btns}</td></tr>`;
+ adm.innerHTML=`<h3>Accès des membres</h3>
+ <p class="note" style="margin-top:0">Chaque joueur demande l'accès depuis le site avec son pseudo. Vérifie dans le jeu que c'est bien lui avant de valider.</p>
+ ${chef?`<label class="chk lockchk"><input type="checkbox" id="accLock"${locked?' checked':''}> <b>Site réservé aux membres validés</b> <span class="note">(sinon, ouvert à tous)</span></label><p class="note" id="accLockN">${locked?'Le site est fermé : sans validation, on ne voit que la demande d\'accès et la candidature.':`Le site est encore ouvert. ${OK.length} membre${OK.length>1?'s':''} validé${OK.length>1?'s':''} pour l'instant : attends que la plupart aient demandé l'accès avant de fermer.`}</p>`:`<p class="note">${locked?'Site réservé aux membres validés.':'Site encore ouvert à tous.'}</p>`}
+ <h4>En attente (${P.length})</h4>${P.length?`<table class="livet"><tbody>${P.map(r=>row(r,`<button type="button" class="primary" data-acc="${e(r.uid)}" data-st="ok">Valider</button> <button type="button" class="ghost" data-acc="${e(r.uid)}" data-st="non">Refuser</button>`)).join('')}</tbody></table>`:'<p class="empty">Aucune demande.</p>'}
+ <details><summary>Membres validés (${OK.length})</summary>${OK.length?`<table class="livet"><tbody>${OK.map(r=>row(r,`<button type="button" class="ghost" data-acc="${e(r.uid)}" data-st="non">Retirer l'accès</button>`)).join('')}</tbody></table>`:'<p class="empty">Personne pour l\'instant.</p>'}</details>
+ ${NO.length?`<details><summary>Refusés ou retirés (${NO.length})</summary><table class="livet"><tbody>${NO.map(r=>row(r,`<button type="button" class="ghost" data-acc="${e(r.uid)}" data-st="ok">Valider</button>`)).join('')}</tbody></table></details>`:''}`;
+ const lk=$('accLock');if(lk)lk.addEventListener('change',async()=>{if(lk.checked&&!confirmLock(OK.length)){lk.checked=false;return}try{await FB.setLock(lk.checked)}catch{lk.checked=!lk.checked;$('accLockN').textContent="Échec : les règles de la base ne sont peut-être pas encore publiées."}});
+ adm.querySelectorAll('[data-acc]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;try{await FB.setAccess(b.dataset.acc,b.dataset.st)}catch{b.disabled=false;b.textContent='Échec'}}));
+}
+function confirmLock(n){const p=$('accLockN');if(p&&p.dataset.ask!=='1'){p.dataset.ask='1';p.innerHTML=`<b>Sûr ?</b> Seuls les ${n} membres validés et les officiers verront le site. Coche encore une fois pour confirmer.`;return false}return true}
+function startAdm(){if(!isOff()||unReq)return;unReq=F.onSnapshot(F.collection(fs,'acces'),q=>{reqs={};q.docs.forEach(d=>{reqs[d.id]=d.data()});renderAdm();const t=$('navAdmin');if(t)t.dataset.pending=Object.values(reqs).filter(r=>r.st==='attente').length||''},()=>{if(adm)adm.innerHTML='<h3>Accès des membres</h3><p class="note">Lecture impossible : les règles de la base ne sont pas encore publiées.</p>'})}
+startAdm();renderAdm();
+})();

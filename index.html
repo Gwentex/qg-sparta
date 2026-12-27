@@ -594,6 +594,10 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 .taltop{display:flex;gap:14px;margin:0 0 12px}.taltop figure{margin:0;text-align:center;font-size:13px;color:var(--mute)}.taltop img{display:block;margin:0 auto 4px;height:54px}
 .evnext{margin-bottom:14px}.evnext .srow{grid-template-columns:auto minmax(0,1fr) auto}
 @media(max-width:460px){.eq{padding:12px 8px;gap:4px}.eqs{width:64px}.eqs .f{height:64px}.eqs .f img{max-width:50px;max-height:50px}.eqs .s{top:45px}.eqs .t img{width:17px;height:19px}.eqm .g{height:104px}.eqm b{font-size:20px}}
+#gate{position:fixed;inset:0;z-index:900;overflow:auto;background:rgba(8,14,22,.82);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px}#gate[hidden]{display:none}body.gated>*:not(#gate):not(dialog){visibility:hidden}
+.gbox{position:relative;max-width:620px;width:100%;background:var(--panel,#0f1b27);border:1px solid var(--line);border-radius:14px;padding:24px 22px}.gbox h2{margin:0 0 6px}.gbox section{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.gbox h3{margin:0 0 8px}
+.gform{display:grid;gap:10px}.gform label{display:grid;gap:4px;font-size:14px}.gform.g2{grid-template-columns:1fr 1fr}.gform.g2 button{grid-column:1/-1}@media(max-width:520px){.gform.g2{grid-template-columns:1fr}}
+.gst{padding:10px 12px;border-radius:8px;background:rgba(143,208,245,.1)}.gst.ok{background:rgba(110,200,120,.14)}.gst.no{background:rgba(255,110,90,.14)}.gerr{color:#ff9b8a}.gwarn{color:#ffb36b;font-size:13px}.gx{position:absolute;top:10px;right:10px}.gofc{margin:16px 0 0;text-align:right}.lockchk{display:flex;gap:8px;align-items:center;margin:6px 0}
 .livet{width:100%;border-collapse:collapse}.livet th,.livet td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.smap{max-width:860px;margin:0 auto}.smap svg{width:100%;aspect-ratio:1;display:block;background:#0e1a26;border-radius:8px}.smap text{fill:rgba(220,235,245,.5)}.smap .sml{fill:#fff;stroke:#0b1622;paint-order:stroke;font-weight:700}
 .smleg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.smleg button,.smleg span{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--line);background:#132232;color:inherit;font:inherit;font-size:13px;cursor:pointer}.smleg span{cursor:default}.smleg button.on{border-color:var(--ember);background:#2a2018}.smleg i{width:10px;height:10px;border-radius:50%;display:inline-block}.smleg i.sq{border-radius:2px}.smleg i.tri{width:0;height:0;border-radius:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #c9a35b}.smb text{fill:#cfe6f5;font-weight:700}
 /* Adversaire du SvS (svs.js) */
@@ -1050,6 +1054,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
         <p class="note" style="margin-top:14px">Une copie des données est aussi gardée deux fois par jour dans l'historique du site GitHub.</p>
       </div>
     </div>
+    <div class="panel" id="accPanel" style="margin-top:18px" hidden></div>
     <div class="panel" id="livePanel" style="margin-top:18px" hidden><h3>Connectés en ce moment</h3><div id="liveBox"></div></div>
     <div class="panel" id="offPanel" style="margin-top:18px" hidden>
       <h3>Officiers et codes d'accès</h3>
@@ -2151,5 +2156,6 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="svs.js?v=1"></script>
 <script src="smap.js?v=2"></script>
 <script src="presence.js?v=1"></script>
+<script src="acces.js?v=1"></script>
 </body>
 </html>

@@ -17,7 +17,12 @@ const USER={isOwner:async()=>{await ready;return who?.role==='chef'},canEdit:asy
  me:async()=>{await ready;return{id:who?'o_'+who.oid:null,name:who?.name||'',avatarUrl:'',color:'#ff9b4a',email:null,isOwner:who?.role==='chef',canEdit:who?.role==='chef'}},
  id:async()=>{await ready;return who?'o_'+who.oid:null},profiles:async ids=>Object.fromEntries([].concat(ids).map(i=>[i,{id:i,name:'',avatarUrl:'',isMe:false,guest:false,roles:null}]))};
 const DL={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}};
-window.__FB={fs,F,ready,get who(){return who},
+window.__FB={fs,F,auth,ready,get who(){return who},
+ uid:()=>auth.currentUser?auth.currentUser.uid:null,
+ reqAccess:async(name,mid)=>{const u=auth.currentUser||(await F.signInAnonymously(auth)).user;await F.setDoc(F.doc(fs,'acces/'+u.uid),{uid:u.uid,name:String(name).slice(0,40),mid:String(mid||'').slice(0,40),st:'attente',at:Date.now()});return u.uid},
+ myAccess:async()=>{await ready;const u=auth.currentUser;if(!u)return null;try{const s=await F.getDoc(F.doc(fs,'acces/'+u.uid));return s.exists()?s.data():null}catch{return null}},
+ setAccess:async(uid,st)=>F.setDoc(F.doc(fs,'acces/'+uid),{st,by:who?'o_'+who.oid:'',dt:Date.now()},{merge:true}),
+ setLock:async on=>F.setDoc(F.doc(fs,'meta/lock'),{on:!!on,by:who?'o_'+who.oid:'',at:Date.now()}),
  login:async code=>{code=String(code||'').trim();if(!code)return null;let k;try{k=await F.getDoc(F.doc(fs,'keys/'+code))}catch{return null}if(!k.exists())return null;const kd=k.data();
   const cred=auth.currentUser||(await F.signInAnonymously(auth)).user;await F.setDoc(F.doc(fs,'sessions/'+cred.uid),{code,oid:kd.oid,role:kd.role,at:Date.now()});return loadWho(cred)},
  logout:async()=>{try{if(auth.currentUser){await F.deleteDoc(F.doc(fs,'sessions/'+auth.currentUser.uid));await F.signOut(auth)}}catch{}location.reload()},
