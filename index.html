@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<script src="i18n.js?v=18"></script>
+<script src="i18n.js?v=19"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -494,6 +494,7 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
 }
 .tchip{display:inline-block;text-decoration:none;font:600 11px/1.2 'Barlow Condensed',sans-serif;color:#0f1b27;background:var(--tc);border-radius:4px;padding:2px 6px;margin:3px auto 0;position:relative;z-index:2;box-shadow:0 0 10px color-mix(in srgb,var(--tc) 55%,transparent)}
 .dlgwarn{margin:0;padding:8px 10px;border-radius:6px;background:rgba(255,155,74,.15);border:1px solid #ff9b4a;color:#ffd2ad;font-size:14px}
+.gone{display:inline-block;margin-top:2px;padding:1px 6px;border-radius:4px;background:rgba(255,90,90,.15);color:#ffb3b3;font-size:12px}
 .newver{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:9999;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:10px;background:#172636;border:1px solid #ff9b4a;box-shadow:0 8px 24px #0008;color:#eef3f7;max-width:94vw}
 #fMap .bld .medal,.map .bld .medal{isolation:isolate}
 .bld .thalo{position:absolute;left:-8%;right:-8%;bottom:-2%;height:42%;border-radius:50%;z-index:-1;opacity:.95;filter:blur(3px);box-shadow:0 0 24px 8px color-mix(in srgb,var(--tc) 70%,transparent)}
@@ -1294,6 +1295,7 @@ if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector(
   </div>
   <label>Autre nom (Discord, utilisé sur les cartes de bataille)<input id="mbAka" maxlength="30" placeholder="Ex. pumpkill"></label>
   <label>Disponibilités<input id="mbAv" placeholder="Ex. soirs 19h-23h, Ours oui"></label>
+  <label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mbLeft"> <span>Sorti de l'alliance <small class="note" id="mbLeftT">(retiré automatiquement du site au 7e jour)</small></span></label>
   <label>Vu en jeu pour la dernière fois<span style="display:flex;gap:8px"><input id="mbSeen" type="date" style="flex:1"><button type="button" class="ghost" id="mbSeenNow">Aujourd'hui</button></span></label>
   <label>Notes<textarea id="mbNote" rows="2"></textarea></label>
   <div class="drow">
@@ -1477,9 +1479,22 @@ function renderMembers(){
  rows.sort((a,b)=>{const x=key(a),y=key(b);return (x>y?1:x<y?-1:0)*sortD});
  const sgn=v=>(v>0?'+':'')+v.toLocaleString('fr-FR',{maximumFractionDigits:1})+' M';
  $('mb').innerHTML=rows.length?rows.map(m=>{
-  const nm=/^\d+$/.test(String(m.atlas||''))?`<a href="https://wosatlas.com/fr/players/${m.atlas}">${esc(m.name)}</a>`:`<b>${esc(m.name)}</b>`;
+  const gone=m.left?`<br><span class="gone">Sorti le ${dmy(m.left)} · retiré le ${dmy(+m.left+GONE)}</span> <button type="button" class="seenb" data-back="${esc(m.id)}" title="Il est revenu dans l'alliance">Revenu</button>`:'';const nm=/^\d+$/.test(String(m.atlas||''))?`<a href="https://wosatlas.com/fr/players/${m.atlas}">${esc(m.name)}</a>`:`<b>${esc(m.name)}</b>`;
   const fcTxt=m.fcFull||m.fc||'';const wkTxt=m.week!=null?`<span class="${m.week>=0?'up':'down'}">${sgn(+m.week)}</span>`:(m.prev!=null&&pow(m)!==+m.prev?`<span class="${pow(m)>m.prev?'up':'down'}">${sgn(pow(m)-m.prev)}</span>`:'—');
-  return `<tr><td><div class="mwho">${avHtml(m)}<div>${nm}${m.pid?`<br><small class="note">ID ${esc(m.pid)}</small>`:''}</div></div></td><td><select class="rksel ${esc(m.rank||'')}${m.rkv?'':' unv'}" data-rk="${esc(m.id)}" aria-label="Rang de ${esc(m.name)}" title="${m.rkv?'Rang confirmé':'Rang à confirmer'}">${['R5','R4','R3','R2','R1'].map(r=>`<option${m.rank===r?' selected':''}>${r}</option>`).join('')}</select></td><td class="num">${pow(m)?fmtP(pow(m)):'—'}</td><td>${fcTxt?`<span class="fc${/FC10/.test(fcTxt)?' top':''}">${esc(fcTxt)}</span>`:'—'}</td><td class="num">${m.kills?fmtP(+m.kills):'—'}</td><td>${esc(m.troop||'')}</td><td>${esc(m.avail||'')}</td><td class="num">${wkTxt}</td><td>${seenTxt(m)}</td><td><button data-mb="${esc(m.id)}">Modifier</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">${members.length?'Aucun résultat.':'Aucun membre pour l\'instant. Ajoute-les un par un ou colle une liste.'}</td></tr>`}
+  return `<tr><td><div class="mwho">${avHtml(m)}<div>${nm}${m.pid?`<br><small class="note">ID ${esc(m.pid)}</small>`:''}${gone}</div></div></td><td><select class="rksel ${esc(m.rank||'')}${m.rkv?'':' unv'}" data-rk="${esc(m.id)}" aria-label="Rang de ${esc(m.name)}" title="${m.rkv?'Rang confirmé':'Rang à confirmer'}">${['R5','R4','R3','R2','R1'].map(r=>`<option${m.rank===r?' selected':''}>${r}</option>`).join('')}</select></td><td class="num">${pow(m)?fmtP(pow(m)):'—'}</td><td>${fcTxt?`<span class="fc${/FC10/.test(fcTxt)?' top':''}">${esc(fcTxt)}</span>`:'—'}</td><td class="num">${m.kills?fmtP(+m.kills):'—'}</td><td>${esc(m.troop||'')}</td><td>${esc(m.avail||'')}</td><td class="num">${wkTxt}</td><td>${seenTxt(m)}</td><td><button data-mb="${esc(m.id)}">Modifier</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">${members.length?'Aucun résultat.':'Aucun membre pour l\'instant. Ajoute-les un par un ou colle une liste.'}</td></tr>`}
+// Départs : un membre marqué « sorti » (champ left = jour du départ constaté) est retiré du site au 7e jour :
+// fiche membre, inscriptions aux batailles et accès au site. S'il revient avant, on efface left.
+const GONE=7*864e5;const dmy=t=>new Date(+t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',timeZone:'UTC'});
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-back]');if(!b)return;const m=members.find(x=>x.id===b.dataset.back);if(!m)return;try{await save('members',{...m,left:0})}catch(e){setSync("Échec de l'enregistrement")}});
+let purging=false;
+async function purgeGone(){if(purging||!db||lvl<1)return;const due=members.filter(m=>m.left&&Date.now()-m.left>=GONE);if(!due.length)return;purging=true;
+ try{let acc=[];try{const FB=window.__FB;if(FB){const s=await FB.F.getDocs(FB.F.collection(FB.fs,'acces'));acc=s.docs.map(d=>d.data())}}catch{}
+  for(const m of due){try{await db.doc('members/'+m.id).delete()}catch{continue}
+   try{if(fsign[m.id])await db.doc('fonderie/'+m.id).delete()}catch{}
+   for(const k of Object.keys(bsign))if(bsign[k].mid===m.id)try{await db.doc('bsign/'+k).delete()}catch{}
+   const nn=norm(m.name);for(const a of acc.filter(a=>(a.mid&&m.pid&&String(a.mid)===String(m.pid))||norm(a.name)===nn)){const FB=window.__FB;try{if(lvl>=2)await FB.F.deleteDoc(FB.F.doc(FB.fs,'acces/'+a.uid));else await FB.F.setDoc(FB.F.doc(FB.fs,'acces/'+a.uid),{st:'non',by:'départ',dt:Date.now()},{merge:true})}catch{}}
+   setSync(m.name+' retiré du site (sorti depuis 7 jours)')}}finally{purging=false}}
+setInterval(purgeGone,10*60*1000);
 function seenTxt(m){const t=+m.seen;const btn=`<button type="button" class="seenb" data-seen="${esc(m.id)}" title="Marquer vu aujourd'hui" aria-label="Marquer ${esc(m.name)} vu aujourd'hui">✓</button>`;if(!t)return `<span class="seen none">—</span>${btn}`;const d=Math.floor((Date.now()-t)/864e5);const c=d<=2?'ok':d<=6?'mid':'old';return `<span class="seen ${c}">${d<1?"aujourd'hui":d===1?'hier':'il y a '+d+' j'}</span>${btn}`}
 // Prochaines dates sur les pages Ours et Crazy Joe
 function renderEvNext(){const now=parisNow();for(const[id,k]of[['bearNext','ours'],['joeNext','joe'],['chantNext','chant']]){const L=upcoming(now,now+30*DAY).filter(o=>o.e.type===k).slice(0,4);
@@ -1523,11 +1538,11 @@ $('evDel').addEventListener('click',async()=>{if(!editEv)return;$('evDlg').close
 $('mbFc').innerHTML='<option value="">—</option>'+FCS.slice().reverse().map(f=>`<option>${f}</option>`).join('');
 let editMb=null;
 function openMb(id){const m=members.find(x=>x.id===id);editMb=m||null;$('mbTitle').textContent=m?'Modifier le membre':'Nouveau membre';
- $('mbName').value=m?.name||'';$('mbAka').value=m?.aka||'';$('mbId').value=m?.pid||'';$('mbRank').value=m?.rank||'R3';$('mbPow').value=m?.power||'';$('mbFc').value=m?.fc||'';$('mbTr').value=m?.troop||'';$('mbAv').value=m?.avail||'';$('mbNote').value=m?.note||'';$('mbSeen').value=m?.seen?new Date(+m.seen-new Date(+m.seen).getTimezoneOffset()*6e4).toISOString().slice(0,10):'';$('mbDel').hidden=!m||(mode==='db'&&lvl<2);$('mbDlg').showModal()}
+ $('mbLeft').checked=!!m?.left;$('mbLeftT').textContent=m?.left?'(sorti le '+dmy(m.left)+', retiré le '+dmy(+m.left+GONE)+')':'(retiré automatiquement du site au 7e jour)';$('mbName').value=m?.name||'';$('mbAka').value=m?.aka||'';$('mbId').value=m?.pid||'';$('mbRank').value=m?.rank||'R3';$('mbPow').value=m?.power||'';$('mbFc').value=m?.fc||'';$('mbTr').value=m?.troop||'';$('mbAv').value=m?.avail||'';$('mbNote').value=m?.note||'';$('mbSeen').value=m?.seen?new Date(+m.seen-new Date(+m.seen).getTimezoneOffset()*6e4).toISOString().slice(0,10):'';$('mbDel').hidden=!m||(mode==='db'&&lvl<2);$('mbDlg').showModal()}
 $('addMb').addEventListener('click',()=>openMb());
 function mergeMember(base,patch){const it={...(base||{id:uid()}),...patch};if(base&&patch.power!==undefined&&+patch.power!==+base.power){it.prev=base.power??null;it.upd=Date.now()}else if(!base)it.upd=Date.now();return it}
 $('mbForm').addEventListener('submit',async ev=>{ev.preventDefault();const p=$('mbPow').value===''?null:Math.max(0,+$('mbPow').value);
- const item=mergeMember(editMb,{name:$('mbName').value.trim(),aka:$('mbAka').value.trim(),pid:$('mbId').value.trim(),rank:$('mbRank').value,...($('mbRank').value!==(editMb?.rank||'')||editMb?.rkv?{rkv:editMb?.rkv&&$('mbRank').value===editMb.rank?editMb.rkv:Date.now()}:{}),power:p,fc:$('mbFc').value,...($('mbFc').value!==(editMb?.fc||'')?{fcFull:$('mbFc').value}:{}),troop:$('mbTr').value,avail:$('mbAv').value.trim(),note:$('mbNote').value.trim(),seen:$('mbSeen').value?new Date($('mbSeen').value+'T12:00').getTime():null});
+ const item=mergeMember(editMb,{name:$('mbName').value.trim(),aka:$('mbAka').value.trim(),pid:$('mbId').value.trim(),rank:$('mbRank').value,...($('mbRank').value!==(editMb?.rank||'')||editMb?.rkv?{rkv:editMb?.rkv&&$('mbRank').value===editMb.rank?editMb.rkv:Date.now()}:{}),power:p,fc:$('mbFc').value,...($('mbFc').value!==(editMb?.fc||'')?{fcFull:$('mbFc').value}:{}),troop:$('mbTr').value,avail:$('mbAv').value.trim(),note:$('mbNote').value.trim(),left:$('mbLeft').checked?(editMb?.left||Date.now()):0,seen:$('mbSeen').value?new Date($('mbSeen').value+'T12:00').getTime():null});
  if(editMb&&!item.upd)item.upd=Date.now();
  if(!item.name)return;$('mbDlg').close();try{await save('members',item)}catch(e){setSync("Échec de l'enregistrement")}});
 $('mbDel').addEventListener('click',async()=>{if(!editMb)return;$('mbDlg').close();try{await remove('members',editMb.id)}catch(e){setSync('Échec de la suppression')}});
@@ -2205,7 +2220,7 @@ let rawDb=null;
 function wrapDb(d){return {collection:p=>d.collection(p),doc:p=>{const r=d.doc(p);return {get:(...a)=>r.get(...a),onSnapshot:(...a)=>r.onSnapshot(...a),
  set:async(v,o)=>{const x=await r.set(v,o);logW(p,'set',v);return x},update:async(v)=>{const x=await r.update(v);logW(p,'set',v);return x},delete:async()=>{const old=p.startsWith('members/')?members.find(m=>'members/'+m.id===p):null;const x=await r.delete();logW(p,'del',old);return x}}}}}
 function lvlName(){return lvl>=2?'Chef':lvl===1?'Officier R4':'Joueur'}
-function applyLvl(){if(window.QGDisc)QGDisc.refresh();if($('fTeams'))$('fTeams').hidden=lvl<1;if($('bTeams'))$('bTeams').hidden=lvl<1;if(window.bstratLvl)bstratLvl();if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAdm();if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&location.hash==='#admin')location.hash='#planning';
+function applyLvl(){if(lvl>=1)setTimeout(()=>{try{purgeGone()}catch{}},15000);if(window.QGDisc)QGDisc.refresh();if($('fTeams'))$('fTeams').hidden=lvl<1;if($('bTeams'))$('bTeams').hidden=lvl<1;if(window.bstratLvl)bstratLvl();if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAdm();if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&location.hash==='#admin')location.hash='#planning';
  $('admLvl').innerHTML=`Ton niveau : <span class="lvbadge">${lvlName()}</span>`;$('bkOwner').hidden=lvl<2;$('logClean').hidden=lvl<2;$('admHow').hidden=lvl<2;renderLog()}
 async function renderLog(){if(!$('logBody'))return;const f=$('logF').value;const L=logs.filter(x=>!f||x.col===f).sort((a,b)=>b.t-a.t).slice(0,300);
  const cols=[...new Set(logs.map(x=>x.col))];const cur=$('logF').value;$('logF').innerHTML='<option value="">Tout</option>'+cols.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(CNAME[c]||c)}</option>`).join('');

@@ -59,9 +59,20 @@ service cloud.firestore {
         && request.resource.data.role == get(/databases/$(database)/documents/keys/$(request.resource.data.code)).data.role;
     }
     // Membres : officiers ; seul le chef retire un membre
+    // Départ : `left` = jour où la sortie de l'alliance a été constatée (horodatage honnête, ±2 jours).
+    // Au 7e jour, n'importe quel officier (ou le robot) peut retirer la fiche.
+    function leftOk() {
+      let n = request.resource.data.get('left', 0);
+      return n == (resource == null ? 0 : resource.data.get('left', 0)) || n == 0 || n == null
+        || (n is int && n > request.time.toMillis() - 172800000 && n < request.time.toMillis() + 3600000);
+    }
+    function gone7() {
+      return resource != null && resource.data.get('left', 0) is int && resource.data.get('left', 0) > 0
+        && request.time.toMillis() - resource.data.get('left', 0) >= 604800000;
+    }
     match /members/{id} {
       allow read: if open();
-      allow create, update: if ok() && (notDel() || chef());
+      allow create, update: if ok() && leftOk() && (notDel() || chef() || gone7());
     }
     // Journal : ecrit par les officiers, a leur nom
     match /log/{id} {
