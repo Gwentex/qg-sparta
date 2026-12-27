@@ -594,6 +594,11 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 .taltop{display:flex;gap:14px;margin:0 0 12px}.taltop figure{margin:0;text-align:center;font-size:13px;color:var(--mute)}.taltop img{display:block;margin:0 auto 4px;height:54px}
 .evnext{margin-bottom:14px}.evnext .srow{grid-template-columns:auto minmax(0,1fr) auto}
 @media(max-width:460px){.eq{padding:12px 8px;gap:4px}.eqs{width:64px}.eqs .f{height:64px}.eqs .f img{max-width:50px;max-height:50px}.eqs .s{top:45px}.eqs .t img{width:17px;height:19px}.eqm .g{height:104px}.eqm b{font-size:20px}}
+/* Adversaire du SvS (svs.js) */
+.svg{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}.svcmp{width:100%;border-collapse:collapse}.svcmp th,.svcmp td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.svcmp thead th{font-family:'Barlow Condensed',sans-serif;font-size:15px;color:var(--brass)}.svcmp tbody th{font-weight:600;color:#b9c8d6}.svcmp td.win{color:#7fe0a0;font-weight:700}
+.svals{display:flex;flex-wrap:wrap;gap:6px}.sval{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:#132232;color:inherit;cursor:pointer;text-align:left;font:inherit;font-size:13px}.sval span{font-size:12px;color:#9fb2c4}.sval.on{border-color:var(--ember);background:#2a2018}
+.svtab{max-height:520px;overflow:auto}.svtab table{width:100%;border-collapse:collapse}.svtab th,.svtab td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.svtab thead th{position:sticky;top:0;background:#1a2a39}.svtab .up{color:#7fe0a0;font-size:12px}.svtab .dn{color:#ff8a7a;font-size:12px}
+@media(max-width:760px){.svg{grid-template-columns:minmax(0,1fr)}.svtab td:nth-child(4),.svtab th:nth-child(4){display:none}}
 /* Formations pour l'Ours (ours.js) */
 #oursGen{scroll-margin-top:70px}#ogGo{position:sticky;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 0;background:#1a2a39;z-index:2}#ogGo[hidden]{display:none}#ogAn:disabled{opacity:.45;cursor:default}#ogT:focus{outline:none}.ogad{margin-bottom:12px}.ogad .r b{font-size:18px;white-space:normal;text-align:right}.ogy{margin:8px 0 0}
 #oursGen{margin-top:16px;--i:#8fd0f5;--l:#ffd27a;--t:#ff9b4a}#oursGen h4{margin:0 0 10px;font-size:18px}
@@ -777,6 +782,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
     </div>
   </div>
     <div id="bBody" hidden>
+    <div class="card" id="svsEn" hidden style="margin-bottom:16px"></div>
     <div class="bar">
       <div><h2 id="bTitle"></h2><div class="note" id="bIntro"></div></div>
       <div class="tools" style="align-items:end">
@@ -1607,7 +1613,7 @@ let bsign={},bplan={},curBv='fonderie',curBL='1',curBB=null;
 const bOf=m=>bsign[curBv+'_'+m.id]||{};
 const bEv=()=>BEV[curBv];
 function bMedal(b){const own=fimg[baseK(b.k)]?.src;return `<span class="medal" style="--c:${b.c}"><img class="art${own?' own':''}" src="${own?esc(own):'img/'+bImg(b.k)+'.webp'}" alt="" loading="lazy">${b.ph?`<i class="ph">Phase ${b.ph}</i>`:''}</span>`}
-function renderBat(){if(!$('bList'))return;document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));$('fBody').hidden=curBv!=='fonderie';$('bBody').hidden=curBv==='fonderie';if(curBv==='fonderie')return;const E=bEv(),L=curBL,pk=curBv+'_leg'+L,pl=bplan[pk]||{};
+function renderBat(){if(!$('bList'))return;document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));$('fBody').hidden=curBv!=='fonderie';$('bBody').hidden=curBv==='fonderie';$('svsEn').hidden=curBv!=='chateau';if(curBv==='fonderie')return;const E=bEv(),L=curBL,pk=curBv+'_leg'+L,pl=bplan[pk]||{};
  document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));
  $('bTitle').textContent=E.n;$('bIntro').textContent=E.intro;$('bLegend').textContent=E.legend;$('bsTitle').textContent="Je m'inscris : "+E.n;
  const multi=E.legs.length>1;$('bLegW').style.display=multi?'':'none';$('bColL').textContent=multi?'Légion':'Inscrit';
@@ -2035,7 +2041,7 @@ let rawDb=null;
 function wrapDb(d){return {collection:p=>d.collection(p),doc:p=>{const r=d.doc(p);return {get:(...a)=>r.get(...a),onSnapshot:(...a)=>r.onSnapshot(...a),
  set:async(v,o)=>{const x=await r.set(v,o);logW(p,'set',v);return x},update:async(v)=>{const x=await r.update(v);logW(p,'set',v);return x},delete:async()=>{const old=p.startsWith('members/')?members.find(m=>'members/'+m.id===p):null;const x=await r.delete();logW(p,'del',old);return x}}}}}
 function lvlName(){return lvl>=2?'Chef':lvl===1?'Officier R4':'Joueur'}
-function applyLvl(){$('navAdmin').hidden=lvl<1;renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&location.hash==='#admin')location.hash='#planning';
+function applyLvl(){if(window.svsRender)svsRender();$('navAdmin').hidden=lvl<1;renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&location.hash==='#admin')location.hash='#planning';
  $('admLvl').innerHTML=`Ton niveau : <span class="lvbadge">${lvlName()}</span>`;$('bkOwner').hidden=lvl<2;$('logClean').hidden=lvl<2;$('admHow').hidden=lvl<2;renderLog()}
 async function renderLog(){if(!$('logBody'))return;const f=$('logF').value;const L=logs.filter(x=>!f||x.col===f).sort((a,b)=>b.t-a.t).slice(0,300);
  const cols=[...new Set(logs.map(x=>x.col))];const cur=$('logF').value;$('logF').innerHTML='<option value="">Tout</option>'+cols.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(CNAME[c]||c)}</option>`).join('');
@@ -2112,7 +2118,7 @@ const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur
  db.collection('members').onSnapshot(s=>{members=s.docs.map(x=>x.data());render();renderSlots();renderFond();renderBat()},()=>setSync('Erreur de lecture'));
  db.collection('fonderie').onSnapshot(s=>{fsign=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data()]));renderFond()},()=>setSync('Erreur de lecture'));
  db.collection('fplan').onSnapshot(s=>{fplan=Object.fromEntries(s.docs.map(x=>[x.data().k,x.data()]));renderFond()},()=>{});
- db.collection('evtplan').onSnapshot(s=>{s.docs.forEach(x=>{const d=x.data();if(d.id==='plan')bear=d;if(d.id==='joe')joe=d;if(d.id==='state')stAge=d;if(d.id==='cal'){cal={...cal,...d,hours:d.hours||{},off:d.off||{}};render()}if(d.id==='codes'){gcodes={...d,list:d.list||[]};renderCodes();if(document.activeElement!==$('gcTxt'))$('gcTxt').value=gcText();renderHero()}});renderBear();renderJoe();renderTl()},()=>{});
+ db.collection('evtplan').onSnapshot(s=>{s.docs.forEach(x=>{const d=x.data();if(d.id==='plan')bear=d;if(d.id==='joe')joe=d;if(d.id==='state')stAge=d;if(d.id==='cal'){cal={...cal,...d,hours:d.hours||{},off:d.off||{}};render()}if(d.id==='svs'&&window.svsSet)svsSet(d);if(d.id==='codes'){gcodes={...d,list:d.list||[]};renderCodes();if(document.activeElement!==$('gcTxt'))$('gcTxt').value=gcText();renderHero()}});renderBear();renderJoe();renderTl()},()=>{});
  db.collection('shops').onSnapshot(s=>{const o=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data()]));shops=Object.keys(o).length?o:{alliance:SHOP0};renderShop()},()=>{});
  db.collection('carte').onSnapshot(s=>{pts=s.docs.map(x=>x.data());renderMap()},()=>{});
  db.collection('recrues').onSnapshot(s=>{recs=s.docs.map(x=>x.data());renderRec()},()=>{});
@@ -2138,5 +2144,6 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 })()</script>
 <script src="experts.js?v=1"></script>
 <script src="ours.js?v=2"></script>
+<script src="svs.js?v=1"></script>
 </body>
 </html>
