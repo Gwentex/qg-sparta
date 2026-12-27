@@ -28,7 +28,7 @@ const tagCol=t=>{if(!t)return '#8a9bab';const i=al().findIndex(a=>a.t===t);retur
 const ISO=(x,y)=>[x-y,(x+y)/2];
 const FULL={x:-1260,y:-90,w:2520,h:1380};
 const fit=pts=>{if(!pts.length)return {...FULL};const xs=pts.map(p=>ISO(p.x,p.y)[0]),ys=pts.map(p=>ISO(p.x,p.y)[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);let w=Math.max(260,(x1-x0)*1.5),h=w*FULL.h/FULL.w;if((y1-y0)*1.5>h){h=(y1-y0)*1.5;w=h*FULL.w/FULL.h}return {x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h}};
-const lev=()=>{try{return lvl||0}catch{return 0}};
+const lev=()=>(window.__QG&&window.__QG.lvl)||0;
 function occ(k){return O[k]||{}}
 function pill(cx,y,t,next,k){if(!t&&!next)return '';const s=Math.max(.55,Math.min(1.6,vb.w/1400));const fs=15*s,ww=(Math.max((t||'').length,1)*fs*.68+fs*1.2);let out='';
  if(t)out+=`<g class="smpill"><rect x="${cx-ww/2}" y="${y}" width="${ww}" height="${fs*1.5}" rx="${fs*.5}" fill="${tagCol(t)}"/><text x="${cx}" y="${y+fs*1.08}" text-anchor="middle" style="font-size:${fs}px">${e(t)}</text></g>`;

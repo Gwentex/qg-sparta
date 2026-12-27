@@ -2076,7 +2076,7 @@ let rawDb=null;
 function wrapDb(d){return {collection:p=>d.collection(p),doc:p=>{const r=d.doc(p);return {get:(...a)=>r.get(...a),onSnapshot:(...a)=>r.onSnapshot(...a),
  set:async(v,o)=>{const x=await r.set(v,o);logW(p,'set',v);return x},update:async(v)=>{const x=await r.update(v);logW(p,'set',v);return x},delete:async()=>{const old=p.startsWith('members/')?members.find(m=>'members/'+m.id===p):null;const x=await r.delete();logW(p,'del',old);return x}}}}}
 function lvlName(){return lvl>=2?'Chef':lvl===1?'Officier R4':'Joueur'}
-function applyLvl(){if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&location.hash==='#admin')location.hash='#planning';
+function applyLvl(){if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAdm();if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&location.hash==='#admin')location.hash='#planning';
  $('admLvl').innerHTML=`Ton niveau : <span class="lvbadge">${lvlName()}</span>`;$('bkOwner').hidden=lvl<2;$('logClean').hidden=lvl<2;$('admHow').hidden=lvl<2;renderLog()}
 async function renderLog(){if(!$('logBody'))return;const f=$('logF').value;const L=logs.filter(x=>!f||x.col===f).sort((a,b)=>b.t-a.t).slice(0,300);
  const cols=[...new Set(logs.map(x=>x.col))];const cur=$('logF').value;$('logF').innerHTML='<option value="">Tout</option>'+cols.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(CNAME[c]||c)}</option>`).join('');
@@ -2162,6 +2162,7 @@ const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur
  db.collection('bplan').onSnapshot(s=>{bplan=Object.fromEntries(s.docs.map(x=>[x.data().k,x.data()]));renderBat()},()=>{});
  db.collection('slots').onSnapshot(s=>{slots=s.docs.map(x=>x.data());renderSlots()},()=>setSync('Erreur de lecture'));
 }catch(e){clearTimeout(timer);localMode('Données gardées sur cet appareil seulement')}})();
+window.__QG={get members(){return members},fOf,saveSign,FBk,get curLeg(){return curLeg},get fplan(){return fplan},pow,setSync,get lvl(){return lvl}};
 }
 </script>
 <!-- Statistiques anonymes (GoatCounter, sans cookie) : visites, onglets ouverts, lectures de la vidéo. N'envoie que des noms fixes, jamais de pseudo, de code ni l'adresse complète.
@@ -2183,5 +2184,6 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="smap.js?v=3"></script>
 <script src="presence.js?v=1"></script>
 <script src="acces.js?v=1"></script>
+<script src="fstrat.js?v=1"></script>
 </body>
 </html>

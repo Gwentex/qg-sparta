@@ -27,7 +27,7 @@ function gateHtml(closable){
  <form id="gCand" class="gform g2"><label>Pseudo<input id="cName" required maxlength="40" autocomplete="off"></label><label>ID de joueur<input id="cId" inputmode="numeric" maxlength="12"></label><label>Région actuelle<input id="cSt" inputmode="numeric" maxlength="4"></label><label>Puissance (M)<input id="cPow" type="number" min="0" step="0.1"></label><label>Fourneau<input id="cFc" maxlength="8" placeholder="FC8"></label><label>Message<input id="cMsg" maxlength="200"></label><button class="primary" type="submit">Envoyer ma candidature</button></form><p class="note" id="cOk" role="status"></p></section>
  <p class="gofc"><button type="button" class="ghost" id="gOff">Connexion officier</button></p>`}</div>`;
 }
-function memOpts(){try{return members.filter(m=>!m._del).map(m=>`<option value="${e(m.name)}">`).join('')}catch{return ''}}
+function memOpts(){try{return window.__QG.members.filter(m=>!m._del).map(m=>`<option value="${e(m.name)}">`).join('')}catch{return ''}}
 let gateOpen=false;
 function showGate(closable){gate.innerHTML=gateHtml(closable);gate.hidden=false;gate.className=closable?'closable':'';document.body.classList.toggle('gated',!closable);gateOpen=true;bindGate()}
 function hideGate(){gate.hidden=true;document.body.classList.remove('gated');gateOpen=false}
@@ -58,7 +58,7 @@ const adm=$('accPanel');
 function renderAdm(){if(!adm)return;adm.hidden=!isOff();if(!isOff())return;
  const L=Object.values(reqs),P=L.filter(r=>r.st==='attente').sort((a,b)=>a.at-b.at),OK=L.filter(r=>r.st==='ok').sort((a,b)=>a.name.localeCompare(b.name)),NO=L.filter(r=>r.st==='non');
  const chef=FB.who&&FB.who.role==='chef',fmt=t=>t?new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
- const known=n=>{try{return members.some(m=>m.name.toLowerCase()===String(n).toLowerCase())}catch{return false}};
+ const known=n=>{try{return window.__QG.members.some(m=>m.name.toLowerCase()===String(n).toLowerCase())}catch{return false}};
  const row=(r,btns)=>`<tr><td><b>${e(r.name)}</b>${known(r.name)?' <span class="note">· dans la liste des membres</span>':' <span class="gwarn">· pseudo absent de la liste</span>'}${r.mid?` <span class="note">ID ${e(r.mid)}</span>`:''}</td><td class="note">${fmt(r.at)}</td><td style="text-align:right;white-space:nowrap">${btns}</td></tr>`;
  adm.innerHTML=`<h3>Accès des membres</h3>
  <p class="note" style="margin-top:0">Chaque joueur demande l'accès depuis le site avec son pseudo. Vérifie dans le jeu que c'est bien lui avant de valider.</p>

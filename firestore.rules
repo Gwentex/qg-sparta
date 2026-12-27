@@ -90,6 +90,11 @@ service cloud.firestore {
         && request.resource.data.p is string && request.resource.data.p.size() <= 20
         && request.resource.data.m is bool && request.resource.data.at is int;
     }
+    // Secrets des officiers (adresse du webhook Discord) : lus par les officiers, écrits par le chef
+    match /secret/{id} {
+      allow read: if ok();
+      allow write: if chef();
+    }
     match /{col}/{id} {
       allow read: if (open() && col in ['events','fplan','bplan','slots','carte','shops','evtplan','fimg']) || (col == 'recrues' && ok());
       allow create, update: if ok() && col in ['events','fplan','bplan','slots','carte','shops','evtplan','fimg','recrues'];
