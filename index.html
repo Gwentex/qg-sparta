@@ -186,6 +186,7 @@ a{color:var(--sky)}
 .hero .wrap{padding-top:34px;padding-bottom:36px}
 h1{font-size:clamp(64px,10vw,124px);line-height:.88;letter-spacing:-.01em;font-weight:700}
 /* Couleur des lettres SPARTA : classe du titre "gold" (or du logo GRC), "metal" (bronze du casque) ou aucune (blanc) */
+.homeln{display:block;color:inherit;text-decoration:none;width:fit-content}.homeln:focus-visible{outline:2px solid var(--ember,#ff9b4a);outline-offset:4px;border-radius:8px}
 h1.gold .lt{background:linear-gradient(180deg,#fffdf0 0%,#fcf78f 12%,#ffee49 22%,#fbd60b 32%,#fdb805 45%,#f28c03 58%,#ec8101 66%,#fca204 80%,#ffdd05 92%,#ea7800 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.014em rgba(119,34,0,.7);text-shadow:none;filter:drop-shadow(0 .03em .02em rgba(40,0,0,.6)) drop-shadow(0 0 .12em rgba(255,190,40,.22))}
 /* Lettres en bronze comme le casque : enlever la classe "metal" du titre pour revenir aux lettres blanches */
 h1.metal .lt{background:linear-gradient(180deg,#fff4d6 0%,#f5c879 20%,#c07d38 45%,#6e3c18 55%,#a7662d 72%,#f3c47a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.012em rgba(70,34,12,.55);text-shadow:none;filter:drop-shadow(0 .03em .02em rgba(0,0,0,.55)) drop-shadow(0 0 .12em rgba(255,150,60,.18))}
@@ -692,7 +693,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
   <div class="wrap">
     <div class="top">
       <div>
-        <h1 class="gold"><img class="grc" src="img/grc-128.webp" srcset="img/grc-128.webp 1x, img/grc-256.webp 2x" alt="GRC" width="128" height="128"><span class="lt">SP</span><img class="casque" src="img/casque.webp" alt="A" width="296" height="572"><span class="lt">RTA</span></h1>
+        <a class="homeln" href="#planning" title="Accueil" aria-label="Accueil du QG"><h1 class="gold"><img class="grc" src="img/grc-128.webp" srcset="img/grc-128.webp 1x, img/grc-256.webp 2x" alt="GRC" width="128" height="128"><span class="lt">SP</span><img class="casque" src="img/casque.webp" alt="A" width="296" height="572"><span class="lt">RTA</span></h1></a>
         <p>QG de l'alliance · Région 782 · <span id="hdrStats">planning des événements et registre des membres</span></p>
         <button type="button" class="vxbtn" id="vxBtn" hidden>Voir les vœux 2027</button>
       </div>
@@ -1463,10 +1464,10 @@ function relDay(ts){if(!ts)return '—';const d=Math.floor((Date.now()-ts)/DAY);
 const fcScore=m=>{const r=fcRank(m.fc);if(r<0)return -1;const s=/\((\d+)\)/.exec(m.fcFull||'');return r*100+(s?+s[1]:0)};
 function avHtml(m,c='mav'){return m.pic?`<img class="${c}" src="img/av/${encodeURIComponent(m.id)}.webp" alt="" loading="lazy">`:`<span class="${c} none" aria-hidden="true">${esc(([...(m.name||'?').replace(/[^\p{L}\p{N}]/gu,'')][0]||'?').toUpperCase())}</span>`}
 function renderMembers(){
- const tot=members.reduce((s,m)=>s+pow(m),0),withP=members.filter(m=>pow(m)>0),wk=members.filter(m=>m.week!=null);
- $('sCount').textContent=members.length;$('sTotal').textContent=fmtP(tot);$('sAvg').textContent=withP.length?fmtP(tot/withP.length):'—';
+ const cur=members.filter(m=>!+m.left),tot=cur.reduce((s,m)=>s+pow(m),0),withP=cur.filter(m=>pow(m)>0),wk=cur.filter(m=>m.week!=null);
+ $('sCount').textContent=cur.length;$('sTotal').textContent=fmtP(tot);$('sAvg').textContent=withP.length?fmtP(tot/withP.length):'—';
  $('sWeek').textContent=wk.length?'+'+fmtP(wk.reduce((s,m)=>s+(+m.week||0),0)):'—';$('sWeekL').textContent='gagnés en 7 jours ('+wk.length+' joueurs suivis)';
- if(members.length)$('hdrStats').innerHTML=members.length+' membres · <b>'+fmtP(tot)+'</b>';
+ if(cur.length)$('hdrStats').innerHTML=cur.length+' membres · <b>'+fmtP(tot)+'</b>';
  const top=[...withP].sort((a,b)=>pow(b)-pow(a)).slice(0,10),mx=top.length?pow(top[0]):1;
  $('topBars').innerHTML=top.length?top.map((m,i)=>`<div class="hb"><span class="nm">${esc(m.name)}</span><div class="tr"><div class="f${i<3?' hot':''}" style="width:${pow(m)/mx*100}%"></div></div><span class="v">${fmtP(pow(m))}</span></div>`).join(''):'<p class="empty">Ajoute la puissance des membres pour voir le classement.</p>';
  const R=m=>fcRank(m.fc);
@@ -1506,6 +1507,7 @@ function route(){if(location.hash==='#fonderie'){history.replaceState(null,'','#
  document.querySelectorAll('section.view').forEach(s=>s.hidden=s.id!=='v-'+v);
  document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)&&a.setAttribute('aria-current','page'));{const cur=document.querySelector('nav.tabs a[aria-current]'),w=cur&&cur.parentElement;if(w&&w.scrollWidth>w.clientWidth)w.scrollTo({left:cur.offsetLeft-w.clientWidth/2+cur.offsetWidth/2,behavior:'smooth'})}}
 addEventListener('hashchange',route);route();
+document.querySelector('.homeln')?.addEventListener('click',()=>setTimeout(()=>scrollTo({top:0,behavior:'smooth'})));
 
 // ---------- event dialog ----------
 $('evType').innerHTML=TYPES.map(t=>`<option value="${t.k}">${t.n}</option>`).join('');
