@@ -57,7 +57,7 @@ badge();
 const adm=$('accPanel');
 function renderAdm(){if(!adm)return;adm.hidden=!isOff();if(!isOff())return;
  const L=Object.values(reqs),P=L.filter(r=>r.st==='attente').sort((a,b)=>a.at-b.at),OK=L.filter(r=>r.st==='ok').sort((a,b)=>a.name.localeCompare(b.name)),NO=L.filter(r=>r.st==='non');
- const chef=FB.who&&FB.who.role==='chef',fmt=t=>t?new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+ const chef=FB.who&&FB.who.role==='chef',fmt=t=>t?new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' UTC':'';
  const known=n=>{try{return window.__QG.members.some(m=>m.name.toLowerCase()===String(n).toLowerCase())}catch{return false}};
  const row=(r,btns)=>`<tr><td><b>${e(r.name)}</b>${known(r.name)?' <span class="note">· dans la liste des membres</span>':' <span class="gwarn">· pseudo absent de la liste</span>'}${r.mid?` <span class="note">ID ${e(r.mid)}</span>`:''}</td><td class="note">${fmt(r.at)}</td><td style="text-align:right;white-space:nowrap">${btns}</td></tr>`;
  adm.innerHTML=`<h3>Accès des membres</h3>

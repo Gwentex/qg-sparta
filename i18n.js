@@ -268,7 +268,7 @@ const I18N={
 "État 782":["State 782","Staat 782"],
 "Liens utiles":["Useful links","Nützliche Links"],
 "Semaine à venir":["Week ahead","Kommende Woche"],
-"Toutes les heures sont à l'heure de Paris.":["All times are Paris time.","Alle Uhrzeiten sind Pariser Zeit."],
+"Toutes les heures sont en heure UTC (heure du jeu).":["All times are UTC (game time).","Alle Uhrzeiten sind UTC (Spielzeit)."],
 "Calendrier de l'État":["State calendar","Staatskalender"],
 "Ajouter un événement":["Add an event","Event hinzufügen"],
 "Tous les événements programmés":["All scheduled events","Alle geplanten Events"],
@@ -355,7 +355,7 @@ const I18N={
 "Placés":["Placed","Zugewiesen"],
 "Consignes générales":["General orders","Allgemeine Anweisungen"],
 "Inscriptions aux ministères":["Ministry sign-ups","Anmeldung für die Ministerien"],
-"Réserve un créneau de bonus (heure de Paris). Les R4 le valident ensuite en jeu. Partagé avec tous les officiers.":["Book a buff slot (Paris time). The R4s then approve it in game. Shared with all officers.","Reserviere einen Bonus-Slot (Pariser Zeit). Die R4 bestätigen ihn dann im Spiel. Mit allen Offizieren geteilt."],
+"Réserve un créneau de bonus (heure UTC). Les R4 le valident ensuite en jeu. Partagé avec tous les officiers.":["Book a buff slot (UTC). The R4s then approve it in game. Shared with all officers.","Reserviere einen Bonus-Slot (UTC). Die R4 bestätigen ihn dann im Spiel. Mit allen Offizieren geteilt."],
 "Jour":["Day","Tag"],
 "Durée d'un créneau":["Slot length","Dauer eines Slots"],
 "30 min":["30 min","30 Min."],
@@ -363,7 +363,7 @@ const I18N={
 "Total estimé":["Estimated total","Geschätzte Summe"],
 "Tout remettre à zéro":["Reset everything","Alles zurücksetzen"],
 "Préparer les événements":["Prepare for events","Events vorbereiten"],
-"Outils partagés avec les officiers. Heures de Paris.":["Tools shared with the officers. Paris time.","Mit den Offizieren geteilte Werkzeuge. Pariser Zeit."],
+"Outils partagés avec les officiers. Heures UTC.":["Tools shared with the officers. UTC times.","Mit den Offizieren geteilte Werkzeuge. UTC-Zeit."],
 "Piège à Ours":["Bear Trap","Bärenfalle"],
 "Minuteur de rallyes":["Rally timer","Rallye-Timer"],
 "Ajoute les capitaines avec leur temps de marche jusqu'au piège. Le tableau donne l'heure de lancement de chacun pour que les rallyes frappent l'un après l'autre.":["Add the captains with their march time to the trap. The table gives each one's launch time so the rallies hit one after another.","Füge die Kapitäne mit ihrer Marschzeit zur Falle hinzu. Die Tabelle zeigt, wann jeder starten muss, damit die Rallyes nacheinander einschlagen."],
@@ -537,7 +537,7 @@ const I18N={
 "Titre (facultatif)":["Title (optional)","Titel (optional)"],
 "Ex. Ours n°1, rallye principal":["E.g. Bear no. 1, main rally","Z. B. Bär Nr. 1, Hauptrallye"],
 "Date":["Date","Datum"],
-"Heure (Paris)":["Time (Paris)","Uhrzeit (Paris)"],
+"Heure (UTC)":["Time (UTC)","Uhrzeit (UTC)"],
 "Durée (minutes)":["Duration (minutes)","Dauer (Minuten)"],
 "Répétition":["Repeat","Wiederholung"],
 "Une seule fois":["Once only","Einmalig"],
@@ -1159,7 +1159,7 @@ function fb(n,d){let m;const go=x=>core(x,d+1);
  return n}
 window.QG_TR=tr;
 // Nombres et dates au format de la langue
-for(const P of [Number,Date])for(const f of ['toLocaleString','toLocaleDateString']){const o=P.prototype[f];if(!o||(P===Number&&f!=='toLocaleString'))continue;P.prototype[f]=function(l,...a){return o.call(this,l==='fr-FR'?LOC:l,...a)}}
+for(const P of [Number,Date])for(const f of ['toLocaleString','toLocaleDateString']){const o=P.prototype[f];if(!o||(P===Number&&f!=='toLocaleString'))continue;P.prototype[f]=P===Date?function(l,a,...r){return o.call(this,l==='fr-FR'?LOC:l,{timeZone:'UTC',...(a||{})},...r)}:function(l,...a){return o.call(this,l==='fr-FR'?LOC:l,...a)}}
 for(const f of ['alert','confirm','prompt']){const o=window[f].bind(window);window[f]=(m,...a)=>o(typeof m==='string'?tr(m):m,...a)}
 for(const C of [HTMLInputElement,HTMLSelectElement,HTMLTextAreaElement]){const o=C.prototype.setCustomValidity;C.prototype.setCustomValidity=function(m){return o.call(this,m?tr(m):m)}}
 // Affichage : chaque texte ajouté à la page est traduit avant d'être dessiné. Les pseudos ne sont jamais traduits.

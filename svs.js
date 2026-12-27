@@ -31,7 +31,7 @@ function render(){
  h+=`<div class="scroll svtab"><table><thead><tr><th>#</th><th>Joueur</th><th>Puissance</th><th>Notre joueur au même rang</th></tr></thead><tbody>`
   +(sh.length?sh.map(x=>`<tr><td>${x.r}</td><td><b>${e(x.n)}</b>${x.a?` <span class="note">[${e(x.a)}]</span>`:''}</td><td>${P(x.p)}</td><td>${x.vs?`${e(x.vs.n)} <span class="${x.vs.p>=x.p?'up':'dn'}">${x.vs.p>=x.p?'+':'−'}${P(Math.abs(x.vs.p-x.p))}</span>`:'—'}</td></tr>`).join(''):`<tr><td colspan="4" class="note">Aucun joueur ne correspond.</td></tr>`)
   +`</tbody></table></div></div></div>`;
- h+=`<p class="note" style="margin:10px 0 0">Les 100 chefs les plus puissants de chaque région, d'après le classement public de wosatlas${S.upd?', relevé le '+new Date(S.upd).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):''}. Mis à jour automatiquement deux fois par jour.</p>`;
+ h+=`<p class="note" style="margin:10px 0 0">Les 100 chefs les plus puissants de chaque région, d'après le classement public de wosatlas${S.upd?', relevé le '+new Date(S.upd).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' UTC':''}. Mis à jour automatiquement deux fois par jour.</p>`;
  box.innerHTML=h;bind();
 }
 function bind(){

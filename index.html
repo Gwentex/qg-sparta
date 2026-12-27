@@ -8,8 +8,8 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<script src="i18n.js?v=9"></script>
-<meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) à l'heure de Paris avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
+<script src="i18n.js?v=10"></script>
+<meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
 *{box-sizing:border-box;min-width:0}
@@ -668,7 +668,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
         <button type="button" class="vxbtn" id="vxBtn" hidden>Voir les vœux 2027</button>
       </div>
       <div style="text-align:right">
-        <div class="clock" id="clock">Paris --:--</div>
+        <div class="clock" id="clock">UTC --:--</div>
         <div class="status" id="sync">Connexion…</div>
         <div class="offbar" id="offBar" hidden></div>
         <div class="langs" id="langs" role="group" aria-label="Langue / Language / Sprache"><button type="button" data-lang="fr" lang="fr" title="Français">FR</button><button type="button" data-lang="en" lang="en" title="English">EN</button><button type="button" data-lang="de" lang="de" title="Deutsch">DE</button></div>
@@ -711,7 +711,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 <main class="wrap">
   <section class="view" id="v-planning">
     <div class="bar">
-      <div><h2>Semaine à venir</h2><div class="note">Toutes les heures sont à l'heure de Paris.</div></div>
+      <div><h2>Semaine à venir</h2><div class="note">Toutes les heures sont en heure UTC (heure du jeu).</div></div>
       <div class="tools"><button class="ghost" id="calBtn">Calendrier de l'État</button><button class="primary" id="addEv">Ajouter un événement</button></div>
     </div>
     <p class="note" id="calInfo" style="margin:-6px 0 12px"></p>
@@ -863,7 +863,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
   </section>
   <section class="view" id="v-ministeres" hidden>
     <div class="bar">
-      <div><h2>Inscriptions aux ministères</h2><div class="note">Réserve un créneau de bonus (heure de Paris). Les R4 le valident ensuite en jeu. Partagé avec tous les officiers.</div></div>
+      <div><h2>Inscriptions aux ministères</h2><div class="note">Réserve un créneau de bonus (heure UTC). Les R4 le valident ensuite en jeu. Partagé avec tous les officiers.</div></div>
       <div class="tools" style="align-items:end">
         <label>Jour<input id="slDate" type="date"></label>
         <label>Durée d'un créneau<select id="slLen"><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option></select></label>
@@ -891,7 +891,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
   </section>
 
   <section class="view" id="v-evts" hidden>
-    <div class="bar"><div><h2>Préparer les événements</h2><div class="note">Outils partagés avec les officiers. Heures de Paris.</div></div></div>
+    <div class="bar"><div><h2>Préparer les événements</h2><div class="note">Outils partagés avec les officiers. Heures UTC.</div></div></div>
     <div class="subtabs" id="evTabs"><button type="button" data-et="bear" aria-pressed="true">Piège à Ours</button><button type="button" data-et="joe" aria-pressed="false">Crazy Joe</button><button type="button" data-et="chant" aria-pressed="false">Chant guerrier</button></div>
     <div id="et-bear">
       <div class="card evnext"><h3>Prochaines chasses</h3><div id="bearNext"></div><p class="note" style="margin:8px 0 0">Piège 1 à 21h05, Piège 2 à 23h05, 30 minutes chacun. Aussi dans le <a href="#planning">planning</a>.</p></div>
@@ -1221,7 +1221,7 @@ if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector(
   <label>Titre (facultatif)<input id="evName" placeholder="Ex. Ours n°1, rallye principal"></label>
   <div class="g2">
     <label>Date<input id="evDate" type="date" required></label>
-    <label>Heure (Paris)<input id="evTime" type="time" required></label>
+    <label>Heure (UTC)<input id="evTime" type="time" required></label>
   </div>
   <div class="g2">
     <label>Durée (minutes)<input id="evDur" type="number" min="0" step="5" value="30"></label>
@@ -1296,13 +1296,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const DAYS=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'];
 const MONTHS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 
-// Paris wall clock as a "fake UTC" date
-const pf=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
-function parisNow(){const p=Object.fromEntries(pf.formatToParts(new Date()).map(x=>[x.type,x.value]));return Date.UTC(+p.year,p.month-1,+p.day,+p.hour,+p.minute,+p.second)}
+// Horloge du site : heure UTC (heure du jeu)
+const pf=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function parisNow(){return Date.now();const p=Object.fromEntries(pf.formatToParts(new Date()).map(x=>[x.type,x.value]));return Date.UTC(+p.year,p.month-1,+p.day,+p.hour,+p.minute,+p.second)}
 const DAY=864e5;
 const wall=(d,t)=>{const[y,m,dd]=d.split('-').map(Number);const[h,mi]=(t||'00:00').split(':').map(Number);return Date.UTC(y,m-1,dd,h,mi)};
 const ymd=ms=>{const d=new Date(ms);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')};
-const hm=ms=>{const d=new Date(ms);return String(d.getUTCHours()).padStart(2,'0')+'h'+String(d.getUTCMinutes()).padStart(2,'0')};
+const hm0=ms=>{const d=new Date(ms);return String(d.getUTCHours()).padStart(2,'0')+'h'+String(d.getUTCMinutes()).padStart(2,'0')};const hm=ms=>hm0(ms)+' UTC';
 const dayLabel=ms=>{const d=new Date(ms);return DAYS[d.getUTCDay()]+' '+d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]};
 function inTxt(ms){if(ms<=0)return 'en cours';const m=Math.floor(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return d?`dans ${d} j ${h} h`:h?`dans ${h} h ${String(mm).padStart(2,'0')}`:`dans ${mm} min`}
 function cdTxt(ms){if(ms<=0)return 'En cours';const s=Math.floor(ms/1e3),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;const p=n=>String(n).padStart(2,'0');return d+' j '+p(h)+':'+p(m)+':'+p(x)}
@@ -1327,28 +1327,28 @@ function localMode(msg){mode='local';rsShow();slots=(()=>{try{return JSON.parse(
 const CAL_W1='2027-01-04';
 const AUTO=[
  // Ours : heures lues dans le jeu le 26/12/2026 (20h05 et 22h05 UTC)
- {id:'a-ours1',type:'ours',name:"Chasse à l'Ours : Piège 1",date:'2026-12-26',rep:2,t:'21:05',dur:30},
- {id:'a-ours2',type:'ours',name:"Chasse à l'Ours : Piège 2",date:'2026-12-26',rep:2,t:'23:05',dur:30},
- {id:'a-fond1',type:'fonderie',name:'Bataille de la Fonderie',wk:1,dow:6,t:'20:00',dur:60},
- {id:'a-fond3',type:'fonderie',name:'Bataille de la Fonderie',wk:3,dow:6,t:'20:00',dur:60,same:'a-fond1'},
- {id:'a-joe2',type:'joe',name:'Crazy Joe',wk:2,dow:1,t:'21:00',dur:60,h:1},
- {id:'a-joe4',type:'joe',name:'Crazy Joe',wk:4,dow:1,t:'21:00',dur:60,h:1,same:'a-joe2'},
- {id:'a-joe2b',type:'joe',name:'Crazy Joe',wk:2,dow:3,t:'21:00',dur:60,h:1,same:'a-joe2'},
- {id:'a-joe4b',type:'joe',name:'Crazy Joe',wk:4,dow:3,t:'21:00',dur:60,h:1,same:'a-joe2'},
- {id:'a-chat',type:'chateau',name:'Château du Feu solaire',wk:2,dow:5,t:'11:00',dur:300,h:1},
- {id:'a-canyon',type:'canyon',name:'Conflit du Canyon',wk:3,dow:5,t:'20:00',dur:60},
- {id:'a-mobil',type:'mobil',name:"Mobilisation d'alliance (lun. au sam.)",wk:3,dow:0,t:'01:00',dur:0},
- {id:'a-svsp',type:'svs',name:'SvS : préparation (5 jours)',wk:4,dow:0,t:'01:00',dur:0},
- {id:'a-svs',type:'svs',name:'SvS : bataille du château',wk:4,dow:5,t:'13:00',dur:300,h:1},
- {id:'a-duel',type:'autre',name:"Duel d'alliances (semaine)",wk:1,dow:0,t:'01:00',dur:0},
- {id:'a-roi',type:'autre',name:'Roi du champ de glace (7 jours)',wk:2,dow:0,t:'01:00',dur:0},
- {id:'a-fort',type:'forteresse',name:'Forteresses et installations (mar. au ven.)',wk:0,dow:1,t:'01:00',dur:0},
- {id:'a-champ',type:'autre',name:"Championnat d'alliance (combats mer. au ven.)",wk:0,dow:2,t:'01:00',dur:0},
- // Toutes les 4 semaines : saison 10 lue dans le jeu le 28/12/2026, première le 20/04/2026. Horaires des guides, convertis en heure de Paris.
- {id:'a-chant',type:'chant',name:'Chant guerrier : inscriptions (lun. et mar.)',wk:4,dow:0,t:'01:00',dur:0},
- {id:'a-chantq',type:'chant',name:'Chant guerrier : qualifications',wk:4,dow:2,t:'13:00',dur:540},
- {id:'a-chantf',type:'chant',name:'Chant guerrier : finale',wk:4,dow:5,t:'12:00',dur:30},
- {id:'a-tyran',type:'tyran',name:'Tyran des dragons du givre',date:'2027-02-14',rep:56,t:'13:00',dur:420,h:1}];
+ {id:'a-ours1',type:'ours',name:"Chasse à l'Ours : Piège 1",date:'2026-12-26',rep:2,t:'20:05',dur:30},
+ {id:'a-ours2',type:'ours',name:"Chasse à l'Ours : Piège 2",date:'2026-12-26',rep:2,t:'22:05',dur:30},
+ {id:'a-fond1',type:'fonderie',name:'Bataille de la Fonderie',wk:1,dow:6,t:'19:00',dur:60},
+ {id:'a-fond3',type:'fonderie',name:'Bataille de la Fonderie',wk:3,dow:6,t:'19:00',dur:60,same:'a-fond1'},
+ {id:'a-joe2',type:'joe',name:'Crazy Joe',wk:2,dow:1,t:'20:00',dur:60,h:1},
+ {id:'a-joe4',type:'joe',name:'Crazy Joe',wk:4,dow:1,t:'20:00',dur:60,h:1,same:'a-joe2'},
+ {id:'a-joe2b',type:'joe',name:'Crazy Joe',wk:2,dow:3,t:'20:00',dur:60,h:1,same:'a-joe2'},
+ {id:'a-joe4b',type:'joe',name:'Crazy Joe',wk:4,dow:3,t:'20:00',dur:60,h:1,same:'a-joe2'},
+ {id:'a-chat',type:'chateau',name:'Château du Feu solaire',wk:2,dow:5,t:'10:00',dur:300,h:1},
+ {id:'a-canyon',type:'canyon',name:'Conflit du Canyon',wk:3,dow:5,t:'19:00',dur:60},
+ {id:'a-mobil',type:'mobil',name:"Mobilisation d'alliance (lun. au sam.)",wk:3,dow:0,t:'00:00',dur:0},
+ {id:'a-svsp',type:'svs',name:'SvS : préparation (5 jours)',wk:4,dow:0,t:'00:00',dur:0},
+ {id:'a-svs',type:'svs',name:'SvS : bataille du château',wk:4,dow:5,t:'12:00',dur:300,h:1},
+ {id:'a-duel',type:'autre',name:"Duel d'alliances (semaine)",wk:1,dow:0,t:'00:00',dur:0},
+ {id:'a-roi',type:'autre',name:'Roi du champ de glace (7 jours)',wk:2,dow:0,t:'00:00',dur:0},
+ {id:'a-fort',type:'forteresse',name:'Forteresses et installations (mar. au ven.)',wk:0,dow:1,t:'00:00',dur:0},
+ {id:'a-champ',type:'autre',name:"Championnat d'alliance (combats mer. au ven.)",wk:0,dow:2,t:'00:00',dur:0},
+ // Toutes les 4 semaines : saison 10 lue dans le jeu le 28/12/2026, première le 20/04/2026. Horaires des guides, en heure UTC (heure du jeu).
+ {id:'a-chant',type:'chant',name:'Chant guerrier : inscriptions (lun. et mar.)',wk:4,dow:0,t:'00:00',dur:0},
+ {id:'a-chantq',type:'chant',name:'Chant guerrier : qualifications',wk:4,dow:2,t:'12:00',dur:540},
+ {id:'a-chantf',type:'chant',name:'Chant guerrier : finale',wk:4,dow:5,t:'11:00',dur:30},
+ {id:'a-tyran',type:'tyran',name:'Tyran des dragons du givre',date:'2027-02-14',rep:56,t:'12:00',dur:420,h:1}];
 let cal={id:'cal',hours:{},off:{},shift:0,upd:0};
 function autoEvents(){if(cal.off.all)return[];const w1=wall(CAL_W1,'00:00')+(+cal.shift||0)*7*DAY;
  return AUTO.filter(a=>!cal.off[a.same||a.id]).map(a=>{const t=cal.hours[a.same||a.id]||a.t;let date=a.date,rep=a.rep;
@@ -1391,7 +1391,7 @@ function joeFx(host){
    else if(p.k===2){glow(p.x,p.y,p.s*4,'255,110,30',.4*p.l);g.fillStyle=`rgba(255,215,130,${p.l})`;g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fill()}}};
  joeRaf=requestAnimationFrame(step)}
 function nxScene(n){const k=n&&!n.gift?(SCENE_ID[n.e.id]||SCENE[n.e.type]||''):'';if(k===sceneCur)return;sceneCur=k;const L=$('nxScene').children;L[sceneI].classList.remove('on');sceneI^=1;const e=L[sceneI];if(k){e.style.setProperty('--im',`url(img/jeu/ev-${k}.webp)`);e.classList.toggle('joe',k==='joe');if(k!=='joe'&&joeEl&&joeEl.parentNode===e)joeEl.remove();joeFx(k==='joe'?e:null);e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}else joeFx(null);$('nextBox').classList.toggle('scene',!!k)}
-function renderHero(){const now=parisNow();{const u=new Date();$('clock').textContent='Paris · '+dayLabel(now)+' · '+hm(now)+'  ·  UTC '+String(u.getUTCHours()).padStart(2,'0')+'h'+String(u.getUTCMinutes()).padStart(2,'0')}
+function renderHero(){const now=parisNow();{const u=new Date();$('clock').textContent='UTC · '+dayLabel(now)+' · '+hm0(now)}
  const up=upcoming(now,now+60*DAY);const vu=new Set(),wk=upcoming(now,now+7*DAY).filter(o=>!vu.has(o.e.id)&&vu.add(o.e.id));if(!heroAt)heroAt=now;const first=up.find(o=>!o.e.auto||o.e.dur)||up[0];
  const gs=activeCodes().map(c=>({gift:c,e:{id:'gc_'+c.code,name:'Code cadeau'},t:0}));const sl=wk.length+gs.length>1?[...wk.slice(0,1),...gs,...wk.slice(1)]:[];if(sl.length){if(heroPause<Date.now()&&now-heroAt>=5000){heroIdx=(heroIdx+1)%sl.length;heroAt=now}heroIdx%=sl.length}
  const n=sl.length?sl[heroIdx]:first;$('nxK').textContent=n&&n.gift?'Code cadeau · '+(heroIdx+1)+' sur '+sl.length:sl.length?'Cette semaine · '+(heroIdx+1)+' sur '+sl.length+(heroIdx===0?' · le prochain':''):'Prochain événement';
@@ -2000,13 +2000,13 @@ const TL=[[40,'Héros de génération 2','Flint, Philly, Alonso'],[53,'Animaux e
 let stAge={id:'state',day:null,at:null},recs=[],rcF='';
 const RCS=['À contacter','Contacté','Intéressé','A rejoint','Refusé'];
 const dayNow=()=>stAge.day?stAge.day+Math.floor((Date.now()-stAge.at)/864e5):null;
-const dFmt=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Paris'});
+const dFmt=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 function renderTl(){if(!$('tlList'))return;const d=dayNow();$('tlDay').textContent=d?'Jour '+d:'?';if(d&&document.activeElement!==$('tlIn'))$('tlIn').value=d;
  const nx=d?TL.findIndex(x=>x[0]>d):-1;
  $('tlList').innerHTML=TL.map((x,i)=>{const past=d&&x[0]<=d,now=i===nx;const when=d?(past?'passé':`dans ${x[0]-d} j · ${dFmt(Date.now()+(x[0]-d)*864e5)}`):'';
   return `<div class="tl${past?' past':''}${now?' now':''}"><span class="d">J ${x[0]}</span><div><b>${x[1]}</b>${x[2]?`<small>${x[2]}</small>`:''}</div><span class="w">${when}</span></div>`}).join('');
  $('tlNext').innerHTML=d&&nx>=0?TL.slice(nx,nx+3).map((x,i)=>`<div class="r${i?'':' hi'}"><span>${x[1]}</span><b>${x[0]-d} j</b></div>`).join(''):d?'<p class="note">Toutes les étapes connues sont passées.</p>':''}
-$('tlIn').addEventListener('change',async()=>{const v=+$('tlIn').value;if(!v)return;const p=new Date();stAge={id:'state',day:v,at:new Date(p.getFullYear(),p.getMonth(),p.getDate()).getTime()};renderTl();await saveEvt(stAge)});
+$('tlIn').addEventListener('change',async()=>{const v=+$('tlIn').value;if(!v)return;const p=new Date();stAge={id:'state',day:v,at:Date.UTC(p.getUTCFullYear(),p.getUTCMonth(),p.getUTCDate())};renderTl();await saveEvt(stAge)});
 function renderRec(){if(!$('rcBody'))return;const cnt=Object.fromEntries(RCS.map(x=>[x,recs.filter(r=>r.status===x).length]));
  $('rcFilter').innerHTML=`<button type="button" data-rf="" aria-pressed="${!rcF}">Tous (${recs.length})</button>`+RCS.map(x=>`<button type="button" data-rf="${x}" aria-pressed="${rcF===x}">${x} (${cnt[x]})</button>`).join('');
  const rows=recs.filter(r=>!rcF||r.status===rcF).sort((a,b)=>(+b.power||0)-(+a.power||0));
@@ -2085,7 +2085,7 @@ function applyLvl(){if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAd
 async function renderLog(){if(!$('logBody'))return;const f=$('logF').value;const L=logs.filter(x=>!f||x.col===f).sort((a,b)=>b.t-a.t).slice(0,300);
  const cols=[...new Set(logs.map(x=>x.col))];const cur=$('logF').value;$('logF').innerHTML='<option value="">Tout</option>'+cols.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(CNAME[c]||c)}</option>`).join('');
  const ids=[...new Set(L.map(x=>x.by).filter(Boolean))];let ps={};try{if(uapi&&ids.length)ps=await uapi.profiles(ids)}catch{}
- const fmt=t=>new Date(t).toLocaleString('fr-FR',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+ const fmt=t=>new Date(t).toLocaleString('fr-FR',{timeZone:'UTC',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
  $('logBody').innerHTML=L.length?L.map(x=>{const mid=whoMap[x.by];const m=mid&&members.find(y=>y.id===mid);const p=ps[x.by]||{};const nm=m?m.name:(p.name||'Un officier');
   return `<tr><td>${fmt(x.t)}</td><td><span class="who">${m?avHtml(m,'cav'):(p.avatarUrl?`<img src="${esc(p.avatarUrl)}" alt="">`:'')}${esc(nm)}</span></td><td><span class="op${x.op==='del'?' del':''}">${x.op==='del'?'Supprimé':'Modifié'}</span><b>${esc(CNAME[x.col]||x.col)}</b> · ${esc(x.txt||'')}</td></tr>`}).join(''):'<tr><td colspan="3" class="note">Aucune modification enregistrée pour l\'instant. Chaque changement fait par un officier apparaîtra ici.</td></tr>'}
 $('logF').addEventListener('change',renderLog);
@@ -2099,7 +2099,7 @@ $('bkDl').addEventListener('click',async()=>{if(!rawDb){setSync('Sauvegarde poss
 $('bkFile').addEventListener('change',async()=>{const f=$('bkFile').files[0];if(!f||lvl<2||!rawDb)return;let o;try{o=JSON.parse(await f.text())}catch{$('bkRes').textContent='Fichier illisible.';return}
  if(!o||o.app!=='qg-sparta'||!o.data){$('bkRes').textContent="Ce fichier n'est pas une sauvegarde du QG.";return}
  const cnt=Object.entries(o.data).filter(([c,v])=>COLS.includes(c)&&v).map(([c,v])=>(CNAME[c]||c)+' : '+v.length).join(', ');
- if(!confirm('Restaurer la sauvegarde du '+new Date(o.at).toLocaleString('fr-FR',{timeZone:'Europe/Paris'})+' ?\n\n'+cnt+'\n\nLes données actuelles seront remplacées.')){$('bkFile').value='';return}
+ if(!confirm('Restaurer la sauvegarde du '+new Date(o.at).toLocaleString('fr-FR',{timeZone:'UTC'})+' ?\n\n'+cnt+'\n\nLes données actuelles seront remplacées.')){$('bkFile').value='';return}
  let done=0,err=0;for(const c of COLS){const arr=o.data[c];if(!arr)continue;const keep=new Set(arr.map(x=>x.id));let cur=[];try{cur=(await rawDb.collection(c).get()).docs.map(x=>x.id)}catch{}
   for(const x of arr){try{await rawDb.doc(c+'/'+x.id).set(x.data);done++}catch{err++}$('bkRes').textContent='Restauration… '+done+' éléments'}
   for(const id of cur)if(!keep.has(id)){try{await rawDb.doc(c+'/'+id).delete()}catch{err++}}}
@@ -2126,7 +2126,7 @@ $('rsForm').addEventListener('submit',async e=>{e.preventDefault();const all=$('
 let officers=[];
 function renderOffBar(){const b=$('offBar');if(!window.__FB){b.hidden=true;return}b.hidden=false;const w=window.__FB.who;
  b.innerHTML=w?`<span>Officier : <b>${esc((members.find(m=>m.id===w.mid)||{}).name||w.name||'')}</b> (${w.role==='chef'?'Chef':'R4'})</span><button type="button" class="ghost" id="loOut">Déconnexion</button>`:`<button type="button" class="ghost" id="loIn">Connexion officier</button>`}
-function renderOff(){if(!window.__FB)return;$('offPanel').hidden=lvl<2;const fmt=t=>t?new Date(t).toLocaleDateString('fr-FR',{timeZone:'Europe/Paris'}):'';
+function renderOff(){if(!window.__FB)return;$('offPanel').hidden=lvl<2;const fmt=t=>t?new Date(t).toLocaleDateString('fr-FR',{timeZone:'UTC'}):'';
  $('offList').innerHTML=officers.length?officers.slice().sort((a,b)=>(b.active-a.active)||a.name.localeCompare(b.name)).map(o=>{const m=members.find(x=>x.id===o.mid);return `<tr class="${o.active?'':'offoff'}"><td><span class="who">${m?avHtml(m,'cav'):''}${esc(m?m.name:o.name)}</span></td><td>${o.role==='chef'?'Chef':'Officier R4'}${o.active?'':' · désactivé'}</td><td>${fmt(o.at)}</td><td style="text-align:right">${window.__FB.who&&window.__FB.who.oid===o.id?'<small class="note">toi</small>':`<button type="button" class="ghost" data-offact="${esc(o.id)}" data-on="${o.active?0:1}">${o.active?'Désactiver':'Réactiver'}</button>`}</td></tr>`}).join(''):'<tr><td colspan="4" class="note">Aucun officier.</td></tr>';
  whoMap=Object.fromEntries(officers.map(o=>['o_'+o.id,o.mid]))}
 if(window.__FB){
@@ -2184,10 +2184,10 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 })()</script>
 <script src="experts.js?v=1"></script>
 <script src="ours.js?v=3"></script>
-<script src="svs.js?v=1"></script>
-<script src="smap.js?v=6"></script>
-<script src="presence.js?v=1"></script>
-<script src="acces.js?v=1"></script>
+<script src="svs.js?v=2"></script>
+<script src="smap.js?v=7"></script>
+<script src="presence.js?v=2"></script>
+<script src="acces.js?v=2"></script>
 <script src="fstrat.js?v=2"></script>
 </body>
 </html>
