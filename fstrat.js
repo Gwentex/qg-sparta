@@ -52,31 +52,54 @@ gen.addEventListener('click',async()=>{if(lv()<1)return;const p=plan(Q().curLeg)
  for(const [id,k] of Object.entries(p.posts))await Q().saveSign(id,{post:k});
  $('fSaved').textContent='Stratégie proposée : relis-la, modifie-la si besoin, puis Enregistrer. Les postes déjà posés n\'ont pas changé.'});
 
-// Image de la carte de la légion (dessinée en canvas) jointe à l'annonce Discord.
+// Image de la carte de la légion jointe à l'annonce Discord : copie fidèle de la carte du site (#fMap).
+// La carte est recopiée dans un cadre caché de 1000 px (mise en page ordinateur, même sur téléphone), puis chaque élément est redessiné en canvas.
 const ldImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
-async function mapPng(L){const W=1400,H=1400,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
- g.fillStyle='#c9d6e0';g.fillRect(0,0,W,H);const bgi=await ldImg('img/fonderie-carte.webp');if(bgi)g.drawImage(bgi,0,0,W,H);
- try{await document.fonts.load('600 20px "Barlow Condensed"');await document.fonts.load('500 18px Barlow')}catch{}
- const pl=Q().fplan['leg'+L]||{},bn=pl.bnotes||{},ms=Q().members.filter(m=>{const f=Q().fOf(m);return f.legion===L&&f.role!=='sub'});
- const FT=Q().teamsOf('fb');const tc=t=>Q().teamCol(t,FT);
- const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
- const wrap=(t,max)=>{const out=[];let cur='';for(const w of t.split(', ')){const n=cur?cur+', '+w:w;if(g.measureText(n).width>max&&cur){out.push(cur+',');cur=w}else cur=n}if(cur)out.push(cur);return out};
- const box=(txt,cx,y,font,fg,bg,pad)=>{g.font=font;const w=g.measureText(txt).width+(pad||16);g.fillStyle=bg;rr(cx-w/2,y-15,w,30,5);g.fill();g.fillStyle=fg;g.fillText(txt,cx,y);return w};
- const fr=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0');
- g.textAlign='center';g.textBaseline='middle';
- for(const b of Object.values(Q().FBk)){if(b.ph===0&&!ms.some(m=>Q().atP(Q().fOf(m),b.k)))continue;
-  const main=b.k==='fonderie',sz=main?210:130,cx=Math.min(W-150,Math.max(150,b.x/100*W)),cy=Math.min(H-200,b.y/100*H)-sz*.3;
-  const who0=ms.filter(m=>Q().atP(Q().fOf(m),b.k)),solo=b.ph===0,tn=who0.length&&!solo?Q().bTeams(FT,who0,bn[b.k]):[],imp=b.k==='fonderie'||solo,IC=solo?'#ff7ad9':'#ff4d4d',vide=!who0.length&&!imp,hc=imp?[IC]:tn.map(tc);
-  if(hc.length){const ey=cy+sz*.33,rx=sz*.6,ry=sz*.24;g.save();g.filter='blur(4px)';g.shadowBlur=30;hc.forEach((c,i)=>{g.shadowColor=c;g.fillStyle=c;g.globalAlpha=.85;g.beginPath();g.moveTo(cx,ey);g.ellipse(cx,ey,rx,ry,0,2*Math.PI*i/hc.length-Math.PI/2,2*Math.PI*(i+1)/hc.length-Math.PI/2);g.closePath();g.fill()});g.restore()}
-  const im=await ldImg('img/'+b.k.replace(/\d$/,'')+'.webp');if(im){if(vide)g.filter='grayscale(1) brightness(.85)';g.drawImage(im,cx-sz/2,cy-sz*.55,sz,sz);g.filter='none'}
-  let y=cy+sz*.42;box(MT(b.n),cx,y,'600 '+(main?27:23)+'px "Barlow Condensed",sans-serif',imp?IC:tn.length?tc(tn[0]):vide?'#aab4bd':b.c,'rgba(11,22,34,.9)');
-  if(b.fc){y+=28;const t1=MT('1er contrôle +{0} ·',fr(b.fc))+'  ',t2='+'+fr(b.pm)+'/min';g.font='600 17px "Barlow Condensed",sans-serif';const w1=g.measureText(t1).width,w2=g.measureText(t2).width,W0=w1+w2+14;g.fillStyle='rgba(11,22,34,.8)';rr(cx-W0/2,y-15,W0,30,5);g.fill();g.textAlign='left';g.fillStyle='#f2f5f8';g.fillText(t1,cx-W0/2+7,y);g.fillStyle='#f2f5f8';g.fillText(t2,cx-W0/2+7+w1,y);g.textAlign='center'}
-  const who=(solo?who0:Q().shownWho(who0,FT)).map(m=>m.aka||m.name);y+=32;
-  if(who.length){g.font='500 19px Barlow,sans-serif';const ls=wrap(who.join(', '),290),lw=Math.max(...ls.map(l=>g.measureText(l).width))+18;g.fillStyle='rgba(11,22,34,.88)';rr(cx-lw/2,y-14,lw,ls.length*24+6,5);g.fill();g.fillStyle='#eef3f7';ls.forEach((l,i)=>g.fillText(l,cx,y+i*24));y+=ls.length*24+12}
-  if(tn.length){g.font='600 18px "Barlow Condensed",sans-serif';const ws=tn.map(t=>g.measureText(t).width+16),tot=ws.reduce((a,b)=>a+b,0)+(tn.length-1)*6;let x=cx-tot/2;tn.forEach((t,i)=>{g.fillStyle=tc(t);rr(x,y-12,ws[i],24,4);g.fill();g.fillStyle='#0f1b27';g.fillText(t.replace(/^Équipe /,MT('Équipe')+' '),x+ws[i]/2,y);x+=ws[i]+6})}}
- g.fillStyle='rgba(11,22,34,.85)';g.fillRect(0,H-64,W,64);
- g.font='600 30px "Barlow Condensed",sans-serif';g.textAlign='left';g.fillStyle='#ff9b4a';g.fillText(MT('Bataille de la Fonderie')+' · '+MT('Légion {0}',L)+(pl.time?' · '+pl.time:''),28,H-32);g.textAlign='right';g.fillStyle='#c9a35b';g.font='500 20px Barlow,sans-serif';g.fillText('qg-sparta.web.app',W-28,H-32);
- return new Promise(r=>c.toBlob(r,'image/png'))}
+async function mapPng(L){const src=document.getElementById('fMap');if(!src)return null;
+ const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
+ const ifr=document.createElement('iframe');ifr.setAttribute('aria-hidden','true');ifr.tabIndex=-1;ifr.style.cssText='position:fixed;left:-4000px;top:0;width:1000px;height:1200px;border:0;pointer-events:none';
+ ifr.srcdoc=`<!DOCTYPE html><html><head><base href="${location.href.replace(/[#?].*$/,'')}"><style>${css}</style><style>body{margin:0;padding:20px;background:#0f1b27}#fMap{width:940px!important;margin:0!important}</style></head><body><div class="mapwrap"><div class="map" id="fMap">${src.innerHTML.replace(/ loading="lazy"/g,'')}</div></div></body></html>`;
+ document.body.appendChild(ifr);
+ try{await new Promise(r=>{ifr.onload=r;setTimeout(r,4000)});const d=ifr.contentDocument,w=ifr.contentWindow;
+  await Promise.all([...d.images].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r;setTimeout(r,4000)})));
+  try{await d.fonts.ready}catch{}
+  const M=d.getElementById('fMap'),R=M.getBoundingClientRect(),S=1400/R.width,W=1400,MH=Math.round(R.height*S),H=MH+64;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#c9d6e0';g.fillRect(0,0,W,MH);const bgi=await ldImg('img/fonderie-carte.webp');if(bgi)g.drawImage(bgi,0,0,W,MH);
+  const X=v=>(v-R.left)*S,Y=v=>(v-R.top)*S,px=v=>parseFloat(v)||0;
+  const shown=el=>{for(let e=el;e&&e!==M;e=e.parentElement){const k=w.getComputedStyle(e);if(k.display==='none'||k.visibility==='hidden')return false}return true};
+  const colors=t=>(t.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi)||[]);
+  const rr=(x,y,ww,hh,r)=>{g.beginPath();g.roundRect(x,y,ww,hh,Math.min(r,hh/2,ww/2))};
+  for(const el of M.querySelectorAll('*')){if(!shown(el))continue;const k=w.getComputedStyle(el),b=el.getBoundingClientRect();if(!b.width||!b.height)continue;
+   const x=X(b.left),y=Y(b.top),bw=b.width*S,bh=b.height*S;g.save();g.globalAlpha=+k.opacity||1;
+   if(el.classList.contains('wk')){const cx=x+bw/2,cy=y+bh/2,a=12*S;g.translate(cx,cy);g.rotate(Math.PI/4);g.fillStyle='rgba(255,169,77,.25)';g.fillRect(-a/2,-a/2,a,a);g.strokeStyle='#ffa94d';g.lineWidth=2*S;g.strokeRect(-a/2,-a/2,a,a);g.restore();continue}
+   if(el.classList.contains('thalo')){const cs=colors(el.getAttribute('style')||'').filter((v,i,a)=>a.indexOf(v)===i),tc=k.getPropertyValue('--tc').trim()||cs[0];const ex=x+bw/2,ey=y+bh/2;
+    g.filter=`blur(${3*S}px)`;g.shadowColor=tc;g.shadowBlur=24*S;const list=cs.length>1?cs.slice(0,-0||undefined):[cs[0]||tc];
+    list.forEach((col,i)=>{g.fillStyle=col;g.beginPath();if(list.length>1){g.moveTo(ex,ey);g.ellipse(ex,ey,bw/2,bh/2,0,2*Math.PI*i/list.length-Math.PI/2,2*Math.PI*(i+1)/list.length-Math.PI/2);g.closePath()}else g.ellipse(ex,ey,bw/2,bh/2,0,0,2*Math.PI);g.fill()});g.restore();continue}
+   if(el.tagName==='IMG'){const im=await ldImg(el.currentSrc||el.src);if(im){const r=Math.min(bw/im.naturalWidth,bh/im.naturalHeight),iw=im.naturalWidth*r,ih=im.naturalHeight*r;
+     g.filter=(k.filter&&k.filter!=='none'?k.filter:'none').replace(/(-?[\d.]+)px/g,(_,n)=>(n*S)+'px');g.drawImage(im,x+(bw-iw)/2,y+(bh-ih)/2,iw,ih)}g.restore();continue}
+   const bg=k.backgroundColor,hasBg=bg&&!/rgba\(.*,\s*0\)$/.test(bg)&&bg!=='transparent',rad=px(k.borderTopLeftRadius)*S,bt=px(k.borderTopWidth),bb=px(k.borderBottomWidth);
+   const sh=k.boxShadow&&k.boxShadow!=='none'?k.boxShadow:'';
+   if(hasBg||bt||bb||sh){
+    if(sh){const m=/(rgba?\([^)]*\)|#\w+)\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px(?:\s+([\d.]+)px)?/.exec(sh);if(m){const blur=+m[4],spread=+(m[5]||0);
+      if(spread&&!blur){g.fillStyle=m[1];rr(x-spread*S,y-spread*S,bw+2*spread*S,bh+2*spread*S,rad+spread*S);g.fill()}
+      else if(blur){g.save();g.shadowColor=m[1];g.shadowBlur=blur*S;g.fillStyle=hasBg?bg:m[1];rr(x,y,bw,bh,rad);g.fill();g.restore()}}}
+    if(bt){g.fillStyle=k.borderTopColor;rr(x,y,bw,bh,rad);g.fill()}
+    if(bb>bt){g.fillStyle=k.borderBottomColor;rr(x,y+bh-Math.max(bb*S,rad*2),bw,Math.max(bb*S,rad*2),rad);g.fill()}
+    if(hasBg){g.fillStyle=bg;rr(x+bt*S,y+bt*S,bw-2*bt*S,bh-bt*S-Math.max(bb,bt)*S,Math.max(0,rad-bt*S));g.fill()}}
+   const fs=px(k.fontSize);g.font=`${k.fontStyle} ${k.fontWeight} ${fs*S}px ${k.fontFamily}`;g.fillStyle=k.color;g.textBaseline='middle';g.textAlign='left';
+   if(k.textShadow&&k.textShadow!=='none'){g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=2*S;g.shadowOffsetY=1*S}
+   for(const n of el.childNodes){if(n.nodeType!==3||!n.nodeValue.trim())continue;const t=n.nodeValue,rg=d.createRange(),lines=[];
+    const re=/\S+/g;let m;while(m=re.exec(t)){rg.setStart(n,m.index);rg.setEnd(n,m.index+m[0].length);const q=rg.getBoundingClientRect();if(!q.width)continue;
+     const ln=lines.find(l=>Math.abs(l.top-q.top)<fs*.5);if(ln){ln.end=m.index+m[0].length;ln.bot=Math.max(ln.bot,q.bottom)}else lines.push({top:q.top,bot:q.bottom,left:q.left,start:m.index,end:m.index+m[0].length})}
+    for(const l of lines)g.fillText(t.slice(l.start,l.end),X(l.left),Y((l.top+l.bot)/2))}
+   g.restore()}
+  const pl=Q().fplan['leg'+L]||{};
+  g.fillStyle='#0f1b27';g.fillRect(0,MH,W,64);
+  g.font='600 30px "Barlow Condensed",sans-serif';g.textBaseline='middle';g.textAlign='left';g.fillStyle='#ff9b4a';g.fillText(MT('Bataille de la Fonderie')+' · '+MT('Légion {0}',L)+(pl.time?' · '+pl.time:''),28,MH+32);
+  g.textAlign='right';g.fillStyle='#c9a35b';g.font='500 20px Barlow,sans-serif';g.fillText('qg-sparta.web.app',W-28,MH+32);
+  return await new Promise(r=>c.toBlob(r,'image/png'))}
+ finally{ifr.remove()}}
 const MT=(...a)=>(window.QG_MT||(t=>t))(...a);
 window.fstratMap=mapPng;
 async function hook(){const FB=window.__FB;if(!FB)return '';try{const s=await FB.F.getDoc(FB.F.doc(FB.fs,'secret/discord'));if(s.exists())window.__discChan=s.data().chan||'';return s.exists()?s.data().url||'':''}catch{return ''}}
@@ -84,7 +107,9 @@ const D=window.QGDisc.ui(ann);
 window.fstratLvl=()=>{gen.hidden=lv()<1;ann.hidden=lv()<1;D.box.hidden=lv()<1;D.rep.hidden=lv()<1||!(((Q().fplan['leg'+Q().curLeg]||{}).disc||{}).ids||[]).length};
 function msg(){const L=Q().curLeg,pl=Q().fplan['leg'+L]||{};const note=$('fNote').value.trim()||pl.note||'';
  const T=(pl.teams||[]).map(t=>({n:t.n,zone:'',names:t.ids.map(id=>Q().members.find(m=>m.id===id)).filter(Boolean).map(m=>m.aka||m.name).join(', ')}));
- return {L,pl,note,parts:window.QGDisc.build({title:'Fonderie · Légion '+L,titleDe:'Gießerei · Legion '+L,time:pl.time,note,teams:T,de:D.de(),link:'https://qg-sparta.web.app/#batailles'})}}
+ const ms=Q().members.filter(m=>{const f=Q().fOf(m);return f.legion===L&&f.role!=='sub'});
+ const posts=Object.values(Q().FBk).map(b=>({n:MT(b.n),names:ms.filter(m=>Q().atP(Q().fOf(m),b.k)).map(m=>m.aka||m.name).join(', ')}));
+ return {L,pl,note,parts:window.QGDisc.build({posts,title:'Fonderie · Légion '+L,titleDe:'Gießerei · Legion '+L,time:pl.time,note,teams:T,de:D.de(),link:'https://qg-sparta.web.app/#batailles'})}}
 window.fstratMsg=()=>msg().parts;
 async function announce(btn,replace){if(lv()<1)return;const url=await hook();if(!url){$('fSaved').textContent="Aucun salon Discord n'est relié : le Chef l'ajoute dans Admin.";return}
  const {L,pl,note,parts}=msg();if(!note){$('fSaved').textContent='Rien à annoncer : la consigne est vide.';return}

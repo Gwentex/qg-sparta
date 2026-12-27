@@ -89,7 +89,8 @@ function msg(){const {E,L,pl,act}=ctx();const note=$('bNote').value.trim()||pl.n
  // Repli si la consigne n'a pas de lignes d'équipe : les équipes du plan, sinon un bloc par poste occupé.
  let T=(pl.teams||[]).map(t=>{const w=t.ids.map(id=>act.find(m=>m.id===id)).filter(Boolean);const posts=[...new Set(w.flatMap(m=>Q().postsOf(Q().bOf(m))))].map(k=>(E.B.find(b=>b.k===k)||{}).n||k);return {n:t.n,zone:posts.join(' + '),names:w.map(nm).join(', ')}}).filter(t=>t.names);
  if(!T.length)T=E.B.map(b=>{const w=act.filter(m=>Q().atP(Q().bOf(m),b.k));const r=(notes[b.k]||'').trim();return w.length?{n:b.n,zone:'',names:w.map(nm).join(', ')+(r?'\n'+r:'')}:null}).filter(Boolean);
- const leg=E.legs.length>1;return {E,L,pl,note,parts:window.QGDisc.build({title:E.n+(leg?' · Légion '+L:''),titleDe:DE[v]+(leg?' · Legion '+L:''),time:pl.time,note,teams:T,de:D.de(),link:'https://qg-sparta.web.app/#batailles'})}}
+ const posts=E.B.map(b=>({n:b.n,names:act.filter(m=>Q().atP(Q().bOf(m),b.k)).map(nm).join(', ')}));
+ const leg=E.legs.length>1;return {E,L,pl,note,parts:window.QGDisc.build({posts,title:E.n+(leg?' · Légion '+L:''),titleDe:DE[v]+(leg?' · Legion '+L:''),time:pl.time,note,teams:T,de:D.de(),link:'https://qg-sparta.web.app/#batailles'})}}
 window.bstratMsg=()=>msg().parts;
 async function announce(btn,replace){if(lv()<1)return;const url=await hook();if(!url){say("Aucun salon Discord n'est relié : le Chef l'ajoute dans Admin.");return}
  const {E,L,pl,note,parts}=msg();if(!note){say('Rien à annoncer : la consigne est vide.');return}

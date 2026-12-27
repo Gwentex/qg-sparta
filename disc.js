@@ -24,7 +24,8 @@ const noPing=s=>s.replace(/@(everyone|here)/gi,'@\u200b$1');
 // o = {title, titleDe, time, note, teams (repli si la consigne n'a pas de lignes d'équipe : [{n, zone, names}]), de (bool), link}
 // Choix du Chef (27/12) : on envoie la consigne telle qu'elle est écrite, sans traduction ni texte ajouté (Discord traduit lui-même).
 // L'ancienne mise en page (titres, équipes, version allemande) reste disponible dans buildRich.
-function build(o){return chunks(noPing(String(o.note||'').trim()))}
+// Choix du Chef (27/12, suite) : sous la consigne, un bloc par bâtiment occupé avec ses joueurs (o.posts = [{n, names}]).
+function build(o){const P=(o.posts||[]).filter(x=>x.names).map(x=>`**${x.n}**\n${x.names}`);return chunks(noPing([String(o.note||'').trim(),...P].filter(Boolean).join('\n\n')))}
 function buildRich(o){const P=parse(o.note);const teams=P.teams.length?P.teams:(o.teams||[]);const h=when(o.time);
  const blocks=t=>teams.map(x=>`**${x.n}**\n${x.zone?(t==='de'?'Bereich: '+deZone(x.zone.split(',')[0]):'Zone : '+zfr(x.zone))+'\n':''}${x.names}`);
  const fr=[h?'# '+h:'','## '+o.title,...blocks('fr'),...P.para,o.link||''].filter(Boolean).join('\n\n');
@@ -35,7 +36,7 @@ const base=u=>u.replace(/\?.*$/,'');
 // Envoie (ou remplace) les messages. oldIds : messages précédents de ce webhook pour cette bataille. Renvoie les nouveaux ids.
 async function send(url,parts,png,fname,oldIds){const ids=[];const old=oldIds||[];
  for(let i=0;i<parts.length;i++){const fd=new FormData(),withImg=i===0&&png;
-  fd.append('payload_json',JSON.stringify({username:'QG SPARTA',content:parts[i],allowed_mentions:{parse:[]},attachments:withImg?[{id:0,filename:fname}]:[]}));
+  const edit0=old[i];fd.append('payload_json',JSON.stringify({...(edit0?{}:{username:'QG SPARTA',avatar_url:'https://qg-sparta.web.app/img/grc-discord.png'}),content:parts[i],allowed_mentions:{parse:[]},attachments:withImg?[{id:0,filename:fname}]:[]}));
   if(withImg)fd.append('files[0]',png,fname);
   const edit=old[i];const r=await fetch(edit?base(url)+'/messages/'+edit:base(url)+'?wait=true',{method:edit?'PATCH':'POST',body:fd});
   if(!r.ok){if(edit&&r.status===404){old[i]=null;i--;continue}throw new Error('Discord '+r.status)}
