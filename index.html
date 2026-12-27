@@ -134,7 +134,7 @@ td a{color:#fff;text-decoration:none;font-weight:700}td a:hover{color:var(--gold
 .frow{display:grid;grid-template-columns:minmax(0,1fr) 5.5em 7.5em 9em;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .frow select{min-height:40px;padding:4px 6px;font-size:14px}
 .frow small{color:var(--mute)}
-@media(max-width:600px){.frow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.frow>div:first-child{grid-column:1/-1}}
+@media(max-width:600px){.frow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.frow>div:first-child,.frow select[data-f=post]{grid-column:1/-1}}
 .fl{max-height:720px;overflow:auto;padding-right:4px}
 .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .links a{display:block;padding:16px;border-radius:14px;color:#fff;text-decoration:none}
