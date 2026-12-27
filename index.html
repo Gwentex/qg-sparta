@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<script src="i18n.js?v=7"></script>
+<script src="i18n.js?v=8"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) à l'heure de Paris avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -531,6 +531,37 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
 @keyframes joerun{0%,100%{transform:none}25%{transform:translate(.5px,-1px)}50%{transform:translate(-.5px,.5px)}75%{transform:translate(.5px,1px)}}
 @media(max-width:760px){#joeFx{width:max(74cqw,169cqh);opacity:.8}}
 @media(prefers-reduced-motion:reduce){.on #joeFx div,.on #joeFx img,.on #joeFx canvas{animation:none}}
+/* Tuto du chant guerrier */
+.cht{scroll-margin-top:76px;font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:30px 0 4px;text-wrap:balance}
+.cht+p{margin:0 0 14px;color:var(--mute);max-width:65ch}
+.chsteps{list-style:none;margin:0;padding:0;counter-reset:s}
+.chsteps>li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line);line-height:1.5}
+.chsteps>li:last-child{border:0;padding-bottom:0}
+.chsteps>li::before{content:counter(s);grid-row:span 3;font:700 34px/1 "Barlow Condensed",sans-serif;color:#ff8fb3}
+.chsteps b{font-size:17px}.chsteps p{margin:0;max-width:62ch}
+.chsteps img{display:block;width:240px;max-width:100%;height:auto;border-radius:10px;margin-top:8px}
+.chfight{position:relative;border-radius:12px;overflow:hidden;background:#0d1823 url(img/jeu/ch-laby.webp) center/cover;margin-top:12px;isolation:isolate}
+.chfight::before{content:"";position:absolute;inset:0;background:rgba(10,18,28,.62);z-index:-1}
+.chside{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:18px 12px}
+.chu{text-align:center;font-size:13px;font-weight:600;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .4s,filter .4s;opacity:.62}
+.chu img{display:block;width:60px;height:60px;margin:0 auto 5px;border-radius:10px;outline:2px solid #6fc4ff}
+.chside.adv .chu img{outline-color:#ff8a5c}
+.chu i{display:block;height:7px;border-radius:4px;background:rgba(0,0,0,.6);margin:5px 4px 0;overflow:hidden}
+.chu i::before{content:"";display:block;height:100%;background:#6fc4ff;transform-origin:left;transform:scaleX(var(--v,1));transition:transform 1.1s ease-out .45s}
+.chside.adv .chu i::before{background:#ff8a5c}
+.chu.on{opacity:1;transform:translateY(5px) scale(1.1)}.chside.adv .chu.on{transform:translateY(-5px) scale(1.1)}
+.chu.ko{opacity:.3;filter:grayscale(1)}
+.chmsg{min-height:58px;display:grid;place-items:center;text-align:center;font-weight:600;padding:8px 14px;line-height:1.35;background:rgba(10,18,28,.7)}
+.chcap{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:14px}.chcap label{max-width:230px}
+.chteams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.chteams h4{font-size:21px;margin:0 0 2px}
+.chbar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;margin:12px 0 6px}.chbar i{flex:var(--w) 0 0;background:var(--c)}
+.chr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:9px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.chr img{width:32px;height:33px}.chr small{color:var(--mute);font-size:14px}.chr b{font:700 21px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.chh{display:flex;gap:12px;margin:12px 0 0}.chh figure{margin:0;width:84px;font-size:13px;line-height:1.3;text-align:center}.chh img{display:block;width:62px;height:62px;border-radius:10px;margin:0 auto 5px}
+.chteams p{margin:10px 0 0;line-height:1.5;font-size:15px}
+@media(max-width:860px){.chteams{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.chu,.chu i::before{transition:none}}
 /* Ligue du chant guerrier */
 .chtop{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:14px}
 .chtop img{display:block;width:100%;height:auto;border-radius:10px}
@@ -829,7 +860,8 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
       <div class="chtop"><img src="img/jeu/ev-chant.webp" width="964" height="864" alt="Affiche de la Ligue du chant guerrier" loading="lazy"><div>
         <h3>Ligue du chant guerrier de la flamme gelée</h3>
         <p>Un tournoi individuel d'une semaine, avec trois équipes. Aucune troupe n'est tuée ni blessée. Il faut un Fourneau de niveau 30 ou plus.</p>
-        <div id="chantNext"></div></div></div>
+        <div id="chantNext"></div>
+        <button type="button" class="primary" id="chGo" style="margin-top:12px">Voir le tuto</button></div></div>
       <div class="calc">
         <div class="card"><h3>Déroulement de la semaine</h3><div class="pcsum" style="margin-top:8px">
           <div class="r"><span>Lundi et mardi : inscription et formation</span><b>dès lun. 01h00</b></div>
@@ -847,6 +879,45 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
           <li><b>Fais des prédictions dès jeudi :</b> une bonne rapporte autant que la mise, une mauvaise est remboursée.</li>
           <li><b>Connecte-toi pendant l'événement,</b> même sans participer : un top 16 de notre région rapporte un cadeau à tous (Fourneau 20 ou plus).</li></ul></div>
       </div>
+      <h3 class="cht" id="chTuto">Tuto : prépare ta Ligue en 6 étapes</h3>
+      <p>Compte dix minutes. Ensuite, le jeu lance les combats tout seul, même si tu n'es pas connecté.</p>
+      <div class="calc">
+        <div class="card"><ol class="chsteps">
+          <li><b>Inscris-toi lundi ou mardi</b><p>Touche l'icône de la Ligue en haut de ta ville, puis inscris-toi. Il faut un Fourneau de niveau 30 ou plus.</p></li>
+          <li><b>Choisis neuf héros</b><p>Chaque équipe a un héros d'infanterie, un lancier et un tireur. Un héros ne sert que dans une seule équipe. Regarde ses étoiles, son équipement et ses compétences d'expédition.</p></li>
+          <li><b>Règle les troupes à la main</b><p>Le déploiement rapide met autant de chaque type, et c'est moins bon. Recopie plutôt les répartitions des trois équipes plus bas.</p></li>
+          <li><b>Mets ta meilleure équipe en premier</b><p>Les survivants d'un combat gagné reviennent se battre. Garde quand même trois équipes solides : une seule très forte ne suffit pas.</p></li>
+          <li><b>Teste au Labyrinthe avant mercredi</b><p>Touche la Base de Commandement, puis Le Labyrinthe. La terre des héros ouvre lundi et mardi, avec trois équipes. Seule une défaite consomme un essai, et tu en as cinq par jour.</p><img src="img/jeu/ch-base.webp" width="320" height="395" alt="Base de Commandement et bouton Le Labyrinthe dans le jeu" loading="lazy"></li>
+          <li><b>Sauvegarde encore mardi soir</b><p>Tes améliorations ne comptent qu'après une nouvelle sauvegarde. À partir de jeudi, tu peux changer tes équipes jusqu'à une minute avant chaque match.</p></li>
+        </ol></div>
+        <div class="card" style="position:sticky;top:64px"><h3>Comment se passe un match</h3>
+          <div class="chfight" id="chFight"><div class="chside"><div class="chu"><img src="img/jeu/hero-bradley.webp" width="112" height="112" alt=""><span>Équipe 1</span><i></i></div><div class="chu"><img src="img/jeu/hero-karol.webp" width="112" height="112" alt=""><span>Équipe 2</span><i></i></div><div class="chu"><img src="img/jeu/hero-j.webp" width="112" height="112" alt=""><span>Équipe 3</span><i></i></div></div>
+            <div class="chmsg" id="chMsg"></div>
+            <div class="chside adv"><div class="chu"><img src="img/jeu/hero-a1.webp" width="112" height="112" alt=""><span>Adverse 1</span><i></i></div><div class="chu"><img src="img/jeu/hero-a2.webp" width="112" height="112" alt=""><span>Adverse 2</span><i></i></div><div class="chu"><img src="img/jeu/hero-a3.webp" width="112" height="112" alt=""><span>Adverse 3</span><i></i></div></div></div>
+          <div class="drow" style="justify-content:space-between"><span class="note">Exemple simplifié : l'ordre exact peut varier.</span><button type="button" class="ghost" id="chPlay">Pause</button></div></div>
+      </div>
+      <h3 class="cht">Trois équipes types</h3>
+      <p>Un bon point de départ, à ajuster selon tes héros. Indique combien de troupes tu peux envoyer par équipe, le site calcule la répartition.</p>
+      <div class="chcap"><label>Troupes par équipe<input id="chCap" type="number" min="0" step="1000" value="200000" inputmode="numeric"></label><span class="note" id="chTot"></span></div>
+      <div class="chteams">
+        <div class="card"><h4>Équipe 1 : le mur</h4><span class="note">La plus solide, sans tireurs à protéger.</span><div data-ch="60,40,0"></div>
+          <p>Ton meilleur héros d'infanterie, ton meilleur lancier et un tireur dont les compétences aident toutes les troupes.</p><div class="chh"><figure><img src="img/jeu/hero-greg.webp" width="112" height="112" alt="" loading="lazy"><b translate="no">Greg</b><br><span>Générations 3 à 6</span></figure><figure><img src="img/jeu/hero-bradley.webp" width="112" height="112" alt="" loading="lazy"><b translate="no">Bradley</b><br><span>Dès la génération 7</span></figure></div></div>
+        <div class="card"><h4>Équipe 2 : les tireurs</h4><span class="note">Beaucoup de dégâts derrière l'infanterie.</span><div data-ch="54,3,43"></div>
+          <p>Ton meilleur tireur, ton deuxième héros d'infanterie et un lancier dont les compétences aident toutes les troupes.</p><div class="chh"><figure><img src="img/jeu/hero-mia.webp" width="112" height="112" alt="" loading="lazy"><b translate="no">Mia</b><br><span>Dès la génération 3</span></figure><figure><img src="img/jeu/hero-karol.webp" width="112" height="112" alt="" loading="lazy"><b translate="no">Karol</b><br><span>Dès la génération 12</span></figure></div></div>
+        <div class="card"><h4>Équipe 3 : l'équilibrée</h4><span class="note">Pour tes trois meilleurs héros restants.</span><div data-ch="50,20,30"></div>
+          <p>Si ton tireur est mal équipé, essaie 50 / 30 / 20 : tu enverras plus de lanciers et moins de tireurs.</p></div>
+      </div>
+      <h3 class="cht">Après un combat, lis ton rapport</h3>
+      <p>Change une seule chose à la fois, d'environ 5 %. Le hasard compte : ne juge pas sur un seul combat.</p>
+      <div class="calc">
+        <div class="card"><div class="pcsum" style="margin:0">
+          <div class="r"><span>Ton infanterie tombe trop vite</span><b>plus d'infanterie</b></div>
+          <div class="r"><span>Tu tiens, mais tu ne finis pas l'adversaire</span><b>plus de tireurs ou de lanciers</b></div>
+          <div class="r"><span>Une équipe perd toujours largement</span><b>meilleurs héros ou équipement</b></div>
+          <div class="r"><span>Ta meilleure équipe tombe mal</span><b>change l'ordre</b></div></div></div>
+        <div class="card"><h3>Ne gaspille rien</h3><p style="margin:8px 0 0;line-height:1.5">Les bonus de ville temporaires, les compétences du président et les titres ne comptent pas. Seules tes stats permanentes comptent : héros, équipement, animaux, charmes, recherche et experts.</p></div>
+      </div>
+      <p class="note" style="margin:14px 0 0">Répartitions et conseils : <a href="https://wosguru.com/iwl" target="_blank" rel="noopener" translate="no">WoS Guru</a>, <a href="https://heaven-guardian.com/whiteout-survival-icefire-warhymn-league-guide/" target="_blank" rel="noopener" translate="no">Heaven Guardian</a>, <a href="https://www.jerolab.com/labyrinth" target="_blank" rel="noopener" translate="no">JeroLab</a>. Images du jeu.</p>
     </div>
   </section>
 
@@ -1828,6 +1899,26 @@ const WAVES=Array.from({length:20},(_,i)=>{const n=i+1;return n===10?[n,'hq','At
 $('joeWaves').innerHTML=WAVES.map(([n,c,t,d])=>`<div class="wave ${c}"><span class="n">${n}</span><div>${t}${d?`<small>${d}</small>`:''}</div></div>`).join('');
 function renderJoe(){if(document.activeElement!==$('joeNote'))$('joeNote').value=joe.note||''}
 $('joeSave').addEventListener('click',async()=>{joe.note=$('joeNote').value.trim();await saveEvt(joe);$('joeSaved').textContent='Enregistré.'});
+$('chGo').addEventListener('click',()=>$('chTuto').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+// Tuto du chant guerrier : répartition des troupes et animation d'un match
+{const K=[['inf','Infanterie','#7ddc8f'],['lancier','Lanciers','#5aa9ff'],['tireur','Tireurs','#ff9b4a']],f=n=>n.toLocaleString('fr-FR');
+ const calc=()=>{const n=Math.max(0,Math.floor(+$('chCap').value||0)),tot=[0,0,0];
+  document.querySelectorAll('[data-ch]').forEach(d=>{const p=d.dataset.ch.split(',').map(Number),q=p.map(x=>Math.round(n*x/100));q[0]=n-q[1]-q[2];q.forEach((x,i)=>tot[i]+=x);
+   d.innerHTML='<div class="chbar" aria-hidden="true">'+K.map((k,i)=>p[i]?`<i style="--w:${p[i]};--c:${k[2]}"></i>`:'').join('')+'</div>'+K.map((k,i)=>`<div class="chr"><img src="img/jeu/mat-tal-${k[0]}.webp" width="118" height="122" alt=""><span><span>${k[1]}</span> <small>${p[i]} %</small></span><b>${f(q[i])}</b></div>`).join('')});
+  $('chTot').innerHTML='<span>Il te faut en tout :</span> '+K.map((k,i)=>`<b>${f(tot[i])}</b> <span>${k[1]}</span>`).join(', ')};
+ $('chCap').addEventListener('input',calc);calc();
+ const U=[...$('chFight').querySelectorAll('.chu')],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ // [ton équipe, équipe adverse, reste chez toi, reste en face, texte]
+ const F=[[0,0,.55,0,"Ton équipe 1 gagne. Il lui reste la moitié de ses troupes."],[0,1,0,.4,"Elle se bat encore avec ses survivants, et affaiblit l'équipe adverse 2."],[1,1,.75,0,"Ton équipe 2 arrive au complet et termine l'équipe adverse 2."],[1,2,0,.35,"Elle affaiblit ensuite l'équipe adverse 3."],[2,2,.8,0,"Ton équipe 3 finit le travail : match gagné !"]];
+ let i=-1,run=!calm,vis=false,tm;
+ const step=()=>{i=(i+1)%(F.length+1);U.forEach(u=>u.classList.remove('on'));
+  if(!i)U.forEach(u=>{u.classList.remove('ko');u.style.setProperty('--v',1)});
+  if(i===F.length)return $('chMsg').textContent="Trois équipes solides valent mieux qu'une seule très forte.";
+  const[a,b,x,y,t]=F[i],A=U[a],B=U[3+b];for(const[u,v]of[[A,x],[B,y]]){u.classList.add('on');u.style.setProperty('--v',v);if(!v)setTimeout(()=>u.classList.add('ko'),calm?0:1700)}
+  $('chMsg').textContent=t};
+ const go=()=>{clearInterval(tm);if(run&&vis)tm=setInterval(step,3600);$('chPlay').textContent=calm?'Combat suivant':run?'Pause':'Lecture'};
+ $('chPlay').addEventListener('click',()=>{if(calm)return step();run=!run;if(run)step();go()});
+ new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()}).observe($('chFight'));step();go()}
 $('evTabs').addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(!b)return;document.querySelectorAll('[data-et]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('et-bear').hidden=b.dataset.et!=='bear';$('et-joe').hidden=b.dataset.et!=='joe';$('et-chant').hidden=b.dataset.et!=='chant'});
 try{const lb=JSON.parse(localStorage.getItem('qg-evt-plan')||'null');if(lb)bear=lb;const lj=JSON.parse(localStorage.getItem('qg-evt-joe')||'null');if(lj)joe=lj}catch{}
 renderBear();renderJoe();
