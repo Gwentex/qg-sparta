@@ -2,7 +2,7 @@
 // Textes traduits dans i18n.js. Types : i = infanterie, l = lanciers, t = tireurs.
 {
 const GENS=[ // génération 0, 1, 2...
-'Smith:i Eugene:i Charlie:l Cloris:t Sergey:i Jessie:l Patrick:l Walis_Bokan:l Ling_Shuang:l Gina:t Bahiti:t Jasser:t Seo-yoon:t',
+'Smith:i Eugene:i Charlie:l Cloris:t Sergey:i Jessie:l Patrick:l Lumak_Bokan:l Ling_Xue:l Gina:t Bahiti:t Jasser:t Seo-yoon:t',
 'Natalia:i Jeronimo:i Molly:l Zinman:t','Flint:i Philly:l Alonso:t','Logan:i Mia:l Greg:t','Ahmose:i Reina:l Lynn:t','Hector:i Norah:l Gwen:t',
 'Wu_Ming:i Renee:l Wayne:t','Edith:i Gordon:l Bradley:t','Gatot:i Sonya:l Hendrik:t','Magnus:i Fred:l Xura:t','Gregory:i Freya:l Blanchette:t',
 'Eleonora:i Lloyd:l Rufus:t','Hervor:i Karol:l Ligeia:t','Gisela:i Flora:l Vulcanus:t','Elif:i Dominic:l Cara:t','Hank:i Estrella:l Viveca:t',
@@ -15,12 +15,13 @@ const MAIN={i:'Jeronimo Hector Natalia Flint Magnus',l:'Dominic Mia Karol Sonya 
 // Héros utiles en premier quand on rejoint un rallye, du meilleur groupe au moins bon
 const LEAD=['Jessie Jasser Jeronimo Seo-yoon Hervor Rufus','Blanchette Bradley Gwen Magnus Sonya Dominic','Reina Philly Norah Gregory'].map(s=>s.split(' '));
 const ratioFor=g=>g>=9?[5,5]:g>=7?[10,10]:g>=4?[10,30]:g===3?[10,20]:g===2?[20,30]:[30,30];
+const PICS=new Set('ahmose alonso bahiti blanchette bradley cara charlie cloris dominic edith eleonora elif eugene flint flora fred freya gatot gina gisela gordon greg gregory gwen hector hendrik hervor jasser jeronimo jessie karol ligeia ling-xue lloyd logan lumak-bokan lynn magnus mia molly natalia norah patrick philly reina renee rufus seo-yoon sergey smith sonya vulcanus wayne wu-ming xura zinman'.split(' '));
 // Portraits : déposer img/heros/<nom>.webp (carré, 160 px, minuscules, tiret pour l'espace) puis ajouter le nom du héros ici. Sans portrait : emblème du type.
-const PORT=new Set([]);
+const PORT=new Set(HEROES.map(h=>h.n).filter(n=>PICS.has(n.toLowerCase().replace(' ','-'))));
 const box=document.getElementById('oursGen');
 if(box){
 let S={h:{},m:{},r:null,n:6};
-try{const v=JSON.parse(localStorage.getItem('qg-ours')||'null');if(v&&v.h){S={...S,...v,m:v.m||{}};for(const n in S.h)if(!BY[n])delete S.h[n]}}catch{}
+try{const v=JSON.parse(localStorage.getItem('qg-ours')||'null');if(v&&v.h){S={...S,...v,m:v.m||{}};const OLD={'Walis Bokan':'Lumak Bokan','Ling Shuang':'Ling Xue'};for(const o in OLD)if(o in S.h){S.h[OLD[o]]=S.h[o];delete S.h[o]}for(const n in S.h)if(!BY[n])delete S.h[n]}}catch{}
 const keep=()=>{try{localStorage.setItem('qg-ours',JSON.stringify(S))}catch{}};
 const el=id=>document.getElementById(id);
 const ico=c=>`<svg class="ogi ${c}" viewBox="0 0 24 24" role="img" aria-label="${CLS[c][0]}"><path d="${CLS[c][1]}"/></svg>`;
