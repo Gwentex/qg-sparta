@@ -36,7 +36,7 @@ const base=u=>u.replace(/\?.*$/,'');
 // Envoie (ou remplace) les messages. oldIds : messages précédents de ce webhook pour cette bataille. Renvoie les nouveaux ids.
 async function send(url,parts,png,fname,oldIds){const ids=[];const old=oldIds||[];
  for(let i=0;i<parts.length;i++){const fd=new FormData(),withImg=i===0&&png;
-  const edit0=old[i];fd.append('payload_json',JSON.stringify({...(edit0?{}:{username:'QG SPARTA',avatar_url:'https://qg-sparta.web.app/img/grc-discord.png'}),content:parts[i],allowed_mentions:{parse:[]},attachments:withImg?[{id:0,filename:fname}]:[]}));
+  const edit0=old[i];fd.append('payload_json',JSON.stringify({...(edit0?{}:{username:'QG SPARTA',avatar_url:'https://qg-sparta.web.app/img/grc-rond.png'}),content:parts[i],allowed_mentions:{parse:[]},attachments:withImg?[{id:0,filename:fname}]:[]}));
   if(withImg)fd.append('files[0]',png,fname);
   const edit=old[i];const r=await fetch(edit?base(url)+'/messages/'+edit:base(url)+'?wait=true',{method:edit?'PATCH':'POST',body:fd});
   if(!r.ok){if(edit&&r.status===404){old[i]=null;i--;continue}throw new Error('Discord '+r.status)}
