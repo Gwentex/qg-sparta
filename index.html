@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=2" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<script src="i18n.js?v=6"></script>
+<script src="i18n.js?v=7"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) à l'heure de Paris avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -531,6 +531,15 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
 @keyframes joerun{0%,100%{transform:none}25%{transform:translate(.5px,-1px)}50%{transform:translate(-.5px,.5px)}75%{transform:translate(.5px,1px)}}
 @media(max-width:760px){#joeFx{width:max(74cqw,169cqh);opacity:.8}}
 @media(prefers-reduced-motion:reduce){.on #joeFx div,.on #joeFx img,.on #joeFx canvas{animation:none}}
+/* Ligue du chant guerrier */
+.chtop{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:14px}
+.chtop img{display:block;width:100%;height:auto;border-radius:10px}
+.chtop h3{font-size:clamp(26px,3vw,36px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+.chtop p{margin:0 0 12px;max-width:60ch;line-height:1.5}
+.chtop .srow{grid-template-columns:auto minmax(0,1fr) auto}
+.chl{margin:10px 0 0;padding:0 0 0 18px;display:grid;gap:10px;line-height:1.45}
+#et-chant .pcsum .r{align-items:baseline}#et-chant .pcsum .r b{font-size:19px}
+@media(max-width:760px){.chtop{grid-template-columns:1fr;gap:14px}.chtop img{aspect-ratio:16/10;object-fit:cover;object-position:50% 15%}}
 /* Équipement du chef, façon jeu */
 .eq{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:16px 14px;border-radius:14px;background:radial-gradient(circle at 50% 38%,#58abcf,#2c6c98 62%,#21567f);margin-bottom:12px}
 .eqc{display:grid;gap:12px;align-content:start}
@@ -788,7 +797,7 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
 
   <section class="view" id="v-evts" hidden>
     <div class="bar"><div><h2>Préparer les événements</h2><div class="note">Outils partagés avec les officiers. Heures de Paris.</div></div></div>
-    <div class="subtabs" id="evTabs"><button type="button" data-et="bear" aria-pressed="true">Piège à Ours</button><button type="button" data-et="joe" aria-pressed="false">Crazy Joe</button></div>
+    <div class="subtabs" id="evTabs"><button type="button" data-et="bear" aria-pressed="true">Piège à Ours</button><button type="button" data-et="joe" aria-pressed="false">Crazy Joe</button><button type="button" data-et="chant" aria-pressed="false">Chant guerrier</button></div>
     <div id="et-bear">
       <div class="card evnext"><h3>Prochaines chasses</h3><div id="bearNext"></div><p class="note" style="margin:8px 0 0">Piège 1 à 21h05, Piège 2 à 23h05, 30 minutes chacun. Aussi dans le <a href="#planning">planning</a>.</p></div>
       <div class="calc">
@@ -814,6 +823,29 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
           <div class="r"><span>Ville percée 2 fois</span><b>plus attaquée</b></div></div>
           <label style="margin-top:14px">Consignes pour l'alliance<textarea id="joeNote" rows="4" placeholder="Ex. Vague 10 : ZEUS et BLAZED en renfort au QG, 30 % infanterie et 70 % lanciers"></textarea></label>
           <div class="drow"><span class="note" id="joeSaved"></span><button type="button" class="primary" id="joeSave">Enregistrer</button></div></div>
+      </div>
+    </div>
+    <div id="et-chant" hidden>
+      <div class="chtop"><img src="img/jeu/ev-chant.webp" width="964" height="864" alt="Affiche de la Ligue du chant guerrier" loading="lazy"><div>
+        <h3>Ligue du chant guerrier de la flamme gelée</h3>
+        <p>Un tournoi individuel d'une semaine, avec trois équipes. Aucune troupe n'est tuée ni blessée. Il faut un Fourneau de niveau 30 ou plus.</p>
+        <div id="chantNext"></div></div></div>
+      <div class="calc">
+        <div class="card"><h3>Déroulement de la semaine</h3><div class="pcsum" style="margin-top:8px">
+          <div class="r"><span>Lundi et mardi : inscription et formation</span><b>dès lun. 01h00</b></div>
+          <div class="r"><span>Mercredi : qualifications, 10 matchs au plus</span><b>13h00 à 22h00</b></div>
+          <div class="r"><span>Jeudi : top 64, top 32, puis top 16</span><b>11h00, 17h00, 23h00</b></div>
+          <div class="r"><span>Vendredi : matchs du top 8</span><b>12h00</b></div>
+          <div class="r"><span>Nuit de vendredi à samedi : matchs du top 4</span><b>00h00</b></div>
+          <div class="r"><span>Samedi : finale</span><b>12h00</b></div></div>
+          <p class="note" style="margin:12px 0 0">Jours et règles lus dans le jeu le 27 déc. 2026. Heures des matchs relevées dans deux guides : vérifie-les dans le jeu.</p></div>
+        <div class="card"><h3>À ne pas oublier</h3><ul class="chl">
+          <li><b>Règle tes trois équipes dès l'inscription.</b> Sans formation, tu perds automatiquement.</li>
+          <li><b>Sauvegarde à nouveau ta formation</b> après chaque amélioration, sinon les nouvelles stats ne comptent pas.</li>
+          <li><b>Termine avant mercredi :</b> la formation est bloquée pendant les qualifications.</li>
+          <li><b>Trois défaites et c'est fini.</b> Les 64 premiers passent en phase éliminatoire.</li>
+          <li><b>Fais des prédictions dès jeudi :</b> une bonne rapporte autant que la mise, une mauvaise est remboursée.</li>
+          <li><b>Connecte-toi pendant l'événement,</b> même sans participer : un top 16 de notre région rapporte un cadeau à tous (Fourneau 20 ou plus).</li></ul></div>
       </div>
     </div>
   </section>
@@ -1115,6 +1147,7 @@ const TYPES=[
  {k:'mobil',n:"Mobilisation d'alliance",c:'#3b9cff'},
  {k:'forteresse',n:"Forteresse / Fort",c:'#7c8ea0'},
  {k:'tyran',n:"Tyran des dragons du givre",c:'#5cc3fe'},
+ {k:'chant',n:"Ligue du chant guerrier",c:'#ff8fb3'},
  {k:'autre',n:"Autre",c:'#9aa7b0'}];
 const T=Object.fromEntries(TYPES.map(t=>[t.k,t]));
 const FCS=[...Array.from({length:30},(_,i)=>String(i+1)),...Array.from({length:10},(_,i)=>'FC'+(i+1))];
@@ -1172,6 +1205,10 @@ const AUTO=[
  {id:'a-roi',type:'autre',name:'Roi du champ de glace (7 jours)',wk:2,dow:0,t:'01:00',dur:0},
  {id:'a-fort',type:'forteresse',name:'Forteresses et installations (mar. au ven.)',wk:0,dow:1,t:'01:00',dur:0},
  {id:'a-champ',type:'autre',name:"Championnat d'alliance (combats mer. au ven.)",wk:0,dow:2,t:'01:00',dur:0},
+ // Toutes les 4 semaines : saison 10 lue dans le jeu le 28/12/2026, première le 20/04/2026. Horaires des guides, convertis en heure de Paris.
+ {id:'a-chant',type:'chant',name:'Chant guerrier : inscriptions (lun. et mar.)',wk:4,dow:0,t:'01:00',dur:0},
+ {id:'a-chantq',type:'chant',name:'Chant guerrier : qualifications',wk:4,dow:2,t:'13:00',dur:540},
+ {id:'a-chantf',type:'chant',name:'Chant guerrier : finale',wk:4,dow:5,t:'12:00',dur:30},
  {id:'a-tyran',type:'tyran',name:'Tyran des dragons du givre',date:'2027-02-14',rep:56,t:'13:00',dur:420,h:1}];
 let cal={id:'cal',hours:{},off:{},shift:0,upd:0};
 function autoEvents(){if(cal.off.all)return[];const w1=wall(CAL_W1,'00:00')+(+cal.shift||0)*7*DAY;
@@ -1188,7 +1225,7 @@ function renderCodes(){const L=activeCodes();$('gcList').innerHTML=L.length?L.ma
 function gcText(){return (gcodes.list||[]).map(c=>[c.code,c.txt||'',c.until?c.until.slice(8,10)+'/'+c.until.slice(5,7):''].join(' | ').replace(/( \| )+$/,'')).join('\n')}
 function gcParse(t){const y=+ymd(parisNow()).slice(0,4),m0=+ymd(parisNow()).slice(5,7);return t.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a[0]).map(([code,txt='',d=''])=>{let until='';const mm=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(d);if(mm){let yy=mm[3]?(+mm[3]<100?2000+ +mm[3]:+mm[3]):(+mm[2]<m0-1?y+1:y);until=yy+'-'+String(mm[2]).padStart(2,'0')+'-'+String(mm[1]).padStart(2,'0')}return {code:code.replace(/\s+/g,''),txt,until}})}
 // Décor du bandeau : image du jeu en fondu, avec un lent zoom
-const SCENE={ours:'ours',fonderie:'fonderie',svs:'svs',forteresse:'forteresse',joe:'joe'},SCENE_ID={'a-champ':'champ'};let sceneCur=null,sceneI=0;
+const SCENE={ours:'ours',fonderie:'fonderie',svs:'svs',forteresse:'forteresse',joe:'joe',chant:'chant'},SCENE_ID={'a-champ':'champ'};let sceneCur=null,sceneI=0;
 // Crazy Joe : particules (flammes, braises, fumée) posées sur les feux de l'image
 let joeEl=null,joeRaf=0;
 function joeFx(host){
@@ -1264,7 +1301,7 @@ function renderMembers(){
   return `<tr><td><div class="mwho">${avHtml(m)}<div>${nm}${m.pid?`<br><small class="note">ID ${esc(m.pid)}</small>`:''}</div></div></td><td><select class="rksel ${esc(m.rank||'')}${m.rkv?'':' unv'}" data-rk="${esc(m.id)}" aria-label="Rang de ${esc(m.name)}" title="${m.rkv?'Rang confirmé':'Rang à confirmer'}">${['R5','R4','R3','R2','R1'].map(r=>`<option${m.rank===r?' selected':''}>${r}</option>`).join('')}</select></td><td class="num">${pow(m)?fmtP(pow(m)):'—'}</td><td>${fcTxt?`<span class="fc${/FC10/.test(fcTxt)?' top':''}">${esc(fcTxt)}</span>`:'—'}</td><td class="num">${m.kills?fmtP(+m.kills):'—'}</td><td>${esc(m.troop||'')}</td><td>${esc(m.avail||'')}</td><td class="num">${wkTxt}</td><td>${seenTxt(m)}</td><td><button data-mb="${esc(m.id)}">Modifier</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">${members.length?'Aucun résultat.':'Aucun membre pour l\'instant. Ajoute-les un par un ou colle une liste.'}</td></tr>`}
 function seenTxt(m){const t=+m.seen;const btn=`<button type="button" class="seenb" data-seen="${esc(m.id)}" title="Marquer vu aujourd'hui" aria-label="Marquer ${esc(m.name)} vu aujourd'hui">✓</button>`;if(!t)return `<span class="seen none">—</span>${btn}`;const d=Math.floor((Date.now()-t)/864e5);const c=d<=2?'ok':d<=6?'mid':'old';return `<span class="seen ${c}">${d<1?"aujourd'hui":d===1?'hier':'il y a '+d+' j'}</span>${btn}`}
 // Prochaines dates sur les pages Ours et Crazy Joe
-function renderEvNext(){const now=parisNow();for(const[id,k]of[['bearNext','ours'],['joeNext','joe']]){const L=upcoming(now,now+30*DAY).filter(o=>o.e.type===k).slice(0,4);
+function renderEvNext(){const now=parisNow();for(const[id,k]of[['bearNext','ours'],['joeNext','joe'],['chantNext','chant']]){const L=upcoming(now,now+30*DAY).filter(o=>o.e.type===k).slice(0,4);
  $(id).innerHTML=L.length?L.map(o=>`<div class="srow"><span class="dot" style="background:${T[k].c}"></span><div><b>${esc(evName(o.e))}</b><small>${dayLabel(o.t)} · ${hm(o.t)}${o.e.note?' · '+esc(o.e.note):''}</small></div><span class="in">${inTxt(o.t-now)}</span></div>`).join(''):'<p class="empty">Aucune date prévue.</p>'}}
 function render(){renderEvNext();renderHero();renderWeek();renderMembers();renderCalInfo();renderRanks()}
 
@@ -1791,7 +1828,7 @@ const WAVES=Array.from({length:20},(_,i)=>{const n=i+1;return n===10?[n,'hq','At
 $('joeWaves').innerHTML=WAVES.map(([n,c,t,d])=>`<div class="wave ${c}"><span class="n">${n}</span><div>${t}${d?`<small>${d}</small>`:''}</div></div>`).join('');
 function renderJoe(){if(document.activeElement!==$('joeNote'))$('joeNote').value=joe.note||''}
 $('joeSave').addEventListener('click',async()=>{joe.note=$('joeNote').value.trim();await saveEvt(joe);$('joeSaved').textContent='Enregistré.'});
-$('evTabs').addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(!b)return;document.querySelectorAll('[data-et]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('et-bear').hidden=b.dataset.et!=='bear';$('et-joe').hidden=b.dataset.et!=='joe'});
+$('evTabs').addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(!b)return;document.querySelectorAll('[data-et]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('et-bear').hidden=b.dataset.et!=='bear';$('et-joe').hidden=b.dataset.et!=='joe';$('et-chant').hidden=b.dataset.et!=='chant'});
 try{const lb=JSON.parse(localStorage.getItem('qg-evt-plan')||'null');if(lb)bear=lb;const lj=JSON.parse(localStorage.getItem('qg-evt-joe')||'null');if(lj)joe=lj}catch{}
 renderBear();renderJoe();
 
