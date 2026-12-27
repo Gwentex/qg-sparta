@@ -17,7 +17,7 @@ const SZ={cpx:l=>46+l*12,fort:()=>92,bast:()=>116,tour:()=>52,cast:()=>230};
 const KN={cpx:'Complexe',fort:'Fort',bast:'Bastion',tour:'Tourelle',cast:'Château'};
 const CT=['Construction','Armement','Entraînement','Expédition','Défense','Production','Technologie','Récolte','Recherche','Soins'];
 let D=null,O={},sel='',q='',showB=true,showP=true,pick=null,vb=null,drag=null;
-const COL=['#ff9b4a','#5cc3fe','#f5c542','#ff6b5a','#7fe0a0','#c58cff','#ff8fc8','#4fd1c5','#e8e2d0','#9fb2ff'];
+const COL=['#ff9b4a','#3fa9ff','#ffd23f','#ff4d5e','#45e08a','#b46bff','#ff6fd0','#22d6c8','#f4f1e8','#8f9bff'];
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=v=>v>=1000?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:2})+' Md':v+' M';
 const rows=()=>D&&D.rows?D.rows.split('~').map(s=>{const [x,y,p,a,...n]=s.split('|');return {x:+x,y:+y,p:+p,a:+a,n:n.join('|')}}):[];
@@ -25,9 +25,10 @@ const col=i=>i>=0&&i<COL.length?COL[i]:'#8a9bab';
 const al=()=>(D&&D.al)||[];
 const tagCol=t=>{if(!t)return '#8a9bab';const i=al().findIndex(a=>a.t===t);return t==='GRC'?'#ff9b4a':col(i<0?99:i)};
 // Projection isométrique : (x,y) du jeu -> écran. La région devient un losange, comme dans le jeu.
-const ISO=(x,y)=>[x-y,(x+y)/2];
-const FULL={x:-1260,y:-90,w:2520,h:1380};
-const fit=pts=>{if(!pts.length)return {...FULL};const xs=pts.map(p=>ISO(p.x,p.y)[0]),ys=pts.map(p=>ISO(p.x,p.y)[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);let w=Math.max(260,(x1-x0)*1.5),h=w*FULL.h/FULL.w;if((y1-y0)*1.5>h){h=(y1-y0)*1.5;w=h*FULL.w/FULL.h}return {x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h}};
+let K=+(localStorage.getItem('qg-smK')||.72);
+const ISO=(x,y)=>[x-y,(x+y)*K];
+const FU=()=>{const h=Math.max(1380,2400*K+200),w=h*2520/1380;return {x:-w/2,y:-110,w,h}};
+const fit=pts=>{if(!pts.length)return FU();const xs=pts.map(p=>ISO(p.x,p.y)[0]),ys=pts.map(p=>ISO(p.x,p.y)[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);let w=Math.max(260,(x1-x0)*1.5),h=w*FU().h/FU().w;if((y1-y0)*1.5>h){h=(y1-y0)*1.5;w=h*FU().w/FU().h}return {x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h}};
 const lev=()=>(window.__QG&&window.__QG.lvl)||0;
 function occ(k){return O[k]||{}}
 function pill(cx,y,t,next,k){if(!t&&!next)return '';const s=Math.max(.55,Math.min(1.6,vb.w/1400));const fs=15*s,ww=(Math.max((t||'').length,1)*fs*.68+fs*1.2);let out='';
@@ -43,20 +44,28 @@ function render(){
  if(!D||!D.rows){box.innerHTML='<p class="note">La carte de la région sera disponible après la prochaine mise à jour du QG.</p>';return}
  const R=rows(),A=al(),ql=q.trim().toLowerCase();
  const hit=ql?R.filter(r=>r.n.toLowerCase().includes(ql)):[];
- if(!vb)vb={...FULL};
+ if(!vb)vb=FU();
  const dim=r=>(hit.length&&!hit.includes(r))||(!hit.length&&sel!==''&&r.a!==+sel);
  const k=Math.max(.6,vb.w/1600);
- const dots=!showP?'':R.slice().sort((a,b)=>dim(b)-dim(a)||a.p-b.p).map(r=>{const rad=(4.5+Math.sqrt(Math.max(r.p,1))/7)*k,t=A[r.a]?A[r.a].t:'?';return `<circle cx="${r.x}" cy="${r.y}" r="${rad}" fill="${col(r.a)}" opacity="${dim(r)?.12:.92}" stroke="#0b1622" stroke-width="${1.1*k}"><title>${e(r.n)} [${e(t)}] · ${P(r.p)} · X ${r.x} Y ${r.y}</title></circle>`}).join('');
+ const big=vb.w<1000,huge=vb.w<520;
+ const dots=!showP?'':R.slice().sort((a,b)=>dim(b)-dim(a)||(a.x+a.y)-(b.x+b.y)).map(r=>{const [sx,sy]=ISO(r.x,r.y),rad=(5+Math.sqrt(Math.max(r.p,1))/8)*k,t=A[r.a]?A[r.a].t:'?',dm=dim(r);
+  return `<g class="smpin" opacity="${dm?.15:1}"><ellipse cx="${sx}" cy="${sy+rad*.15}" rx="${rad*1.05}" ry="${rad*.45}" fill="#000" opacity=".35"/><circle cx="${sx}" cy="${sy-rad*.7}" r="${rad}" fill="${col(r.a)}" stroke="${r.a===0?'#fff':'#0b1622'}" stroke-width="${(r.a===0?1.8:1.2)*k}"/><title>${e(r.n)} [${e(t)}] · ${P(r.p)} · X ${r.x} Y ${r.y}</title></g>`}).join('');
+ const names=!showP||!big?'':R.filter(r=>!dim(r)&&(huge||r.p>=(vb.w<760?500:900))).map(r=>{const [sx,sy]=ISO(r.x,r.y),fs=11*k;return `<text x="${sx}" y="${sy-(5+Math.sqrt(Math.max(r.p,1))/8)*k*1.9-2*k}" text-anchor="middle" class="sml smn" style="font-size:${fs}px;stroke-width:${3*k}px">${e(r.n)}</text>`}).join('');
+ const grp={};R.forEach(r=>{if(r.a>=0&&r.a<10&&!dim(r))(grp[r.a]=grp[r.a]||[]).push(r)});
+ const terr=!showP?'':Object.entries(grp).map(([a,rs])=>`<g fill="${col(+a)}" opacity=".2">${rs.map(r=>`<circle cx="${r.x}" cy="${r.y}" r="26"/>`).join('')}</g>`).join('');
+ const med=v=>{const s=v.slice().sort((x,y)=>x-y);return s[s.length>>1]};
+ const alab=!showP?'':Object.entries(grp).filter(([a,rs])=>rs.length>=3).map(([a,rs])=>{const mx=med(rs.map(r=>r.x)),my=med(rs.map(r=>r.y));const near=rs.filter(r=>Math.abs(r.x-mx)+Math.abs(r.y-my)<160);const cx=near.reduce((s,r)=>s+r.x,0)/near.length,cy=near.reduce((s,r)=>s+r.y,0)/near.length;const [sx,sy]=ISO(cx,cy),fs=Math.max(18,Math.min(46,vb.w/34)),t=A[a].t,w=(t.length+2)*fs*.62+fs*.6;
+  return `<g class="smal"><rect x="${sx-w/2}" y="${sy-fs*2.4}" width="${w}" height="${fs*1.35}" rx="${fs*.3}" fill="rgba(11,22,34,.82)" stroke="${col(+a)}" stroke-width="${fs*.1}"/><text x="${sx}" y="${sy-fs*1.36}" text-anchor="middle" style="font-size:${fs}px;fill:${col(+a)}">[${e(t)}]</text></g>`}).join('');
  const labs=(hit.length&&hit.length<=12?hit:[]).map(r=>{const [sx,sy]=ISO(r.x,r.y);return `<text x="${sx+10*k}" y="${sy+5*k}" class="sml" style="font-size:${15*k}px;stroke-width:${4*k}px">${e(r.n)}</text>`}).join('');
  const zones=[150,300,450].map((d,i)=>`<rect x="${600-d}" y="${600-d}" width="${2*d}" height="${2*d}" fill="rgba(255,236,190,${.05-i*.012})" stroke="rgba(255,236,190,.16)" stroke-width="2"/>`).join('');
  const grid=[];for(let g=100;g<1200;g+=100){grid.push(`<line x1="${g}" y1="0" x2="${g}" y2="1200"/><line x1="0" y1="${g}" x2="1200" y2="${g}"/>`)}
  const ticks=[0,200,400,600,800,1000,1200].map(g=>{const [ax,ay]=ISO(g,0),[bx,by]=ISO(0,g);return `<text x="${ax+14}" y="${ay-8}">${g}</text><text x="${bx-14}" y="${by-8}" text-anchor="end">${g}</text>`}).join('');
  const ours=ALLB.filter(b=>occ(b.k).now==='GRC').length,todo=ALLB.filter(b=>occ(b.k).next==='GRC').length;
- box.innerHTML=`<div class="g3" style="align-items:end;margin-bottom:10px"><label>Chercher un joueur<input id="smQ" value="${e(q)}" placeholder="Pseudo" autocomplete="off"></label><label>Alliance<select id="smA"><option value="">Toutes</option>${A.map((a,i)=>`<option value="${i}"${String(i)===sel?' selected':''}>[${e(a.t)}] ${e(a.n&&a.n!=='null'?a.n:'')}</option>`).join('')}</select></label><div class="tools"><button type="button" class="ghost" id="smAll">Toute la région</button><button type="button" class="ghost" id="smC">Autour de SPARTA</button><button type="button" class="ghost" id="smK">Château</button></div></div>`
+ box.innerHTML=`<div class="g3" style="align-items:end;margin-bottom:10px"><label>Chercher un joueur<input id="smQ" value="${e(q)}" placeholder="Pseudo" autocomplete="off"></label><label>Alliance<select id="smA"><option value="">Toutes</option>${A.map((a,i)=>`<option value="${i}"${String(i)===sel?' selected':''}>[${e(a.t)}] ${e(a.n&&a.n!=='null'?a.n:'')}</option>`).join('')}</select></label><div class="tools"><button type="button" class="ghost" id="smAll">Toute la région</button><button type="button" class="ghost" id="smC">Autour de SPARTA</button><button type="button" class="ghost" id="smK">Château</button><button type="button" class="ghost" id="smV" title="Changer l'angle de vue">${K<.6?'Vue plongeante':'Vue rasante'}</button></div></div>`
   +(ql?`<p class="note" style="margin:0 0 8px">${hit.length?hit.length+' joueur'+(hit.length>1?'s':'')+' trouvé'+(hit.length>1?'s':'')+(hit.length<=5?' : '+hit.map(r=>`${e(r.n)} (X ${r.x} Y ${r.y})`).join(', '):''):'Aucun joueur trouvé. Seuls les membres des 50 premières alliances sont sur la carte.'}</p>`:'')
   +`<div class="smwrap"><svg id="smSvg" preserveAspectRatio="xMidYMid slice" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" role="img" aria-label="Carte isométrique de la région 782"><defs><pattern id="smTer" patternUnits="userSpaceOnUse" width="400" height="400"><image href="img/terrain.webp" width="400" height="400"/></pattern><radialGradient id="smGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient></defs>
-   <g transform="matrix(1 .5 -1 .5 0 0)"><rect x="-30" y="-30" width="1260" height="1260" fill="#0c1a28" opacity=".55"/><rect x="0" y="0" width="1200" height="1200" fill="url(#smTer)"/><rect x="0" y="0" width="1200" height="1200" fill="rgba(10,26,44,.28)" stroke="rgba(220,240,255,.55)" stroke-width="3"/>${zones}<g stroke="rgba(220,240,255,.07)" stroke-width="1.2">${grid.join('')}</g><circle cx="600" cy="600" r="260" fill="url(#smGlow)"/></g>
-   <g class="smtk">${ticks}</g>${bldSvg()}<g transform="matrix(1 .5 -1 .5 0 0)">${dots}</g>${labs}</svg>
+   <g transform="matrix(1 ${K} -1 ${K} 0 0)"><rect x="-30" y="-30" width="1260" height="1260" fill="#0c1a28" opacity=".55"/><rect x="0" y="0" width="1200" height="1200" fill="url(#smTer)"/><rect x="0" y="0" width="1200" height="1200" fill="rgba(10,26,44,.28)" stroke="rgba(220,240,255,.55)" stroke-width="3"/>${zones}<g stroke="rgba(220,240,255,.07)" stroke-width="1.2">${grid.join('')}</g><circle cx="600" cy="600" r="260" fill="url(#smGlow)"/>${terr}</g>
+   <g class="smtk">${ticks}</g>${bldSvg()}${dots}${names}${alab}${labs}</svg>
    <div class="smzoom"><button type="button" class="ghost" id="smZi" aria-label="Zoomer">+</button><button type="button" class="ghost" id="smZo" aria-label="Dézoomer">−</button></div></div>`
   +`<div id="smInfo">${info()}</div>`
   +`<div class="smleg">${A.slice(0,10).map((a,i)=>`<button type="button" data-sa="${i}" class="${String(i)===sel?'on':''}"><i style="background:${col(i)}"></i>[${e(a.t)}] ${P(a.p)}</button>`).join('')}<span><i style="background:#8a9bab"></i>Autres alliances</span></div>
@@ -71,19 +80,20 @@ function info(){if(!pick)return '';const b=ALLB.find(x=>x.k===pick);if(!b)return
  const view=`<p class="smi"><b>${e(nm)}</b>${o.t?' · '+e(o.t):''} · X ${b.x} Y ${b.y}<br>Tenu par : ${o.now?`<span class="tg" style="background:${tagCol(o.now)}">${e(o.now)}</span>`:'<span class="note">inconnu</span>'} · À prendre par : ${o.next?`<span class="tg" style="background:${tagCol(o.next)}">${e(o.next)}</span>`:'<span class="note">personne</span>'}${o.note?`<br><span class="note">${e(o.note)}</span>`:''}</p>`;
  if(lev()<1)return `<div class="smcard">${view}</div>`;
  return `<form class="smcard" id="smF">${view}<div class="g3"><label>Tenu par<select id="smNow">${opt(o.now)}</select></label><label>À prendre par<select id="smNext">${opt(o.next)}</select></label>${b.kind==='cpx'?`<label>Type<select id="smT"><option value="">—</option>${CT.map(t=>`<option${t===o.t?' selected':''}>${t}</option>`).join('')}</select></label>`:''}</div><label>Remarque<input id="smN" maxlength="120" value="${e(o.note||'')}"></label><div class="tools" style="margin-top:8px"><button type="submit" class="primary">Enregistrer</button><button type="button" class="ghost" id="smX">Fermer</button><span class="note" id="smS"></span></div></form>`}
-function setVb(n){const mw=180;n.w=Math.max(mw,Math.min(FULL.w*1.2,n.w));n.h=n.w*FULL.h/FULL.w;vb=n;const s=document.getElementById('smSvg');if(s)s.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
-function zoomAt(f,cx,cy){if(cx==null){cx=vb.x+vb.w/2;cy=vb.y+vb.h/2}const w=vb.w*f,h=w*FULL.h/FULL.w;setVb({x:cx-(cx-vb.x)*f,y:cy-(cy-vb.y)*f,w,h});clearTimeout(zoomAt.t);zoomAt.t=setTimeout(render,180)}
+function setVb(n){const mw=180;n.w=Math.max(mw,Math.min(FU().w*1.2,n.w));n.h=n.w*FU().h/FU().w;vb=n;const s=document.getElementById('smSvg');if(s)s.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
+function zoomAt(f,cx,cy){if(cx==null){cx=vb.x+vb.w/2;cy=vb.y+vb.h/2}const w=vb.w*f,h=w*FU().h/FU().w;setVb({x:cx-(cx-vb.x)*f,y:cy-(cy-vb.y)*f,w,h});clearTimeout(zoomAt.t);zoomAt.t=setTimeout(render,180)}
 function bind(R){
  const $$=id=>document.getElementById(id);
  const qi=$$('smQ');qi.addEventListener('input',()=>{q=qi.value;const h=q.trim()?R.filter(r=>r.n.toLowerCase().includes(q.trim().toLowerCase())):[];if(h.length)vb=fit(h);render();const n=$$('smQ');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
- $$('smA').addEventListener('change',ev=>{sel=ev.target.value;vb=sel!==''?fit(R.filter(r=>r.a===+sel)):{...FULL};render()});
+ $$('smA').addEventListener('change',ev=>{sel=ev.target.value;vb=sel!==''?fit(R.filter(r=>r.a===+sel)):FU();render()});
  $$('smB').addEventListener('change',ev=>{showB=ev.target.checked;render()});
  $$('smP').addEventListener('change',ev=>{showP=ev.target.checked;render()});
- $$('smAll').addEventListener('click',()=>{sel='';q='';vb={...FULL};render()});
+ $$('smV').addEventListener('click',()=>{const c=vb?[vb.x+vb.w/2,vb.y+vb.h/2]:null;const old=K;K=K<.6?.72:.5;localStorage.setItem('qg-smK',K);if(c){const gy=c[1]/old;vb={...vb,y:gy*K-vb.h/2}}render()});
+ $$('smAll').addEventListener('click',()=>{sel='';q='';vb=FU();render()});
  $$('smC').addEventListener('click',()=>{sel='';q='';const A=al();vb=fit([...R.filter(r=>A[r.a]&&A[r.a].t==='GRC'),...ALLB.filter(b=>occ(b.k).now==='GRC')]);render()});
  $$('smK').addEventListener('click',()=>{const [cx,cy]=ISO(600,600);setVb({x:cx-330,y:cy-200,w:660,h:0});render()});
  $$('smZi').addEventListener('click',()=>zoomAt(.7));$$('smZo').addEventListener('click',()=>zoomAt(1/.7));
- box.querySelectorAll('[data-sa]').forEach(b=>b.addEventListener('click',()=>{sel=sel===b.dataset.sa?'':b.dataset.sa;q='';vb=sel!==''?fit(R.filter(r=>r.a===+sel)):{...FULL};render()}));
+ box.querySelectorAll('[data-sa]').forEach(b=>b.addEventListener('click',()=>{sel=sel===b.dataset.sa?'':b.dataset.sa;q='';vb=sel!==''?fit(R.filter(r=>r.a===+sel)):FU();render()}));
  const svg=$$('smSvg');
  const toSvg=(ev)=>{const r=svg.getBoundingClientRect();return [vb.x+(ev.clientX-r.left)/r.width*vb.w,vb.y+(ev.clientY-r.top)/r.height*vb.h]};
  svg.addEventListener('wheel',ev=>{ev.preventDefault();const [cx,cy]=toSvg(ev);zoomAt(ev.deltaY>0?1.15:1/1.15,cx,cy)},{passive:false});
