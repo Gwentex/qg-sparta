@@ -1,50 +1,104 @@
-// Carte de toute la région (onglet Région 782 > Carte). Données : document Firestore evtplan/smap,
-// relevé depuis wosatlas (positions des chefs des 50 premières alliances de la région).
-// rows = "x|y|puissance M|index alliance|pseudo" séparés par "~".
+// Carte de toute la région (onglet Région 782 > Carte), vue isométrique comme dans le jeu.
+// Joueurs : document Firestore evtplan/smap, relevé depuis wosatlas (chefs des 50 premières alliances),
+//   rows = "x|y|puissance M|index alliance|pseudo" séparés par "~" (coordonnées du jeu).
+// Occupation des bâtiments : document evtplan/occ {b:{<clé>:{now,next,note,t}}, scan, upd}, modifiable par les officiers.
+// Bâtiments en coordonnées du jeu (relevées dans le jeu le 27/12/2026) : complexes x:y:niveau, forts et bastions numérotés comme dans le jeu.
 {
 const box=document.getElementById('smapBox');
 if(box){
-let D=null,sel='',q='',zoom=null;
-// Bâtiments de la carte de région (même plan pour chaque région) : complexes x:y:niveau, forts, bastions, tourelles, château au centre.
-const CPX='590:872:4 818:482:4 389:482:4 389:713:4 818:713:4 590:332:4 488:332:3 329:632:3 770:872:3 869:533:3 329:332:3 329:872:3 869:872:3 869:332:3 329:533:3 488:872:3 869:632:3 770:332:3 770:161:2 488:242:2 140:452:2 239:713:2 488:1061:2 770:962:2 1070:713:2 959:452:2 740:242:2 539:161:2 239:431:2 140:662:2 440:932:2 668:1061:2 959:761:2 1070:533:2 869:131:2 440:131:2 140:332:2 140:761:2 368:1061:2 869:1061:2 1070:872:2 1070:332:2 668:131:1 140:161:1 140:533:1 140:1061:1 539:1061:1 1070:1061:1 1070:632:1 1070:131:1 539:263:1 239:242:1 269:662:1 239:962:1 668:932:1 959:962:1 938:662:1 959:242:1 269:131:1 89:533:1 140:962:1 539:1112:1 959:1061:1 1139:632:1 1070:263:1 638:62:1 329:161:1 140:242:1 140:872:1 239:1061:1 770:1061:1 1070:962:1 1070:452:1 959:131:1'.split(' ').map(t=>t.split(':').map(Number)),FORTS='240:369 240:591 240:849 369:960 591:960 849:960 960:849 960:591 960:369 849:240 609:240 369:240'.split(' ').map(t=>t.split(':').map(Number)),BAST='600:397 403:600 600:797 803:600'.split(' ').map(t=>t.split(':').map(Number)),TOUR='595:605 595:595 605:605 605:595'.split(' ').map(t=>t.split(':').map(Number));
-let showB=true;
-
+const CPX='590:328:4 818:718:4 389:718:4 389:487:4 818:487:4 590:868:4 488:868:3 329:568:3 770:328:3 869:667:3 329:868:3 329:328:3 869:328:3 869:868:3 329:667:3 488:328:3 869:568:3 770:868:3 770:1039:2 488:958:2 140:748:2 239:487:2 488:139:2 770:238:2 1070:487:2 959:748:2 740:958:2 539:1039:2 239:769:2 140:538:2 440:268:2 668:139:2 959:439:2 1070:667:2 869:1069:2 440:1069:2 140:868:2 140:439:2 368:139:2 869:139:2 1070:328:2 1070:868:2 668:1069:1 140:1039:1 140:667:1 140:139:1 539:139:1 1070:139:1 1070:568:1 1070:1069:1 539:937:1 239:958:1 269:538:1 239:238:1 668:268:1 959:238:1 938:538:1 959:958:1 269:1069:1 89:667:1 140:238:1 539:88:1 959:139:1 1139:568:1 1070:937:1 638:1138:1 329:1039:1 140:958:1 140:328:1 239:139:1 770:139:1 1070:238:1 1070:748:1 959:1069:1'.split(' ').map((t,i)=>{const [x,y,l]=t.split(':').map(Number);return {k:'X'+i,x,y,l,kind:'cpx'}});
+const FORTS=[[237,828],[237,606],[237,348],[366,237],[588,237],[846,237],[957,348],[957,606],[957,828],[846,957],[606,957],[366,957]].map(([x,y],i)=>({k:'F'+(i+1),x,y,kind:'fort',n:'Fort n° '+(i+1)}));
+const BAST=[[597,800],[400,597],[597,400],[800,597]].map(([x,y],i)=>({k:'B'+(i+1),x,y,kind:'bast',n:'Bastion n° '+(i+1)}));
+const TOUR=[[560,560],[640,560],[640,640],[560,640]].map(([x,y],i)=>({k:'T'+(i+1),x,y,kind:'tour',n:'Tourelle '+(i+1)}));
+const CAST={k:'C',x:600,y:600,kind:'cast',n:'Château du Feu solaire'};
+const ALLB=[...CPX,...FORTS,...BAST,...TOUR,CAST];
+const IMG={cpx:'img/complexe.webp',fort:'img/forteresse.webp',bast:'img/bastion.webp',tour:'img/tourelle.webp',cast:'img/chateau.webp'};
+const SZ={cpx:l=>46+l*12,fort:()=>92,bast:()=>116,tour:()=>52,cast:()=>230};
+const KN={cpx:'Complexe',fort:'Fort',bast:'Bastion',tour:'Tourelle',cast:'Château'};
+const CT=['Construction','Armement','Entraînement','Expédition','Défense','Production','Technologie','Récolte','Recherche','Soins'];
+let D=null,O={},sel='',q='',showB=true,showP=true,pick=null,vb=null,drag=null;
 const COL=['#ff9b4a','#5cc3fe','#f5c542','#ff6b5a','#7fe0a0','#c58cff','#ff8fc8','#4fd1c5','#e8e2d0','#9fb2ff'];
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=v=>v>=1000?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:2})+' Md':v+' M';
 const rows=()=>D&&D.rows?D.rows.split('~').map(s=>{const [x,y,p,a,...n]=s.split('|');return {x:+x,y:+y,p:+p,a:+a,n:n.join('|')}}):[];
-const col=i=>i<COL.length?COL[i]:'#6c7f91';
+const col=i=>i>=0&&i<COL.length?COL[i]:'#8a9bab';
+const al=()=>(D&&D.al)||[];
+const tagCol=t=>{if(!t)return '#8a9bab';const i=al().findIndex(a=>a.t===t);return t==='GRC'?'#ff9b4a':col(i<0?99:i)};
+// Projection isométrique : (x,y) du jeu -> écran. La région devient un losange, comme dans le jeu.
+const ISO=(x,y)=>[x-y,(x+y)/2];
+const FULL={x:-1260,y:-90,w:2520,h:1380};
+const fit=pts=>{if(!pts.length)return {...FULL};const xs=pts.map(p=>ISO(p.x,p.y)[0]),ys=pts.map(p=>ISO(p.x,p.y)[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);let w=Math.max(260,(x1-x0)*1.5),h=w*FULL.h/FULL.w;if((y1-y0)*1.5>h){h=(y1-y0)*1.5;w=h*FULL.w/FULL.h}return {x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h}};
+const lev=()=>{try{return lvl||0}catch{return 0}};
+function occ(k){return O[k]||{}}
+function pill(cx,y,t,next,k){if(!t&&!next)return '';const s=Math.max(.55,Math.min(1.6,vb.w/1400));const fs=15*s,ww=(Math.max((t||'').length,1)*fs*.68+fs*1.2);let out='';
+ if(t)out+=`<g class="smpill"><rect x="${cx-ww/2}" y="${y}" width="${ww}" height="${fs*1.5}" rx="${fs*.5}" fill="${tagCol(t)}"/><text x="${cx}" y="${y+fs*1.08}" text-anchor="middle" style="font-size:${fs}px">${e(t)}</text></g>`;
+ if(next){const w2=(next.length*fs*.68+fs*2.2),y2=y+(t?fs*1.7:0);out+=`<g class="smpill nx"><rect x="${cx-w2/2}" y="${y2}" width="${w2}" height="${fs*1.4}" rx="${fs*.5}" fill="rgba(11,22,34,.85)" stroke="${tagCol(next)}" stroke-dasharray="${fs*.3} ${fs*.2}" stroke-width="${fs*.12}"/><text x="${cx}" y="${y2+fs*1.02}" text-anchor="middle" style="font-size:${fs*.9}px;fill:${tagCol(next)}">→ ${e(next)}</text></g>`}
+ return out}
+function bldSvg(){if(!showB)return '';
+ // dessin du fond vers l'avant (tri par profondeur isométrique)
+ return ALLB.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y)).map(b=>{const [cx,cy]=ISO(b.x,b.y),w=SZ[b.kind](b.l||0),o=occ(b.k),on=pick===b.k;
+  const nm=b.kind==='cpx'?`Complexe niv. ${b.l}${o.t?' ('+o.t+')':''}`:b.n;
+  return `<g class="smbd${on?' on':''}${o.now==='GRC'?' ours':''}" data-bk="${b.k}" tabindex="0" role="button" aria-label="${e(nm)}"><title>${e(nm)} · X ${b.x} Y ${b.y}${o.now?' · tenu par '+o.now:''}${o.next?' · à prendre par '+o.next:''}</title>${on?`<ellipse cx="${cx}" cy="${cy}" rx="${w*.62}" ry="${w*.31}" class="smsel"/>`:''}<image href="${IMG[b.kind]}" x="${cx-w/2}" y="${cy-w*.72}" width="${w}" height="${w}"/>${pill(cx,cy+w*.2,o.now,o.next,b.k)}</g>`}).join('')}
 function render(){
  if(!D||!D.rows){box.innerHTML='<p class="note">La carte de la région sera disponible après la prochaine mise à jour du QG.</p>';return}
- const R=rows(),al=D.al||[],ql=q.trim().toLowerCase();
+ const R=rows(),A=al(),ql=q.trim().toLowerCase();
  const hit=ql?R.filter(r=>r.n.toLowerCase().includes(ql)):[];
- let foc=hit.length?hit:sel!==''?R.filter(r=>r.a===+sel):null;
- let vx=0,vy=0,sp=1200;
- if(zoom==='c'||(foc&&foc.length)){const L=zoom==='c'?R.filter(r=>al[r.a]&&al[r.a].t==='GRC'):foc;const qn=(v,f)=>{v=v.slice().sort((a,b)=>a-b);return v[Math.floor(f*(v.length-1))]},lo=L.length>12?.05:0,hi=1-lo,xs=L.map(r=>r.x),ys=L.map(r=>r.y);const x0=qn(xs,lo),x1=qn(xs,hi),y0=qn(ys,lo),y1=qn(ys,hi);sp=Math.min(1200,Math.max(60,x1-x0,y1-y0)*(zoom==='c'?2.2:1.35));vx=(x0+x1)/2-sp/2;vy=(y0+y1)/2-sp/2}
- const k=sp/600,grid=[],step=sp>500?100:sp>150?50:10;
- for(let g=Math.ceil(vx/step)*step;g<=vx+sp;g+=step)grid.push(`<line x1="${g}" y1="${vy}" x2="${g}" y2="${vy+sp}"/><text x="${g+2*k}" y="${vy+sp-4*k}" style="font-size:${10*k}px">${g}</text>`);
- for(let g=Math.ceil(vy/step)*step;g<=vy+sp;g+=step)grid.push(`<line x1="${vx}" y1="${g}" x2="${vx+sp}" y2="${g}"/><text x="${vx+2*k}" y="${g-2*k}" style="font-size:${10*k}px">${g}</text>`);
+ if(!vb)vb={...FULL};
  const dim=r=>(hit.length&&!hit.includes(r))||(!hit.length&&sel!==''&&r.a!==+sel);
- const dots=R.slice().sort((a,b)=>dim(b)-dim(a)||a.p-b.p).map(r=>{const rad=(1.6+Math.sqrt(Math.max(r.p,1))/9)*k,t=al[r.a]?al[r.a].t:'?';return `<circle cx="${r.x}" cy="${r.y}" r="${rad}" fill="${col(r.a)}" opacity="${dim(r)?.15:.9}" stroke="#0b1622" stroke-width="${.6*k}"><title>${e(r.n)} [${e(t)}] · ${P(r.p)} · X ${r.x} Y ${r.y}</title></circle>`}).join('');
- const labs=(hit.length&&hit.length<=12?hit:[]).map(r=>`<text x="${r.x+5*k}" y="${r.y+4*k}" class="sml" style="font-size:${12*k}px;stroke-width:${3*k}px">${e(r.n)}</text>`).join('');
- const bld=!showB?'':'<g class="smb">'+CPX.map(([x,y,l])=>{const w=(4+l*1.6)*k;return `<g><title>Complexe niveau ${l} · X ${x} Y ${y}</title><rect x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}" rx="${1.2*k}" fill="rgba(143,208,245,${.1+l*.08})" stroke="#8fd0f5" stroke-width="${.8*k}"/>${sp<=700?`<text x="${x}" y="${y+3.2*k}" text-anchor="middle" style="font-size:${8*k}px">${l}</text>`:''}</g>`}).join('')
-  +FORTS.map(([x,y])=>{const w=9*k;return `<g><title>Fort · X ${x} Y ${y}</title><path d="M${x} ${y-w} L${x+w} ${y+w*.75} L${x-w} ${y+w*.75}Z" fill="rgba(201,163,91,.35)" stroke="#c9a35b" stroke-width="${k}"/></g>`}).join('')
-  +BAST.map(([x,y])=>{const w=10*k;return `<g><title>Bastion · X ${x} Y ${y}</title><path d="M${x} ${y-w} L${x+w} ${y-w*.45} L${x+w*.8} ${y+w*.6} L${x} ${y+w} L${x-w*.8} ${y+w*.6} L${x-w} ${y-w*.45}Z" fill="rgba(255,155,74,.35)" stroke="#ff9b4a" stroke-width="${k}"/></g>`}).join('')
-  +`<g><title>Château du Feu solaire · X 600 Y 600</title><rect x="${600-9*k}" y="${600-9*k}" width="${18*k}" height="${18*k}" rx="${2*k}" fill="rgba(255,222,70,.4)" stroke="#ffde46" stroke-width="${1.4*k}"/></g>`
-  +TOUR.map(([x,y])=>`<g><title>Tourelle · X ${x} Y ${y}</title><circle cx="${x+(x<600?-9:9)*k}" cy="${y+(y<600?-9:9)*k}" r="${2.6*k}" fill="#ffde46" stroke="#0b1622" stroke-width="${.6*k}"/></g>`).join('')+'</g>';
- box.innerHTML=`<div class="g3" style="align-items:end;margin-bottom:10px"><label>Chercher un joueur<input id="smQ" value="${e(q)}" placeholder="Pseudo" autocomplete="off"></label><label>Alliance<select id="smA"><option value="">Toutes</option>${al.map((a,i)=>`<option value="${i}"${String(i)===sel?' selected':''}>[${e(a.t)}] ${e(a.n&&a.n!=='null'?a.n:'')}</option>`).join('')}</select></label><div class="tools"><button type="button" class="ghost" id="smAll"${!zoom&&!foc?' aria-pressed="true"':''}>Toute la région</button><button type="button" class="ghost" id="smC"${zoom==='c'?' aria-pressed="true"':''}>Autour de SPARTA</button></div></div>`
+ const k=Math.max(.6,vb.w/1600);
+ const dots=!showP?'':R.slice().sort((a,b)=>dim(b)-dim(a)||a.p-b.p).map(r=>{const rad=(4.5+Math.sqrt(Math.max(r.p,1))/7)*k,t=A[r.a]?A[r.a].t:'?';return `<circle cx="${r.x}" cy="${r.y}" r="${rad}" fill="${col(r.a)}" opacity="${dim(r)?.12:.92}" stroke="#0b1622" stroke-width="${1.1*k}"><title>${e(r.n)} [${e(t)}] · ${P(r.p)} · X ${r.x} Y ${r.y}</title></circle>`}).join('');
+ const labs=(hit.length&&hit.length<=12?hit:[]).map(r=>{const [sx,sy]=ISO(r.x,r.y);return `<text x="${sx+10*k}" y="${sy+5*k}" class="sml" style="font-size:${15*k}px;stroke-width:${4*k}px">${e(r.n)}</text>`}).join('');
+ const zones=[150,300,450].map((d,i)=>`<rect x="${600-d}" y="${600-d}" width="${2*d}" height="${2*d}" fill="rgba(255,236,190,${.05-i*.012})" stroke="rgba(255,236,190,.16)" stroke-width="2"/>`).join('');
+ const grid=[];for(let g=100;g<1200;g+=100){grid.push(`<line x1="${g}" y1="0" x2="${g}" y2="1200"/><line x1="0" y1="${g}" x2="1200" y2="${g}"/>`)}
+ const ticks=[0,200,400,600,800,1000,1200].map(g=>{const [ax,ay]=ISO(g,0),[bx,by]=ISO(0,g);return `<text x="${ax+14}" y="${ay-8}">${g}</text><text x="${bx-14}" y="${by-8}" text-anchor="end">${g}</text>`}).join('');
+ const ours=ALLB.filter(b=>occ(b.k).now==='GRC').length,todo=ALLB.filter(b=>occ(b.k).next==='GRC').length;
+ box.innerHTML=`<div class="g3" style="align-items:end;margin-bottom:10px"><label>Chercher un joueur<input id="smQ" value="${e(q)}" placeholder="Pseudo" autocomplete="off"></label><label>Alliance<select id="smA"><option value="">Toutes</option>${A.map((a,i)=>`<option value="${i}"${String(i)===sel?' selected':''}>[${e(a.t)}] ${e(a.n&&a.n!=='null'?a.n:'')}</option>`).join('')}</select></label><div class="tools"><button type="button" class="ghost" id="smAll">Toute la région</button><button type="button" class="ghost" id="smC">Autour de SPARTA</button><button type="button" class="ghost" id="smK">Château</button></div></div>`
   +(ql?`<p class="note" style="margin:0 0 8px">${hit.length?hit.length+' joueur'+(hit.length>1?'s':'')+' trouvé'+(hit.length>1?'s':'')+(hit.length<=5?' : '+hit.map(r=>`${e(r.n)} (X ${r.x} Y ${r.y})`).join(', '):''):'Aucun joueur trouvé. Seuls les membres des 50 premières alliances sont sur la carte.'}</p>`:'')
-  +`<div class="mapsvg smap"><svg viewBox="${vx} ${vy} ${sp} ${sp}" role="img" aria-label="Carte de la région 782"><rect x="0" y="0" width="1200" height="1200" fill="rgba(143,208,245,.03)" stroke="rgba(220,235,245,.25)" stroke-width="${k}"/><g stroke="rgba(220,235,245,.08)" stroke-width="${.8*k}" fill="rgba(220,235,245,.45)">${grid.join('')}</g>${bld}${dots}${labs}</svg></div>`
-  +`<div class="smleg">${al.slice(0,10).map((a,i)=>`<button type="button" data-sa="${i}" class="${String(i)===sel?'on':''}"><i style="background:${col(i)}"></i>[${e(a.t)}] ${P(a.p)}</button>`).join('')}<span><i style="background:#6c7f91"></i>Autres alliances</span></div><div class="smleg"><label class="chk" style="display:inline-flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="smB"${showB?' checked':''}> Bâtiments :</label><span><i class="sq" style="background:rgba(143,208,245,.4);border:1px solid #8fd0f5"></i>Complexe (niveau 1 à 4)</span><span><i class="tri"></i>Fort</span><span><i style="background:#ff9b4a"></i>Bastion</span><span><i class="sq" style="background:#ffde46"></i>Château du Feu solaire</span><span><i style="background:#ffde46;width:7px;height:7px"></i>Tourelle</span></div>`
-  +`<p class="note" style="margin:8px 0 0">${R.length} chefs placés (membres des 50 premières alliances). Taille du point selon la puissance. Positions relevées par wosatlas${D.scan?' le '+new Date(D.scan).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):''} : wosatlas scanne la région environ une fois par jour, ce n'est donc pas du temps réel. Le QG se met à jour deux fois par jour.</p>`;
- const qi=document.getElementById('smQ');qi.addEventListener('input',()=>{q=qi.value;zoom=null;render();const n=document.getElementById('smQ');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
- document.getElementById('smA').addEventListener('change',ev=>{sel=ev.target.value;zoom=null;render()});
- document.getElementById('smB').addEventListener('change',ev=>{showB=ev.target.checked;render()});
- document.getElementById('smAll').addEventListener('click',()=>{sel='';q='';zoom=null;render()});
- document.getElementById('smC').addEventListener('click',()=>{sel='';q='';zoom='c';render()});
- box.querySelectorAll('[data-sa]').forEach(b=>b.addEventListener('click',()=>{sel=sel===b.dataset.sa?'':b.dataset.sa;q='';zoom=null;render()}));
+  +`<div class="smwrap"><svg id="smSvg" preserveAspectRatio="xMidYMid slice" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" role="img" aria-label="Carte isométrique de la région 782"><defs><pattern id="smTer" patternUnits="userSpaceOnUse" width="400" height="400"><image href="img/terrain.webp" width="400" height="400"/></pattern><radialGradient id="smGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient></defs>
+   <g transform="matrix(1 .5 -1 .5 0 0)"><rect x="-30" y="-30" width="1260" height="1260" fill="#0c1a28" opacity=".55"/><rect x="0" y="0" width="1200" height="1200" fill="url(#smTer)"/><rect x="0" y="0" width="1200" height="1200" fill="rgba(10,26,44,.28)" stroke="rgba(220,240,255,.55)" stroke-width="3"/>${zones}<g stroke="rgba(220,240,255,.07)" stroke-width="1.2">${grid.join('')}</g><circle cx="600" cy="600" r="260" fill="url(#smGlow)"/></g>
+   <g class="smtk">${ticks}</g>${bldSvg()}<g transform="matrix(1 .5 -1 .5 0 0)">${dots}</g>${labs}</svg>
+   <div class="smzoom"><button type="button" class="ghost" id="smZi" aria-label="Zoomer">+</button><button type="button" class="ghost" id="smZo" aria-label="Dézoomer">−</button></div></div>`
+  +`<div id="smInfo">${info()}</div>`
+  +`<div class="smleg">${A.slice(0,10).map((a,i)=>`<button type="button" data-sa="${i}" class="${String(i)===sel?'on':''}"><i style="background:${col(i)}"></i>[${e(a.t)}] ${P(a.p)}</button>`).join('')}<span><i style="background:#8a9bab"></i>Autres alliances</span></div>
+   <div class="smleg"><label class="chk"><input type="checkbox" id="smB"${showB?' checked':''}> Bâtiments</label><label class="chk"><input type="checkbox" id="smP"${showP?' checked':''}> Joueurs</label><span>SPARTA tient <b>${ours}</b> bâtiment${ours>1?'s':''}${todo?`, <b>${todo}</b> à prendre`:''}.</span></div>`
+  +`<p class="note" style="margin:8px 0 0">Touche un bâtiment pour voir qui le tient${lev()>=1?' et choisir quelle alliance doit le prendre':''}. Glisse pour te déplacer, molette ou boutons pour zoomer. ${R.length} chefs placés (membres des 50 premières alliances), positions relevées par wosatlas${D.scan?' le '+new Date(D.scan).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):''}, environ une fois par jour.${O._scan?' Occupation relevée dans le jeu le '+new Date(O._scan).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+'.':''}</p>`;
+ bind(R);
 }
+function info(){if(!pick)return '';const b=ALLB.find(x=>x.k===pick);if(!b)return '';const o=occ(b.k),A=al();
+ const nm=b.kind==='cpx'?`Complexe niveau ${b.l}`:b.n;
+ const tags=[...new Set(['GRC',...A.map(a=>a.t),o.now,o.next].filter(Boolean))];
+ const opt=v=>`<option value="">—</option>${tags.map(t=>`<option${t===v?' selected':''}>${e(t)}</option>`).join('')}`;
+ const view=`<p class="smi"><b>${e(nm)}</b>${o.t?' · '+e(o.t):''} · X ${b.x} Y ${b.y}<br>Tenu par : ${o.now?`<span class="tg" style="background:${tagCol(o.now)}">${e(o.now)}</span>`:'<span class="note">inconnu</span>'} · À prendre par : ${o.next?`<span class="tg" style="background:${tagCol(o.next)}">${e(o.next)}</span>`:'<span class="note">personne</span>'}${o.note?`<br><span class="note">${e(o.note)}</span>`:''}</p>`;
+ if(lev()<1)return `<div class="smcard">${view}</div>`;
+ return `<form class="smcard" id="smF">${view}<div class="g3"><label>Tenu par<select id="smNow">${opt(o.now)}</select></label><label>À prendre par<select id="smNext">${opt(o.next)}</select></label>${b.kind==='cpx'?`<label>Type<select id="smT"><option value="">—</option>${CT.map(t=>`<option${t===o.t?' selected':''}>${t}</option>`).join('')}</select></label>`:''}</div><label>Remarque<input id="smN" maxlength="120" value="${e(o.note||'')}"></label><div class="tools" style="margin-top:8px"><button type="submit" class="primary">Enregistrer</button><button type="button" class="ghost" id="smX">Fermer</button><span class="note" id="smS"></span></div></form>`}
+function setVb(n){const mw=180;n.w=Math.max(mw,Math.min(FULL.w*1.2,n.w));n.h=n.w*FULL.h/FULL.w;vb=n;const s=document.getElementById('smSvg');if(s)s.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
+function zoomAt(f,cx,cy){if(cx==null){cx=vb.x+vb.w/2;cy=vb.y+vb.h/2}const w=vb.w*f,h=w*FULL.h/FULL.w;setVb({x:cx-(cx-vb.x)*f,y:cy-(cy-vb.y)*f,w,h});clearTimeout(zoomAt.t);zoomAt.t=setTimeout(render,180)}
+function bind(R){
+ const $$=id=>document.getElementById(id);
+ const qi=$$('smQ');qi.addEventListener('input',()=>{q=qi.value;const h=q.trim()?R.filter(r=>r.n.toLowerCase().includes(q.trim().toLowerCase())):[];if(h.length)vb=fit(h);render();const n=$$('smQ');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
+ $$('smA').addEventListener('change',ev=>{sel=ev.target.value;vb=sel!==''?fit(R.filter(r=>r.a===+sel)):{...FULL};render()});
+ $$('smB').addEventListener('change',ev=>{showB=ev.target.checked;render()});
+ $$('smP').addEventListener('change',ev=>{showP=ev.target.checked;render()});
+ $$('smAll').addEventListener('click',()=>{sel='';q='';vb={...FULL};render()});
+ $$('smC').addEventListener('click',()=>{sel='';q='';const A=al();vb=fit([...R.filter(r=>A[r.a]&&A[r.a].t==='GRC'),...ALLB.filter(b=>occ(b.k).now==='GRC')]);render()});
+ $$('smK').addEventListener('click',()=>{const [cx,cy]=ISO(600,600);setVb({x:cx-330,y:cy-200,w:660,h:0});render()});
+ $$('smZi').addEventListener('click',()=>zoomAt(.7));$$('smZo').addEventListener('click',()=>zoomAt(1/.7));
+ box.querySelectorAll('[data-sa]').forEach(b=>b.addEventListener('click',()=>{sel=sel===b.dataset.sa?'':b.dataset.sa;q='';vb=sel!==''?fit(R.filter(r=>r.a===+sel)):{...FULL};render()}));
+ const svg=$$('smSvg');
+ const toSvg=(ev)=>{const r=svg.getBoundingClientRect();return [vb.x+(ev.clientX-r.left)/r.width*vb.w,vb.y+(ev.clientY-r.top)/r.height*vb.h]};
+ svg.addEventListener('wheel',ev=>{ev.preventDefault();const [cx,cy]=toSvg(ev);zoomAt(ev.deltaY>0?1.15:1/1.15,cx,cy)},{passive:false});
+ svg.addEventListener('pointerdown',ev=>{const tg=ev.target.closest&&ev.target.closest('[data-bk]');drag={x:ev.clientX,y:ev.clientY,vx:vb.x,vy:vb.y,moved:false,bk:tg?tg.dataset.bk:null};svg.setPointerCapture(ev.pointerId)});
+ svg.addEventListener('pointermove',ev=>{if(!drag)return;const r=svg.getBoundingClientRect(),dx=(ev.clientX-drag.x)/r.width*vb.w,dy=(ev.clientY-drag.y)/r.height*vb.h;if(Math.abs(ev.clientX-drag.x)+Math.abs(ev.clientY-drag.y)>4)drag.moved=true;if(drag.moved)setVb({...vb,x:drag.vx-dx,y:drag.vy-dy})});
+ svg.addEventListener('pointerup',ev=>{const d=drag;drag=null;if(d&&!d.moved&&d.bk){{pick=pick===d.bk?null:d.bk;render();const i=document.getElementById('smInfo');if(i&&pick)i.scrollIntoView({block:'nearest'})}}});
+ svg.addEventListener('keydown',ev=>{const g=ev.target.closest&&ev.target.closest('[data-bk]');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick=g.dataset.bk;render()}});
+ const x=$$('smX');if(x)x.addEventListener('click',()=>{pick=null;render()});
+ const f=$$('smF');if(f)f.addEventListener('submit',async ev=>{ev.preventDefault();const s=$$('smS');const v={now:$$('smNow').value,next:$$('smNext').value,note:$$('smN').value.trim().slice(0,120)};const t=$$('smT');if(t)v.t=t.value;
+  O[pick]={...occ(pick),...v};s.textContent='Enregistrement…';
+  try{const FB=window.__FB;await FB.F.setDoc(FB.F.doc(FB.fs,'evtplan/occ'),{id:'occ',b:{[pick]:v},upd:Date.now()},{merge:true});s.textContent='Enregistré.';render()}catch{s.textContent="Échec de l'enregistrement."}});
+}
+window.smapRender=()=>render();
 window.smapSet=d=>{D=d;if(!box.contains(document.activeElement))render()};
+window.smapOcc=d=>{O={...(d.b||{}),_scan:d.scan};if(!box.contains(document.activeElement))render()};
 render();
 }
 }

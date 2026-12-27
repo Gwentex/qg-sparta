@@ -359,6 +359,26 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
 
 #nextBox{display:flex;flex-direction:column;min-height:0;padding:16px 20px}
 #nextBox>.k,#nextBox>.t,#nextBox>.cd,#nextBox>.w,#nextBox>.nxdots{position:relative;z-index:1;max-width:62%}
+.chest{position:absolute;inset:4% 0;display:none;align-items:center;justify-content:center}#nextBox.gift .chest{display:flex}#nextBox.gift #nxImg{display:none}
+.chest img{position:absolute;max-height:92%;max-width:100%;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.6))}
+.chest .c0{opacity:0}.chest .c1{opacity:1;animation:chfloat 4s ease-in-out infinite!important}
+.chest .rays{position:absolute;width:120%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,214,120,.38) 0 7deg,transparent 7deg 22deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%);opacity:.55;animation:chspin 18s linear infinite!important}
+.chest .flash{position:absolute;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff6d6 0,rgba(255,200,90,.7) 30%,transparent 70%);opacity:0}
+.chest .pz{position:absolute;left:50%;top:44%;width:0;height:0;z-index:2}.chest .pz i{position:absolute;width:calc(14px*var(--z));height:calc(14px*var(--z));margin:-7px;background:var(--c);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:0 0 12px var(--c);opacity:0}
+.chest .pz i:nth-child(3n){clip-path:circle(50%);background:radial-gradient(circle at 35% 35%,#fff3c4,#e0a526 60%,#9b6a10)}
+#nextBox.gift.swap .chest .c0{animation:chshake 1.1s ease-in-out both,chout .25s 1.1s ease-in forwards!important}
+#nextBox.gift.swap .chest .c1{animation:chin .45s 1.1s cubic-bezier(.2,1.6,.4,1) both,chfloat 4s ease-in-out 1.6s infinite!important}
+#nextBox.gift.swap .chest .rays{animation:chrays 1s 1.1s ease-out both,chspin 18s linear 1.1s infinite!important}
+#nextBox.gift.swap .chest .flash{animation:chflash .9s 1.05s ease-out both!important}
+#nextBox.gift.swap .chest .pz i{animation:chburst 1.6s calc(1.15s + var(--t)) cubic-bezier(.15,.7,.3,1) both!important}
+@keyframes chshake{0%{opacity:1;transform:scale(.92)}15%{transform:scale(1) rotate(0)}30%{transform:rotate(-4deg)}42%{transform:rotate(4deg)}54%{transform:rotate(-5deg) translateY(-3px)}66%{transform:rotate(5deg) translateY(-5px)}80%{transform:rotate(-3deg) scale(1.04)}100%{opacity:1;transform:scale(1.06)}}
+@keyframes chout{to{opacity:0;transform:scale(1.12)}}
+@keyframes chin{from{opacity:0;transform:scale(.7) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes chfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes chspin{to{transform:rotate(360deg)}}
+@keyframes chrays{from{opacity:0;transform:scale(.4)}to{opacity:.55;transform:scale(1)}}
+@keyframes chflash{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:scale(1.8)}}
+@keyframes chburst{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.3)}15%{opacity:1}70%{opacity:1;transform:rotate(var(--a)) translateY(calc(var(--d) * -1.6px)) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(var(--d) * -1.4px)) scale(.8)}}
 .nxart{position:absolute;right:3%;top:0;bottom:0;width:34%;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .nxart img{max-height:88%;max-width:100%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));animation:nxfloat 5s ease-in-out infinite}
 .nxglow{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--gc,#ff9b4a) 0%,transparent 65%);opacity:.28;animation:nxpulse 3.2s ease-in-out infinite}
@@ -598,6 +618,12 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 .gbox{position:relative;max-width:620px;width:100%;background:var(--panel,#0f1b27);border:1px solid var(--line);border-radius:14px;padding:24px 22px}.gbox h2{margin:0 0 6px}.gbox section{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.gbox h3{margin:0 0 8px}
 .gform{display:grid;gap:10px}.gform label{display:grid;gap:4px;font-size:14px}.gform.g2{grid-template-columns:1fr 1fr}.gform.g2 button{grid-column:1/-1}@media(max-width:520px){.gform.g2{grid-template-columns:1fr}}
 .gst{padding:10px 12px;border-radius:8px;background:rgba(143,208,245,.1)}.gst.ok{background:rgba(110,200,120,.14)}.gst.no{background:rgba(255,110,90,.14)}.gerr{color:#ff9b8a}.gwarn{color:#ffb36b;font-size:13px}.gx{position:absolute;top:10px;right:10px}.gofc{margin:16px 0 0;text-align:right}.lockchk{display:flex;gap:8px;align-items:center;margin:6px 0}
+.smwrap{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#1d3550,#0a1522 75%);border:1px solid var(--line)}.smwrap svg{display:block;width:100%;height:auto;aspect-ratio:2520/1380;touch-action:none;cursor:grab;user-select:none}.smwrap svg:active{cursor:grabbing}
+@media(max-width:700px){.smwrap svg{aspect-ratio:1/1}}
+.smzoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}.smzoom button{width:38px;height:38px;padding:0;font-size:20px;background:rgba(11,22,34,.8)}
+.smtk text{fill:rgba(220,240,255,.45);font-size:16px}.smbd{cursor:pointer}.smbd image{filter:drop-shadow(0 6px 6px rgba(0,0,0,.55))}.smbd:hover image,.smbd:focus image{filter:drop-shadow(0 0 10px rgba(255,222,140,.9))}.smbd:focus{outline:none}.smsel{fill:rgba(255,222,140,.25);stroke:#ffde8c;stroke-width:3}
+.smpill text{font-family:'Barlow Condensed',sans-serif;font-weight:700;fill:#0b1622}.smpill rect{stroke:rgba(11,22,34,.7);stroke-width:1.5}
+.smcard{margin:10px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(15,27,39,.7)}.smi{margin:0 0 8px;line-height:1.7}.tg{display:inline-block;padding:0 8px;border-radius:6px;color:#0b1622;font-weight:700}
 .livet{width:100%;border-collapse:collapse}.livet th,.livet td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.smap{max-width:860px;margin:0 auto}.smap svg{width:100%;aspect-ratio:1;display:block;background:#0e1a26;border-radius:8px}.smap text{fill:rgba(220,235,245,.5)}.smap .sml{fill:#fff;stroke:#0b1622;paint-order:stroke;font-weight:700}
 .smleg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.smleg button,.smleg span{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--line);background:#132232;color:inherit;font:inherit;font-size:13px;cursor:pointer}.smleg span{cursor:default}.smleg button.on{border-color:var(--ember);background:#2a2018}.smleg i{width:10px;height:10px;border-radius:50%;display:inline-block}.smleg i.sq{border-radius:2px}.smleg i.tri{width:0;height:0;border-radius:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #c9a35b}.smb text{fill:#cfe6f5;font-weight:700}
 /* Adversaire du SvS (svs.js) */
@@ -650,7 +676,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
       <div class="big" id="nextBox">
         <svg class="flake" viewBox="0 0 100 100" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"><path d="M50 5v90M11 27.5l78 45M11 72.5l78-45M50 18l-9-9M50 18l9-9M50 82l-9 9M50 82l9 9M22 34l-12 3M22 34l-3-12M78 66l12-3M78 66l3 12M22 66l-12-3M22 66l-3 12M78 34l12 3M78 34l3-12"/></svg>
         <div class="nxscene" id="nxScene" aria-hidden="true"><i></i><i></i></div>
-        <div class="nxart" aria-hidden="true"><span class="nxglow" id="nxGlow"></span><img id="nxImg" alt="" src="img/casque.webp"></div>
+        <div class="nxart" aria-hidden="true"><span class="nxglow" id="nxGlow"></span><img id="nxImg" alt="" src="img/casque.webp"><div class="chest" id="nxChest"><span class="rays"></span><span class="flash"></span><img class="c0" alt="" src="img/coffre.webp"><img class="c1" alt="" src="img/coffre-ouvert.webp"><span class="pz"><i style="--a:-70deg;--d:80;--c:#8fd0f5;--t:0.05s;--z:1"></i><i style="--a:-48deg;--d:101;--c:#ffcf5a;--t:0.12s;--z:0.8"></i><i style="--a:-28deg;--d:91;--c:#ff9b4a;--t:0s;--z:1.2"></i><i style="--a:-10deg;--d:114;--c:#8fd0f5;--t:0.18s;--z:0.9"></i><i style="--a:8deg;--d:96;--c:#ffcf5a;--t:0.06s;--z:1.1"></i><i style="--a:26deg;--d:109;--c:#ff9b4a;--t:0.15s;--z:0.8"></i><i style="--a:44deg;--d:85;--c:#8fd0f5;--t:0.02s;--z:1"></i><i style="--a:64deg;--d:98;--c:#ffcf5a;--t:0.1s;--z:0.9"></i><i style="--a:-38deg;--d:124;--c:#fff3c4;--t:0.22s;--z:0.6"></i><i style="--a:36deg;--d:127;--c:#fff3c4;--t:0.26s;--z:0.6"></i><i style="--a:-82deg;--d:65;--c:#ffcf5a;--t:0.3s;--z:0.7"></i><i style="--a:80deg;--d:67;--c:#8fd0f5;--t:0.28s;--z:0.7"></i></span></div></div>
         <div class="k" id="nxK">Prochain événement</div>
         <div class="t" id="nxT">Aucun événement prévu</div>
         <div class="cd" id="nxC">—</div>
@@ -1003,7 +1029,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
       </div>
     </div>
     <div id="st-map" hidden>
-      <div class="card" style="margin-bottom:16px"><h3>Carte de toute la région 782</h3><p class="note" style="margin:6px 0 10px">Les villes des chefs de la région, colorées par alliance. Survole un point pour voir le pseudo, la puissance et les coordonnées. Touche une alliance pour la mettre en avant.</p><div id="smapBox"></div></div>
+      <div class="card" style="margin-bottom:16px"><h3>Carte de toute la région 782</h3><p class="note" style="margin:6px 0 10px">La région vue comme dans le jeu : le château, les bastions, les forts et les complexes avec l'alliance qui les tient, et les villes des chefs colorées par alliance. Touche un bâtiment pour voir qui le tient et qui doit le prendre.</p><div id="smapBox"></div></div>
       <div class="calc">
         <div class="card"><h3>Territoire de l'alliance</h3><p class="note" style="margin:6px 0 10px">Place le QG, les drapeaux, les bâtiments et les cibles avec leurs coordonnées X et Y du jeu. La carte se recentre toute seule.</p>
           <div class="mapsvg" id="mapBox"></div><div class="legend" id="mapLeg"></div><label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="mpNames"> Afficher le nom de tous les membres (sinon, survole un point)</label><label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:6px;font-size:14px"><input type="checkbox" id="mpAll"> Voir toute la carte <small id="mpOff" style="color:var(--mute)"></small></label></div>
@@ -1368,7 +1394,7 @@ function renderHero(){const now=parisNow();{const u=new Date();$('clock').textCo
  const gs=activeCodes().map(c=>({gift:c,e:{id:'gc_'+c.code,name:'Code cadeau'},t:0}));const sl=wk.length+gs.length>1?[...wk.slice(0,1),...gs,...wk.slice(1)]:[];if(sl.length){if(heroPause<Date.now()&&now-heroAt>=5000){heroIdx=(heroIdx+1)%sl.length;heroAt=now}heroIdx%=sl.length}
  const n=sl.length?sl[heroIdx]:first;$('nxK').textContent=n&&n.gift?'Code cadeau · '+(heroIdx+1)+' sur '+sl.length:sl.length?'Cette semaine · '+(heroIdx+1)+' sur '+sl.length+(heroIdx===0?' · le prochain':''):'Prochain événement';
  $('nxDots').innerHTML=sl.map((o,i)=>`<button type="button" data-nx="${i}"${o.gift?' class="gc"':''} aria-label="${esc(o.gift?'Code cadeau '+o.gift.code:evName(o.e))}"${i===heroIdx?' aria-current="true"':''}></button>`).join('');
- const ART={ours:'ours',joe:'joe',svs:'capitale',chateau:'chateau',fonderie:'fonderie',canyon:'citadelle',mobil:'mobile',forteresse:'forteresse',tyran:'dragonite',autre:'casque'};nxScene(n);{const k=n?(n.gift?'cadeau':ART[n.e.type]||'casque'):'casque';const src='img/'+k+'.webp';if($('nxImg').getAttribute('src')!==src)$('nxImg').setAttribute('src',src);$('nxGlow').style.setProperty('--gc',n&&n.gift?'#8fd0f5':(T[n?.e?.type]||T.autre).c)}
+ const ART={ours:'ours',joe:'joe',svs:'capitale',chateau:'chateau',fonderie:'fonderie',canyon:'citadelle',mobil:'mobile',forteresse:'forteresse',tyran:'dragonite',autre:'casque'};nxScene(n);{const k=n?(n.gift?'cadeau':ART[n.e.type]||'casque'):'casque';const src='img/'+k+'.webp';if($('nxImg').getAttribute('src')!==src)$('nxImg').setAttribute('src',src);$('nextBox').classList.toggle('gift',!!(n&&n.gift));$('nxGlow').style.setProperty('--gc',n&&n.gift?'#8fd0f5':(T[n?.e?.type]||T.autre).c)}
  const hk=n?n.e.id+'@'+n.t:'';if(hk!==lastHero){lastHero=hk;$('nextBox').classList.remove('swap');void $('nextBox').offsetWidth;$('nextBox').classList.add('swap')}
  $('nxC').classList.toggle('gcode',!!(n&&n.gift));if(n&&n.gift){const g=n.gift;$('nxT').textContent='Code cadeau à échanger';$('nxT').title='';$('nxT').style.color='#8fd0f5';$('nxC').textContent=g.code;$('nxC').title='Cliquer pour copier';$('nxW').textContent=(g.txt?g.txt+' · ':'')+(g.until?"valable jusqu'au "+dayLabel(wall(g.until,'12:00'))+' · ':'')+'à échanger sur wos-giftcode.centurygame.com'}
  else if(n){$('nxC').title='';const ty=T[n.e.type]||T.autre;const nm=evName(n.e),mm=/^(.*?)\s*\((.*)\)$/.exec(nm);const title=(mm?mm[1]:nm).replace(/\s*:\s*/,' : ');$('nxT').textContent=title;$('nxT').title=nm;$('nxT').style.color=ty.c;$('nxC').textContent=cdTxt(n.t-now);$('nxW').textContent=dayLabel(n.t)+' à '+hm(n.t)+(mm?' · '+mm[2]:'')+(n.e.note?' · '+n.e.note:'')}
@@ -2050,7 +2076,7 @@ let rawDb=null;
 function wrapDb(d){return {collection:p=>d.collection(p),doc:p=>{const r=d.doc(p);return {get:(...a)=>r.get(...a),onSnapshot:(...a)=>r.onSnapshot(...a),
  set:async(v,o)=>{const x=await r.set(v,o);logW(p,'set',v);return x},update:async(v)=>{const x=await r.update(v);logW(p,'set',v);return x},delete:async()=>{const old=p.startsWith('members/')?members.find(m=>'members/'+m.id===p):null;const x=await r.delete();logW(p,'del',old);return x}}}}}
 function lvlName(){return lvl>=2?'Chef':lvl===1?'Officier R4':'Joueur'}
-function applyLvl(){if(window.svsRender)svsRender();$('navAdmin').hidden=lvl<1;renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&location.hash==='#admin')location.hash='#planning';
+function applyLvl(){if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&location.hash==='#admin')location.hash='#planning';
  $('admLvl').innerHTML=`Ton niveau : <span class="lvbadge">${lvlName()}</span>`;$('bkOwner').hidden=lvl<2;$('logClean').hidden=lvl<2;$('admHow').hidden=lvl<2;renderLog()}
 async function renderLog(){if(!$('logBody'))return;const f=$('logF').value;const L=logs.filter(x=>!f||x.col===f).sort((a,b)=>b.t-a.t).slice(0,300);
  const cols=[...new Set(logs.map(x=>x.col))];const cur=$('logF').value;$('logF').innerHTML='<option value="">Tout</option>'+cols.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(CNAME[c]||c)}</option>`).join('');
@@ -2127,7 +2153,7 @@ const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur
  db.collection('members').onSnapshot(s=>{members=s.docs.map(x=>x.data());render();renderSlots();renderFond();renderBat()},()=>setSync('Erreur de lecture'));
  db.collection('fonderie').onSnapshot(s=>{fsign=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data()]));renderFond()},()=>setSync('Erreur de lecture'));
  db.collection('fplan').onSnapshot(s=>{fplan=Object.fromEntries(s.docs.map(x=>[x.data().k,x.data()]));renderFond()},()=>{});
- db.collection('evtplan').onSnapshot(s=>{s.docs.forEach(x=>{const d=x.data();if(d.id==='plan')bear=d;if(d.id==='joe')joe=d;if(d.id==='state')stAge=d;if(d.id==='cal'){cal={...cal,...d,hours:d.hours||{},off:d.off||{}};render()}if(d.id==='svs'&&window.svsSet)svsSet(d);if(d.id==='smap'&&window.smapSet)smapSet(d);if(d.id==='codes'){gcodes={...d,list:d.list||[]};renderCodes();if(document.activeElement!==$('gcTxt'))$('gcTxt').value=gcText();renderHero()}});renderBear();renderJoe();renderTl()},()=>{});
+ db.collection('evtplan').onSnapshot(s=>{s.docs.forEach(x=>{const d=x.data();if(d.id==='plan')bear=d;if(d.id==='joe')joe=d;if(d.id==='state')stAge=d;if(d.id==='cal'){cal={...cal,...d,hours:d.hours||{},off:d.off||{}};render()}if(d.id==='svs'&&window.svsSet)svsSet(d);if(d.id==='smap'&&window.smapSet)smapSet(d);if(d.id==='occ'&&window.smapOcc)smapOcc(d);if(d.id==='codes'){gcodes={...d,list:d.list||[]};renderCodes();if(document.activeElement!==$('gcTxt'))$('gcTxt').value=gcText();renderHero()}});renderBear();renderJoe();renderTl()},()=>{});
  db.collection('shops').onSnapshot(s=>{const o=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data()]));shops=Object.keys(o).length?o:{alliance:SHOP0};renderShop()},()=>{});
  db.collection('carte').onSnapshot(s=>{pts=s.docs.map(x=>x.data());renderMap()},()=>{});
  db.collection('recrues').onSnapshot(s=>{recs=s.docs.map(x=>x.data());renderRec()},()=>{});
@@ -2154,7 +2180,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="experts.js?v=1"></script>
 <script src="ours.js?v=3"></script>
 <script src="svs.js?v=1"></script>
-<script src="smap.js?v=2"></script>
+<script src="smap.js?v=3"></script>
 <script src="presence.js?v=1"></script>
 <script src="acces.js?v=1"></script>
 </body>
