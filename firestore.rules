@@ -33,6 +33,16 @@ service cloud.firestore {
       allow create: if !exists(/databases/$(database)/documents/meta/init) || (m == 'lock' && chef());
       allow update: if m == 'lock' && chef() && request.resource.data.keys().hasOnly(['on','by','at']) && request.resource.data.on is bool;
     }
+    // Historique des codes cadeaux échangés pour un joueur (gifts/<ID de joueur>) :
+    // visible par l'Admin et l'Aide admin, par le joueur dont l'accès est validé avec cet ID, et par un officier lié à ce joueur.
+    function myAcc() { return get(/databases/$(database)/documents/acces/$(request.auth.uid)).data; }
+    function offPid() { return get(/databases/$(database)/documents/members/$(get(/databases/$(database)/documents/officers/$(sess().oid)).data.mid)).data.get('pid', ''); }
+    match /gifts/{pid} {
+      allow get: if chef() || (member() && myAcc().get('mid', '') == pid) || (ok() && string(offPid()) == pid);
+      allow list: if chef();
+      allow create, update: if ok();
+      allow delete: if chef();
+    }
     // Demandes de code officier (R4) : l'appareil qui demande lit sa demande ; seuls l'Admin et l'Aide admin la voient toutes et y déposent le code
     match /offreq/{uid} {
       allow get: if (request.auth != null && request.auth.uid == uid) || chef();
@@ -63,7 +73,10 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['uid','name','mid','st','at'])
           && request.resource.data.uid == uid && request.resource.data.st == 'attente'
           && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
-          && request.resource.data.mid is string && request.resource.data.mid.size() <= 40);
+          && request.resource.data.mid is string && request.resource.data.mid.size() <= 40)
+        || (request.auth != null && request.auth.uid == uid && resource.data.get('mid', '') == ''
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mid'])
+          && request.resource.data.mid is string && request.resource.data.mid.matches('[0-9]{6,12}'));
       allow delete: if chef();
     }
     // Session d'un appareil connecte avec un code
