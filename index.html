@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=33"></script>
+<script src="i18n.js?v=36"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -384,7 +384,7 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
 @keyframes nxin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#nextBox.swap #nxT,#nextBox.swap #nxC,#nextBox.swap #nxW{animation:none}}
 
-#nextBox{display:flex;flex-direction:column;min-height:0;padding:16px 20px}
+#nextBox{display:flex;flex-direction:column;min-height:0;padding:16px 20px}#nextBox>.nxdots{margin-top:auto}
 #nextBox>.k,#nextBox>.t,#nextBox>.cd,#nextBox>.w,#nextBox>.nxdots,#nextBox>.nxvs{position:relative;z-index:1;max-width:62%}
 .fbdown{position:sticky;top:0;z-index:950;background:#5a2a14;border-bottom:1px solid #ff9b4a;color:#ffe3cc;padding:8px 14px;font-size:13.5px;line-height:1.4;text-align:center}.fbdown b{color:#fff}
 .nxvs{--us:#5cb4ff;--them:#ff5a6c;display:grid;gap:6px;margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(11,22,34,.72);border:1px solid var(--line);color:inherit;text-decoration:none}.nxvs[hidden]{display:none}.nxvs:hover,.nxvs:focus-visible{border-color:var(--ember);outline:none}.nxvs:hover .nxcta svg{transform:translateX(3px)}
@@ -516,7 +516,7 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
 .lead{border:1px solid transparent;background:linear-gradient(#182636,#132131) padding-box,linear-gradient(120deg,#f3d58a,#9c7a38 40%,#f7e7b8 60%,#9c7a38) border-box;box-shadow:0 0 22px rgba(240,200,110,.14),0 10px 26px rgba(0,0,0,.35)}
 .lead .lav{width:auto;height:auto;margin:18px 6px 0}.lead .aura{--r:18px}
 .plh .aura{margin-top:16px}
-#mt tr.r5row td{background:linear-gradient(90deg,rgba(201,163,91,.2),rgba(201,163,91,.04) 60%,transparent)}#mt tr.r5row td:first-child{box-shadow:inset 3px 0 0 var(--brass)}#mt .aura.sm{margin-top:6px}
+.seennote{margin:-4px 0 10px}.accb{display:inline-block;margin-top:4px;font:700 11.5px Barlow,sans-serif;padding:1px 8px;border-radius:9px;white-space:nowrap}.accb.ok{background:rgba(63,170,90,.2);color:#8fe3a3;border:1px solid rgba(63,170,90,.5)}.accb.wait{background:rgba(255,170,60,.16);color:#ffc77a;border:1px solid rgba(255,170,60,.45)}.accb.no{background:rgba(150,160,175,.12);color:#9aa8b6;border:1px solid rgba(150,160,175,.3)}.accb.off{background:rgba(143,208,245,.16);color:#bfe2ff;border:1px solid rgba(143,208,245,.45)}.accb.ref{background:rgba(220,60,70,.15);color:#ff9aa2;border:1px solid rgba(220,60,70,.45)}#mt .aura.sm{margin-top:6px}
 .r5tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:5px;background:var(--brass);color:#241a06;font:700 11px 'Barlow',sans-serif;vertical-align:2px}.mav{width:40px;height:40px;border-radius:9px;object-fit:cover;flex:none;border:1px solid rgba(201,163,91,.45);box-shadow:0 2px 6px rgba(0,0,0,.35)}.mav.none{display:grid;place-items:center;background:rgba(143,208,245,.1);color:var(--mute);font:600 16px 'Barlow Condensed',sans-serif}
 .combo{position:relative;flex:1}.combo input{width:100%}.cbl{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);max-height:300px;overflow:auto;margin:0;padding:4px;list-style:none;background:#0f1b27;border:1px solid rgba(201,163,91,.45);border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.55)}.cbl li{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:7px;cursor:pointer}.cbl li.hi,.cbl li:hover{background:rgba(255,155,74,.16)}.cbl li.here{opacity:.55}.cbl li.none{color:var(--mute);cursor:default}.cbl .cn{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cbl .cn small{display:block;font-weight:400;color:var(--mute);font-size:12px}.cbl em{font-style:normal;font-size:12px;color:#ff9b4a;white-space:nowrap}.cav{width:32px;height:32px;border-radius:7px;object-fit:cover;flex:none;border:1px solid rgba(201,163,91,.4)}.cav.none{display:grid;place-items:center;background:rgba(143,208,245,.1);color:var(--mute);font:600 14px 'Barlow Condensed',sans-serif}
 .plc.on{background:linear-gradient(90deg,rgba(255,155,74,.32),rgba(255,155,74,.14));border:1px solid #ff9b4a;color:#fff;font-weight:600;padding-left:4px;box-shadow:0 0 0 3px rgba(255,155,74,.12)}.plc .pav{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}.plc .pav.none{display:grid;place-items:center;background:rgba(0,0,0,.3);font-size:12px}.plk{font-size:10px;text-transform:none;letter-spacing:.02em;background:#ff9b4a;color:#1a0f05;border-radius:99px;padding:1px 7px;font-weight:700}.cbl li.here{opacity:1;background:rgba(255,155,74,.1);box-shadow:inset 3px 0 #ff9b4a}.cbl li em{color:#ff9b4a}
@@ -769,7 +769,14 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 #pcGiftB .pgico{width:30px;height:30px;margin:-6px 0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));transition:transform .2s}#pcGiftB:hover .pgico{transform:rotate(-8deg) scale(1.1)}
 #pcGiftB[aria-pressed="true"]{color:#2a1500;background:linear-gradient(180deg,#ffe08a,#f0a93a);border-color:#ffe7a8;box-shadow:0 0 18px rgba(255,190,80,.45)}
 .pgh{display:flex;align-items:center;gap:10px}.pgh .pgico{width:40px;height:40px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
-.gcauto{margin:0 0 16px;padding:12px 14px;border:1px solid rgba(255,210,122,.45);border-radius:10px;background:linear-gradient(90deg,rgba(255,190,80,.14),rgba(143,208,245,.08));line-height:1.5}
+.gcauto{position:relative;display:flex;align-items:center;gap:16px;margin:0 0 18px;padding:14px 18px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 12% 50%,rgba(255,200,90,.32),transparent 55%),linear-gradient(180deg,#2b2412,#191509);border:2px solid #d9a646;box-shadow:inset 0 0 0 1px rgba(255,236,170,.25),0 6px 18px rgba(0,0,0,.35)}
+.gcauto::before{content:"";position:absolute;inset:0 auto 0 -30%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,240,190,.18),transparent);transform:skewX(-18deg);animation:gcsh 5s 1s ease-in-out infinite;pointer-events:none}
+.gcai{position:relative;flex:none;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,rgba(255,214,110,.45),transparent 70%)}.gcai svg{width:52px;height:52px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.gcai i{position:absolute;width:6px;height:6px;background:#fff6cf;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}.gcai i:nth-of-type(1){top:4px;right:6px}.gcai i:nth-of-type(2){bottom:8px;left:2px;width:5px;height:5px}.gcai i:nth-of-type(3){top:18px;left:-2px;width:4px;height:4px}
+.gcat{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.gcat b{font:800 21px/1.1 'Barlow Condensed',sans-serif;color:#ffd77a;text-shadow:0 2px 0 rgba(0,0,0,.45)}.gcat span{font-size:14px;line-height:1.45;color:#f1e6c8}
+.gcab{flex:none;font:800 16px 'Barlow Condensed',sans-serif;letter-spacing:.3px;color:#3a2203;padding:10px 18px;border-radius:10px;border:1px solid #8a5a12;background:linear-gradient(180deg,#ffe69a,#f2b53c 55%,#c98420);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 0 #7a4b0c;cursor:pointer}.gcab:hover{filter:brightness(1.07)}.gcab:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 #7a4b0c}.gcab:focus-visible{outline:2px solid #fff;outline-offset:2px}.gcab.done{background:linear-gradient(180deg,#d7f5c9,#6fc35a);border-color:#2f6b22;color:#13310b;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 0 #2f6b22}
+@media(max-width:600px){.gcauto{flex-wrap:wrap;gap:10px 12px;padding:12px 14px}.gcai{width:48px;height:48px}.gcai svg{width:40px;height:40px}.gcat{flex-basis:calc(100% - 64px)}.gcat b{font-size:19px}.gcab{width:100%}}
+@media(prefers-reduced-motion:reduce){.gcauto::before{animation:none;display:none}}
 .gidx{margin:-4px 0 4px;font-size:13px;line-height:1.45}.gask h2{font-size:24px}#gate.ask{background:rgba(8,14,22,.9)}
 .gst{padding:10px 12px;border-radius:8px;background:rgba(143,208,245,.1)}.gst.ok{background:rgba(110,200,120,.14)}.gst.no{background:rgba(255,110,90,.14)}.gerr{color:#ff9b8a}.gwarn{color:#ffb36b;font-size:13px}.gx{position:absolute;top:10px;right:10px}.closable .gbox h2{padding-right:48px}.gofc{margin:16px 0 0;text-align:right}.lockchk{display:flex;gap:8px;align-items:center;margin:6px 0}
 /* Cartes Leaflet (lmap.js) */
@@ -1024,6 +1031,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
       <label style="flex:1 1 220px">Rechercher<input id="q" type="search" placeholder="Pseudo, rang, troupe…"></label>
       <label style="flex:0 1 180px">Rang<select id="fRank"><option value="">Tous</option><option>R5</option><option>R4</option><option>R3</option><option>R2</option><option>R1</option><option value="?">Rang à confirmer</option></select></label>
     </div>
+    <p class="note seennote" id="seenNote"></p>
     <div class="scroll"><table class="stack" id="mt">
       <thead><tr>
         <th><button data-s="name">Pseudo</button></th>
@@ -1282,7 +1290,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
       </div>
       <div class="card oggen" id="chantGen"></div>
       <h3 class="cht">Trois équipes types</h3>
-      <p>Un bon point de départ, à ajuster selon tes héros. Indique combien de troupes tu peux envoyer par équipe, le site calcule la répartition.</p>
+      <p>Un bon point de départ, à ajuster selon tes héros. Indique combien de troupes tu peux envoyer par équipe, le QG calcule la répartition.</p>
       <div class="chcap"><label>Troupes par équipe<input id="chCap" type="number" min="0" step="1000" value="200000" inputmode="numeric"></label><span class="note" id="chTot"></span></div>
       <div class="chteams">
         <div class="card"><h4>Équipe 1 : le mur</h4><span class="note">La plus solide, sans tireurs à protéger.</span><div data-ch="60,40,0"></div>
@@ -1423,7 +1431,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
   <section class="view" id="v-codes" hidden>
     <h2>Codes cadeaux</h2>
     <p class="note" style="margin:4px 0 16px">Les codes encore valables, vérifiés deux fois par jour. Clique sur un code pour le copier.</p>
-    <div class="gcauto">🎁 <b>Les joueurs inscrits sur le site avec leur ID reçoivent les cadeaux automatiquement dans leur boîte aux lettres du jeu.</b> Pas besoin d'échanger les codes à la main. Pour donner ton ID, utilise la fenêtre d'entrée du site (ou « Accès membre SPARTA » en haut).</div>
+    <div class="gcauto" id="gcAuto"><div class="gcai"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="gab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a6"/><stop offset=".5" stop-color="#f2b53c"/><stop offset="1" stop-color="#b8741a"/></linearGradient><linearGradient id="gar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6b6b"/><stop offset="1" stop-color="#b3132b"/></linearGradient></defs><path d="M20 12c-3-6-11-7-11-2 0 3 5 3 11 2zm0 0c3-6 11-7 11-2 0 3-5 3-11 2z" fill="url(#gar)" stroke="#6e0d1c" stroke-width="1.2"/><rect x="5" y="12" width="30" height="8" rx="2" fill="url(#gab)" stroke="#6a3c06" stroke-width="1.3"/><rect x="7" y="20" width="26" height="16" rx="2" fill="url(#gab)" stroke="#6a3c06" stroke-width="1.3"/><rect x="17" y="12" width="6" height="24" fill="url(#gar)" stroke="#6e0d1c" stroke-width="1"/><path d="M8 21h24" stroke="#fff3c4" stroke-opacity=".6"/></svg><i></i><i></i><i></i></div><div class="gcat"><b>Tes codes arrivent tout seuls</b><span>Donne ton ID de joueur au QG : chaque nouveau code est réclamé pour toi, et les récompenses arrivent dans ta boîte aux lettres du jeu.</span></div><button type="button" class="gcab" id="gcAutoB">Donner mon ID</button></div>
     <div class="gcgrid" id="gcList"></div>
     <div class="card gchow">
       <h3>Comment échanger un code</h3>
@@ -1586,7 +1594,7 @@ if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector(
   </div>
   <label>Autre nom (Discord, utilisé sur les cartes de bataille)<input id="mbAka" maxlength="30" placeholder="Ex. pumpkill"></label>
   <label>Disponibilités<input id="mbAv" placeholder="Ex. soirs 19h-23h, Ours oui"></label>
-  <label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mbLeft"> <span>Sorti de l'alliance <small class="note" id="mbLeftT">(accès au site coupé tout de suite, fiche retirée au 7e jour)</small></span></label>
+  <label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mbLeft"> <span>Sorti de l'alliance <small class="note" id="mbLeftT">(accès au QG coupé tout de suite, fiche retirée au 7e jour)</small></span></label>
   <label>Vu en jeu pour la dernière fois<span style="display:flex;gap:8px"><input id="mbSeen" type="date" style="flex:1"><button type="button" class="ghost" id="mbSeenNow">Aujourd'hui</button></span></label>
   <label>Notes<textarea id="mbNote" rows="2"></textarea></label>
   <div class="drow">
@@ -1753,6 +1761,14 @@ function nxVs(n){const el=$('nxVs');if(!el)return;let h='',bv='';const ty=n&&!n.
   h=`<div class="nxhero" aria-hidden="true">${['jeronimo','natalia','molly','philly','alonso','mia'].map(n=>`<img src="img/heros/${n}.webp" alt="" width="160" height="160">`).join('')}</div>`+tip('',"Mes formations pour l'Ours","Renseigne tes héros avec leurs étoiles : le QG te donne tes meilleures formations pour l'Ours. Tout reste sur ton appareil.",[nh?nh+' héros enregistré'+(nh>1?'s':''):'!Ajoute tes héros','Rallye principal','Rejoindre un rallye'])}
  if(h)h+=`<div class="nxcta"><span>${cta}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
  el.hidden=!h;el.dataset.go=go;el.setAttribute('href',hr);el.classList.toggle('tipmode',ty==='chant'||ty==='ours');if(el._h!==h){el.innerHTML=h;el._h=h}}
+// Hauteur du diaporama : fixée à la plus haute diapositive (mesurée sur toutes), pour que la page ne saute plus
+let nxH=0,nxW=0,nxN=-1,nxMeas=false;
+function nxNat(){const b=$('nextBox');const o=b.style.minHeight;b.style.minHeight='';const h=b.offsetHeight;b.style.minHeight=o;return h}
+function nxLock(){if(nxMeas)return;const b=$('nextBox');if(!b||!b.offsetParent)return;const w=b.clientWidth;const n=$('nxDots').children.length;
+ if(w!==nxW||n!==nxN){nxW=w;nxN=n;nxH=0;if(n>1){nxMeas=true;const sv=[heroIdx,heroAt,heroPause,lastHero];try{for(let i=0;i<n;i++){heroIdx=i;heroAt=parisNow();heroPause=Date.now()+1e9;renderHero();nxH=Math.max(nxH,nxNat())}}finally{[heroIdx,heroAt,heroPause,lastHero]=sv;renderHero();nxMeas=false}}}
+ nxH=Math.max(nxH,nxNat());b.style.minHeight=nxH+'px'}
+addEventListener('resize',()=>{clearTimeout(nxLock.t);nxLock.t=setTimeout(()=>{nxW=0;nxLock()},200)});
+addEventListener('load',()=>setTimeout(()=>{nxW=0;nxLock()},1500));
 function renderHero(){const now=parisNow();{const u=new Date();$('clock').textContent='UTC · '+dayLabel(now)+' · '+hm0(now)}
  const up=upcoming(now,now+60*DAY);const vu=new Set(),wk=upcoming(now,now+7*DAY).filter(o=>!vu.has(o.e.id)&&vu.add(o.e.id));if(!heroAt)heroAt=now;const first=up.find(o=>!o.e.auto||o.e.dur)||up[0];
  const gs=activeCodes().map(c=>({gift:c,e:{id:'gc_'+c.code,name:'Code cadeau'},t:0}));const sl=wk.length+gs.length>1?[...wk.slice(0,1),...gs,...wk.slice(1)]:[];if(sl.length){if(heroPause<Date.now()&&now-heroAt>=5000){heroIdx=(heroIdx+1)%sl.length;heroAt=now}heroIdx%=sl.length}
@@ -1782,7 +1798,21 @@ const fcScore=m=>{const r=fcRank(m.fc);if(r<0)return -1;const s=/\((\d+)\)/.exec
 // Avatars ajoutés au site (recadrés depuis le jeu) pour des membres sans `pic` en base
 const AVX=new Set(['p30881041']);
 function avHtml(m,c='mav'){return (m.pic||AVX.has(m.id))?`<img class="${c}" src="img/av/${encodeURIComponent(m.id)}.webp" alt="" loading="lazy">`:`<span class="${c} none" aria-hidden="true">${esc(([...(m.name||'?').replace(/[^\p{L}\p{N}]/gu,'')][0]||'?').toUpperCase())}</span>`}
-function renderMembers(){
+// Accès au QG de chaque membre (officiers seulement : la collection acces n'est lisible que par eux)
+let accAll=null,accUn=null;
+function accWatch(){const FB=window.__FB;if(accUn||!FB||lvl<1)return;try{accUn=FB.F.onSnapshot(FB.F.collection(FB.fs,'acces'),q=>{accAll=q.docs.map(d=>d.data());renderMembers()},()=>{})}catch{}}
+function accBadge(m){if(lvl<1)return '';accWatch();const nn=norm(m.name);
+ let isO=false;try{isO=officers.some(o=>o.active&&(o.mid===m.id||norm(o.name)===nn))}catch{}
+ if(isO)return '<br><span class="accb off" title="Connecté avec un code officier">Officier</span>';
+ if(!accAll)return '';const L=accAll.filter(a=>(a.mid&&m.pid&&String(a.mid)===String(m.pid))||norm(a.name||'')===nn);
+ const st=L.some(a=>a.st==='ok')?'ok':L.some(a=>a.st==='attente')?'wait':L.some(a=>a.st==='non')?'ref':'';
+ return '<br>'+({ok:'<span class="accb ok">✓ Validé sur le QG</span>',wait:'<span class="accb wait">⏳ Accès en attente</span>',ref:'<span class="accb ref">Accès refusé</span>'}[st]||'<span class="accb no">Accès pas encore demandé</span>')}
+// « Vu en jeu » : relevé dans la liste des membres du jeu par la tâche planifiée (evtplan/seen {at, n}) ; sinon coche manuelle
+let seenScan=null;
+function seenNoteR(){const el=$('seenNote');if(!el)return;const f=t=>{const d=new Date(+t);return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+' à '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+' UTC'};
+ if(seenScan&&seenScan.at){const old=Date.now()-seenScan.at>36*36e5;el.innerHTML=`<b>Vu en jeu</b> : relevé dans le jeu le ${f(seenScan.at)}${seenScan.n?' ('+seenScan.n+' membres)':''}.${old?' <span class="gwarn">Ce relevé a plus d\'un jour : il se refait dès que le PC de l\'Admin est allumé avec le jeu ouvert.</span>':''}`}
+ else el.innerHTML='<b>Vu en jeu</b> : pas encore relevé dans le jeu. Les dates viennent de la dernière coche d\'un officier ou du relevé du 22/12. Le relevé automatique se fait deux fois par jour quand le PC de l\'Admin est allumé avec le jeu ouvert.'}
+function renderMembers(){seenNoteR();
  const cur=members.filter(m=>!+m.left),tot=cur.reduce((s,m)=>s+pow(m),0),withP=cur.filter(m=>pow(m)>0),wk=cur.filter(m=>m.week!=null);
  $('sCount').textContent=cur.length;$('sTotal').textContent=fmtP(tot);$('sAvg').textContent=withP.length?fmtP(tot/withP.length):'—';
  $('sWeek').textContent=wk.length?'+'+fmtP(wk.reduce((s,m)=>s+(+m.week||0),0)):'—';$('sWeekL').textContent='gagnés en 7 jours ('+wk.length+' joueurs suivis)';
@@ -1801,7 +1831,7 @@ function renderMembers(){
  $('mb').innerHTML=rows.length?rows.map(m=>{
   const gone=m.left?`<br><span class="gone">Sorti le ${dmy(m.left)} · retiré le ${dmy(+m.left+GONE)}</span> <button type="button" class="seenb" data-back="${esc(m.id)}" title="Il est revenu dans l'alliance">Revenu</button>`:'';const nm=`<button type="button" class="plk" data-pl="${esc(m.id)}" title="Voir la fiche du joueur">${esc(m.name)}</button>`;
   const fcTxt=m.fcFull||m.fc||'';const wkTxt=m.week!=null?`<span class="${m.week>=0?'up':'down'}">${sgn(+m.week)}</span>`:(m.prev!=null&&pow(m)!==+m.prev?`<span class="${pow(m)>m.prev?'up':'down'}">${sgn(pow(m)-m.prev)}</span>`:'—');
-  return `<tr${m.rank==='R5'&&!m.left?' class="r5row"':''}><td><div class="mwho">${rankAv(m,avHtml(m),1)}<div>${nm}${m.rank==='R5'&&!m.left?'<span class="r5tag">Chef d\'alliance</span>':''}${m.pid?`<br><small class="note">ID ${esc(m.pid)}</small>`:''}${gone}</div></div></td><td><select class="rksel ${esc(m.rank||'')}${m.rkv?'':' unv'}" data-rk="${esc(m.id)}" aria-label="Rang de ${esc(m.name)}" title="${m.rkv?'Rang confirmé':'Rang à confirmer'}">${['R5','R4','R3','R2','R1'].map(r=>`<option${m.rank===r?' selected':''}>${r}</option>`).join('')}</select></td><td class="num">${pow(m)?fmtP(pow(m)):'—'}</td><td>${fcTxt?`<span class="fc${/FC10/.test(fcTxt)?' top':''}">${esc(fcTxt)}</span>`:'—'}</td><td class="num">${m.kills?fmtP(+m.kills):'—'}</td><td>${esc(m.troop||'')}</td><td>${esc(m.avail||'')}</td><td class="num">${wkTxt}</td><td>${seenTxt(m)}</td><td><button data-mb="${esc(m.id)}">Modifier</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">${members.length?'Aucun résultat.':'Aucun membre pour l\'instant. Ajoute-les un par un ou colle une liste.'}</td></tr>`}
+  return `<tr${m.rank==='R5'&&!m.left?' class="r5row"':''}><td><div class="mwho">${rankAv(m,avHtml(m),1)}<div>${nm}${m.rank==='R5'&&!m.left?'<span class="r5tag">Chef d\'alliance</span>':''}${m.pid?`<br><small class="note">ID ${esc(m.pid)}</small>`:''}${gone}${accBadge(m)}</div></div></td><td><select class="rksel ${esc(m.rank||'')}${m.rkv?'':' unv'}" data-rk="${esc(m.id)}" aria-label="Rang de ${esc(m.name)}" title="${m.rkv?'Rang confirmé':'Rang à confirmer'}">${['R5','R4','R3','R2','R1'].map(r=>`<option${m.rank===r?' selected':''}>${r}</option>`).join('')}</select></td><td class="num">${pow(m)?fmtP(pow(m)):'—'}</td><td>${fcTxt?`<span class="fc${/FC10/.test(fcTxt)?' top':''}">${esc(fcTxt)}</span>`:'—'}</td><td class="num">${m.kills?fmtP(+m.kills):'—'}</td><td>${esc(m.troop||'')}</td><td>${esc(m.avail||'')}</td><td class="num">${wkTxt}</td><td>${seenTxt(m)}</td><td><button data-mb="${esc(m.id)}">Modifier</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">${members.length?'Aucun résultat.':'Aucun membre pour l\'instant. Ajoute-les un par un ou colle une liste.'}</td></tr>`}
 // Départs : un membre marqué « sorti » (champ left = jour du départ constaté) est retiré du site au 7e jour :
 // fiche membre, inscriptions aux batailles et accès au site. S'il revient avant, on efface left.
 const GONE=7*864e5;const dmy=t=>new Date(+t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',timeZone:'UTC'});
@@ -1822,13 +1852,13 @@ async function purgeGone(){if(purging||!db||lvl<1)return;try{await cutGone()}cat
    try{if(fsign[m.id])await db.doc('fonderie/'+m.id).delete()}catch{}
    for(const k of Object.keys(bsign))if(bsign[k].mid===m.id)try{await db.doc('bsign/'+k).delete()}catch{}
    const nn=norm(m.name);for(const a of acc.filter(a=>(a.mid&&m.pid&&String(a.mid)===String(m.pid))||norm(a.name)===nn)){const FB=window.__FB;try{if(lvl>=2)await FB.F.deleteDoc(FB.F.doc(FB.fs,'acces/'+a.uid));else await FB.F.setDoc(FB.F.doc(FB.fs,'acces/'+a.uid),{st:'non',by:'départ',dt:Date.now()},{merge:true})}catch{}}
-   setSync(m.name+' retiré du site (sorti depuis 7 jours)')}}finally{purging=false}}
+   setSync(m.name+' retiré du QG (sorti depuis 7 jours)')}}finally{purging=false}}
 setInterval(purgeGone,10*60*1000);setInterval(()=>{try{cutGone()}catch{}},60*1000);
 function seenTxt(m){const t=+m.seen;const btn=`<button type="button" class="seenb" data-seen="${esc(m.id)}" title="Marquer vu aujourd'hui" aria-label="Marquer ${esc(m.name)} vu aujourd'hui">✓</button>`;if(!t)return `<span class="seen none">—</span>${btn}`;const d=Math.floor((Date.now()-t)/864e5);const c=d<=2?'ok':d<=6?'mid':'old';return `<span class="seen ${c}">${d<1?"aujourd'hui":d===1?'hier':'il y a '+d+' j'}</span>${btn}`}
 // Prochaines dates sur les pages Ours et Crazy Joe
 function renderEvNext(){const now=parisNow();for(const[id,k]of[['bearNext','ours'],['joeNext','joe'],['chantNext','chant']]){const L=upcoming(now,now+30*DAY).filter(o=>o.e.type===k).slice(0,4);
  $(id).innerHTML=L.length?L.map(o=>`<div class="srow"><span class="dot" style="background:${T[k].c}"></span><div><b>${esc(evName(o.e))}</b><small>${dayLabel(o.t)} · ${hm(o.t)}${o.e.note?' · '+esc(o.e.note):''}</small></div><span class="in">${inTxt(o.t-now)}</span></div>`).join(''):'<p class="empty">Aucune date prévue.</p>'}}
-function render(){renderEvNext();renderHero();renderWeek();renderMembers();renderCalInfo();renderRanks()}
+function render(){renderEvNext();renderHero();nxLock();renderWeek();renderMembers();renderCalInfo();renderRanks()}
 
 // ---------- tabs ----------
 function curView(){const h=location.hash.slice(1);return h==='fonderie'?'batailles':h}
@@ -1901,7 +1931,7 @@ const fireAv=(h,sm)=>`<span class="aura g${sm?' sm':''}">${CROWN}${h}</span>`;co
 const rankAv=(m,h,sm)=>m&&!m.left&&m.rank==='R5'?fireAv(h,sm):m&&!m.left&&m.rank==='R4'?starAv(h,sm):h;window.fireAvX=fireAv;window.rankAvX=rankAv;
 function renderLead(){const box=$('leadCard');if(!box)return;const m=members.find(x=>x.rank==='R5'&&!x.left);if(!m){box.innerHTML='';return}const g=LEADG[m.id]||{},P=pow(m);
  const st=[[P?fmtP(P):'—','Puissance'],[m.kills?fmtP(+m.kills):g.kills?fmtP(g.kills):'—','Ennemis tués'],[m.fcFull||m.fc||'—','Fourneau'],[m.week!=null?(m.week>=0?'+':'')+(+m.week).toLocaleString('fr-FR',{maximumFractionDigits:1})+' M':'—','Gain sur 7 jours']];if(g.likes)st.push([g.likes.toLocaleString('fr-FR'),'J\'aime sur son profil']);
- box.innerHTML=`<section class="lead" aria-label="Chef d'alliance"><div class="lav">${fireAv(avHtml(m,'lavi'))}</div><div><p class="lk">Chef d'alliance · R5</p><h3>${esc(m.name)}</h3><p class="lsub">[GRC] SPARTA · Région 782${g.orig?' · région de départ '+g.orig:''}${m.pid?' · ID '+esc(m.pid):''}</p><div class="lst">${st.map(([v,l])=>`<div><b>${esc(String(v))}</b><small>${l}</small></div>`).join('')}</div></div><button type="button" class="ghost lgo" data-pl="${esc(m.id)}">Voir sa fiche</button>${g.at?`<p class="lsrc">Avatar et « J'aime » lus sur son profil dans le jeu le ${g.at}. Puissance et fourneau : données du site.</p>`:''}</section>`}
+ box.innerHTML=`<section class="lead" aria-label="Chef d'alliance"><div class="lav">${fireAv(avHtml(m,'lavi'))}</div><div><p class="lk">Chef d'alliance · R5</p><h3>${esc(m.name)}</h3><p class="lsub">[GRC] SPARTA · Région 782${g.orig?' · région de départ '+g.orig:''}${m.pid?' · ID '+esc(m.pid):''}</p><div class="lst">${st.map(([v,l])=>`<div><b>${esc(String(v))}</b><small>${l}</small></div>`).join('')}</div></div><button type="button" class="ghost lgo" data-pl="${esc(m.id)}">Voir sa fiche</button>${g.at?`<p class="lsrc">Avatar et « J'aime » lus sur son profil dans le jeu le ${g.at}. Puissance et fourneau : données du QG.</p>`:''}</section>`}
 const RK_INFO={R5:"Chef d'alliance (1 seul)",R4:"Officiers",R3:"Membres confirmés",R2:"Membres",R1:"Nouveaux"};
 function renderRanks(){if(!$('rkSum'))return;const c=r=>members.filter(m=>m.rank===r).length,unv=members.filter(m=>!m.rkv).length,fr=$('fRank').value;
  $('rkSum').innerHTML=['R5','R4','R3','R2','R1'].map(r=>`<button type="button" class="rkchip ${r}" data-rkf="${r}"${fr===r?' aria-pressed="true"':''}><b>${r}</b><span>${c(r)}</span><small>${RK_INFO[r]}</small></button>`).join('')+`<button type="button" class="rkchip unv" data-rkf="?"${fr==='?'?' aria-pressed="true"':''}><b>?</b><span>${unv}</span><small>à confirmer</small></button>`;
@@ -2677,14 +2707,14 @@ $('gcList').addEventListener('click',e=>{const b=e.target.closest('[data-gc]');i
 $('gcSave').addEventListener('click',async()=>{gcodes={id:'codes',list:gcParse($('gcTxt').value),upd:Date.now()};$('gcTxt').value=gcText();renderHero();renderCodes();try{if(db){await db.doc('evtplan/codes').set(gcodes);$('gcMsg').textContent='Enregistré.'}else{LSs('qg-evt-codes',gcodes);$('gcMsg').textContent='Enregistré sur cet appareil.'}}catch{$('gcMsg').textContent="Échec de l'enregistrement."}});
 $('nxDots').addEventListener('click',e=>{const b=e.target.closest('[data-nx]');if(!b)return;heroIdx=+b.dataset.nx;heroAt=parisNow();heroPause=Date.now()+15000;renderHero()});
 $('nextBox').addEventListener('mouseenter',()=>heroPause=Date.now()+6e5);$('nextBox').addEventListener('mouseleave',()=>{heroPause=0;heroAt=parisNow()});
-render();setInterval(renderHero,1000);rsShow();setInterval(()=>{renderWeek()},60000);
+render();setInterval(()=>{renderHero();nxLock()},1000);rsShow();setInterval(()=>{renderWeek()},60000);
 const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur cet appareil')},10000);
 (async()=>{try{const d=await window.claude?.use?.('db');if(!d){clearTimeout(timer);localMode('Données gardées sur cet appareil seulement');return}
  rawDb=d;db=wrapDb(d);clearTimeout(timer);mode='db';initAdmin();setSync(window.__FB?'Synchronisé en direct':'Synchronisé avec les officiers');
  db.collection('events').onSnapshot(s=>{events=s.docs.map(x=>x.data());render()},()=>setSync('Erreur de lecture'));
  db.collection('members').onSnapshot(s=>{members=s.docs.map(x=>x.data());render();renderSlots();renderFond();renderBat()},()=>setSync('Erreur de lecture'));
  db.collection('fplan').onSnapshot(s=>{fplan=Object.fromEntries(s.docs.map(x=>[x.data().k,x.data()]));renderFond()},()=>{});
- db.collection('evtplan').onSnapshot(s=>{s.docs.forEach(x=>{const d=x.data();if(d.id==='plan')bear=d;if(d.id==='joe')joe=d;if(d.id==='state')stAge=d;if(d.id==='cal'){cal={...cal,...d,hours:d.hours||{},off:d.off||{}};render()}if(d.id==='svs'&&window.svsSet)svsSet(d);if(d.id==='smap'&&window.smapSet)smapSet(d);if(d.id==='occ'){if(window.smapOcc)smapOcc(d);if(window.fortsSet)fortsSet(d)}if(d.id==='codes'){gcodes={...d,list:d.list||[]};renderCodes();if(document.activeElement!==$('gcTxt'))$('gcTxt').value=gcText();renderHero()}});renderBear();renderJoe();renderTl()},()=>{});
+ db.collection('evtplan').onSnapshot(s=>{s.docs.forEach(x=>{const d=x.data();if(d.id==='plan')bear=d;if(d.id==='joe')joe=d;if(d.id==='state')stAge=d;if(d.id==='seen'){seenScan=d;seenNoteR()}if(d.id==='cal'){cal={...cal,...d,hours:d.hours||{},off:d.off||{}};render()}if(d.id==='svs'&&window.svsSet)svsSet(d);if(d.id==='smap'&&window.smapSet)smapSet(d);if(d.id==='occ'){if(window.smapOcc)smapOcc(d);if(window.fortsSet)fortsSet(d)}if(d.id==='codes'){gcodes={...d,list:d.list||[]};renderCodes();if(document.activeElement!==$('gcTxt'))$('gcTxt').value=gcText();renderHero()}});renderBear();renderJoe();renderTl()},()=>{});
  // Lectures à la demande : chaque collection n'est chargée que quand une page qui l'utilise est ouverte (quota gratuit de Firestore).
  const LIS={fonderie:()=>db.collection('fonderie').onSnapshot(s=>{fsign=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data()]));renderFond()},()=>setSync('Erreur de lecture')),shops:()=>db.collection('shops').onSnapshot(s=>{const o=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data()]));shops=Object.keys(o).length?o:{alliance:SHOP0};renderShop()},()=>{}),carte:()=>db.collection('carte').onSnapshot(s=>{pts=s.docs.map(x=>x.data());renderMap()},()=>{}),recrues:()=>db.collection('recrues').onSnapshot(s=>{recs=s.docs.map(x=>x.data());renderRec()},()=>{}),fimg:()=>db.collection('fimg').onSnapshot(s=>{fimg=Object.fromEntries(s.docs.map(x=>[x.data().k,x.data()]));renderFond();renderBat()},()=>{}),bsign:()=>db.collection('bsign').onSnapshot(s=>{bsign=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data()]));renderBat()},()=>{}),bplan:()=>db.collection('bplan').onSnapshot(s=>{bplan=Object.fromEntries(s.docs.map(x=>[x.data().k,x.data()]));renderBat()},()=>{}),slots:()=>db.collection('slots').onSnapshot(s=>{slots=s.docs.map(x=>x.data());renderSlots()},()=>setSync('Erreur de lecture'))};
  const VCOL={batailles:['fonderie','fimg','bsign','bplan'],membres:['fonderie','bsign'],ministeres:['slots'],etat:['carte','shops','recrues']},on={};
@@ -2713,13 +2743,13 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="smap.js?v=13"></script>
 <script src="forts.js?v=1"></script>
 <script src="presence.js?v=4"></script>
-<script src="acces.js?v=12"></script>
+<script src="acces.js?v=13"></script>
 <script src="disc.js?v=6"></script>
 <script src="fstrat.js?v=18"></script>
 <script src="bstrat.js?v=4"></script>
-<script src="hist.js?v=4"></script>
-<script src="cadeaux.js?v=3"></script><script src="offreq.js?v=2"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
-<script src="joueur.js?v=10"></script>
+<script src="hist.js?v=5"></script>
+<script src="cadeaux.js?v=4"></script><script src="offreq.js?v=3"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
+<script src="joueur.js?v=11"></script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
 (()=>{let downOut=null;const out=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
@@ -2734,8 +2764,11 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 // Nouvelle version du site : un bandeau propose de recharger (sans recharger tout seul, pour ne rien perdre).
 (()=>{const sig=h=>(h.match(/\.js\?v=\d+/g)||[]).join()+'|'+h.length;let mine=null,shown=false;
  const chk=async()=>{if(shown||document.hidden)return;try{const h=await (await fetch('/?vc='+Date.now(),{cache:'no-store'})).text();const s=sig(h);if(mine===null){mine=s;return}
-  if(s!==mine){shown=true;const b=document.createElement('div');b.className='newver';b.innerHTML='<span>Une nouvelle version du site est disponible.</span> <button type="button" class="primary">Recharger</button>';b.querySelector('button').addEventListener('click',()=>location.reload());document.body.appendChild(b)}}catch{}};
+  if(s!==mine){shown=true;const b=document.createElement('div');b.className='newver';b.innerHTML='<span>Une nouvelle version du QG est disponible.</span> <button type="button" class="primary">Recharger</button>';b.querySelector('button').addEventListener('click',()=>location.reload());document.body.appendChild(b)}}catch{}};
  chk();setInterval(chk,5*60*1000);document.addEventListener('visibilitychange',chk)})();
 </script>
+<script>(()=>{const b=document.getElementById('gcAutoB');if(!b)return;
+const st=()=>{const my=window.__ACC&&window.__ACC.my;const has=!!(my&&my.mid);b.textContent=has?'Voir mes cadeaux reçus':'Donner mon ID';b.classList.toggle('done',has)};st();setInterval(st,3000);
+b.addEventListener('click',()=>{location.hash='#compte';setTimeout(()=>{const g=document.getElementById('pcGiftB');if(g){if(g.getAttribute('aria-pressed')!=='true')g.click();g.scrollIntoView({behavior:'smooth',block:'center'})}},400)})})()</script>
 </body>
 </html>
