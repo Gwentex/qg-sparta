@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=45"></script>
+<script src="i18n.js?v=46"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -1811,7 +1811,7 @@ const AUTO=[
  {id:'a-svs',type:'svs',name:'SvS : bataille du château',wk:4,dow:5,t:'12:00',dur:300,h:1},
  {id:'a-duel',type:'autre',name:"Duel d'alliances (semaine)",wk:1,dow:0,t:'00:00',dur:0},
  {id:'a-roi',type:'autre',name:'Roi du champ de glace (7 jours)',wk:2,dow:0,t:'00:00',dur:0},
- {id:'a-fort',type:'forteresse',name:'Forteresses et installations (mar. au ven.)',wk:0,dow:1,t:'00:00',dur:0},
+ {id:'a-fort',type:'forteresse',name:'Forteresses et préparation (mar. au ven.)',wk:0,dow:1,t:'00:00',dur:0},
  {id:'a-champ',type:'autre',name:"Championnat d'alliance (combats mer. au ven.)",wk:0,dow:2,t:'00:00',dur:0},
  // Toutes les 4 semaines : saison 10 lue dans le jeu le 28/12/2026, première le 20/04/2026. Horaires des guides, en heure UTC (heure du jeu).
  {id:'a-chant',type:'chant',name:'Chant guerrier : inscriptions (lun. et mar.)',wk:4,dow:0,t:'00:00',dur:0},
@@ -1861,7 +1861,7 @@ const FX={
  ours2:{f:[[35,29,6,9,.4],[23,36,6,9,.4],[63,10,5,8,.3],[87,67,5,8,.35],[35,81,5,8,.35]],s:[[15,22]],g:[[50,47,90,'160,200,255',.35],[70,72,45,'200,220,255',.25],[35,30,40,'255,140,40',.4]]},
  joe2:{f:[[40,33,22,18,1],[80,4,8,10,.5],[29,54,5,8,.4],[52,67,5,8,.35],[66,76,5,8,.35]],s:[[45,6],[89,4],[40,22]],g:[[40,33,90,'255,140,40',.7],[75,35,45,'255,120,30',.5]]},
  chant2:{f:[[28,89,6,9,.45],[67,90,6,9,.45],[54,66,5,8,.4],[12,62,5,8,.35],[17,51,5,8,.35],[30,11,7,9,.4]],s:[[30,6]],g:[[50,42,90,'90,200,255',.7],[50,30,60,'190,230,255',.35],[25,10,50,'255,230,160',.25],[78,10,50,'255,230,160',.25]]},
- fort2:{f:[[40,68,6,10,.55],[56,54,4,7,.3],[61,55,4,7,.3],[74,70,4,7,.3]],s:[[57,16],[42,46],[73,57],[48,62,1]],g:[[40,67,60,'255,140,40',.55],[22,10,160,'255,200,120',.35],[60,52,40,'255,170,80',.35]]},
+ fort2:{f:[[40,68,6,10,.55],[56,54,4,7,.3],[61,55,4,7,.3],[74,70,4,7,.3]],s:[[42,46,1],[73,57,1],[48,62,1]],g:[[40,67,60,'255,140,40',.55],[22,10,160,'255,200,120',.35],[60,52,40,'255,170,80',.35]]},
  champ:{f:[[69.8,9.5,9,11,.5],[64.6,47,16,14,.5],[78.4,47.5,16,14,.5]],s:[[37,28],[59,19],[91,12]],g:[[72,28,110,'255,190,80',.35],[21.5,73,34,'255,160,60',.4],[49.5,90,34,'255,160,60',.4],[55.5,59,28,'255,160,60',.35]]}};
 let fxRaf=0;
 function sceneFx(host,k){
