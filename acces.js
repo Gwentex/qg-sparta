@@ -21,7 +21,7 @@ function recHtml(){const L=window.QG_LANG||'fr';return `<div class="gbox grec"><
  <img class="grlogo" src="img/grc-rond-256.webp" alt="">
  <h2>Rejoins [GRC] SPARTA</h2>
  <p class="grlead">Alliance n° 1 de la Région 782 dans Whiteout Survival.</p><p class="grsite" translate="no">QG GRC SPARTA</p>
- <ul class="grpts"><li>Une alliance active et internationale, qui parle français, anglais et allemand.</li><li>Des stratégies préparées pour chaque bataille : Fonderie, Canyon, SvS et Tyran.</li><li>Notre propre QG en ligne pour s'organiser, avec les codes cadeaux envoyés automatiquement dans ta boîte aux lettres du jeu.</li></ul>
+ <ul class="grpts"><li>Une alliance active et internationale, qui parle français, anglais et allemand.</li><li>Des stratégies préparées pour chaque bataille : Fonderie, Canyon et SvS.</li><li>Notre propre QG en ligne pour s'organiser, avec les codes cadeaux envoyés automatiquement dans ta boîte aux lettres du jeu.</li></ul>
  <section><h3>Ma candidature</h3><p class="note">Remplis ce formulaire. Un officier te contactera dans le jeu.</p>${CANDF}</section>
  <p class="gofc">${allowed()?'<button type="button" class="ghost" id="gRecX">Voir le reste du QG</button>':'<button type="button" class="ghost" id="gRecM">Je suis déjà membre de SPARTA</button>'}</p></div>`}
 function gateHtml(closable,ask,rec){

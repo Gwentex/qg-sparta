@@ -223,7 +223,7 @@ const I18N={
 "Rejoins [GRC] SPARTA":["Join [GRC] SPARTA","Tritt [GRC] SPARTA bei"],
 "Alliance n° 1 de la Région 782 dans Whiteout Survival.":["Number 1 alliance of State 782 in Whiteout Survival.","Allianz Nr. 1 im Staat 782 in Whiteout Survival."],
 "Une alliance active et internationale, qui parle français, anglais et allemand.":["An active, international alliance that speaks French, English and German.","Eine aktive, internationale Allianz, die Französisch, Englisch und Deutsch spricht."],
-"Des stratégies préparées pour chaque bataille : Fonderie, Canyon, SvS et Tyran.":["Strategies prepared for every battle: Foundry, Canyon, SvS and Tyrant.","Vorbereitete Strategien für jede Schlacht: Gießerei, Canyon, SvS und Tyrann."],
+"Des stratégies préparées pour chaque bataille : Fonderie, Canyon et SvS.":["Strategies prepared for every battle: Foundry, Canyon and SvS.","Vorbereitete Strategien für jede Schlacht: Gießerei, Canyon und SvS."],
 "Notre propre QG en ligne pour s'organiser, avec les codes cadeaux envoyés automatiquement dans ta boîte aux lettres du jeu.":["Our own online HQ to get organised, with gift codes sent automatically to your in-game mailbox.","Unser eigenes Online-HQ zur Organisation, mit Geschenkcodes, die automatisch in dein Postfach im Spiel kommen."],
 "Ma candidature":["My application","Meine Bewerbung"],
 "Remplis ce formulaire. Un officier te contactera dans le jeu.":["Fill in this form. An officer will contact you in game.","Fülle dieses Formular aus. Ein Offizier meldet sich im Spiel bei dir."],

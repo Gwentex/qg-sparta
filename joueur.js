@@ -82,7 +82,7 @@ function siteRows(f){const m=f.m;if(!m)return [];const q=Q(),rows=[],off=(q.lvl|
  if(m.aka)rows.push(['Nom sur Discord',m.aka]);
  if(m.seen)rows.push(['Vu en jeu',dd(m.seen)]);
  try{const s=q.fOf&&q.fOf(m);if(s&&s.legion)rows.push(['Fonderie','Légion '+s.legion+(s.role==='sub'?' · remplaçant':'')+(s.post?' · poste choisi':'')])}catch{}
- try{if(q.bsOf){const ev={canyon:'Canyon',chateau:'Château SvS',tyran:'Tyran'};const L=Object.keys(ev).map(k=>{const s=q.bsOf(k,m);return s&&s.legion?ev[k]+(k==='canyon'?' L'+s.legion:''):''}).filter(Boolean);if(L.length)rows.push(['Inscrit aussi à',L.join(', ')])}}catch{}
+ try{if(q.bsOf){const ev={canyon:'Canyon',chateau:'Château SvS'};const L=Object.keys(ev).map(k=>{const s=q.bsOf(k,m);return s&&s.legion?ev[k]+(k==='canyon'?' L'+s.legion:''):''}).filter(Boolean);if(L.length)rows.push(['Inscrit aussi à',L.join(', ')])}}catch{}
  if(m.note&&off)rows.push(['Remarque des officiers',m.note]);
  return rows}
 
