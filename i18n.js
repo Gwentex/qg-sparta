@@ -2,6 +2,13 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"Ajoute tous tes héros, puis lance l'analyse.":["Add all your heroes, then run the analysis.", "Füge alle deine Helden hinzu und starte dann die Analyse."],
+"Tes héros clés sont là.":["You have the key heroes.", "Du hast die wichtigsten Helden."],
+"Les autres sont classés par génération : c'est une estimation, car l'équipement compte aussi.":["The others are ranked by generation: this is an estimate, because gear matters too.", "Die anderen sind nach Generation sortiert: eine Schätzung, denn die Ausrüstung zählt auch."],
+"Ils sont classés par génération : c'est une estimation.":["They are ranked by generation: this is an estimate.", "Sie sind nach Generation sortiert: eine Schätzung."],
+"1. Tu touches les héros que tu as.":["1. You tap the heroes you own.", "1. Du tippst deine Helden an."],
+"2. Le QG choisit les meilleurs pour chaque marche.":["2. The HQ picks the best ones for each march.", "2. Das HQ wählt die besten für jeden Marsch."],
+"Renseigne tes héros : le QG te donne tes meilleures formations pour l'Ours. Tout reste sur ton appareil.":["Enter your heroes: the HQ gives you your best Bear formations. Everything stays on your device.", "Trage deine Helden ein: Das HQ gibt dir deine besten Bären-Formationen. Alles bleibt auf deinem Gerät."],
 "Ton accès est validé : tu gardes le QG après la fermeture au public de":["Your access is approved: you keep the HQ after it closes to the public at", "Dein Zugang ist bestätigt: Du behältst das HQ, wenn es für die Öffentlichkeit schließt, um"],
 "Le QG ferme au public à":["The HQ closes to the public at", "Das HQ schließt für die Öffentlichkeit um"],
 "dans":["in", "in"],

@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=47"></script>
+<script src="i18n.js?v=48"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -1902,7 +1902,7 @@ function nxVs(n){const el=$('nxVs');if(!el)return;let h='',bv='';const ty=n&&!n.
  const tip=(im,ti,tx,chips)=>`<div class="nxtip${im?'':' noim'}">${im?`<img loading="lazy" src="${im}" alt="" width="64" height="64">`:''}<div><b>${ti}</b><span>${tx}</span>${chips?`<div class="nxchips">${chips.map(c=>c[0]==='!'?`<i class="todo">${c.slice(1)}</i>`:`<i>${c}</i>`).join('')}</div>`:''}</div></div>`;
  if(ty==='chant'){go='chant';hr='#evts';cta='Voir le tuto';h=tip('','Tuto et stratégie sur le QG',"Prépare ta Ligue pas à pas, avec les trois équipes à monter et la bonne répartition des troupes.",['6 étapes','3 équipes types','Calcul des troupes','Match animé'])}
  if(ty==='ours'){go='bear';hr='#evts';cta='Trouver mes formations';let nh=0;try{nh=Object.keys((JSON.parse(localStorage.getItem('qg-ours')||'{}').h)||{}).length}catch{}
-  h=`<div class="nxhero" aria-hidden="true">${['jeronimo','natalia','molly','philly','alonso','mia'].map(n=>`<img src="img/heros/${n}.webp" alt="" width="160" height="160">`).join('')}</div>`+tip('',"Mes formations pour l'Ours","Renseigne tes héros avec leurs étoiles : le QG te donne tes meilleures formations pour l'Ours. Tout reste sur ton appareil.",[nh?nh+' héros enregistré'+(nh>1?'s':''):'!Ajoute tes héros','Rallye principal','Rejoindre un rallye'])}
+  h=`<div class="nxhero" aria-hidden="true">${['jeronimo','natalia','molly','philly','alonso','mia'].map(n=>`<img src="img/heros/${n}.webp" alt="" width="160" height="160">`).join('')}</div>`+tip('',"Mes formations pour l'Ours","Renseigne tes héros : le QG te donne tes meilleures formations pour l'Ours. Tout reste sur ton appareil.",[nh?nh+' héros enregistré'+(nh>1?'s':''):'!Ajoute tes héros','Rallye principal','Rejoindre un rallye'])}
  if(h)h+=`<div class="nxcta"><span>${cta}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
  el.hidden=!h;el.dataset.go=go;el.setAttribute('href',hr);el.classList.toggle('tipmode',ty==='chant'||ty==='ours');if(el._h!==h){el.innerHTML=h;el._h=h}}
 // Hauteur du diaporama : fixée à la plus haute diapositive, pour que la page ne saute plus.
@@ -2897,7 +2897,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(Object.hasO
 const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>envoi('voeux-lecture','Vidéo des vœux : lancée',1));v.addEventListener('ended',()=>envoi('voeux-fin','Vidéo des vœux : vue en entier',1))}
 })()</script>
 <script src="experts.js?v=2"></script>
-<script src="ours.js?v=5"></script>
+<script src="ours.js?v=6"></script>
 <script src="svs.js?v=10"></script>
 <script src="smap.js?v=13"></script>
 <script src="forts.js?v=1"></script>
