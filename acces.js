@@ -66,7 +66,7 @@ if(FB.uid())watchMy();
 F.onSnapshot(F.doc(fs,'meta/lock'),s=>{locked=!!(s.exists()&&s.data().on);refresh();renderAdm()},()=>{});
 // ---------- bouton dans la barre (site encore ouvert) ----------
 function badge(){const b=$('offBar');if(!b||isOff())return;let a=$('accBtn');if(!a){a=document.createElement('button');a.type='button';a.className='ghost';a.id='accBtn';a.addEventListener('click',()=>showGate(true));b.prepend(a)}
- a.textContent=my&&my.st==='ok'?'Membre SPARTA ✓':my&&my.st==='attente'?'Accès membre : en attente':'Accès membre SPARTA';a.disabled=!!(my&&my.st==='ok')}
+ a.textContent=my&&my.st==='ok'?'Membre SPARTA ✓':my&&my.st==='attente'?'Accès membre : en attente':'Accès membre SPARTA';a.disabled=false;a.title=my&&my.st==='ok'?'Ton accès, et la demande de code officier pour les R4':''}
 const obs=new MutationObserver(()=>{if(!$('accBtn'))badge()});const ob=$('offBar');if(ob)obs.observe(ob,{childList:true});
 badge();
 // ---------- Admin : demandes d'accès ----------
