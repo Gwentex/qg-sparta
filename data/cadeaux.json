@@ -1,0 +1,8 @@
+{"note":"Gift code redemptions done by Claude on wos-giftcode.centurygame.com. res: ok=Échangé (sent to in-game mail), deja=Déjà réclamé, type=même type déjà utilisé, expire, limite, nonvip. Times UTC.",
+"players":{
+"105240475":{"name":"Harperette","state":782,"log":[{"code":"HappyXmas26","at":"2026-12-28T13:40Z","res":"ok"},{"code":"WOS27TGS","at":"2026-12-28T13:40Z","res":"ok"},{"code":"gogoWOS","at":"2026-12-28T13:41Z","res":"ok"}]},
+"114062609":{"name":"QUEEN ROSETTA","state":782,"log":[{"code":"HappyXmas26","at":"2026-12-28T13:41Z","res":"deja"},{"code":"WOS27TGS","at":"2026-12-28T13:41Z","res":"deja"},{"code":"gogoWOS","at":"2026-12-28T13:42Z","res":"deja"}]},
+"121974190":{"name":"Monster","state":782,"log":[{"code":"HappyXmas26","at":"2026-12-28T13:42Z","res":"deja"},{"code":"WOS27TGS","at":"2026-12-28T13:42Z","res":"deja"},{"code":"gogoWOS","at":"2026-12-28T13:43Z","res":"deja"}]},
+"102417727":{"name":"LorddroL","state":782,"log":[{"code":"HappyXmas26","at":"2026-12-28T13:43Z","res":"ok"},{"code":"WOS27TGS","at":"2026-12-28T13:44Z","res":"ok"},{"code":"gogoWOS","at":"2026-12-28T13:44Z","res":"ok"}]},
+"124787925":{"name":"KᗩTIE","state":782,"log":[{"code":"HappyXmas26","at":"2026-12-28T13:45Z","res":"deja"},{"code":"WOS27TGS","at":"2026-12-28T13:45Z","res":"type"},{"code":"gogoWOS","at":"2026-12-28T13:46Z","res":"type"}]}
+}}
