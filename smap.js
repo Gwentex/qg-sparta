@@ -20,7 +20,7 @@ let D=null,O={},sel='',q='',showB=true,showP=true,pick=null,vb=null,drag=null;
 const COL=['#ff9b4a','#3fa9ff','#ffd23f','#ff4d5e','#45e08a','#b46bff','#ff6fd0','#22d6c8','#f4f1e8','#8f9bff'];
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=v=>v>=1000?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:2})+' Md':v+' M';
-const rows=()=>D&&D.rows?D.rows.split('~').map(s=>{const [x,y,p,a,...n]=s.split('|');return {x:+x,y:+y,p:+p,a:+a,n:n.join('|')}}):[];
+const rows=()=>D&&D.rows?D.rows.split('~').filter(Boolean).map(s=>{const [x,y,p,a,...n]=s.split('|');return {x:+x,y:+y,p:+p,a:+a,n:n.join('|')}}):[];
 const col=i=>i>=0&&i<COL.length?COL[i]:'#8a9bab';
 const al=()=>(D&&D.al)||[];
 const tagCol=t=>{if(!t)return '#8a9bab';const i=al().findIndex(a=>a.t===t);return t==='GRC'?'#ff9b4a':col(i<0?99:i)};
@@ -35,21 +35,24 @@ function pill(cx,y,t,next,k){if(!t&&!next)return '';const s=Math.max(.55,Math.mi
  if(t)out+=`<g class="smpill"><rect x="${cx-ww/2}" y="${y}" width="${ww}" height="${fs*1.5}" rx="${fs*.5}" fill="${tagCol(t)}"/><text x="${cx}" y="${y+fs*1.08}" text-anchor="middle" style="font-size:${fs}px">${e(t)}</text></g>`;
  if(next){const w2=(next.length*fs*.68+fs*2.2),y2=y+(t?fs*1.7:0);out+=`<g class="smpill nx"><rect x="${cx-w2/2}" y="${y2}" width="${w2}" height="${fs*1.4}" rx="${fs*.5}" fill="rgba(11,22,34,.85)" stroke="${tagCol(next)}" stroke-dasharray="${fs*.3} ${fs*.2}" stroke-width="${fs*.12}"/><text x="${cx}" y="${y2+fs*1.02}" text-anchor="middle" style="font-size:${fs*.9}px;fill:${tagCol(next)}">→ ${e(next)}</text></g>`}
  return out}
+// Ville cherchée : grand repère bien visible, avec ses coordonnées
+function markSvg(m){const [x,y]=ISO(m.x,m.y),s=Math.max(.5,vb.w/700),fs=17*s,t=(m.n?m.n+' · ':'')+'X '+m.x+' · Y '+m.y,w=t.length*fs*.56+fs*1.4;
+ return `<g class="smmark" pointer-events="none"><ellipse cx="${x}" cy="${y}" rx="${46*s}" ry="${23*s}" fill="none" stroke="#ff3b3b" stroke-width="${4*s}"><animate attributeName="rx" values="${30*s};${60*s};${30*s}" dur="1.6s" repeatCount="indefinite"/><animate attributeName="ry" values="${15*s};${30*s};${15*s}" dur="1.6s" repeatCount="indefinite"/></ellipse><path d="M${x} ${y} l${-13*s} ${-30*s} a${15*s} ${15*s} 0 1 1 ${26*s} 0 z" fill="#ff3b3b" stroke="#fff" stroke-width="${2.5*s}"/><circle cx="${x}" cy="${y-40*s}" r="${5.5*s}" fill="#fff"/><rect x="${x-w/2}" y="${y-92*s}" width="${w}" height="${fs*1.7}" rx="${fs*.45}" fill="#ff3b3b" stroke="#fff" stroke-width="${2*s}"/><text x="${x}" y="${y-92*s+fs*1.22}" text-anchor="middle" style="font:700 ${fs}px Barlow,sans-serif;fill:#fff">${e(t)}</text></g>`}
 function bldSvg(){if(!showB)return '';
  // dessin du fond vers l'avant (tri par profondeur isométrique)
  return ALLB.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y)).map(b=>{const [cx,cy]=ISO(b.x,b.y),w=SZ[b.kind](b.l||0),o=occ(b.k),on=pick===b.k;
   const nm=b.kind==='cpx'?`Complexe niv. ${b.l}${o.t?' ('+o.t+')':''}`:b.n;
   return `<g class="smbd${on?' on':''}${o.now==='GRC'?' ours':''}" data-bk="${b.k}" tabindex="0" role="button" aria-label="${e(nm)}"><title>${e(nm)} · X ${b.x} Y ${b.y}${o.now?' · tenu par '+o.now:''}${o.next?' · à prendre par '+o.next:''}</title>${on?`<ellipse cx="${cx}" cy="${cy}" rx="${w*.62}" ry="${w*.31}" class="smsel"/>`:''}<image href="${IMG[b.kind]}" x="${cx-w/2}" y="${cy-w*.72}" width="${w}" height="${w}"/>${pill(cx,cy+w*.2,o.now,o.next,b.k)}</g>`}).join('')}
 function render(){
- if(!D||!D.rows){box.innerHTML='<p class="note">La carte de la région sera disponible après la prochaine mise à jour du QG.</p>';return}
+ if(!D||D.rows==null){box.innerHTML='<p class="note">La carte de la région sera disponible après la prochaine mise à jour du QG.</p>';return}
  const R=rows(),A=al(),ql=q.trim().toLowerCase();
  const hit=ql?R.filter(r=>r.n.toLowerCase().includes(ql)):[];
- if(!vb)vb=FU();
- const dim=r=>(hit.length&&!hit.includes(r))||(!hit.length&&sel!==''&&r.a!==+sel);
+ const MK=cfg.mark;if(!vb){if(MK){const [mx,my]=ISO(MK.x,MK.y);const w=Math.min(FU().w,520);vb={x:mx-w/2,y:my-w*FU().h/FU().w/2,w,h:w*FU().h/FU().w}}else vb=FU()}
+ const dim=r=>(cfg.mark&&!(r.x===cfg.mark.x&&r.y===cfg.mark.y))||(hit.length&&!hit.includes(r))||(!hit.length&&sel!==''&&r.a!==+sel);
  const k=Math.max(.6,vb.w/1600),kp=Math.max(.2,vb.w/1600);
  const big=vb.w<1000,huge=vb.w<520;
  const dots=!showP?'':R.slice().sort((a,b)=>dim(b)-dim(a)||(a.x+a.y)-(b.x+b.y)).map(r=>{const [sx,sy]=ISO(r.x,r.y),rad=(5+Math.sqrt(Math.max(r.p,1))/8)*kp,t=A[r.a]?A[r.a].t:'?',dm=dim(r);
-  return `<g class="smpin" opacity="${dm?.15:1}"><ellipse cx="${sx}" cy="${sy+rad*.15}" rx="${rad*1.05}" ry="${rad*.45}" fill="#000" opacity=".35"/><circle cx="${sx}" cy="${sy-rad*.7}" r="${rad}" fill="${col(r.a)}" stroke="${r.a===0?'#fff':'#0b1622'}" stroke-width="${(r.a===0?1.8:1.2)*kp}"/><title>${e(r.n)} [${e(t)}] · ${P(r.p)} · X ${r.x} Y ${r.y}</title></g>`}).join('');
+  return `<g class="smpin" opacity="${dm?(cfg.mark?.45:.15):1}"><ellipse cx="${sx}" cy="${sy+rad*.15}" rx="${rad*1.05}" ry="${rad*.45}" fill="#000" opacity=".35"/><circle cx="${sx}" cy="${sy-rad*.7}" r="${rad}" fill="${col(r.a)}" stroke="${r.a===0?'#fff':'#0b1622'}" stroke-width="${(r.a===0?1.8:1.2)*kp}"/><title>${e(r.n)} [${e(t)}] · ${P(r.p)} · X ${r.x} Y ${r.y}</title></g>`}).join('');
  const nb=[];const names=!showP||!big?'':R.filter(r=>!dim(r)).sort((a,b)=>b.p-a.p).map(r=>{const [sx,sy]=ISO(r.x,r.y),rad=(5+Math.sqrt(Math.max(r.p,1))/8)*kp,fs=Math.max(4.5,vb.w/95),w=r.n.length*fs*.5,y=sy-rad*1.8-fs*.3;for(const q of nb)if(Math.abs(q[0]-sx)<(q[2]+w)/2&&Math.abs(q[1]-y)<fs*1.05)return '';nb.push([sx,y,w]);return `<text x="${sx}" y="${y}" text-anchor="middle" class="sml smn" style="font-size:${fs}px;stroke-width:${fs*.28}px">${e(r.n)}</text>`}).join('');
  const grp={};R.forEach(r=>{if(r.a>=0&&r.a<10&&!dim(r))(grp[r.a]=grp[r.a]||[]).push(r)});
  const terr=!showP?'':Object.entries(grp).map(([a,rs])=>`<g fill="${col(+a)}" opacity=".2">${rs.map(r=>`<circle cx="${r.x}" cy="${r.y}" r="26"/>`).join('')}</g>`).join('');
@@ -66,7 +69,7 @@ function render(){
   +(ql?`<p class="note" style="margin:0 0 8px">${hit.length?hit.length+' joueur'+(hit.length>1?'s':'')+' trouvé'+(hit.length>1?'s':'')+(hit.length<=5?' : '+hit.map(r=>`${e(r.n)} (X ${r.x} Y ${r.y})`).join(', '):''):'Aucun joueur trouvé. Seuls les membres des 50 premières alliances sont sur la carte.'}</p>`:'')
   +`<div class="smwrap"><svg id="${I}Svg" preserveAspectRatio="xMidYMid slice" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" role="img" aria-label="Carte isométrique de la région ${cfg.st||782}"><defs><pattern id="${I}Ter" patternUnits="userSpaceOnUse" width="400" height="400"><image href="img/terrain.webp" width="400" height="400"/></pattern><radialGradient id="${I}Glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient></defs>
    <g transform="matrix(1 ${K} -1 ${K} 0 0)"><rect x="-30" y="-30" width="1260" height="1260" fill="#0c1a28" opacity=".55"/><rect x="0" y="0" width="1200" height="1200" fill="url(#${I}Ter)"/><rect x="0" y="0" width="1200" height="1200" fill="rgba(10,26,44,.28)" stroke="rgba(220,240,255,.55)" stroke-width="3"/>${zones}<g stroke="rgba(220,240,255,.07)" stroke-width="1.2">${grid.join('')}</g><circle cx="600" cy="600" r="260" fill="url(#${I}Glow)"/>${terr}</g>
-   <g class="smtk">${ticks}</g>${bldSvg()}${dots}${names}${alab}${labs}</svg>
+   <g class="smtk">${ticks}</g>${bldSvg()}${dots}${MK?'':names}${MK?'':alab}${labs}${MK?markSvg(MK):''}</svg>
    <div class="smzoom"><button type="button" class="ghost" id="${I}Zi" aria-label="Zoomer">+</button><button type="button" class="ghost" id="${I}Zo" aria-label="Dézoomer">−</button></div></div>`
   +`<div id="${I}Info">${info()}</div>`
   +`<div class="smleg">${A.slice(0,10).map((a,i)=>`<button type="button" data-sa="${i}" class="${String(i)===sel?'on':''}"><i style="background:${col(i)}"></i>[${e(a.t)}] ${P(a.p)}</button>`).join('')}<span><i style="background:#8a9bab"></i>Autres alliances</span></div>
@@ -108,7 +111,7 @@ function bind(R){
   O[pick]={...occ(pick),...v};s.textContent='Enregistrement…';
   try{const FB=window.__FB;await FB.F.setDoc(FB.F.doc(FB.fs,'evtplan/occ'),{id:'occ',b:{[pick]:v},upd:Date.now()},{merge:true});s.textContent='Enregistré.';render()}catch{s.textContent="Échec de l'enregistrement."}});
 }
-const api={render,set:d=>{D=d;if(!box.contains(document.activeElement))render()},occ:d=>{O={...(d.b||{}),_scan:d.scan};if(!box.contains(document.activeElement))render()},
+const api={data:()=>D,render,set:d=>{D=d;if(!box.contains(document.activeElement))render()},occ:d=>{O={...(d.b||{}),_scan:d.scan};if(!box.contains(document.activeElement))render()},
  pick:i=>{sel=i==null?'':String(i);q='';vb=sel!==''?fit(core(rows().filter(r=>r.a===+sel))):FU();render()}};
 // le gros du groupe (sans les villes isolées loin du reste)
 function core(rs){if(rs.length<5)return rs;const md=v=>{const s=v.slice().sort((a,b)=>a-b);return s[s.length>>1]};const mx=md(rs.map(r=>r.x)),my=md(rs.map(r=>r.y));const c=rs.filter(r=>Math.abs(r.x-mx)+Math.abs(r.y-my)<120);return c.length>=rs.length*.5?c:rs}
@@ -116,5 +119,5 @@ if(!RO){window.smapRender=()=>render();window.smapSet=api.set;window.smapOcc=api
 if(cfg.data)D=cfg.data;if(cfg.sel!=null){api.pick(cfg.sel)}else render();
 return api}
 window.SMAP=SMAP;
-const box0=document.getElementById('smapBox');if(box0)SMAP(box0);
+const box0=document.getElementById('smapBox');if(box0)window.SMAP0=SMAP(box0);
 }

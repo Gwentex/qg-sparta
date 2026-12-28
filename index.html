@@ -695,6 +695,7 @@ dialog.pldlg{width:min(640px,95vw);max-height:92vh;overflow:auto;padding:0;backg
 .plh.r5 .plav{border:2px solid var(--brass);box-shadow:0 0 18px rgba(255,170,80,.4)}
 .plb section{border-top:1px solid var(--line);padding:12px 0 4px}.plb h3{margin:0 0 8px;font:700 17px 'Barlow Condensed',sans-serif;color:var(--brass)}
 .plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 16px;margin:0}.plgrid div{min-width:0}.plgrid dt{font-size:12px;color:var(--mute)}.plgrid dd{margin:1px 0 0;font-weight:700;overflow-wrap:anywhere}
+.plpos{all:unset;cursor:pointer;font-weight:700;display:inline-flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}.plpos span{font-weight:600;font-size:12px;color:#fff;background:#d93434;border-radius:5px;padding:1px 7px}.plpos:hover span{background:#ff4b4b}.plpos:focus-visible{outline:2px solid var(--sky);outline-offset:2px}.pmc{color:#ff8a8a;font-size:16px}.pmcp{padding:2px 10px;font-size:12px;margin-left:6px}
 .plsrc{font-size:12px;color:var(--mute);margin:8px 0 0}.plsrc a{color:var(--sky)}
 .plhist{margin:0;padding-left:18px;display:grid;gap:3px}.plhist span{color:var(--mute);font-size:13px}
 .plest{background:linear-gradient(180deg,rgba(143,208,245,.06),transparent);border-radius:8px}
@@ -2479,14 +2480,14 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="experts.js?v=1"></script>
 <script src="ours.js?v=3"></script>
 <script src="svs.js?v=6"></script>
-<script src="smap.js?v=8"></script>
+<script src="smap.js?v=9"></script>
 <script src="presence.js?v=4"></script>
 <script src="acces.js?v=6"></script>
 <script src="disc.js?v=6"></script>
 <script src="fstrat.js?v=18"></script>
 <script src="bstrat.js?v=4"></script>
 <script src="hist.js?v=2"></script>
-<script src="joueur.js?v=1"></script>
+<script src="joueur.js?v=3"></script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
 (()=>{let downOut=null;const out=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};

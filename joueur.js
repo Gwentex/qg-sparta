@@ -37,7 +37,7 @@ function facts(f){const p=f.p||{},m=f.m||{},rows=[];const add=(l,v)=>{if(v!=null
  if(p.c7!=null)add('Évolution sur 7 jours',(p.c7>0?'+':'')+p.c7+' %');
  if(p.c30!=null)add('Évolution sur 30 jours',(p.c30>0?'+':'')+p.c30+' %');
  if(p.role)add('Poste officiel de la région',p.slot?'oui (n° '+p.slot+')':'oui');
- if(p.x!=null)add('Position de la ville','X '+p.x+' · Y '+p.y);
+ if(p.x!=null)rows.push(['Position de la ville',{h:`<button type="button" class="plpos" data-plmap="${e(p.st)}|${p.x}|${p.y}|${e(p.n)}" title="Voir sur la carte">X ${p.x} · Y ${p.y} <span>Voir sur la carte</span></button>`}]);
  if(p.sh&&new Date(p.sh)>new Date())add('Bouclier','jusqu\'au '+dt(p.sh));
  if(p.nal)add('Alliances connues',String(p.nal));
  if(p.first)add('Suivi par wosatlas depuis',dd(p.first));
@@ -71,7 +71,7 @@ const NOPUB=[['Héros','niveaux, étoiles, équipement'],['Animaux','niveaux et 
 async function openP(key){const d=dlg('plDlg','pldlg');d.innerHTML='<div class="plb"><p class="note">Chargement de la fiche…</p></div>';if(!d.open)d.showModal();await loadJ();const f=findP(key),p=f.p,m=f.m;
  const name=(p&&p.n)||(m&&m.name)||f.name;const av=m&&window.avHtmlX?window.avHtmlX(m):`<span class="plav none">${e(([...String(name).replace(/[^\p{L}\p{N}]/gu,'')][0]||'?').toUpperCase())}</span>`;
  const F=facts(f),E=estim(f),S=siteRows(f),tag=p&&p.at?p.at:(m?'GRC':'');
- const tbl=r=>`<dl class="plgrid">${r.map(([l,v])=>`<div><dt>${e(l)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>`;
+ const tbl=r=>`<dl class="plgrid">${r.map(([l,v])=>`<div><dt>${e(l)}</dt><dd>${v&&v.h?v.h:e(v)}</dd></div>`).join('')}</dl>`;
  let h=`<div class="plb"><button type="button" class="plx" aria-label="Fermer">×</button><header class="plh${m&&m.rank==='R5'?' r5':''}">${av}<div><h2 id="plT">${e(name)}</h2><p>${tag?'['+e(tag)+'] ':''}${p&&p.an?e(p.an):m?'SPARTA':''}${(p&&p.st)||f.st?' · Région #'+e((p&&p.st)||f.st):''}${m&&m.rank?' · '+e(m.rank):''}</p></div></header>`;
  h+=`<section><h3>Ce qu'on sait</h3>${F.length?tbl(F):'<p class="note">Ce joueur n\'est pas encore dans le relevé du QG.</p>'}<p class="plsrc">${p?'Données publiques de wosatlas, relevées par le QG le '+dt(J.at)+'. '+(p.seen?'wosatlas l\'a vu pour la dernière fois le '+dt(p.seen)+'.':''):m?'Données du site.':''}</p></section>`;
  if(S.length)h+=`<section><h3>Sur le QG</h3>${tbl(S)}</section>`;
@@ -90,7 +90,19 @@ async function openA(tag){const d=dlg('amDlg','pldlg amdlg');d.innerHTML='<div c
  d.setAttribute('aria-labelledby','amT');d.querySelector('.plx').addEventListener('click',()=>d.close());
  if(window.SMAP)window.SMAP(d.querySelector('#amBox'),{id:'am',ro:true,st:R8.state,data:R8,sel:i>=0?i:null,note:(R)=>`Chaque point est la ville d'un chef. Glisse pour te déplacer, molette ou boutons pour zoomer, choisis une autre alliance dans la liste. ${R.length} chefs des ${R8.al.length} plus grosses alliances de la région #${e(R8.state)}, positions relevées par wosatlas le ${e(dt(R8.scan))} (environ une fois par jour) : elles peuvent avoir changé depuis.`})}
 
+// ---------- ville d'un joueur sur la carte ----------
+async function openM(st,x,y,n){const d=dlg('pmDlg','pldlg amdlg');d.innerHTML='<div class="plb"><p class="note">Chargement de la carte…</p></div>';if(!d.open)d.showModal();
+ let data=null,src='';if(String(st)==='876'){await loadR();data=R8;src=R8?'positions relevées par wosatlas le '+dt(R8.scan):''}
+ else if(String(st)==='782'&&window.SMAP0&&window.SMAP0.data()){data=window.SMAP0.data();src=data.scan?'positions relevées par wosatlas le '+dt(data.scan):''}
+ if(!data)data={rows:'',al:[]};
+ const c=`X ${x} · Y ${y}`;
+ d.innerHTML=`<div class="plb"><button type="button" class="plx" aria-label="Fermer">×</button><header class="plh"><span class="plav none amt" style="background:#ff3b3b;color:#fff;border-color:#fff">📍</span><div><h2 id="pmT">${e(n)}</h2><p>Région #${e(st)} · <b class="pmc">${c}</b> <button type="button" class="ghost pmcp">Copier</button></p></div></header><p class="note" style="margin:0 0 10px">Dans le jeu : ouvre la carte de la région #${e(st)}, touche la loupe des coordonnées et tape X ${x}, Y ${y}. Les villes peuvent bouger : ${e(src||'position tirée du relevé du QG')}.</p><div id="pmBox"></div></div>`;
+ d.setAttribute('aria-labelledby','pmT');d.querySelector('.plx').addEventListener('click',()=>d.close());
+ d.querySelector('.pmcp').addEventListener('click',ev=>{navigator.clipboard?.writeText(`X:${x} Y:${y}`).then(()=>{ev.target.textContent='Copié'}).catch(()=>{})});
+ if(window.SMAP)window.SMAP(d.querySelector('#pmBox'),{id:'pm',ro:true,st,data,mark:{x:+x,y:+y,n},note:()=>`Le repère rouge montre la ville. Les autres points sont les chefs voisins. Glisse pour te déplacer, molette ou boutons pour zoomer.`})}
+
 document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('[data-pl]');if(a){ev.preventDefault();openP(a.dataset.pl);return}
+ const pm=ev.target.closest&&ev.target.closest('[data-plmap]');if(pm){ev.preventDefault();const [st,x,y,...n]=pm.dataset.plmap.split('|');openM(st,x,y,n.join('|'));return}
  const b=ev.target.closest&&ev.target.closest('[data-amap]');if(b){ev.preventDefault();openA(b.dataset.amap)}});
-window.qgPlayer=openP;window.qgAllyMap=openA;
+window.qgPlayer=openP;window.qgCityMap=openM;window.qgAllyMap=openA;
 }
