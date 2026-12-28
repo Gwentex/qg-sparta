@@ -28,22 +28,30 @@ const slot=m=>{const id=uidOf(m);if(id==null)return null;const b=m.player||m;
  o.n=b.nick_name??o.n;o.gid=String(b.chief_id??m.chief_id??b.fid??o.gid??'');return o};
 function full(m){const o=slot(m);if(!o)return;const b=m.player||m;
  if(b.power)o.p=b.power;if(b.kills)o.k=b.kills;if(b.furnace_level)o.hq=b.furnace_level;
- if(m.heroes?.length)o.h=m.heroes.map(h=>[h.name,h.level,h.star_label??h.star??null,h.exclusive_gear_level||0]);
+ if(m.heroes?.length)o.h=m.heroes.map(h=>[h.name,h.level,h.star_label??h.star??null,h.exclusive_gear_level||0,
+  {i:h.icon||'',q:h.quality??null,p:h.power||0,o:h.position??null,s:(h.skill_levels||[]).map(x=>x.level),x:h.exclusive_gear?.name||'',
+   g:(h.gear||[]).map(g=>[g.slot,g.enhancement_level||0,g.refine_level||0,g.quality_key||g.quality||'',g.red?1:0,g.troop||''])}]);
  const g=m.chief_gear;
- if(g&&(g.hidden||g.items?.length)){o.gh=g.hidden?1:0;o.g=(g.items||[]).map(i=>[i.name||i.slot,i.star??0])}
- if(m.troops?.length)o.t=m.troops.map(t=>[t.type,t.tier,t.fire_crystal_level||0]);
+ if(g&&(g.hidden||g.items?.length)){o.gh=g.hidden?1:0;o.g=(g.items||[]).map(i=>[i.name||i.slot,i.star??0,{sl:i.slot,q:i.quality??null,t:i.tier??null,l:i.strength_level??null,sc:i.score||0,i:i.icon||'',j:(i.gems||[]).map(x=>x.id)}])}
+ if(m.troops?.length)o.t=m.troops.map(t=>[t.type,t.tier,t.fire_crystal_level||0,t.icon||'']);
+ const L=m.ranks?.leaderboards;if(L?.length)o.r=L.filter(x=>x.value).map(x=>[x.name,x.value,x.state_rank??null]);
+ if(b.avatar_url)o.a=b.avatar_url;if(b.vip)o.vip=b.vip;if(b.language)o.lg=b.language;
  const at=iso(m.cached_at);if(at)o.at=at}
 function stats(m){const o=slot(m);if(!o||!m.stats)return;
  o.s={};for(const k of KEYS){const v=m.stats[k];if(v?.value)o.s[k]=[v.value,v.rank??null]}
  const at=iso(m.stats.updated_at);if(at)o.sat=at}
 const a=`/alliances/${KID}/${TAG}`,F=a+'?include=info,members_full&wait=60',S=a+'/stats?wait=60';
 let nb=0;
+// Vrai s'il reste des joueurs à rafraîchir : sinon le 2e passage est inutile
+const reste=d=>/queued|running|pending/.test(JSON.stringify(d.refresh??''))||d.members_pending>0||(d.pending?.length??0)>0;
+const fini=new Set();
 // Chaque appel compte une requête par membre et vide la minute en cours : une pause sépare les appels.
 // Le 2e passage reprend ce que le 1er a mis en file d'attente.
 for(const [i,[url,fn]] of [[F,full],[S,stats],[F,full],[S,stats]].entries()){
+ if(fini.has(url))continue;
  if(i)await sleep(i===2?PAUSE*2:PAUSE);
  let d;try{d=await get(url)}catch(e){if(i<2)throw e;console.log('2e passage ignoré :',e.message);continue}
- const l=d.members||[];nb=Math.max(nb,l.length);l.forEach(fn);
+ const l=d.members||[];nb=Math.max(nb,l.length);l.forEach(fn);if(!reste(d))fini.add(url);
  console.log(`${fn.name} : ${l.length} membres, refresh ${JSON.stringify(d.refresh??null)}, à jour ${d.members_fresh??'?'}, en attente ${d.members_pending??d.pending?.length??'?'}`);
 }
 if(nb<20)throw new Error('Réponse incomplète ('+nb+' membres) : le fichier actuel est gardé.');
@@ -55,9 +63,10 @@ let foes=[];try{const J=JSON.parse(readFileSync('data/joueurs.json','utf8')).p||
 for(const [id] of foes)if(old[id])P[id]=old[id];
 const lots=[];for(let i=0;i<foes.length;i+=50)lots.push(foes.slice(i,i+50).map(([,x])=>x.gid).join(','));
 // Un lot de 50 joueurs = 50 requêtes, limite 60 par minute : une pause entre chaque appel
-for(const tour of [1,2])for(const [i,ids] of lots.entries())for(const [u,fn] of [[`/players?ids=${ids}&include=base,heroes,chief_gear,troops&wait=60`,full],[`/players/stats?ids=${ids}&wait=60`,stats]]){
+for(const tour of [1,2])for(const [i,ids] of lots.entries())for(const [u,fn] of [[`/players?ids=${ids}&include=base,heroes,ranks,chief_gear,troops&wait=60`,full],[`/players/stats?ids=${ids}&wait=60`,stats]]){
+ if(fini.has(u))continue;
  await sleep(PAUSE);
- try{const d=await get(u);(d.players||[]).forEach(fn);console.log(`adversaires tour ${tour} lot ${i+1} ${fn.name} : ${d.players?.length??0} joueurs, refresh ${JSON.stringify(d.refresh??null)}, introuvables ${d.not_found?.length??0}`)}
+ try{const d=await get(u);(d.players||[]).forEach(fn);if(!reste(d))fini.add(u);console.log(`adversaires tour ${tour} lot ${i+1} ${fn.name} : ${d.players?.length??0} joueurs, refresh ${JSON.stringify(d.refresh??null)}, introuvables ${d.not_found?.length??0}`)}
  catch(e){console.log(`adversaires tour ${tour} lot ${i+1} ignoré :`,e.message)}
 }
 const v=Object.values(P);
