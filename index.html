@@ -680,6 +680,15 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 .fmvs{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}.fmvs b{font:800 32px/1 'Barlow Condensed',sans-serif;color:var(--ember);text-shadow:0 0 14px rgba(255,155,74,.6)}.fmvs span{font-size:13px;color:#c9d3dc;white-space:nowrap}.fmvs em{font-style:normal;font:600 15px 'Barlow Condensed',sans-serif;color:#0f1b27;background:var(--ember);border-radius:99px;padding:1px 10px;white-space:nowrap}
 .fmrow{margin-bottom:12px}.fmgap{text-align:center;font-size:13px;font-weight:600;margin-top:4px}.fmgap.up{color:#7fe0a0}.fmgap.dn{color:#ff8a7a}
 .fmstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.fmstats>div{padding:8px 10px;border-radius:9px;background:rgba(15,27,39,.75);border:1px solid var(--line)}.fmstats small{display:block;font-size:12px;color:#9fb2c4}.fmstats b{display:block;font:600 21px 'Barlow Condensed',sans-serif}.fmstats b i{font-style:normal}.fmstats .u{color:var(--us)}.fmstats .t{color:var(--them)}.fmstats span{font-size:12px;color:#9fb2c4}
+.hsum{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:0 0 14px}.hsum>div{padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(11,22,34,.6);min-width:96px}.hsum b{display:block;font:700 28px/1 'Barlow Condensed',sans-serif}.hsum span{font-size:12.5px;color:#9fb2c4}.hsum .hw{color:#7fe0a0}.hsum .hl{color:#ff5a6c}.hfil{margin-left:auto;min-width:200px}
+.hcard{border:1px solid var(--line);border-left:4px solid #6b7c8c;border-radius:12px;padding:12px 14px;margin:0 0 12px;background:rgba(11,22,34,.55)}.hcard.w{border-left-color:#5fd08a}.hcard.l{border-left-color:#ff5a6c}.hcard.d{border-left-color:#c9a35b}
+.hcard header{display:flex;gap:12px;align-items:center}.hcard header>div{flex:1;min-width:0}.hcard header b{display:block;font:700 17px/1.2 'Barlow Condensed',sans-serif}.hcard header small{color:#9fb2c4}
+.hres{font:800 13px 'Barlow Condensed',sans-serif;padding:4px 10px;border-radius:99px;background:#2a3846;color:#c9d3dc;white-space:nowrap}.hres.w{background:rgba(95,208,138,.18);color:#8ff0b0}.hres.l{background:rgba(255,90,108,.18);color:#ff8f9c}.hres.d{background:rgba(201,163,91,.2);color:#e8c98a}
+.hvs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:10px 0}.hvs>span{font:800 15px 'Barlow Condensed',sans-serif;color:var(--ember)}.hvs small{display:block;color:#9fb2c4;font-size:11.5px}.hvs b{display:block;font:700 18px/1.15 'Barlow Condensed',sans-serif}.hvs .us{color:#5cb4ff;text-align:right}.hvs .them{color:#ff5a6c}.hvs span:not(:first-child){font-size:12px;color:#c9d3dc}.hvs em{display:block;font:700 22px 'Barlow Condensed',sans-serif;font-style:normal}
+.hstats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}.hstats small{display:block;color:#9fb2c4;font-size:11.5px}.hstats .u{color:#5cb4ff;font-style:normal}.hstats .t{color:#ff5a6c;font-style:normal}.hnote{margin:8px 0 0;font-size:13.5px;color:#c9d3dc;white-space:pre-line}
+.habs{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.habs small{color:#9fb2c4}.habs>div{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.habs span{font-size:12.5px;padding:2px 9px;border-radius:99px;background:rgba(255,90,108,.12);border:1px solid rgba(255,90,108,.35);color:#ffc2c9}
+.habsf{border:1px solid var(--line);border-radius:10px;padding:8px 12px}.habsl{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px 10px;max-height:220px;overflow:auto}
+@media(max-width:760px){.hfil{margin-left:0;width:100%}.hvs b{font-size:16px}}
 .fmedit{margin:0 0 14px;padding:10px 14px;border-radius:10px;border:1px dashed var(--line);background:#132232}.fmedit summary{cursor:pointer;font-weight:600;color:var(--brass)}.fmeg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}.fmeg input{width:100%}
 @media(max-width:760px){.fmside img,.fmemb{width:40px;height:40px}.fmemb{font-size:20px}.fmside b{font-size:18px}.fmside.them span{display:none}.fmvs b{font-size:24px}.fmvs span{font-size:11.5px}.fmhead{gap:6px}.fmside{gap:6px}}
 .svhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:6px 0 14px;padding:14px;border-radius:12px;background:linear-gradient(90deg,rgba(92,180,255,.20),rgba(15,27,39,.6) 42%,rgba(15,27,39,.6) 58%,rgba(255,90,108,.22));border:1px solid var(--line)}
@@ -843,7 +852,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
   </section>
 
   <section class="view" id="v-batailles" hidden>
-    <div class="subtabs" id="bTabs"><button type="button" data-bv="fonderie" aria-pressed="true">Fonderie</button><button type="button" data-bv="canyon" aria-pressed="false">Conflit du Canyon</button><button type="button" data-bv="chateau" aria-pressed="false">Château du Feu solaire (SvS)</button><button type="button" data-bv="tyran" aria-pressed="false">Tyran des dragons du givre</button></div>
+    <div class="subtabs" id="bTabs"><button type="button" data-bv="fonderie" aria-pressed="true">Fonderie</button><button type="button" data-bv="canyon" aria-pressed="false">Conflit du Canyon</button><button type="button" data-bv="chateau" aria-pressed="false">Château du Feu solaire (SvS)</button><button type="button" data-bv="tyran" aria-pressed="false">Tyran des dragons du givre</button><button type="button" data-bv="hist" aria-pressed="false">Historique</button></div>
     <div class="rstbar" id="rstBar" hidden><button type="button" class="ghost" id="rstBtn">Nouvelle bataille : vider les postes…</button></div>
     <div id="fBody">
     <div class="bar">
@@ -907,6 +916,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
       </div>
     </div>
   </div>
+    <div id="hBody" class="hbody" hidden></div>
     <div id="bBody" hidden>
     <div class="card" id="svsEn" hidden style="margin-bottom:16px"></div>
     <div class="bar">
@@ -1716,6 +1726,7 @@ function renderMatch(L,pl,main,sub,maxM,maxS){const G=pl.game||{},nb=v=>(+v).toL
  if(us||op)h+=`<div class="fmrow"><div class="sbl"><b class="${gap>0?'w':''}">${us?nb(us):'—'}</b><span>Chiffre affiché dans le jeu</span><b class="${gap<0?'w':''}">${op?nb(op):'—'}</b></div><div class="sbt"><i style="width:${pc}%"></i></div>${us&&op?`<div class="fmgap ${gap>=0?'up':'dn'}">${gap>=0?'Avance de ':'Retard de '}${nb(Math.abs(gap))} (${(Math.abs(gap)/op*100).toLocaleString('fr-FR',{maximumFractionDigits:1})} %)</div>`:''}</div>`;
  const n1=+G.usN||0,n2=+G.opN||0;
  h+=`<div class="fmstats">${n1||n2?`<div><small>Joueurs dans le jeu</small><b><i class="u">${n1||'—'}</i> contre <i class="t">${n2||'—'}</i></b></div>`:''}<div><small>Titulaires inscrits ici</small><b>${main.length} / ${maxM}</b><span>${Math.max(0,maxM-main.length)} place${maxM-main.length>1?'s':''} libre${maxM-main.length>1?'s':''}</span></div><div><small>Remplaçants</small><b>${sub.length} / ${maxS}</b><span>${Math.max(0,maxS-sub.length)} place${maxS-sub.length>1?'s':''} libre${maxS-sub.length>1?'s':''}</span></div><div><small>Titulaires sans poste</small><b>${main.filter(m=>!fOf(m).post).length}</b></div></div>`;
+ if(lvl>=1)h+=`<div class="drow" style="justify-content:flex-end;margin-top:10px"><button type="button" class="ghost" data-harc="${L}">${cd==='terminé'?'Enregistrer le résultat dans l\'historique':'Enregistrer un résultat'}</button></div>`;
  $('fMatch').innerHTML=h}
 setInterval(()=>{if($('fMatch')&&!$('fBody').hidden&&location.hash==='#batailles')try{renderFond()}catch{}},60000);
 function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{},maxM=+(pl.maxM||30),maxS=+(pl.maxS||10);
@@ -1889,7 +1900,7 @@ let bsign={},bplan={},curBv='fonderie',curBL='1',curBB=null;
 const bOf=m=>bsign[curBv+'_'+m.id]||{};
 const bEv=()=>BEV[curBv];
 function bMedal(b,halo){const own=fimg[baseK(b.k)]?.src;return `<span class="medal" style="--c:${b.c}">${halo||''}<img class="art${own?' own':''}" src="${own?esc(own):'img/'+bImg(b.k)+'.webp'}" alt="" loading="lazy">${b.ph?`<i class="ph">Phase ${b.ph}</i>`:''}</span>`}
-function renderBat(){if(!$('bList'))return;document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));$('fBody').hidden=curBv!=='fonderie';$('bBody').hidden=curBv==='fonderie';$('svsEn').hidden=curBv!=='chateau';if(curBv==='fonderie')return;const E=bEv(),L=curBL,pk=curBv+'_leg'+L,pl=bplan[pk]||{};
+function renderBat(){if(!$('bList'))return;document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));$('fBody').hidden=curBv!=='fonderie';$('bBody').hidden=curBv==='fonderie'||curBv==='hist';$('hBody').hidden=curBv!=='hist';$('svsEn').hidden=curBv!=='chateau';if($('rstBar'))$('rstBar').hidden=curBv==='hist'||!(mode!=='db'||lvl>=1);if(curBv==='hist'){if(window.histRender)histRender();return}if(curBv==='fonderie')return;const E=bEv(),L=curBL,pk=curBv+'_leg'+L,pl=bplan[pk]||{};
  document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));
  $('bTitle').textContent=E.n;$('bIntro').textContent=E.intro;$('bLegend').textContent=E.legend;$('bsTitle').textContent="Je m'inscris : "+E.n;
  const multi=E.legs.length>1;$('bLegW').style.display=multi?'':'none';$('bColL').textContent=multi?'Légion':'Inscrit';
@@ -1929,7 +1940,7 @@ function renderCC(E,inL,pl){const ter=pl.terr||'';const byK=Object.fromEntries(E
 async function saveBS(mid,patch){const id=curBv+'_'+mid;const cur={...(bsign[id]||{id,ev:curBv,mid}),...patch};if(!cur.legion){cur.role='';cur.post='';cur.xp=[]}if(!cur.post&&XP(cur).length){cur.post=cur.xp[0];cur.xp=cur.xp.slice(1)}cur.xp=XP(cur).filter(k=>k!==cur.post)
  bsign[id]=cur;renderBat();try{if(db)await db.doc('bsign/'+id).set(cur);else LSs('qg-bsign',bsign)}catch{setSync("Échec de l'enregistrement")}}
 async function saveBP(patch){const k=curBv+'_leg'+curBL;bplan[k]={...(bplan[k]||{}),...patch,k};try{if(db)await db.doc('bplan/'+k).set(bplan[k]);else LSs('qg-bplan',bplan)}catch{setSync("Échec de l'enregistrement")}}
-$('bTabs').addEventListener('click',e=>{const b=e.target.closest('[data-bv]');if(!b)return;curBv=b.dataset.bv;if(curBv==='fonderie'){renderBat();renderFond();return}if(!bEv().legs.includes(curBL))curBL=bEv().legs[0];$('bLeg').value=curBL;$('bsMsg').textContent='';renderBat()});
+$('bTabs').addEventListener('click',e=>{const b=e.target.closest('[data-bv]');if(!b)return;curBv=b.dataset.bv;if(curBv==='hist'){renderBat();return}if(curBv==='fonderie'){renderBat();renderFond();return}if(!bEv().legs.includes(curBL))curBL=bEv().legs[0];$('bLeg').value=curBL;$('bsMsg').textContent='';renderBat()});
 $('bList').addEventListener('change',e=>{const r=e.target.closest('[data-bm]');if(!r)return;const k=e.target.dataset.b,v=e.target.value,cur=bsign[curBv+'_'+r.dataset.bm]||{};
  const patch={[k]:v};if(k==='legion'&&v&&!cur.role)patch.role=bEv().roles[0][0]==='main'?'main':'join';if(k!=='legion'&&!cur.legion){patch.legion=curBL;if(k!=='role'&&!cur.role)patch.role=bEv().roles[0][0]==='main'?'main':'join'}saveBS(r.dataset.bm,patch)});
 $('bLeg').addEventListener('change',()=>{curBL=$('bLeg').value;renderBat()});$('bFilter').addEventListener('change',renderBat);
@@ -2305,7 +2316,7 @@ renderShop();renderMap();$('mpNames').addEventListener('change',renderMap);$('mp
 
 // ---------- admin : niveaux, journal, sauvegarde ----------
 const COLS=['events','members','fonderie','fplan','bsign','bplan','slots','carte','recrues','shops','evtplan','fimg'];
-const CNAME={events:'Planning',members:'Membres',fonderie:'Fonderie · inscription',fplan:'Fonderie · plan',bsign:'Bataille · poste',bplan:'Bataille · plan',slots:'Ministères',carte:'Carte',recrues:'Recrues',shops:'Boutiques',evtplan:'Événements',fimg:'Image de bâtiment',acces:'Accès au site'};
+const CNAME={events:'Planning',members:'Membres',fonderie:'Fonderie · inscription',fplan:'Fonderie · plan',bsign:'Bataille · poste',bplan:'Bataille · plan',slots:'Ministères',carte:'Carte',recrues:'Recrues',shops:'Boutiques',evtplan:'Événements',fimg:'Image de bâtiment',acces:'Accès au site',hist:'Historique des batailles'};
 const lastLog={};
 function logLabel(col,id,v){const mb=x=>(members.find(m=>m.id===x)||{}).name;
  if(col==='evtplan'&&id==='backup')return 'Sauvegarde téléchargée';if(col==='evtplan'&&id==='restore')return 'Sauvegarde restaurée';
@@ -2404,7 +2415,7 @@ const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur
  const VCOL={batailles:['fonderie','fimg','bsign','bplan'],membres:['fonderie','bsign'],ministeres:['slots'],etat:['carte','shops','recrues']},on={};
  window.__needCols=v=>{for(const c of (VCOL[v]||[]))if(!on[c]){on[c]=1;try{LIS[c]()}catch{}}};__needCols(curView());
 }catch(e){clearTimeout(timer);localMode('Données gardées sur cet appareil seulement')}})();
-window.__QG={get members(){return members},fOf,saveSign,savePlan,FBk,get curLeg(){return curLeg},get fplan(){return fplan},pow,setSync,get lvl(){return lvl},bOf,saveBS,saveBP,BEV,get curBv(){return curBv},get curBL(){return curBL},get bplan(){return bplan},renderBat,fimg:()=>fimg,bImg,baseK,dn,tLabel,atP,postsOf,teamCol,bTeams,teamsOf,shownWho};
+window.__QG={get members(){return members},fOf,saveSign,savePlan,FBk,get curLeg(){return curLeg},get fplan(){return fplan},pow,setSync,get lvl(){return lvl},bOf,saveBS,saveBP,BEV,get curBv(){return curBv},get curBL(){return curBL},get bplan(){return bplan},renderBat,bsOf:(ev,m)=>bsign[ev+'_'+m.id],fimg:()=>fimg,bImg,baseK,dn,tLabel,atP,postsOf,teamCol,bTeams,teamsOf,shownWho};
 }
 </script>
 <!-- Statistiques anonymes (GoatCounter, sans cookie) : visites, onglets ouverts, lectures de la vidéo. N'envoie que des noms fixes, jamais de pseudo, de code ni l'adresse complète.
@@ -2429,6 +2440,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="disc.js?v=6"></script>
 <script src="fstrat.js?v=17"></script>
 <script src="bstrat.js?v=4"></script>
+<script src="hist.js?v=1"></script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
 (()=>{let downOut=null;const out=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
