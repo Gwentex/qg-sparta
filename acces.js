@@ -12,12 +12,21 @@ const isOff=()=>!!FB.who;
 const allowed=()=>isOff()||(my&&my.st==='ok');
 // ---------- entrée (gate) ----------
 const gate=document.createElement('div');gate.id='gate';gate.hidden=true;document.body.appendChild(gate);
-function gateHtml(closable){
+const IDTXT="Facultatif. Si tu le donnes, le QG réclame pour toi chaque nouveau code cadeau sur le site officiel du jeu : les récompenses arrivent toutes seules dans ta boîte aux lettres du jeu, en général le jour où le code sort. Ton ID est sur ton profil dans le jeu (touche ton avatar).";
+// ask = site ouvert, mais pseudo obligatoire avant d'entrer
+function gateHtml(closable,ask){
+ if(ask)return `<div class="gbox gask"><h2>Bienvenue au QG de [GRC] SPARTA</h2>
+ <p class="note">Avant d'entrer, dis-nous qui tu es. C'est à faire une seule fois sur cet appareil.</p>
+ <form id="gReq" class="gform"><label>Mon pseudo dans le jeu<input id="gName" required maxlength="40" autocomplete="off" list="gMem"></label><datalist id="gMem">${memOpts()}</datalist>
+ <label>Mon ID de joueur<input id="gId" inputmode="numeric" maxlength="12" placeholder="Ex. 95424757" pattern="[0-9]{6,12}" title="6 à 12 chiffres"></label><p class="note gidx">🎁 ${IDTXT}</p>
+ <button class="primary" type="submit">Entrer sur le site</button></form>
+ <section><h3>Tu veux rejoindre SPARTA ?</h3><p class="note">Entre aussi avec ton pseudo, puis va dans Recrutement pour laisser ta candidature.</p></section>
+ <p class="gofc"><button type="button" class="ghost" id="gOff">Connexion officier</button></p></div>`;
  const st=my&&my.st;
  const req=st==='attente'?`<p class="gst wait">Ta demande est envoyée (pseudo : <b>${e(my.name)}</b>). Un officier va la valider. Cette page s'ouvrira toute seule.</p>`
   :st==='ok'?`<p class="gst ok">Ton accès est validé. Bienvenue !</p>`
   :`${st==='non'?'<p class="gst no">Ta demande a été refusée. Vérifie ton pseudo et redemande, ou parle à un officier dans le jeu.</p>':''}
-   <form id="gReq" class="gform"><label>Mon pseudo dans le jeu<input id="gName" required maxlength="40" autocomplete="off" list="gMem"></label><datalist id="gMem">${memOpts()}</datalist><label>Mon ID de joueur (facultatif)<input id="gId" inputmode="numeric" maxlength="12"></label><button class="primary" type="submit">Demander l'accès</button></form>
+   <form id="gReq" class="gform"><label>Mon pseudo dans le jeu<input id="gName" required maxlength="40" autocomplete="off" list="gMem"></label><datalist id="gMem">${memOpts()}</datalist><label>Mon ID de joueur (facultatif)<input id="gId" inputmode="numeric" maxlength="12"></label><p class="note gidx">🎁 ${IDTXT}</p><button class="primary" type="submit">Demander l'accès</button></form>
    <p class="note">Un officier vérifie dans le jeu que c'est bien toi, puis valide. Ensuite, c'est bon pour toujours sur cet appareil.</p>`;
  return `<div class="gbox">${closable?'<button type="button" class="ghost gx" id="gClose" aria-label="Fermer">✕</button>':''}
  <h2>QG de l'alliance [GRC] SPARTA</h2>
@@ -29,10 +38,11 @@ function gateHtml(closable){
 }
 function memOpts(){try{return window.__QG.members.filter(m=>!m._del).map(m=>`<option value="${e(m.name)}">`).join('')}catch{return ''}}
 let gateOpen=false;
-function showGate(closable){gate.innerHTML=gateHtml(closable);gate.hidden=false;gate.className=closable?'closable':'';document.body.classList.toggle('gated',!closable);gateOpen=true;bindGate()}
-function hideGate(){gate.hidden=true;document.body.classList.remove('gated');gateOpen=false}
+let asking=false;
+function showGate(closable,ask){asking=!!ask;gate.innerHTML=gateHtml(closable,ask);gate.hidden=false;gate.className=closable?'closable':ask?'ask':'';document.body.classList.toggle('gated',!closable);gateOpen=true;bindGate()}
+function hideGate(){asking=false;gate.hidden=true;document.body.classList.remove('gated');gateOpen=false}
 function bindGate(){
- const r=$('gReq');if(r)r.addEventListener('submit',async ev=>{ev.preventDefault();const n=$('gName').value.trim();if(!n)return;r.querySelector('button').disabled=true;try{localStorage.setItem('qg-pseudo',n.slice(0,40))}catch{};try{await FB.reqAccess(n,$('gId').value.replace(/\D/g,''));my=await FB.myAccess();watchMy()}catch{alertMsg(r,"L'envoi a échoué. Réessaie dans un moment.")}refresh(true)});
+ const r=$('gReq');if(r)r.addEventListener('submit',async ev=>{ev.preventDefault();const n=$('gName').value.trim();if(!n)return;r.querySelector('button').disabled=true;try{localStorage.setItem('qg-pseudo',n.slice(0,40))}catch{};const gid=$('gId').value.replace(/\D/g,'').slice(0,12);try{localStorage.setItem('qg-entry',JSON.stringify({n:n.slice(0,40),id:gid}))}catch{};const wasAsk=asking;try{await FB.reqAccess(n,gid);my=await FB.myAccess();watchMy()}catch{if(!wasAsk)alertMsg(r,"L'envoi a échoué. Réessaie dans un moment.")}if(wasAsk){hideGate();refresh()}else refresh(true)});
  const c=$('gCand');if(c)c.addEventListener('submit',async ev=>{ev.preventDefault();if($('cWeb').value){c.reset();return}let u;try{u=FB.auth.currentUser||(await F.signInAnonymously(FB.auth)).user}catch{$('cOk').textContent="L'envoi a échoué. Réessaie dans un moment.";return}const id='w'+u.uid;
   if(localStorage.getItem('qg-cand')){$('cOk').textContent='Ta candidature est déjà envoyée. Un officier te contactera dans le jeu.';return}
   try{await F.setDoc(F.doc(fs,'recrues/'+id),{id,name:$('cName').value.trim().slice(0,40),pid:$('cId').value.replace(/\D/g,'').slice(0,12),state:$('cSt').value.replace(/\D/g,'').slice(0,4),power:String($('cPow').value||'').slice(0,10),fc:$('cFc').value.trim().toUpperCase().slice(0,8),lang:$('cLang').value.trim().slice(0,20),note:$('cMsg').value.trim().slice(0,200),status:'Candidature',src:'web',at:Date.now()});c.reset();localStorage.setItem('qg-cand','1');$('cOk').textContent='Candidature envoyée. Merci !'}catch{$('cOk').textContent=localStorage.getItem('qg-cand')?'Ta candidature est déjà envoyée. Un officier te contactera dans le jeu.':"L'envoi a échoué. Réessaie dans un moment."}});
@@ -40,7 +50,11 @@ function bindGate(){
  const x=$('gClose');if(x)x.addEventListener('click',hideGate);
 }
 function alertMsg(form,t){let p=form.querySelector('.gerr');if(!p){p=document.createElement('p');p.className='gerr';form.appendChild(p)}p.textContent=t}
+const needName=()=>!isOff()&&!my&&!entry();
+function entry(){try{return JSON.parse(localStorage.getItem('qg-entry')||'null')}catch{return null}}
 function refresh(keep){
+ if(!locked&&needName()){if(!gateOpen||!asking)showGate(false,true);badge();return}
+ if(asking&&!needName()){hideGate()}
  if(locked&&!allowed()){if(!gateOpen||gate.classList.contains('closable')||keep)showGate(false)}
  else if(gateOpen&&!gate.classList.contains('closable'))hideGate();
  else if(gateOpen&&keep)showGate(true);
@@ -48,6 +62,7 @@ function refresh(keep){
 }
 function watchMy(){if(unMy||!FB.uid())return;unMy=F.onSnapshot(F.doc(fs,'acces/'+FB.uid()),s=>{const was=my&&my.st;my=s.exists()?s.data():null;if(my&&my.name)try{localStorage.setItem('qg-pseudo',String(my.name).slice(0,40))}catch{};if(my&&my.st==='ok'&&was!=='ok'&&locked)location.reload();refresh(gateOpen)},()=>{})}
 if(FB.uid())watchMy();
+{const en=entry();if(en&&!my&&!isOff())FB.reqAccess(en.n,en.id).then(async()=>{my=await FB.myAccess();watchMy();badge()}).catch(()=>{})}
 F.onSnapshot(F.doc(fs,'meta/lock'),s=>{locked=!!(s.exists()&&s.data().on);refresh();renderAdm()},()=>{});
 // ---------- bouton dans la barre (site encore ouvert) ----------
 function badge(){const b=$('offBar');if(!b||isOff())return;let a=$('accBtn');if(!a){a=document.createElement('button');a.type='button';a.className='ghost';a.id='accBtn';a.addEventListener('click',()=>showGate(true));b.prepend(a)}
