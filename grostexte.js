@@ -17,7 +17,7 @@ const css=document.createElement('style');css.id='gtCss';css.textContent=`
 .gtbtn{min-height:48px;padding:8px 18px;font-size:18px;font-weight:700;color:#fff;background:#0b131b;border:2px solid #ffde46;border-radius:10px;cursor:pointer}
 .gtbtn[aria-pressed=true]{background:#ffde46;color:#000}
 .gtbtn:focus-visible{outline:4px solid #fff;outline-offset:2px}
-.top .gtbtn{margin-top:10px}.gbox .gtbtn{display:block;width:100%;margin:0 0 16px}
+.top .gtbtn{border-width:1px;border-color:rgba(170,200,225,.3);background:transparent;color:#c4d6e4;border-radius:6px;font-weight:600}.top .gtbtn[aria-pressed=true]{background:#ffde46;color:#000}.gbox .gtbtn{display:block;width:calc(100% - 56px);margin:0 0 16px}
 html.gros{--mute:#fff;--ink:#fff;--line:rgba(255,255,255,.55);--glass:#0b141d;--glass2:#152536;--gold:#ffb066;--brass:#ffd98a;--sky:#a9deff;--bg:#060c12}
 html.gros body{line-height:1.6;letter-spacing:.01em}
 html.gros .pldlg{background:#060c12;border:2px solid #fff}

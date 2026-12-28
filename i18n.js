@@ -741,6 +741,7 @@ const I18N={
 "Animaux":["Pets","Haustiere"],
 "Experts":["Experts","Experten"],
 "Total":["Total","Summe"],
+"Région 782 ·":["State 782 ·","Staat 782 ·"],
 "Région 782":["State 782","Staat 782"],
 "Chronologie de l'État et suivi du recrutement, partagés avec les officiers.":["State timeline and recruitment tracking, shared with the officers.","Zeitleiste des Staates und Rekrutierung, mit den Offizieren geteilt."],
 "Chronologie":["Timeline","Zeitleiste"],

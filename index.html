@@ -2,14 +2,14 @@
 <html lang="fr">
 <head><script>if(location.hash==='#recrutement')document.documentElement.classList.add('recpre');if(location.hostname==='gwentex.github.io'){const u=new URL('https://qg-sparta.web.app/');u.search=location.search;u.hash=location.hash;try{const l=localStorage.getItem('qg-lang');if(l&&l!=='fr'&&!u.searchParams.has('lang'))u.searchParams.set('lang',l)}catch{}location.replace(u.href)}</script>
 <script>window.__FBCFG={"apiKey": "AIzaSyB8-qhP69nqho4r7Jw61OWemUiCMFBm_FQ", "authDomain": "qg-sparta.firebaseapp.com", "projectId": "qg-sparta", "storageBucket": "qg-sparta.firebasestorage.app", "messagingSenderId": "211292780171", "appId": "1:211292780171:web:f5e0cf6e8ace5f8a43068e"};</script><link rel="preload" as="script" href="fb/fbx.js?v=2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/barlow-400.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/barlow-700.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/barlowc-700.woff2">
-<script>document.documentElement.dataset.v=location.hash.slice(1)||'planning'</script>
+<script>document.documentElement.dataset.v=location.hash.slice(1)||'planning';try{document.documentElement.dataset.acc=localStorage.getItem('qg-accok')||''}catch{}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>QG GRC SPARTA</title>
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=44"></script>
+<script src="i18n.js?v=45"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -557,12 +557,6 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
 /* ---- Téléphone ---- */
 @media(max-width:760px){
  .hero .wrap{padding-top:16px;padding-bottom:18px}
- h1{font-size:clamp(52px,16vw,72px)}
- .top{flex-direction:column;align-items:stretch;gap:8px}
- .top>div[style*="text-align:right"]{text-align:left!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
- .top .clock{flex-basis:100%;font-size:17px}
- .top .status{font-size:12px}.top .offbar,.top .langs{margin:0}
- .top .langs{margin-left:auto}
  .next{margin-top:14px;gap:10px}
  #nextBox{padding:12px 14px}
  #nextBox .w{white-space:normal}
@@ -1010,11 +1004,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 #chMsg{min-height:84px}
 @media(max-width:760px){
  .hero{background-image:url(img/hero-1100.webp)}
- /* Place réservée aux boutons qui arrivent après le chargement */
- .top>div>p{min-height:3.1em}
- .top .offbar{flex-basis:100%;min-height:32px;justify-content:flex-start;flex-wrap:wrap}.top .offbar[hidden]{display:flex;visibility:hidden}
- .top>div[style*="text-align:right"]{min-height:153px;align-content:flex-start}
- #nextBox{min-height:440px}
+ #nextBox{min-height:500px}
  .soon{min-height:250px}
  /* Le diaporama reste sur l'accueil : les autres onglets s'ouvrent directement sur leur contenu */
  html[data-v]:not([data-v=planning]):not([data-v=""]) .hero .next{display:none}
@@ -1023,6 +1013,49 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
  .big,.soon,nav.tabs,#v-codes .card,.adm-grid>.panel,#v-admin>.panel{backdrop-filter:none;-webkit-backdrop-filter:none}
  .big,.soon{background-color:rgba(13,24,35,.72)}nav.tabs{background:#0f1b27}
 }
+/* ---- Haut de page : petit bandeau (logo, nom, heure, menu) ---- */
+.hero .wrap{padding-top:12px;padding-bottom:20px}
+.top{gap:8px 18px;flex-wrap:nowrap}
+.homeln{display:flex;align-items:center;gap:10px;flex:none}
+.homeln .grc{width:44px;height:44px;margin:0;filter:none}
+.top h1{font-size:26px;line-height:1.05;letter-spacing:.01em;margin:0}
+.homeln small{display:block;font-size:14px;line-height:1.3;color:#c4d6e4;white-space:nowrap}
+.top .clock{font-size:19px;white-space:nowrap;margin-left:auto;font-variant-numeric:tabular-nums}
+.hmbtn,.accq{display:none}
+.hmenu{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px}
+.hmenu .offbar,.hmenu .langs{margin:0}.hmenu .status{font-size:12.5px}
+.hmenu .vxbtn,.hmenu .offbar button,.hmenu .langs button,.top .gtbtn{margin:0;min-height:34px;padding:4px 10px;font-size:13.5px}
+.next{margin-top:14px}
+@media(max-width:1100px){.top{flex-wrap:wrap}}
+@media(min-width:761px){.hero .top{--nw:min(1840px,calc(100vw - 56px));width:var(--nw);margin-left:calc((100% - var(--nw))/2)}}
+@media(max-width:760px){
+ .hero .wrap{padding-top:8px;padding-bottom:8px}
+ html[data-v=planning] .hero .wrap,html[data-v=""] .hero .wrap{padding-bottom:14px}
+ .top{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:0 8px;align-items:center}
+ .homeln{grid-area:1/1/3/2;width:auto;align-items:flex-start;min-height:46px}
+ .homeln small{display:none}
+ .top h1{font-size:25px;line-height:26px}
+ .top .clock{grid-area:2/1;margin:0 0 0 54px;font-size:15px;line-height:18px;font-weight:600;color:#c4d6e4;pointer-events:none}
+ .hmbtn{display:grid;place-items:center;grid-area:1/2/3/3;width:46px;min-height:46px;padding:0;background:rgba(34,54,74,.8)}
+ .hmbtn[aria-expanded=true]{border-color:var(--ember);color:var(--ember)}
+ .accq{grid-column:1/-1;margin-top:8px;min-height:44px}
+ html:not([data-acc=ok]) .accq{display:block}body:has(#lockWarn) .accq{display:none!important}
+ .hmenu{display:none;grid-column:1/-1;justify-content:flex-start;gap:10px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#14222f}
+ .hmenu.on{display:flex}
+ .hmenu .status{flex-basis:100%}
+ .hmenu .offbar{flex-wrap:wrap;justify-content:flex-start;flex-basis:100%;font-size:15px}
+ .hmenu .vxbtn,.hmenu .offbar button,.hmenu .langs button,.top .gtbtn{min-height:44px;padding:6px 14px;font-size:15px}
+ .next{margin-top:10px}
+ /* Moins de vide, boutons plus faciles à toucher */
+ section.view{padding:18px 0 24px}.credit{margin-top:20px}
+ .subtabs button,.rksel,.seenb,#mt td:nth-child(10) button{min-height:40px}.seenb{min-width:40px}
+ .plk{padding:6px 0}
+ #fMlang button{min-height:40px}
+ .bar{gap:10px;margin-bottom:14px}.bar>.tools{width:100%}.bar>.tools>button{flex:1 1 auto;padding:0 12px;font-size:15px}
+ .g2>label{display:flex;flex-direction:column;justify-content:flex-end}
+ .irow{grid-template-columns:minmax(0,1fr) 5.6em 4.6em;gap:8px}
+ .fmhead{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.fmside,.fmside.them{flex-direction:column;text-align:center;gap:4px}.fmside>*{max-width:100%}.fmside b{white-space:normal;overflow-wrap:anywhere}.fmvs span{white-space:normal;max-width:82px;font-size:12.5px;line-height:1.25}
+}
 </style>
 <link rel="stylesheet" href="vendor/leaflet.css">
 </head>
@@ -1030,18 +1063,18 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 <header class="hero">
   <div class="wrap">
     <div class="top">
-      <div>
-        <a class="homeln" href="#planning" title="Accueil" aria-label="Accueil du QG GRC SPARTA"><h1 class="gold"><img class="grc" src="img/grc-128.webp" srcset="img/grc-128.webp 1x, img/grc-256.webp 2x" alt="GRC" width="128" height="128"><span class="lt">SP</span><img class="casque" src="img/casque.webp" alt="A" width="296" height="572"><span class="lt">RTA</span></h1></a>
-        <p>QG GRC SPARTA · Région 782 · <span id="hdrStats">planning des événements et registre des membres</span></p>
-        <button type="button" class="vxbtn" id="vxBtn">Voir les vœux 2027</button>
-      </div>
-      <div style="text-align:right">
-        <div class="clock" id="clock">UTC --:--</div>
+      <a class="homeln" href="#planning" title="Accueil" aria-label="Accueil du QG GRC SPARTA"><img class="grc" src="img/grc-128.webp" alt="" width="128" height="128"><span><h1>QG GRC SPARTA</h1><small><span>Région 782 ·</span> <span id="hdrStats">planning des événements et registre des membres</span></small></span></a>
+      <div class="clock" id="clock">UTC --:--</div>
+      <button type="button" class="hmbtn" id="hmBtn" aria-label="Menu" aria-expanded="false" aria-controls="hmenu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <button type="button" class="primary accq" id="accQuick">Mon accès au QG</button>
+      <div class="hmenu" id="hmenu">
         <div class="status" id="sync">Connexion…</div>
+        <button type="button" class="vxbtn" id="vxBtn">Voir les vœux 2027</button>
         <div class="offbar" id="offBar" hidden></div>
         <div class="langs" id="langs" role="group" aria-label="Langue / Language / Sprache"><button type="button" data-lang="fr" lang="fr" title="Français">FR</button><button type="button" data-lang="en" lang="en" title="English">EN</button><button type="button" data-lang="de" lang="de" title="Deutsch">DE</button></div>
       </div>
     </div>
+    <script>document.getElementById('hmBtn').onclick=e=>{const m=document.getElementById('hmenu').classList.toggle('on');e.currentTarget.setAttribute('aria-expanded',m)};document.getElementById('accQuick').onclick=()=>document.getElementById('accBtn')?.click()</script>
     <div class="next">
       <div class="big" id="nextBox">
         <svg class="flake" viewBox="0 0 100 100" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"><path d="M50 5v90M11 27.5l78 45M11 72.5l78-45M50 18l-9-9M50 18l9-9M50 82l-9 9M50 82l9 9M22 34l-12 3M22 34l-3-12M78 66l12-3M78 66l3 12M22 66l-12-3M22 66l-3 12M78 34l12 3M78 34l3-12"/></svg>
@@ -2869,14 +2902,14 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="smap.js?v=13"></script>
 <script src="forts.js?v=1"></script>
 <script src="presence.js?v=4"></script>
-<script src="acces.js?v=15"></script>
+<script src="acces.js?v=16"></script>
 <script src="disc.js?v=6"></script>
 <script src="fstrat.js?v=18"></script>
 <script src="bstrat.js?v=4"></script>
 <script src="hist.js?v=5"></script>
 <script src="cadeaux.js?v=4"></script><script src="offreq.js?v=3"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
 <script src="joueur.js?v=19"></script><script src="ennemis.js?v=2"></script>
-<script src="grostexte.js?v=2"></script>
+<script src="grostexte.js?v=3"></script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
 (()=>{let downOut=null;const out=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
