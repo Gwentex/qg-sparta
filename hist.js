@@ -56,7 +56,7 @@ function openForm(id,pre){if(lvl()<1)return;edit=id;const x=id?H[id]:{ev:'fonder
  <div class="drow"><button type="button" class="ghost del" id="hDel"${id?'':' hidden'}>Supprimer</button><span class="note" id="hMsg"></span><button type="button" class="ghost" id="hCancel">Annuler</button><button type="submit" class="primary">Enregistrer</button></div></form>`;
  const absSet=new Set((p.abs||[]).map(a=>a.id));
  const fill=()=>{const ev=$('hEv').value,L=$('hLeg').value;let S=id&&p.signed&&ev===x.ev&&L===x.leg?p.signed:signedFor(ev,L);
-  $('hAbs').innerHTML=S.length?`<p class="note" style="margin:0 0 6px">Coche ceux qui étaient inscrits mais ne sont pas venus.</p><div class="habsl">${S.map(s=>`<label class="chk"><input type="checkbox" value="${e(s.id)}" data-n="${e(s.n)}"${absSet.has(s.id)?' checked':''}> ${e(s.n)}${s.sub?' <small>(remplaçant)</small>':''}</label>`).join('')}</div>`:'<p class="note" style="margin:0">Personne n\'est inscrit sur le site pour cette bataille.</p>';
+  $('hAbs').innerHTML=S.length?`<p class="note" style="margin:0 0 6px">Coche ceux qui étaient inscrits mais ne sont pas venus.</p><div class="habsl">${S.map(s=>`<label class="chk"><input type="checkbox" value="${e(s.id)}" data-n="${e(s.n)}"${absSet.has(s.id)?' checked':''}> ${e(s.n)}${s.sub?' <small>(remplaçant)</small>':''}</label>`).join('')}</div>`:'<p class="note" style="margin:0">Personne n\'est inscrit au QG pour cette bataille.</p>';
   $('hAbs').dataset.signed=JSON.stringify(S.map(s=>({id:s.id,n:s.n})))};
  fill();$('hEv').addEventListener('change',fill);$('hLeg').addEventListener('change',fill);
  $('hCancel').addEventListener('click',()=>d.close());

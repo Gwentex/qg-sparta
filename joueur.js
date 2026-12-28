@@ -54,7 +54,7 @@ function estim(f){const p=f.p,P=(J&&J.p)||{},all=Object.values(P),out=[];if(!p||
   const can=ours.filter(o=>o.v>=p.p*.9).slice(0,5);
   out.push(['Menace',`${lvl} (plus puissant que ${c} % des joueurs relevés)`,'Place de sa puissance parmi les '+all.length+' joueurs du fichier.']);
   out.push(['Chez nous, de taille à lui tenir tête',can.length?can.map(o=>`${e(o.m.name)} (${fmt(o.v)})`).join(', '):'personne à 90 % de sa puissance ou plus','Membres de SPARTA dont la puissance atteint au moins 90 % de la sienne. La puissance ne dit pas tout : héros, troupes et bonus comptent aussi.',1])}
- else if(f.m){const ours=ms.filter(m=>!m.left).map(m=>Q().pow?Q().pow(m):+m.power||0).filter(v=>v>0).sort((a,b)=>b-a),v=Q().pow?Q().pow(f.m):+f.m.power,r=ours.indexOf(v)+1;if(r)out.push(['Place dans SPARTA',`#${r} sur ${ours.length} par la puissance`,'Puissance enregistrée sur le site.'])}
+ else if(f.m){const ours=ms.filter(m=>!m.left).map(m=>Q().pow?Q().pow(m):+m.power||0).filter(v=>v>0).sort((a,b)=>b-a),v=Q().pow?Q().pow(f.m):+f.m.power,r=ours.indexOf(v)+1;if(r)out.push(['Place dans SPARTA',`#${r} sur ${ours.length} par la puissance`,'Puissance enregistrée sur le QG.'])}
  return out}
 
 function siteRows(f){const m=f.m;if(!m)return [];const q=Q(),rows=[],off=(q.lvl||0)>=1;
