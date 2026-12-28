@@ -20,7 +20,7 @@ let D=null,O={},sel='',q='',showB=true,showP=true,pick=null,vb=null,drag=null;
 const COL=['#ff9b4a','#3fa9ff','#ffd23f','#ff4d5e','#45e08a','#b46bff','#ff6fd0','#22d6c8','#f4f1e8','#8f9bff'];
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=v=>v>=1000?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:2})+' Md':v+' M';
-const rows=()=>D&&D.rows?D.rows.split('~').filter(Boolean).map(s=>{const [x,y,p,a,...n]=s.split('|');return {x:+x,y:+y,p:+p,a:+a,n:n.join('|')}}):[];
+const rows=()=>D&&D.rows?D.rows.split('~').filter(Boolean).map((s,i)=>{const [x,y,p,a,...n]=s.split('|');return {i,x:+x,y:+y,p:+p,a:+a,n:n.join('|')}}):[];
 const col=i=>i>=0&&i<COL.length?COL[i]:'#8a9bab';
 const al=()=>(D&&D.al)||[];
 const tagCol=t=>{if(!t)return '#8a9bab';const i=al().findIndex(a=>a.t===t);return t==='GRC'?'#ff9b4a':col(i<0?99:i)};
@@ -28,7 +28,7 @@ const tagCol=t=>{if(!t)return '#8a9bab';const i=al().findIndex(a=>a.t===t);retur
 let K=+(localStorage.getItem('qg-smK')||.72);
 const ISO=(x,y)=>[x-y,(x+y)*K];
 const FU=()=>{const h=Math.max(1380,2400*K+200),w=h*2520/1380;return {x:-w/2,y:-110,w,h}};
-const fit=pts=>{if(!pts.length)return FU();const xs=pts.map(p=>ISO(p.x,p.y)[0]),ys=pts.map(p=>ISO(p.x,p.y)[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);let w=Math.max(260,(x1-x0)*1.5),h=w*FU().h/FU().w;if((y1-y0)*1.5>h){h=(y1-y0)*1.5;w=h*FU().w/FU().h}return {x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h}};
+const fit=pts=>{if(!pts.length)return FU();const xs=pts.map(p=>ISO(p.x,p.y)[0]),ys=pts.map(p=>ISO(p.x,p.y)[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);let w=Math.max(150,(x1-x0)*1.4),h=w*FU().h/FU().w;if((y1-y0)*1.5>h){h=(y1-y0)*1.5;w=h*FU().w/FU().h}return {x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h}};
 const lev=()=>(window.__QG&&window.__QG.lvl)||0;
 function occ(k){return O[k]||{}}
 function pill(cx,y,t,next,k){if(!t&&!next)return '';const s=Math.max(.55,Math.min(1.6,vb.w/1400));const fs=15*s,ww=(Math.max((t||'').length,1)*fs*.68+fs*1.2);let out='';
@@ -49,13 +49,14 @@ function render(){
  const hit=ql?R.filter(r=>r.n.toLowerCase().includes(ql)):[];
  const MK=cfg.mark;if(!vb){if(MK){const [mx,my]=ISO(MK.x,MK.y);const w=Math.min(FU().w,520);vb={x:mx-w/2,y:my-w*FU().h/FU().w/2,w,h:w*FU().h/FU().w}}else vb=FU()}
  const dim=r=>(cfg.mark&&!(r.x===cfg.mark.x&&r.y===cfg.mark.y))||(hit.length&&!hit.includes(r))||(!hit.length&&sel!==''&&r.a!==+sel);
- const k=Math.max(.6,vb.w/1600),kp=Math.max(.2,vb.w/1600);
+ const k=Math.max(.6,vb.w/1600),kp=vb.w/1600,RAD=r=>Math.max(vb.w/240,(5+Math.sqrt(Math.max(r.p,1))/8)*kp),near=vb.w<420;
  const big=vb.w<1000,huge=vb.w<520;
- const dots=!showP?'':R.slice().sort((a,b)=>dim(b)-dim(a)||(a.x+a.y)-(b.x+b.y)).map(r=>{const [sx,sy]=ISO(r.x,r.y),rad=(5+Math.sqrt(Math.max(r.p,1))/8)*kp,t=A[r.a]?A[r.a].t:'?',dm=dim(r);
-  return `<g class="smpin" opacity="${dm?(cfg.mark?.45:.15):1}"><ellipse cx="${sx}" cy="${sy+rad*.15}" rx="${rad*1.05}" ry="${rad*.45}" fill="#000" opacity=".35"/><circle cx="${sx}" cy="${sy-rad*.7}" r="${rad}" fill="${col(r.a)}" stroke="${r.a===0?'#fff':'#0b1622'}" stroke-width="${(r.a===0?1.8:1.2)*kp}"/><title>${e(r.n)} [${e(t)}] · ${P(r.p)} · X ${r.x} Y ${r.y}</title></g>`}).join('');
- const nb=[];const names=!showP||!big?'':R.filter(r=>!dim(r)).sort((a,b)=>b.p-a.p).map(r=>{const [sx,sy]=ISO(r.x,r.y),rad=(5+Math.sqrt(Math.max(r.p,1))/8)*kp,fs=Math.max(4.5,vb.w/95),w=r.n.length*fs*.5,y=sy-rad*1.8-fs*.3;for(const q of nb)if(Math.abs(q[0]-sx)<(q[2]+w)/2&&Math.abs(q[1]-y)<fs*1.05)return '';nb.push([sx,y,w]);return `<text x="${sx}" y="${y}" text-anchor="middle" class="sml smn" style="font-size:${fs}px;stroke-width:${fs*.28}px">${e(r.n)}</text>`}).join('');
+ const dots=!showP?'':R.slice().sort((a,b)=>dim(b)-dim(a)||(a.x+a.y)-(b.x+b.y)).map(r=>{const [sx,sy]=ISO(r.x,r.y),rad=RAD(r),t=A[r.a]?A[r.a].t:'?',dm=dim(r);
+  const fp=near?[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>ISO(r.x+a,r.y+b).join(',')).join(' '):'';
+  return `<g class="smpin" data-pr="${r.i}" opacity="${dm?(cfg.mark?.45:.15):1}">${near?`<polygon points="${fp}" fill="${col(r.a)}" fill-opacity=".35" stroke="${col(r.a)}" stroke-width="${vb.w/700}"/>`:''}<ellipse cx="${sx}" cy="${sy+rad*.15}" rx="${rad*1.05}" ry="${rad*.45}" fill="#000" opacity=".35"/><circle cx="${sx}" cy="${sy-rad*.7}" r="${rad}" fill="${col(r.a)}" stroke="${r.a===0?'#fff':'#0b1622'}" stroke-width="${(r.a===0?1.8:1.2)*kp}"/><title>${e(r.n)} [${e(t)}] · ${P(r.p)} · X ${r.x} Y ${r.y}</title></g>`}).join('');
+ const nb=[];const names=!showP||!big?'':R.filter(r=>!dim(r)).sort((a,b)=>b.p-a.p).map(r=>{const [sx,sy]=ISO(r.x,r.y),rad=RAD(r),fs=vb.w/78,w=r.n.length*fs*.5,y=sy-rad*1.8-fs*.3;for(const q of nb)if(Math.abs(q[0]-sx)<(q[2]+w)/2&&Math.abs(q[1]-y)<fs*(near?2.1:1.05))return '';nb.push([sx,y,w]);return `<text x="${sx}" y="${y}" text-anchor="middle" class="sml smn" style="font-size:${fs}px;stroke-width:${fs*.28}px">${e(r.n)}${near?`<tspan x="${sx}" dy="${fs*1.05}" style="font-size:${fs*.78}px">${P(r.p)}</tspan>`:''}</text>`}).join('');
  const grp={};R.forEach(r=>{if(r.a>=0&&r.a<10&&!dim(r))(grp[r.a]=grp[r.a]||[]).push(r)});
- const terr=!showP?'':Object.entries(grp).map(([a,rs])=>`<g fill="${col(+a)}" opacity=".2">${rs.map(r=>`<circle cx="${r.x}" cy="${r.y}" r="26"/>`).join('')}</g>`).join('');
+ const terr=!showP||near?'':Object.entries(grp).map(([a,rs])=>`<g fill="${col(+a)}" opacity=".2">${rs.map(r=>`<circle cx="${r.x}" cy="${r.y}" r="26"/>`).join('')}</g>`).join('');
  const med=v=>{const s=v.slice().sort((x,y)=>x-y);return s[s.length>>1]};
  const placed=[];const alab=!showP?'':Object.entries(grp).filter(([a,rs])=>rs.length>=4).map(([a,rs])=>{const mx=med(rs.map(r=>r.x)),my=med(rs.map(r=>r.y));const near=rs.filter(r=>Math.abs(r.x-mx)+Math.abs(r.y-my)<160);const cx=near.reduce((s,r)=>s+r.x,0)/near.length,cy=near.reduce((s,r)=>s+r.y,0)/near.length;const [sx,sy]=ISO(cx,cy),fs=Math.max(11,Math.min(30,vb.w/60)),t=A[a].t,w=(t.length+2)*fs*.62+fs*.6;
   for(const q of placed)if(Math.abs(q[0]-sx)<w*.9&&Math.abs(q[1]-sy)<fs*1.5)return '';placed.push([sx,sy]);
@@ -69,12 +70,12 @@ function render(){
   +(ql?`<p class="note" style="margin:0 0 8px">${hit.length?hit.length+' joueur'+(hit.length>1?'s':'')+' trouvé'+(hit.length>1?'s':'')+(hit.length<=5?' : '+hit.map(r=>`${e(r.n)} (X ${r.x} Y ${r.y})`).join(', '):''):'Aucun joueur trouvé. Seuls les membres des 50 premières alliances sont sur la carte.'}</p>`:'')
   +`<div class="smwrap"><svg id="${I}Svg" preserveAspectRatio="xMidYMid slice" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" role="img" aria-label="Carte isométrique de la région ${cfg.st||782}"><defs><pattern id="${I}Ter" patternUnits="userSpaceOnUse" width="400" height="400"><image href="img/terrain.webp" width="400" height="400"/></pattern><radialGradient id="${I}Glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient></defs>
    <g transform="matrix(1 ${K} -1 ${K} 0 0)"><rect x="-30" y="-30" width="1260" height="1260" fill="#0c1a28" opacity=".55"/><rect x="0" y="0" width="1200" height="1200" fill="url(#${I}Ter)"/><rect x="0" y="0" width="1200" height="1200" fill="rgba(10,26,44,.28)" stroke="rgba(220,240,255,.55)" stroke-width="3"/>${zones}<g stroke="rgba(220,240,255,.07)" stroke-width="1.2">${grid.join('')}</g><circle cx="600" cy="600" r="260" fill="url(#${I}Glow)"/>${terr}</g>
-   <g class="smtk">${ticks}</g>${bldSvg()}${dots}${MK?'':names}${MK?'':alab}${labs}${MK?markSvg(MK):''}</svg>
+   <g class="smtk">${ticks}</g>${bldSvg()}${dots}${MK?'':names}${MK||near?'':alab}${labs}${MK?markSvg(MK):''}</svg>
    <div class="smzoom"><button type="button" class="ghost" id="${I}Zi" aria-label="Zoomer">+</button><button type="button" class="ghost" id="${I}Zo" aria-label="Dézoomer">−</button></div></div>`
   +`<div id="${I}Info">${info()}</div>`
   +`<div class="smleg">${A.slice(0,10).map((a,i)=>`<button type="button" data-sa="${i}" class="${String(i)===sel?'on':''}"><i style="background:${col(i)}"></i>[${e(a.t)}] ${P(a.p)}</button>`).join('')}<span><i style="background:#8a9bab"></i>Autres alliances</span></div>
    <div class="smleg"><label class="chk"><input type="checkbox" id="${I}B"${showB?' checked':''}> Bâtiments</label><label class="chk"><input type="checkbox" id="${I}P"${showP?' checked':''}> Joueurs</label>${RO?'':`<span>SPARTA tient <b>${ours}</b> bâtiment${ours>1?'s':''}${todo?`, <b>${todo}</b> à prendre`:''}.</span>`}</div>`
-  +(RO?`<p class="note" style="margin:8px 0 0">${cfg.note?cfg.note(R,D):''}</p>`:`<p class="note" style="margin:8px 0 0">Touche un bâtiment pour voir qui le tient${lev()>=1?' et choisir quelle alliance doit le prendre':''}. Glisse pour te déplacer, molette ou boutons pour zoomer. ${R.length} chefs placés (membres des 50 premières alliances), positions relevées par wosatlas${D.scan?' le '+new Date(D.scan).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' UTC':''}, environ une fois par jour.${O._scan?' Occupation relevée dans le jeu le '+new Date(O._scan).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' UTC'+'.':''}</p>`);
+  +(RO?`<p class="note" style="margin:8px 0 0">${cfg.note?cfg.note(R,D):''}</p>`:`<p class="note" style="margin:8px 0 0">Touche une ville pour ouvrir la fiche du joueur, un bâtiment pour voir qui le tient${lev()>=1?' et choisir quelle alliance doit le prendre':''}. Glisse pour te déplacer, molette ou boutons pour zoomer. ${R.length} chefs placés (membres des 50 premières alliances), positions relevées par wosatlas${D.scan?' le '+new Date(D.scan).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' UTC':''}, environ une fois par jour.${O._scan?' Occupation relevée dans le jeu le '+new Date(O._scan).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' UTC'+'.':''}</p>`);
  bind(R);
 }
 function info(){if(!pick)return '';const b=ALLB.find(x=>x.k===pick);if(!b)return '';const o=occ(b.k),A=al();
@@ -85,7 +86,7 @@ function info(){if(!pick)return '';const b=ALLB.find(x=>x.k===pick);if(!b)return
  const view=`<p class="smi"><b>${e(nm)}</b>${o.t?' · '+e(o.t):''} · X ${b.x} Y ${b.y}<br>Tenu par : ${o.now?`<span class="tg" style="background:${tagCol(o.now)}">${e(o.now)}</span>`:'<span class="note">inconnu</span>'} · À prendre par : ${o.next?`<span class="tg" style="background:${tagCol(o.next)}">${e(o.next)}</span>`:'<span class="note">personne</span>'}${o.note?`<br><span class="note">${e(o.note)}</span>`:''}</p>`;
  if(RO||lev()<1)return `<div class="smcard">${view}</div>`;
  return `<form class="smcard" id="${I}F">${view}<div class="g3"><label>Tenu par<select id="${I}Now">${opt(o.now)}</select></label><label>À prendre par<select id="${I}Next">${opt(o.next)}</select></label>${b.kind==='cpx'?`<label>Type<select id="${I}T"><option value="">—</option>${CT.map(t=>`<option${t===o.t?' selected':''}>${t}</option>`).join('')}</select></label>`:''}</div><label>Remarque<input id="${I}N" maxlength="120" value="${e(o.note||'')}"></label><div class="tools" style="margin-top:8px"><button type="submit" class="primary">Enregistrer</button><button type="button" class="ghost" id="${I}X">Fermer</button><span class="note" id="${I}S"></span></div></form>`}
-function setVb(n){const mw=180;n.w=Math.max(mw,Math.min(FU().w*1.2,n.w));n.h=n.w*FU().h/FU().w;vb=n;const s=box.querySelector('#'+I+'Svg');if(s)s.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
+function setVb(n){const mw=45;n.w=Math.max(mw,Math.min(FU().w*1.2,n.w));n.h=n.w*FU().h/FU().w;vb=n;const s=box.querySelector('#'+I+'Svg');if(s)s.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
 function zoomAt(f,cx,cy){if(cx==null){cx=vb.x+vb.w/2;cy=vb.y+vb.h/2}const w=vb.w*f,h=w*FU().h/FU().w;setVb({x:cx-(cx-vb.x)*f,y:cy-(cy-vb.y)*f,w,h});clearTimeout(zoomAt.t);zoomAt.t=setTimeout(render,180)}
 function bind(R){
  const $$=id=>box.querySelector('#'+id);
@@ -102,9 +103,11 @@ function bind(R){
  const svg=$$(I+'Svg');
  const toSvg=(ev)=>{const r=svg.getBoundingClientRect();return [vb.x+(ev.clientX-r.left)/r.width*vb.w,vb.y+(ev.clientY-r.top)/r.height*vb.h]};
  svg.addEventListener('wheel',ev=>{ev.preventDefault();const [cx,cy]=toSvg(ev);zoomAt(ev.deltaY>0?1.15:1/1.15,cx,cy)},{passive:false});
- svg.addEventListener('pointerdown',ev=>{const tg=ev.target.closest&&ev.target.closest('[data-bk]');drag={x:ev.clientX,y:ev.clientY,vx:vb.x,vy:vb.y,moved:false,bk:tg?tg.dataset.bk:null};svg.setPointerCapture(ev.pointerId)});
- svg.addEventListener('pointermove',ev=>{if(!drag)return;const r=svg.getBoundingClientRect(),dx=(ev.clientX-drag.x)/r.width*vb.w,dy=(ev.clientY-drag.y)/r.height*vb.h;if(Math.abs(ev.clientX-drag.x)+Math.abs(ev.clientY-drag.y)>4)drag.moved=true;if(drag.moved)setVb({...vb,x:drag.vx-dx,y:drag.vy-dy})});
- svg.addEventListener('pointerup',ev=>{const d=drag;drag=null;if(d&&!d.moved&&d.bk){{pick=pick===d.bk?null:d.bk;render();const i=box.querySelector('#'+I+'Info');if(i&&pick)i.scrollIntoView({block:'nearest'})}}});
+ const PT=new Map();let pinch=null;
+ svg.addEventListener('pointerdown',ev=>{PT.set(ev.pointerId,[ev.clientX,ev.clientY]);if(PT.size===2){const [a,b]=[...PT.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),vb:{...vb}};drag=null;return}const tg=ev.target.closest&&ev.target.closest('[data-bk]'),pp=ev.target.closest&&ev.target.closest('[data-pr]');drag={x:ev.clientX,y:ev.clientY,vx:vb.x,vy:vb.y,moved:false,bk:tg?tg.dataset.bk:null,pr:pp?+pp.dataset.pr:null};svg.setPointerCapture(ev.pointerId)});
+ svg.addEventListener('pointercancel',ev=>{PT.delete(ev.pointerId);if(PT.size<2)pinch=null});
+ svg.addEventListener('pointermove',ev=>{if(PT.has(ev.pointerId))PT.set(ev.pointerId,[ev.clientX,ev.clientY]);if(pinch&&PT.size===2){const [a,b]=[...PT.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d>10){const r=svg.getBoundingClientRect(),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,o=pinch.vb,cx=o.x+(mx-r.left)/r.width*o.w,cy=o.y+(my-r.top)/r.height*o.h,f=pinch.d/d,w=o.w*f;setVb({x:cx-(cx-o.x)*f,y:cy-(cy-o.y)*f,w,h:0});clearTimeout(zoomAt.t);zoomAt.t=setTimeout(render,180)}return}if(!drag)return;const r=svg.getBoundingClientRect(),dx=(ev.clientX-drag.x)/r.width*vb.w,dy=(ev.clientY-drag.y)/r.height*vb.h;if(Math.abs(ev.clientX-drag.x)+Math.abs(ev.clientY-drag.y)>4)drag.moved=true;if(drag.moved)setVb({...vb,x:drag.vx-dx,y:drag.vy-dy})});
+ svg.addEventListener('pointerup',ev=>{PT.delete(ev.pointerId);if(pinch){if(PT.size<2)pinch=null;return}const d=drag;drag=null;if(d&&!d.moved&&d.pr!=null&&!d.bk){const r=rows()[d.pr];if(r&&window.qgPlayer){const A=al();window.qgPlayer('n:'+(cfg.st||782)+':'+r.n,{p:r.p*1e6,x:r.x,y:r.y,at:A[r.a]?A[r.a].t:'',an:A[r.a]&&A[r.a].n!=='null'?A[r.a].n:'',st:String(cfg.st||782)})}return}if(d&&!d.moved&&d.bk){{pick=pick===d.bk?null:d.bk;render();const i=box.querySelector('#'+I+'Info');if(i&&pick)i.scrollIntoView({block:'nearest'})}}});
  svg.addEventListener('keydown',ev=>{const g=ev.target.closest&&ev.target.closest('[data-bk]');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick=g.dataset.bk;render()}});
  const x=$$(I+'X');if(x)x.addEventListener('click',()=>{pick=null;render()});
  const f=$$(I+'F');if(f)f.addEventListener('submit',async ev=>{ev.preventDefault();const s=$$(I+'S');const v={now:$$(I+'Now').value,next:$$(I+'Next').value,note:$$(I+'N').value.trim().slice(0,120)};const t=$$(I+'T');if(t)v.t=t.value;
@@ -114,7 +117,7 @@ function bind(R){
 const api={data:()=>D,render,set:d=>{D=d;if(!box.contains(document.activeElement))render()},occ:d=>{O={...(d.b||{}),_scan:d.scan};if(!box.contains(document.activeElement))render()},
  pick:i=>{sel=i==null?'':String(i);q='';vb=sel!==''?fit(core(rows().filter(r=>r.a===+sel))):FU();render()}};
 // le gros du groupe (sans les villes isolées loin du reste)
-function core(rs){if(rs.length<5)return rs;const md=v=>{const s=v.slice().sort((a,b)=>a-b);return s[s.length>>1]};const mx=md(rs.map(r=>r.x)),my=md(rs.map(r=>r.y));const c=rs.filter(r=>Math.abs(r.x-mx)+Math.abs(r.y-my)<120);return c.length>=rs.length*.5?c:rs}
+function core(rs){if(rs.length<5)return rs;const md=v=>{const s=v.slice().sort((a,b)=>a-b);return s[s.length>>1]};const mx=md(rs.map(r=>r.x)),my=md(rs.map(r=>r.y));const c=rs.filter(r=>Math.abs(r.x-mx)+Math.abs(r.y-my)<50);return c.length>=rs.length*.5?c:rs}
 if(!RO){window.smapRender=()=>render();window.smapSet=api.set;window.smapOcc=api.occ}
 if(cfg.data)D=cfg.data;if(cfg.sel!=null){api.pick(cfg.sel)}else render();
 return api}

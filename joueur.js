@@ -2,7 +2,7 @@
 // Données : data/joueurs.json (relevé public wosatlas : 100 premiers de 782 et 876 + nos membres) et data/r876.json (positions).
 // Les faits lus et les estimations sont séparés : une estimation est un calcul, jamais une donnée du jeu.
 {
-const VER='20261228c';
+const VER='20261228d';
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Q=()=>window.__QG||{};
 const fmt=v=>{v=+v;if(!isFinite(v)||!v)return '—';const M=v/1e6;return M>=1000?(M/1000).toLocaleString('fr-FR',{maximumFractionDigits:2})+' Md':M.toLocaleString('fr-FR',{maximumFractionDigits:1})+' M'};
@@ -68,12 +68,12 @@ function siteRows(f){const m=f.m;if(!m)return [];const q=Q(),rows=[],off=(q.lvl|
 
 const NOPUB=[['Héros','niveaux, étoiles, équipement'],['Animaux','niveaux et talents'],['Experts','niveaux et compétences'],['Équipement du chef','pièces et qualité'],['Talismans','niveaux par pièce'],['Recherche et troupes','technologies, niveaux de troupes']];
 
-async function openP(key){const d=dlg('plDlg','pldlg');d.innerHTML='<div class="plb"><p class="note">Chargement de la fiche…</p></div>';if(!d.open)d.showModal();await loadJ();const f=findP(key),p=f.p,m=f.m;
- const name=(p&&p.n)||(m&&m.name)||f.name;const av=m&&window.avHtmlX?window.avHtmlX(m):`<span class="plav none">${e(([...String(name).replace(/[^\p{L}\p{N}]/gu,'')][0]||'?').toUpperCase())}</span>`;
+async function openP(key,extra){const d=dlg('plDlg','pldlg');d.innerHTML='<div class="plb"><p class="note">Chargement de la fiche…</p></div>';if(!d.open)d.showModal();await loadJ();const f=findP(key);if(!f.p&&extra)f.p={n:f.name,...extra,_map:1};const p=f.p,m=f.m;
+ const name=(p&&p.n)||(m&&m.name)||f.name;const av0=m&&window.avHtmlX?window.avHtmlX(m):`<span class="plav none">${e(([...String(name).replace(/[^\p{L}\p{N}]/gu,'')][0]||'?').toUpperCase())}</span>`;const av=m&&m.rank==='R5'&&!m.left&&window.fireAvX?window.fireAvX(av0):av0;
  const F=facts(f),E=estim(f),S=siteRows(f),tag=p&&p.at?p.at:(m?'GRC':'');
  const tbl=r=>`<dl class="plgrid">${r.map(([l,v])=>`<div><dt>${e(l)}</dt><dd>${v&&v.h?v.h:e(v)}</dd></div>`).join('')}</dl>`;
  let h=`<div class="plb"><button type="button" class="plx" aria-label="Fermer">×</button><header class="plh${m&&m.rank==='R5'?' r5':''}">${av}<div><h2 id="plT">${e(name)}</h2><p>${tag?'['+e(tag)+'] ':''}${p&&p.an?e(p.an):m?'SPARTA':''}${(p&&p.st)||f.st?' · Région #'+e((p&&p.st)||f.st):''}${m&&m.rank?' · '+e(m.rank):''}</p></div></header>`;
- h+=`<section><h3>Ce qu'on sait</h3>${F.length?tbl(F):'<p class="note">Ce joueur n\'est pas encore dans le relevé du QG.</p>'}<p class="plsrc">${p?'Données publiques de wosatlas, relevées par le QG le '+dt(J.at)+'. '+(p.seen?'wosatlas l\'a vu pour la dernière fois le '+dt(p.seen)+'.':''):m?'Données du site.':''}</p></section>`;
+ h+=`<section><h3>Ce qu'on sait</h3>${F.length?tbl(F):'<p class="note">Ce joueur n\'est pas encore dans le relevé du QG.</p>'}<p class="plsrc">${p&&p._map?'Puissance et position tirées du relevé des positions de wosatlas. Ce joueur n\'est pas dans le relevé détaillé du QG (100 premiers de la région et nos membres).':p?'Données publiques de wosatlas, relevées par le QG le '+dt(J.at)+'. '+(p.seen?'wosatlas l\'a vu pour la dernière fois le '+dt(p.seen)+'.':''):m?'Données du site.':''}</p></section>`;
  if(S.length)h+=`<section><h3>Sur le QG</h3>${tbl(S)}</section>`;
  if(p&&p.nh&&p.nh.length>1)h+=`<section><h3>Anciens pseudos</h3><ul class="plhist">${p.nh.map(([n,t])=>`<li><b>${e(n)}</b>${t?' <span>depuis le '+e(dd(t))+'</span>':''}</li>`).join('')}</ul></section>`;
  if(p&&p.ah&&p.ah.length)h+=`<section><h3>Parcours d'alliances</h3><ul class="plhist">${p.ah.map(([t,n,a,b])=>`<li><b>[${e(t||'?')}]</b> ${e(n||'')} <span>${a?'du '+e(dd(a)):''}${b?' au '+e(dd(b)):' · actuelle'}</span></li>`).join('')}</ul></section>`;
@@ -88,7 +88,7 @@ async function openA(tag){const d=dlg('amDlg','pldlg amdlg');d.innerHTML='<div c
  const i=R8.al.findIndex(a=>a.t===tag),a=R8.al[i];
  d.innerHTML=`<div class="plb"><button type="button" class="plx" aria-label="Fermer">×</button><header class="plh"><span class="plav none amt">${e(tag)}</span><div><h2 id="amT">[${e(tag)}] ${e(a&&a.n&&a.n!=='null'?a.n:'')}</h2><p>Région #${e(R8.state)} · positions relevées par wosatlas le ${e(dt(R8.scan))}${a?' · '+a.m+' chefs placés · '+fmt(a.p*1e6):''}</p></div></header>${a?'':`<p class="note">Cette alliance n'est pas dans le relevé des positions (seules les ${R8.al.length} plus grosses alliances de la région y sont). La carte montre les autres.</p>`}<div id="amBox"></div></div>`;
  d.setAttribute('aria-labelledby','amT');d.querySelector('.plx').addEventListener('click',()=>d.close());
- if(window.SMAP)window.SMAP(d.querySelector('#amBox'),{id:'am',ro:true,st:R8.state,data:R8,sel:i>=0?i:null,note:(R)=>`Chaque point est la ville d'un chef. Glisse pour te déplacer, molette ou boutons pour zoomer, choisis une autre alliance dans la liste. ${R.length} chefs des ${R8.al.length} plus grosses alliances de la région #${e(R8.state)}, positions relevées par wosatlas le ${e(dt(R8.scan))} (environ une fois par jour) : elles peuvent avoir changé depuis.`})}
+ if(window.SMAP)window.SMAP(d.querySelector('#amBox'),{id:'am',ro:true,st:R8.state,data:R8,sel:i>=0?i:null,note:(R)=>`Chaque point est la ville d'un chef. Touche une ville pour ouvrir la fiche du joueur. Glisse pour te déplacer, molette, pincement ou boutons pour zoomer : de près, chaque ville apparaît à sa place avec son nom et sa puissance. Choisis une autre alliance dans la liste. ${R.length} chefs des ${R8.al.length} plus grosses alliances de la région #${e(R8.state)}, positions relevées par wosatlas le ${e(dt(R8.scan))} (environ une fois par jour) : elles peuvent avoir changé depuis.`})}
 
 // ---------- ville d'un joueur sur la carte ----------
 async function openM(st,x,y,n){const d=dlg('pmDlg','pldlg amdlg');d.innerHTML='<div class="plb"><p class="note">Chargement de la carte…</p></div>';if(!d.open)d.showModal();
