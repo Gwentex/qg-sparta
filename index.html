@@ -1070,6 +1070,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
     <div id="hBody" class="hbody" hidden></div>
     <div id="bBody" hidden>
     <div class="card" id="svsEn" hidden style="margin-bottom:16px"></div>
+    <div class="card fmatch" id="bMatch" hidden style="margin-bottom:16px"></div>
     <div class="bar">
       <div><h2 id="bTitle"></h2><div class="note" id="bIntro"></div></div>
       <div class="tools" style="align-items:end">
@@ -2067,9 +2068,21 @@ let bsign={},bplan={},curBv='fonderie',curBL='1',curBB=null;
 const bOf=m=>bsign[curBv+'_'+m.id]||{};
 const bEv=()=>BEV[curBv];
 function bMedal(b,halo){const own=fimg[baseK(b.k)]?.src;return `<span class="medal" style="--c:${b.c}">${halo||''}<img class="art${own?' own':''}" src="${own?esc(own):'img/'+bImg(b.k)+'.webp'}" alt="" loading="lazy">${b.ph?`<i class="ph">Phase ${b.ph}</i>`:''}</span>`}
+// Face-à-face des autres batailles (Canyon, Tyran) : adversaire saisi ou dernier résultat de l'Historique
+const HEV={canyon:'canyon',chateau:'svs',tyran:'tyran'};
+window.qgBatRefresh=()=>{if($('bBody')&&curBv!=='fonderie'&&curBv!=='hist'&&!$('bBody').hidden){const E=bEv(),L=curBL;renderBMatch(E,L,bplan[curBv+'_leg'+L]||{})}};
+function renderBMatch(E,L,pl){const box=$('bMatch');if(!box)return;if(curBv==='chateau'){box.hidden=true;return}box.hidden=false;
+ const H=window.histData?histData():{};const ev=HEV[curBv]||curBv;const last=Object.values(H).filter(x=>!x._del&&x.ev===ev&&(String(x.leg||'')===String(L)||E.legs.length<2)).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')))[0];
+ const o=last&&last.op||{},tag=pl.oppTag||o.tag||'',name=pl.opp||o.name||'';
+ const nb=v=>v===''||v==null||isNaN(+v)?'':(+v).toLocaleString('fr-FR');
+ const res=last?({win:['Victoire','w'],loss:['Défaite','l'],draw:['Égalité','']}[last.res]||(last.rank?[last.rank+(last.rank==1?'er':'e')+' sur '+(last.of||3),last.rank==1?'w':'l']:null)):null;
+ const d=last&&last.date?last.date.split('-').reverse().join('/'):'';
+ const side=(cls,cr,title,sub)=>`<div class="fmside ${cls}">${cr}<div><small>${cls==='us'?'Nous':'Adversaire'}</small><b>${title}</b>${sub?`<span>${sub}</span>`:''}</div></div>`;
+ box.innerHTML=`<div class="fmhead">${side('us',qgCrest('us','GRC'),'SPARTA','[GRC]'+(E.legs.length>1?' · Légion '+L:''))}<div class="fmvs"><b>VS</b>${pl.time?`<span>${esc(pl.time)}</span>`:''}</div>${side('them',qgCrest('them',tag||(name?name.slice(0,4):'?'),o.state),name?esc(name):'???',name?[tag?'['+esc(tag)+']':'',o.state?'Région #'+esc(o.state):'',res&&!pl.opp?`<b class="fmres ${res[1]}">${res[0]}</b>`:''].filter(Boolean).join(' · '):'Adversaire pas encore connu')}</div>`
+ +(last&&!pl.opp?`<p class="note" style="margin:10px 0 0;text-align:center">Dernier combat le ${d} : ${nb(last.us&&last.us.score)||'—'} contre ${nb(o.score)||'—'}${o.best?' · leur meilleur joueur : '+esc(o.best):''}</p>`:'')}
 function renderBat(){if(!$('bList'))return;document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));$('fBody').hidden=curBv!=='fonderie';$('bBody').hidden=curBv==='fonderie'||curBv==='hist';$('hBody').hidden=curBv!=='hist';$('svsEn').hidden=curBv!=='chateau';if($('rstBar'))$('rstBar').hidden=curBv==='hist'||!(mode!=='db'||lvl>=1);if(curBv==='hist'){if(window.histRender)histRender();return}if(curBv==='fonderie')return;const E=bEv(),L=curBL,pk=curBv+'_leg'+L,pl=bplan[pk]||{};
  document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));
- $('bTitle').textContent=E.n;$('bIntro').textContent=E.intro;$('bLegend').textContent=E.legend;$('bsTitle').textContent="Je m'inscris : "+E.n;
+ renderBMatch(E,L,pl);$('bTitle').textContent=E.n;$('bIntro').textContent=E.intro;$('bLegend').textContent=E.legend;$('bsTitle').textContent="Je m'inscris : "+E.n;
  const multi=E.legs.length>1;$('bLegW').style.display=multi?'':'none';$('bColL').textContent=multi?'Légion':'Inscrit';
  const wish=multi?[['','Peu importe'],...E.legs.map(l=>[l,'Légion '+l])]:[['','Peu importe'],...E.roles.filter(r=>r[0]!=='sub').map(r=>[r[0],r[1]])];
  if($('bsWish').dataset.ev!==curBv){$('bsWish').innerHTML=wish.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');$('bsWish').dataset.ev=curBv}
@@ -2610,7 +2623,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="disc.js?v=6"></script>
 <script src="fstrat.js?v=18"></script>
 <script src="bstrat.js?v=4"></script>
-<script src="hist.js?v=3"></script>
+<script src="hist.js?v=4"></script>
 <script src="cadeaux.js?v=3"></script><script src="offreq.js?v=1"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
 <script src="joueur.js?v=10"></script>
 <script>
