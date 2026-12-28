@@ -2,6 +2,7 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"(accès au site coupé tout de suite, fiche retirée au 7e jour)":["(site access cut at once, profile removed on day 7)","(Zugang sofort gesperrt, Profil am 7. Tag entfernt)"],
 "🎮 jeu":["🎮 game","🎮 Spiel"],
 "Inscription relevée dans le jeu":["Sign-up read from the game","Anmeldung aus dem Spiel übernommen"],
 "🔒 Le site sera réservé aux membres validés à partir de {0} aujourd'hui.":["🔒 From {0} today, the site will be for validated members only.","🔒 Ab {0} heute ist die Seite nur noch für bestätigte Mitglieder."],

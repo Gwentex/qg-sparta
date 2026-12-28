@@ -1549,7 +1549,7 @@ if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector(
   </div>
   <label>Autre nom (Discord, utilisé sur les cartes de bataille)<input id="mbAka" maxlength="30" placeholder="Ex. pumpkill"></label>
   <label>Disponibilités<input id="mbAv" placeholder="Ex. soirs 19h-23h, Ours oui"></label>
-  <label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mbLeft"> <span>Sorti de l'alliance <small class="note" id="mbLeftT">(retiré automatiquement du site au 7e jour)</small></span></label>
+  <label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mbLeft"> <span>Sorti de l'alliance <small class="note" id="mbLeftT">(accès au site coupé tout de suite, fiche retirée au 7e jour)</small></span></label>
   <label>Vu en jeu pour la dernière fois<span style="display:flex;gap:8px"><input id="mbSeen" type="date" style="flex:1"><button type="button" class="ghost" id="mbSeenNow">Aujourd'hui</button></span></label>
   <label>Notes<textarea id="mbNote" rows="2"></textarea></label>
   <div class="drow">
@@ -1763,14 +1763,23 @@ function renderMembers(){
 const GONE=7*864e5;const dmy=t=>new Date(+t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',timeZone:'UTC'});
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-back]');if(!b)return;const m=members.find(x=>x.id===b.dataset.back);if(!m)return;try{await save('members',{...m,left:0})}catch(e){setSync("Échec de l'enregistrement")}});
 let purging=false;
-async function purgeGone(){if(purging||!db||lvl<1)return;const due=members.filter(m=>m.left&&Date.now()-m.left>=GONE);if(!due.length)return;purging=true;if(window.__needCols){__needCols('batailles');await new Promise(r=>setTimeout(r,4000))}
+// Sécurité (règle de l'Admin, 28/12) : dès qu'un départ est constaté, l'accès au site est coupé tout de suite (accès joueur refusé, code officier désactivé par l'Admin ou l'Aide admin) ; la fiche reste jusqu'au 7e jour.
+let cutDone={};
+async function cutGone(){const FB=window.__FB;if(!FB||lvl<1)return;const gone=members.filter(m=>m.left&&!cutDone[m.id+':'+m.left]);if(!gone.length)return;
+ let acc=[];try{const s=await FB.F.getDocs(FB.F.collection(FB.fs,'acces'));acc=s.docs.map(d=>d.data())}catch{return}
+ let offs=[];if(FB.adm)try{const s=await FB.F.getDocs(FB.F.collection(FB.fs,'officers'));offs=s.docs.map(d=>d.data())}catch{}
+ for(const m of gone){const nn=norm(m.name);let n=0;
+  for(const a of acc.filter(a=>a.st!=='non'&&((a.mid&&m.pid&&String(a.mid)===String(m.pid))||norm(a.name)===nn)))try{await FB.F.setDoc(FB.F.doc(FB.fs,'acces/'+a.uid),{st:'non',by:'départ',dt:Date.now()},{merge:true});n++}catch{}
+  for(const o of offs.filter(o=>o.active&&o.role!=='chef'&&(o.mid===m.id||norm(o.name)===nn)))try{await FB.setActive(o.id,false);n++}catch{}
+  cutDone[m.id+':'+m.left]=1;if(n)setSync('Accès au site coupé pour '+m.name+' (sorti de l\'alliance)')}}
+async function purgeGone(){if(purging||!db||lvl<1)return;try{await cutGone()}catch{}const due=members.filter(m=>m.left&&Date.now()-m.left>=GONE);if(!due.length)return;purging=true;if(window.__needCols){__needCols('batailles');await new Promise(r=>setTimeout(r,4000))}
  try{let acc=[];try{const FB=window.__FB;if(FB){const s=await FB.F.getDocs(FB.F.collection(FB.fs,'acces'));acc=s.docs.map(d=>d.data())}}catch{}
   for(const m of due){try{await db.doc('members/'+m.id).delete()}catch{continue}
    try{if(fsign[m.id])await db.doc('fonderie/'+m.id).delete()}catch{}
    for(const k of Object.keys(bsign))if(bsign[k].mid===m.id)try{await db.doc('bsign/'+k).delete()}catch{}
    const nn=norm(m.name);for(const a of acc.filter(a=>(a.mid&&m.pid&&String(a.mid)===String(m.pid))||norm(a.name)===nn)){const FB=window.__FB;try{if(lvl>=2)await FB.F.deleteDoc(FB.F.doc(FB.fs,'acces/'+a.uid));else await FB.F.setDoc(FB.F.doc(FB.fs,'acces/'+a.uid),{st:'non',by:'départ',dt:Date.now()},{merge:true})}catch{}}
    setSync(m.name+' retiré du site (sorti depuis 7 jours)')}}finally{purging=false}}
-setInterval(purgeGone,10*60*1000);
+setInterval(purgeGone,10*60*1000);setInterval(()=>{try{cutGone()}catch{}},60*1000);
 function seenTxt(m){const t=+m.seen;const btn=`<button type="button" class="seenb" data-seen="${esc(m.id)}" title="Marquer vu aujourd'hui" aria-label="Marquer ${esc(m.name)} vu aujourd'hui">✓</button>`;if(!t)return `<span class="seen none">—</span>${btn}`;const d=Math.floor((Date.now()-t)/864e5);const c=d<=2?'ok':d<=6?'mid':'old';return `<span class="seen ${c}">${d<1?"aujourd'hui":d===1?'hier':'il y a '+d+' j'}</span>${btn}`}
 // Prochaines dates sur les pages Ours et Crazy Joe
 function renderEvNext(){const now=parisNow();for(const[id,k]of[['bearNext','ours'],['joeNext','joe'],['chantNext','chant']]){const L=upcoming(now,now+30*DAY).filter(o=>o.e.type===k).slice(0,4);
