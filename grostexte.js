@@ -23,6 +23,7 @@ html.gros body{line-height:1.6;letter-spacing:.01em}
 html.gros .pldlg{background:#060c12;border:2px solid #fff}
 html.gros .pldlg{width:min(860px,96vw)}
 html.gros .plgrid{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+html.gros .sbl{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}html.gros .sbl span{grid-row:1;grid-column:1/-1;text-align:center;color:#fff}html.gros .sbl b:last-child{text-align:right}
 html.gros :focus-visible{outline:4px solid #ffde46;outline-offset:2px}
 html.gros a:not(.homeln):not(nav a){text-decoration-thickness:2px}
 `;
