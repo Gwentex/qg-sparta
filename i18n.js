@@ -41,6 +41,7 @@ const I18N={
 "Héros de sa défense d'arène":["Arena defense heroes", "Helden der Arena-Verteidigung"],
 "Niveau, étoiles (★) et niveau de l'arme exclusive (🗡).":["Level, stars (★) and exclusive weapon level (🗡).", "Stufe, Sterne (★) und Stufe der exklusiven Waffe (🗡)."],
 "Ce joueur cache son équipement dans le jeu.":["This player hides their gear in the game.", "Dieser Spieler verbirgt seine Ausrüstung im Spiel."],
+"Les stats détaillées (héros, troupes, équipement, puissances) sont réservées aux officiers de l'alliance.":["Detailed stats (heroes, troops, gear, power) are for alliance officers only.", "Die detaillierten Werte (Helden, Truppen, Ausrüstung, Kampfkraft) sind nur für Allianz-Offiziere sichtbar."],
 "Vu en jeu : relevé dans le jeu le {0}.":["Seen in game: read in the game on {0}.","Im Spiel gesehen: im Spiel abgelesen am {0}."],
 "Ce relevé a plus d'un jour : il se refait dès que le PC de l'Admin est allumé avec le jeu ouvert.":["This reading is more than a day old: it is redone as soon as the Admin's PC is on with the game open.","Diese Ablesung ist älter als einen Tag: Sie wird wiederholt, sobald der PC des Admins mit offenem Spiel läuft."],
 "✓ Validé sur le QG":["✓ Approved on the HQ","✓ Im HQ bestätigt"],

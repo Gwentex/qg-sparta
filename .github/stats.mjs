@@ -1,10 +1,24 @@
-// Relève les stats des membres de [GRC] SPARTA (région 782) et des adversaires du relevé data/joueurs.json (SvS d'abord) sur api.whiteoutstats.com et les écrit dans data/stats.json.
+// Relève les stats des membres de [GRC] SPARTA (région 782) et des adversaires du relevé data/joueurs.json (SvS d'abord) sur api.whiteoutstats.com et les écrit dans la base Firestore (collection wstats), lisible par les officiers seulement.
+// Rien n'est écrit dans le dépôt ni dans data/ : ils sont publics.
 // La clé vient du secret GitHub WOS_API_KEY : elle n'est jamais écrite dans le site ni affichée ici.
-import {readFileSync,writeFileSync} from 'node:fs';
-const BASE=process.env.WOS_BASE||'https://api.whiteoutstats.com/v1',KID=782,TAG='GRC',OUT='data/stats.json';
+import {readFileSync} from 'node:fs';
+const BASE=process.env.WOS_BASE||'https://api.whiteoutstats.com/v1',KID=782,TAG='GRC';
 const PAUSE=+(process.env.WOS_PAUSE??65)*1000;
 const KEY=(process.env.WOS_API_KEY||'').trim();
 if(!KEY){console.error('Secret WOS_API_KEY absent : ajoute-le dans Settings > Secrets and variables > Actions.');process.exit(1)}
+// ---------- base Firestore : le relevé (JSON) est coupé en morceaux, car un document est limité à 1 Mo ----------
+const TOK=(process.env.FS_TOKEN||'').trim(),PROJ='projects/qg-sparta/databases/(default)/documents',FS=(process.env.FS_BASE||'https://firestore.googleapis.com/v1')+'/'+PROJ,TAILLE=200000;
+if(!TOK){console.error('FS_TOKEN absent : la connexion à Google a échoué.');process.exit(1)}
+async function fs(path,opt={}){const r=await fetch(FS+path,{...opt,headers:{Authorization:'Bearer '+TOK,'Content-Type':'application/json'},signal:AbortSignal.timeout(60000)});
+ if(!r.ok)throw new Error('Firestore HTTP '+r.status+(r.status===403?" : le compte publication-github n'a pas le rôle roles/datastore.user":''));return r.json()}
+async function lire(){const D=((await fs('/wstats?pageSize=100')).documents||[]).map(d=>({at:+d.fields.at.integerValue,i:+d.fields.i.integerValue,n:+d.fields.n.integerValue,s:d.fields.s.stringValue,name:d.name}));
+ const at=Math.max(0,...D.map(d=>d.at)),L=D.filter(d=>d.at===at).sort((x,y)=>x.i-y.i);
+ return {noms:D.map(d=>d.name),p:L.length&&L.length===L[0].n?JSON.parse(L.map(d=>d.s).join('')).p||{}:{}}}
+// Tout est remplacé en une seule fois : jamais un mélange de deux relevés
+async function ecrire(json,noms){const car=[...json],M=[];for(let i=0;i<car.length;i+=TAILLE)M.push(car.slice(i,i+TAILLE).join(''));const at=String(Date.now());
+ const writes=M.map((s,i)=>({update:{name:`${PROJ}/wstats/m${i}`,fields:{i:{integerValue:String(i)},n:{integerValue:String(M.length)},at:{integerValue:at},s:{stringValue:s}}}}));
+ for(const n of noms)if(!writes.some(w=>w.update?.name===n))writes.push({delete:n});
+ await fs(':commit',{method:'POST',body:JSON.stringify({writes})});return M.length}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function get(path){
  for(let i=0;;i++){
@@ -21,7 +35,8 @@ async function get(path){
 const KEYS=['troop_power','building_power','research_power','hero_power','hero_gear_power','chief_gear_power','chief_charm_power','pet_power','expert_power'];
 const iso=v=>{if(v==null)return null;const d=new Date(typeof v==='number'?v*1000:v);return isNaN(d)?null:d.toISOString()};
 const uidOf=m=>m.uid??m.player?.uid;
-let old={};try{old=JSON.parse(readFileSync(OUT,'utf8')).p||{}}catch{}
+// Lu avant tout appel : sans accès à la base, on s'arrête sans consommer la limite du jour
+const avant=await lire(),old=avant.p;
 const P={};
 const slot=m=>{const id=uidOf(m);if(id==null)return null;const b=m.player||m;
  const o=P[id]||(P[id]={...(old[id]||{})});
@@ -54,7 +69,7 @@ for(const [i,[url,fn]] of [[F,full],[S,stats],[F,full],[S,stats]].entries()){
  const l=d.members||[];nb=Math.max(nb,l.length);l.forEach(fn);if(!reste(d))fini.add(url);
  console.log(`${fn.name} : ${l.length} membres, refresh ${JSON.stringify(d.refresh??null)}, à jour ${d.members_fresh??'?'}, en attente ${d.members_pending??d.pending?.length??'?'}`);
 }
-if(nb<20)throw new Error('Réponse incomplète ('+nb+' membres) : le fichier actuel est gardé.');
+if(nb<20)throw new Error('Réponse incomplète ('+nb+' membres) : le relevé actuel est gardé.');
 // ---------- adversaires : joueurs de data/joueurs.json hors de SPARTA, l'autre région (SvS) d'abord ----------
 const nous=new Set(Object.keys(P));
 let foes=[];try{const J=JSON.parse(readFileSync('data/joueurs.json','utf8')).p||{};
@@ -71,4 +86,4 @@ for(const tour of [1,2])for(const [i,ids] of lots.entries())for(const [u,fn] of 
 }
 const v=Object.values(P);
 console.log(`${v.length} joueurs (dont ${foes.filter(([id])=>P[id]).length} adversaires) · héros ${v.filter(x=>x.h).length} · équipement ${v.filter(x=>x.g).length} · troupes ${v.filter(x=>x.t).length} · puissances ${v.filter(x=>x.s&&Object.keys(x.s).length).length}`);
-writeFileSync(OUT,JSON.stringify({at:new Date().toISOString(),src:'whiteoutstats',p:P}));
+console.log('Enregistré dans la base en',await ecrire(JSON.stringify({at:new Date().toISOString(),src:'whiteoutstats',p:P}),avant.noms),'morceaux.');
