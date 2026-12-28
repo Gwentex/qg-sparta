@@ -726,6 +726,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 #gate{position:fixed;inset:0;z-index:900;overflow:auto;background:rgba(8,14,22,.82);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px}#gate[hidden]{display:none}body.gated>*:not(#gate):not(dialog){visibility:hidden}
 .gbox{position:relative;max-width:620px;width:100%;background:var(--panel,#0f1b27);border:1px solid var(--line);border-radius:14px;padding:24px 22px}.gbox h2{margin:0 0 6px}.gbox section{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.gbox h3{margin:0 0 8px}
 .gform .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}.gform{display:grid;gap:10px}.gform label{display:grid;gap:4px;font-size:14px}.gform.g2{grid-template-columns:1fr 1fr}.gform.g2 button{grid-column:1/-1}@media(max-width:520px){.gform.g2{grid-template-columns:1fr}}
+.orcode{font-size:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.orcode code{padding:6px 12px;border-radius:8px;background:#0b1724;border:1px solid rgba(201,163,91,.5);letter-spacing:.06em}#orSec .gform{margin-top:10px}
 .pgf{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:12px}.pgf label{display:grid;gap:4px;font-size:14px}.pgf input{width:180px}
 .pgsum{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}.pgsum b{font:700 34px 'Barlow Condensed',sans-serif;color:#ffd27a}.pgsum span{color:var(--mute)}
 .pgt{width:100%;border-collapse:collapse}.pgt th,.pgt td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}.pgt th{font-size:13px;color:var(--mute)}
@@ -2567,12 +2568,12 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="svs.js?v=7"></script>
 <script src="smap.js?v=12"></script>
 <script src="presence.js?v=4"></script>
-<script src="acces.js?v=7"></script>
+<script src="acces.js?v=8"></script>
 <script src="disc.js?v=6"></script>
 <script src="fstrat.js?v=18"></script>
 <script src="bstrat.js?v=4"></script>
 <script src="hist.js?v=2"></script>
-<script src="cadeaux.js?v=1"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
+<script src="cadeaux.js?v=1"></script><script src="offreq.js?v=1"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
 <script src="joueur.js?v=10"></script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.

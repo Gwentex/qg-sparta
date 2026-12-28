@@ -33,6 +33,20 @@ service cloud.firestore {
       allow create: if !exists(/databases/$(database)/documents/meta/init) || (m == 'lock' && chef());
       allow update: if m == 'lock' && chef() && request.resource.data.keys().hasOnly(['on','by','at']) && request.resource.data.on is bool;
     }
+    // Demandes de code officier (R4) : l'appareil qui demande lit sa demande ; seuls l'Admin et l'Aide admin la voient toutes et y déposent le code
+    match /offreq/{uid} {
+      allow get: if (request.auth != null && request.auth.uid == uid) || chef();
+      allow list: if chef();
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid','name','mid','st','at'])
+        && request.resource.data.uid == uid && request.resource.data.st == 'attente'
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.mid is string && request.resource.data.mid.size() <= 40
+        && request.resource.data.at is int;
+      allow update: if chef() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st','code','by','dt'])
+        && request.resource.data.st in ['ok','non'];
+      allow delete: if chef() || (request.auth != null && request.auth.uid == uid);
+    }
     // Demandes d'accès : le joueur crée la sienne, un officier valide ou refuse
     match /acces/{uid} {
       allow get: if (request.auth != null && request.auth.uid == uid) || ok();

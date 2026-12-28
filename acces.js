@@ -18,7 +18,7 @@ function gateHtml(closable,ask){
  if(ask)return `<div class="gbox gask"><h2>Bienvenue au QG de [GRC] SPARTA</h2>
  <p class="note">Avant d'entrer, dis-nous qui tu es. C'est à faire une seule fois sur cet appareil.</p>
  <form id="gReq" class="gform"><label>Mon pseudo dans le jeu<input id="gName" required maxlength="40" autocomplete="off" list="gMem"></label><datalist id="gMem">${memOpts()}</datalist>
- <label>Mon ID de joueur<input id="gId" inputmode="numeric" maxlength="12" placeholder="Ex. 95424757" pattern="[0-9]{6,12}" title="6 à 12 chiffres"></label><p class="note gidx">🎁 ${IDTXT}</p>
+ <label>Mon ID de joueur (facultatif)<input id="gId" inputmode="numeric" maxlength="12" placeholder="Ex. 95424757" pattern="[0-9]{6,12}" title="6 à 12 chiffres"></label><p class="note gidx">🎁 ${IDTXT}</p>
  <button class="primary" type="submit">Entrer sur le site</button></form>
  <section><h3>Tu veux rejoindre SPARTA ?</h3><p class="note">Entre aussi avec ton pseudo, puis va dans Recrutement pour laisser ta candidature.</p></section>
  <p class="gofc"><button type="button" class="ghost" id="gOff">Connexion officier</button></p></div>`;
