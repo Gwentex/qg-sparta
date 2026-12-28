@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=35"></script>
+<script src="i18n.js?v=36"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -592,28 +592,45 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
 #nxDots button[aria-current]::after{content:"";position:absolute;inset:0;background:var(--ember,#ff9b4a);transform-origin:0 50%}
 #nxDots button.gc[aria-current]::after{background:#8fd0f5}
 @media(max-width:760px){.nxscene{width:100%;-webkit-mask:linear-gradient(90deg,transparent 10%,#000);mask:linear-gradient(90deg,transparent 10%,#000)}.nxscene i.on{opacity:.55}}
-@media(prefers-reduced-motion:reduce){.nxscene i,.nxscene i.on{animation:none;transition:none}.xp{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.nxscene i,.nxscene i.on{animation:none;transition:none}}
 .ccn.tR img{width:clamp(14px,1.9vw,25px)}
 #expFlt{flex-wrap:wrap}
 nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content:"";position:absolute;left:-11px;top:28%;height:44%;border-left:1px solid rgba(170,200,225,.4)}
 @media(min-width:1100px){nav.tabs a{padding-left:9px!important;padding-right:9px!important}nav.tabs .wrap{scrollbar-width:none}}
-#expList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px}
-.xp{background:linear-gradient(180deg,#1c2e3f,#162533);border:1px solid var(--line);border-radius:10px;overflow:hidden;animation:xpin .4s ease-out both;animation-delay:calc(var(--i)*40ms)}
-@keyframes xpin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* Experts : une salle chauffée au milieu de la nuit polaire. Bruns du bois et lumière du feu, seulement dans cette page. */
+#v-experts{--bois:#2b1c13;--bois2:#1d130d;--feu:#ffb066;--creme:#fbeedd;--braise:rgba(255,176,102,.2)}
+.xhero{position:relative;border-radius:14px;overflow:hidden;background:var(--bois2);isolation:isolate}
+.xhero img{display:block;width:100%;height:clamp(340px,40vw,560px);object-fit:cover;object-position:50% 30%}
+.xhero::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(60% 70% at 50% 45%,rgba(255,150,60,.26),transparent 70%);mix-blend-mode:screen;animation:xfeu 5s ease-in-out infinite}
+.xhero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 42%,rgba(29,19,13,.72) 72%,#1d130d)}
+@keyframes xfeu{0%,100%{opacity:.5}35%{opacity:1}55%{opacity:.7}75%{opacity:.95}}
+.xhero>div{position:absolute;z-index:2;inset:auto 0 0;padding:0 clamp(18px,3vw,36px) clamp(18px,2.4vw,30px)}
+.xhero h2{font-size:clamp(36px,5.4vw,68px);line-height:.98;margin:0;color:#fff;text-wrap:balance}
+.xhero p{margin:10px 0 0;max-width:58ch;font-size:clamp(16px,1.5vw,19px);line-height:1.45;color:var(--creme)}
+.xask{margin:26px 0 10px;font-size:24px}
+#expList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:22px;margin:20px 0 18px}
+.xp{display:flex;flex-direction:column;background:linear-gradient(var(--bois),var(--bois2));border:1px solid var(--braise);border-radius:14px;overflow:hidden;color:var(--creme)}
 .xph{position:relative;overflow:hidden}
-.xph img{display:block;width:100%;height:auto;aspect-ratio:540/400;object-fit:cover;object-position:50% 20%;transition:transform .5s ease}
-.xp:hover .xph img{transform:scale(1.05)}
-.xph>div{position:absolute;inset:auto 0 0;padding:44px 18px 12px;background:linear-gradient(transparent,#1c2e3f);display:flex;align-items:end;justify-content:space-between;gap:12px}
-.xph h3{font-size:32px;line-height:1;margin:0;color:#fff}
-.xph p{margin:0;display:flex;gap:6px}
-.xph p span{font-size:13px;font-weight:600;color:#1a0f05;background:var(--ember,#ff9b4a);border-radius:4px;padding:2px 8px}
-.xpt{margin:4px 18px 0;line-height:1.5}
-.xpt b{display:block;color:var(--ember,#ff9b4a);font-size:14px}
-.xp ul{list-style:none;margin:14px 0 0;padding:0 18px 10px}
-.xp li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
-.xp li img{width:62px;height:44px;border-radius:6px;object-fit:cover;flex:none}
-.xp li b{margin-right:8px}.xp li small{color:var(--mute);white-space:nowrap}
-.xp li span{display:block;margin-top:3px;font-size:15px;line-height:1.45;color:#dfe9f1}
+.xph img{display:block;width:100%;height:auto;aspect-ratio:1/1.08;object-fit:cover;object-position:50% 12%}
+.xph>div{position:absolute;inset:auto 0 0;padding:90px 20px 6px;background:linear-gradient(transparent,rgba(43,28,19,.8) 62%,var(--bois));display:flex;align-items:end;justify-content:space-between;gap:12px}
+.xph h3{font-size:46px;line-height:.95;margin:0;color:#fff;text-shadow:0 2px 14px rgba(20,10,4,.7)}
+.xph p{margin:0 0 4px;display:flex;gap:6px}
+.xph p span{font-size:14px;font-weight:600;color:#2b1503;background:var(--feu);border-radius:5px;padding:3px 9px;white-space:nowrap}
+.xp blockquote{margin:8px 20px 0;font-size:19px;line-height:1.42;font-weight:600;color:#fff;text-wrap:pretty}
+.xpf{display:flex;align-items:baseline;gap:10px;margin:14px 20px 0;color:var(--creme);line-height:1.25}
+.xpf b{flex:none;font:700 34px/1 'Barlow Condensed',sans-serif;color:var(--feu);white-space:nowrap}
+.xp ul{list-style:none;margin:16px 0 0;padding:0 20px}
+.xp li{display:flex;gap:14px;padding:13px 0;border-top:1px solid var(--braise)}
+.xp li img{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none;box-shadow:0 0 0 1px rgba(255,200,140,.25)}
+.xp li.mx img{box-shadow:0 0 0 2px var(--feu)}
+.xp li.lk img{filter:grayscale(.9) brightness(.6)}
+.xp li b{margin-right:8px;color:#fff}.xp li small{color:#d9b48f;white-space:nowrap}
+.xp li span,.xpt span,.xpf span{text-wrap:pretty}
+.xp li span{display:block;margin-top:3px;font-size:15px;line-height:1.45;color:#ecdccb}
+.xpt{margin:auto 0 0;padding:14px 20px 18px;line-height:1.5;background:rgba(255,176,102,.09);border-top:1px solid var(--braise)}
+.xpt b{display:block;color:var(--feu);font-size:15px}
+@media(max-width:560px){.xhero img{height:420px}.xph h3{font-size:42px}}
+@media(prefers-reduced-motion:reduce){.xhero::before{animation:none;opacity:.7}}
 
 /* Bandeau : image à sa taille réelle à droite, même image floutée en fond */
 .nxscene{width:100%;-webkit-mask:none;mask:none}
@@ -1298,9 +1315,11 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
   </section>
 
   <section class="view" id="v-experts" hidden>
-    <div class="bar"><div><h2>Les experts</h2><div class="note">Effets relevés dans le jeu le 26 déc. 2026, au niveau indiqué. Ils augmentent avec le niveau de la compétence.</div></div></div>
+    <header class="xhero"><img src="img/experts/groupe.webp" srcset="img/experts/groupe-1000.webp 1000w, img/experts/groupe.webp 2400w" sizes="(max-width:760px) 180vw, 1400px" alt="" width="2400" height="1030"><div><h2>Tes experts veillent sur toi</h2><p>Ils sont onze, et chacun est le meilleur dans son domaine. Fais-les progresser : ils seront là à chaque bataille.</p></div></header>
+    <h3 class="xask">Où as-tu besoin de renfort ?</h3>
     <div class="subtabs" id="expFlt" role="group" aria-label="Filtrer les experts"></div>
     <div id="expList"></div>
+    <p class="note">Effets relevés dans le jeu le 26 déc. 2026, au niveau indiqué. Ils augmentent avec le niveau de la compétence.</p>
   </section>
 
   <section class="view" id="v-compte" hidden>
@@ -2718,7 +2737,7 @@ envoi('/','QG SPARTA');
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(Object.hasOwn(noms,h))envoi('onglet-'+h,'Onglet '+noms[h],1)});
 const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>envoi('voeux-lecture','Vidéo des vœux : lancée',1));v.addEventListener('ended',()=>envoi('voeux-fin','Vidéo des vœux : vue en entier',1))}
 })()</script>
-<script src="experts.js?v=1"></script>
+<script src="experts.js?v=2"></script>
 <script src="ours.js?v=4"></script>
 <script src="svs.js?v=8"></script>
 <script src="smap.js?v=13"></script>
