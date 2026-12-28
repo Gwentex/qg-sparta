@@ -2,6 +2,17 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"Rejoins [GRC] SPARTA":["Join [GRC] SPARTA","Tritt [GRC] SPARTA bei"],
+"Alliance n° 1 de la Région 782 dans Whiteout Survival.":["Number 1 alliance of State 782 in Whiteout Survival.","Allianz Nr. 1 im Staat 782 in Whiteout Survival."],
+"Une alliance active et internationale, qui parle français, anglais et allemand.":["An active, international alliance that speaks French, English and German.","Eine aktive, internationale Allianz, die Französisch, Englisch und Deutsch spricht."],
+"Des stratégies préparées pour chaque bataille : Fonderie, Canyon, SvS et Tyran.":["Strategies prepared for every battle: Foundry, Canyon, SvS and Tyrant.","Vorbereitete Strategien für jede Schlacht: Gießerei, Canyon, SvS und Tyrann."],
+"Notre propre site pour s'organiser, avec les codes cadeaux envoyés automatiquement dans ta boîte aux lettres du jeu.":["Our own website to get organised, with gift codes sent automatically to your in-game mailbox.","Unsere eigene Website zur Organisation, mit Geschenkcodes, die automatisch in dein Postfach im Spiel kommen."],
+"Ma candidature":["My application","Meine Bewerbung"],
+"Remplis ce formulaire. Un officier te contactera dans le jeu.":["Fill in this form. An officer will contact you in game.","Fülle dieses Formular aus. Ein Offizier meldet sich im Spiel bei dir."],
+"Je suis déjà membre de SPARTA":["I am already a SPARTA member","Ich bin schon SPARTA-Mitglied"],
+"Voir le reste du site":["See the rest of the site","Den Rest der Seite ansehen"],
+"Poser ma candidature":["Apply to join","Bewerben"],
+"Pas besoin d'entrer sur le site : laisse ta candidature sur notre page de recrutement.":["No need to enter the site: leave your application on our recruitment page.","Du musst die Seite nicht betreten: Bewirb dich auf unserer Rekrutierungsseite."],
 "Ajouter la version allemande":["Add the German version", "Deutsche Version hinzufügen"],
 "Remplacer l'annonce précédente":["Replace the previous announcement", "Vorherige Ankündigung ersetzen"],
 "Annoncer sur Discord":["Announce on Discord", "Auf Discord ankündigen"],

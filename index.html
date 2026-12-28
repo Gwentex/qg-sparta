@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head><script>if(location.hostname==='gwentex.github.io'){const u=new URL('https://qg-sparta.web.app/');u.search=location.search;u.hash=location.hash;try{const l=localStorage.getItem('qg-lang');if(l&&l!=='fr'&&!u.searchParams.has('lang'))u.searchParams.set('lang',l)}catch{}location.replace(u.href)}</script>
+<head><script>if(location.hash==='#recrutement')document.documentElement.classList.add('recpre');if(location.hostname==='gwentex.github.io'){const u=new URL('https://qg-sparta.web.app/');u.search=location.search;u.hash=location.hash;try{const l=localStorage.getItem('qg-lang');if(l&&l!=='fr'&&!u.searchParams.has('lang'))u.searchParams.set('lang',l)}catch{}location.replace(u.href)}</script>
 <script>window.__FBCFG={"apiKey": "AIzaSyB8-qhP69nqho4r7Jw61OWemUiCMFBm_FQ", "authDomain": "qg-sparta.firebaseapp.com", "projectId": "qg-sparta", "storageBucket": "qg-sparta.firebasestorage.app", "messagingSenderId": "211292780171", "appId": "1:211292780171:web:f5e0cf6e8ace5f8a43068e"};</script><script src="fb/fbx.js?v=2"></script><script src="fb/fbshim.js?v=5"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=25"></script>
+<script src="i18n.js?v=26"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -723,7 +723,7 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 .taltop{display:flex;gap:14px;margin:0 0 12px}.taltop figure{margin:0;text-align:center;font-size:13px;color:var(--mute)}.taltop img{display:block;margin:0 auto 4px;height:54px}
 .evnext{margin-bottom:14px}.evnext .srow{grid-template-columns:auto minmax(0,1fr) auto}
 @media(max-width:460px){.eq{padding:12px 8px;gap:4px}.eqs{width:64px}.eqs .f{height:64px}.eqs .f img{max-width:50px;max-height:50px}.eqs .s{top:45px}.eqs .t img{width:17px;height:19px}.eqm .g{height:104px}.eqm b{font-size:20px}}
-#gate{position:fixed;inset:0;z-index:900;overflow:auto;background:rgba(8,14,22,.82);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px}#gate[hidden]{display:none}body.gated>*:not(#gate):not(dialog){visibility:hidden}
+#gate{position:fixed;inset:0;z-index:900;overflow:auto;background:rgba(8,14,22,.82);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px}#gate[hidden]{display:none}body.gated>*:not(#gate):not(dialog),.recpre body>*:not(#gate){visibility:hidden}.grec{max-width:620px;text-align:left}.grec h2{font-size:30px;margin:4px 0 2px;text-align:center}.grlogo{display:block;width:92px;height:92px;margin:0 auto 4px;filter:drop-shadow(0 0 14px rgba(255,155,74,.45))}.grlead{text-align:center;color:#c9a35b;font-weight:700;margin:0 0 12px}.grpts{margin:0 0 14px;padding-left:20px;line-height:1.5}.grpts li{margin:3px 0}.grl{display:flex;gap:6px;justify-content:flex-end;margin:0}.grl button{padding:4px 10px;font-weight:700}.grl button[aria-pressed=true]{border-color:#ff9b4a;color:#ff9b4a}#gate.rec{background:radial-gradient(ellipse at 50% 0,#1d3045,#0b1219 70%)}
 .gbox{position:relative;max-width:620px;width:100%;background:var(--panel,#0f1b27);border:1px solid var(--line);border-radius:14px;padding:24px 22px}.gbox h2{margin:0 0 6px}.gbox section{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.gbox h3{margin:0 0 8px}
 .gform .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}.gform{display:grid;gap:10px}.gform label{display:grid;gap:4px;font-size:14px}.gform.g2{grid-template-columns:1fr 1fr}.gform.g2 button{grid-column:1/-1}@media(max-width:520px){.gform.g2{grid-template-columns:1fr}}
 .orcode{font-size:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.orcode code{padding:6px 12px;border-radius:8px;background:#0b1724;border:1px solid rgba(201,163,91,.5);letter-spacing:.06em}#orSec .gform{margin-top:10px}
@@ -1398,7 +1398,7 @@ b.onclick=()=>{d.showModal();v.play().catch(()=>{})};
 document.getElementById('vxX').onclick=()=>d.close();
 d.addEventListener('click',e=>{if(e.target===d)d.close()});
 d.addEventListener('close',()=>{v.pause();try{localStorage.setItem('qg-voeux-2027','1')}catch{}});
-if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector('dialog[open]'))d.showModal()},600))})()</script>
+if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector('dialog[open]')&&location.hash!=='#recrutement')d.showModal()},600))})()</script>
 <dialog id="loDlg"><form id="loForm" method="dialog">
   <h3>Connexion officier</h3>
   <p class="note" style="margin-top:0">Tape le code personnel que le chef t'a donné. Il reste enregistré sur cet appareil.</p>
@@ -2630,12 +2630,12 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="svs.js?v=8"></script>
 <script src="smap.js?v=12"></script>
 <script src="presence.js?v=4"></script>
-<script src="acces.js?v=9"></script>
+<script src="acces.js?v=10"></script>
 <script src="disc.js?v=6"></script>
 <script src="fstrat.js?v=18"></script>
 <script src="bstrat.js?v=4"></script>
 <script src="hist.js?v=4"></script>
-<script src="cadeaux.js?v=3"></script><script src="offreq.js?v=1"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
+<script src="cadeaux.js?v=3"></script><script src="offreq.js?v=2"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
 <script src="joueur.js?v=10"></script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.

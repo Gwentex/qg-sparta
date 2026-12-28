@@ -18,7 +18,7 @@ function sec(){if(FB.who)return '';const st=mine&&mine.st;
  if(st==='ok')return `<p class="gst ok">Ton code officier est prêt.</p><button type="button" class="primary" id="orShow">Voir mon code</button>`;
  return `<button type="button" class="ghost" id="orOpen">Je suis R4 : demander mon code officier</button>
  <form id="orForm" class="gform" hidden><label>Mon pseudo dans le jeu (R4)<input id="orName" required maxlength="40" autocomplete="off" list="orMem"></label><datalist id="orMem">${mems().filter(m=>m.rank==='R4').map(m=>`<option value="${e(m.name)}">`).join('')}</datalist><button class="primary" type="submit">Envoyer ma demande de code</button><p class="note">L'Admin ou l'Aide admin vérifie que tu es bien R4, puis valide. Ton code s'affiche alors sur cet appareil.</p></form>`}
-function paint(){const g=$('gate');if(!g||g.hidden)return;const box=g.querySelector('.gbox');if(!box)return;let s=box.querySelector('#orSec');
+function paint(){const g=$('gate');if(!g||g.hidden||g.classList.contains('rec'))return;const box=g.querySelector('.gbox');if(!box)return;let s=box.querySelector('#orSec');
  if(FB.who){if(s)s.remove();return}
  if(!s){s=document.createElement('section');s.id='orSec';const ofc=box.querySelector('.gofc');ofc?box.insertBefore(s,ofc):box.appendChild(s)}
  s.innerHTML=`<h3>Officier R4</h3><p class="note">Les R4 peuvent avoir un code officier pour gérer la Fonderie, les batailles, les membres et les codes cadeaux sur le site.</p>${sec()}`;bindSec(s)}
@@ -28,7 +28,7 @@ function bindSec(s){const o=s.querySelector('#orOpen');if(o)o.addEventListener('
  const f=s.querySelector('#orForm');if(f)f.addEventListener('submit',async ev=>{ev.preventDefault();const n=s.querySelector('#orName').value.trim().slice(0,40);if(!n)return;f.querySelector('button').disabled=true;
   const m=mems().find(x=>x.name.toLowerCase()===n.toLowerCase());
   try{const u=await uid();await F.setDoc(F.doc(fs,'offreq/'+u),{uid:u,name:n,mid:m?String(m.id).slice(0,40):'',st:'attente',at:Date.now()});watchMine()}catch{f.querySelector('button').disabled=false;let p=f.querySelector('.gerr');if(!p){p=document.createElement('p');p.className='gerr';f.appendChild(p)}p.textContent="L'envoi a échoué. Réessaie dans un moment."}})}
-new MutationObserver(()=>{const g=$('gate');if(g&&!g.hidden&&!g.querySelector('#orSec'))paint()}).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(()=>{const g=$('gate');if(g&&!g.hidden&&!g.classList.contains('rec')&&!g.querySelector('#orSec'))paint()}).observe(document.body,{childList:true,subtree:true});
 // code reçu : on l'affiche une fois, on connecte, puis on efface la demande
 let shown=false;
 function showCode(){if(shown||!mine||!mine.code)return;shown=true;let d=$('orDlg');if(!d){d=document.createElement('dialog');d.id='orDlg';d.className='pldlg';document.body.appendChild(d)}
