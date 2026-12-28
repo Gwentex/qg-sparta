@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=29"></script>
+<script src="i18n.js?v=30"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -622,8 +622,6 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 .nxscene i::before,.nxscene i::after{content:"";position:absolute;background-image:var(--im)}
 .nxscene i::before{inset:-24px;background-size:cover;background-position:center;filter:blur(22px) saturate(1.2);opacity:.38}
 .nxscene i::after{top:0;bottom:0;right:0;width:min(62%,560px);background-size:cover;background-position:50% 22%;-webkit-mask:linear-gradient(90deg,transparent,#000 34%);mask:linear-gradient(90deg,transparent,#000 34%)}
-.nxscene i.on::after{animation:nxpan 7s ease-out both}
-@keyframes nxpan{from{transform:translateX(26px)}to{transform:none}}
 #nextBox.scene>.k,#nextBox.scene>.t,#nextBox.scene>.cd,#nextBox.scene>.w{text-shadow:0 2px 10px rgba(5,12,20,.85)}
 @media(max-width:480px){.nxart{opacity:.5}}
 @media(max-width:760px){.nxscene i::after{width:74%;opacity:.6}.nxscene i.on{opacity:1}}
@@ -649,18 +647,37 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 #fMap .dep span{display:block;font:600 13px/1 "Barlow Condensed",sans-serif;color:#e8f2f8;text-shadow:0 1px 2px #000}
 #fMap .wk{width:12px;height:12px;border:2px solid #ffa94d;background:rgba(255,169,77,.25)}
 @media(max-width:700px){#fMap{aspect-ratio:3/6.6;width:100%;background-image:url(img/fonderie-carte-800.webp)}#fMap .fpt{font-size:10.5px;padding:0 4px}#fMap .tchip{display:none}.fwho{display:grid}#fMap .wk,#fMap .dep{top:calc(var(--y)*.88)}#fMap .bld{top:calc(var(--ym)*.88)}#fMap .fpt .fc1{display:none}#fMap .bld{width:21%;left:var(--xm)}#fMap .bld.role{top:92.3%}#fMap .dep::before{width:14px;height:14px;margin:0}#fMap .bld.main{width:30%}#fMap .bld b{font-size:11.5px;line-height:1.05}#fMap .wk{width:8px;height:8px}#fMap .dep span{display:none}}
-/* Crazy Joe : l'engin avance, flammes et braises dessinées par-dessus */
+/* Forts et complexes */
+.ftt{margin:0 0 6px;font-size:clamp(26px,3vw,36px);line-height:1.05}.fth3{margin:28px 0 6px;font-size:24px}
+.ftsea{display:grid;grid-template-columns:auto 1fr;gap:6px 28px;align-items:center}.fts1 h3{margin:0;font-size:28px}.fts1 p{margin:0}
+.fts2{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0}.fts2 dt{color:var(--mute);font-size:14px}.fts2 dd{margin:0;font:700 30px/1 "Barlow Condensed",sans-serif;color:var(--ember)}
+.ftbar{grid-column:1/-1;height:10px;border-radius:5px;background:#0d1823;overflow:hidden;margin-top:8px}.ftbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#c9651f,#ffb464)}.ftnx{grid-column:1/-1;margin:0;font-size:15px}
+.ftflt{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}.ftflt button{min-height:40px;padding:4px 10px;display:inline-flex;align-items:center;gap:6px;border-radius:8px;background:#132232;border:1px solid var(--line);color:inherit}.ftflt button[aria-pressed=true]{border-color:var(--ember);background:#2a2018}.ftflt small{font-size:14px}.ftsel{margin:10px 0 0}
+.ftgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.ftc{display:grid;gap:10px;align-content:start;text-align:left;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:linear-gradient(180deg,#1c2e3f,#162533);color:inherit;font:inherit;min-width:0;transition:border-color .2s,opacity .2s}.ftc:hover,.ftgs button:hover{border-color:var(--ember)}
+.ftc.us{border-color:var(--ember);background:linear-gradient(180deg,#33271c,#1d232b)}.ftc.off,.ftgs .off{opacity:.3}
+.fth{display:flex;align-items:center;gap:10px}.fth img{transition:transform .35s ease}.ftc:hover .fth img{transform:translateY(-3px) scale(1.05)}.fth b{display:block;font-size:18px;line-height:1.15}.fth small,.ftr small{display:block;color:var(--mute);font-size:14px;line-height:1.25}
+.ftw{font-size:15px;overflow-wrap:anywhere}.ftr{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px}.ftr img,.ftch img{flex:none;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}.ftr b{font-size:20px;line-height:1}
+.ftcr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}.ftcr .card{padding:14px}.ftch{display:flex;gap:10px;align-items:center}.ftch h4,.ftgh h4{margin:0;font-size:19px;line-height:1.15}.ftch p{margin:2px 0 0;font-size:14px;line-height:1.3}.ftq{display:flex;gap:6px;margin:10px 0}.ftq span{padding:2px 10px;border-radius:6px;background:#0f1b27;font-weight:600;font-size:14px}.ftcr ul{margin:0;padding-left:18px;font-size:15px;line-height:1.55}
+.ftcol{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start}.ftscroll{overflow-x:auto;margin-top:10px}.fttab th{white-space:nowrap}.fttab th img{vertical-align:middle;margin-right:4px}.fttab tr.us td{background:#33271c}
+.ftrk{list-style:none;margin:10px 0 0;padding:0}.ftrk li{display:grid;grid-template-columns:52px minmax(0,1fr) auto 62px;gap:8px;align-items:center;padding:8px;border-bottom:1px solid var(--line)}.ftrk .tg{text-align:center}.ftrk li span:nth-child(2){overflow-wrap:anywhere}.ftrk li.us{background:#33271c;border-radius:8px}.ftrk b{font-size:20px}.ftrk small{color:var(--mute)}
+.ftour{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}.ftour li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:#162533}.ftour button{display:grid;padding:0;min-height:40px;border:0;background:none;color:inherit;text-align:left;font:inherit}.ftour button span{color:var(--mute);font-size:14px}.ftp{font-size:14px;font-weight:600}.ftp.ok{color:#7fd8a0}.ftp.ko{color:#ff9a86}
+.ftgl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.ftg{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#162533}.ftgh{display:flex;gap:10px;align-items:center}.ftgh p{margin:2px 0 0;font-size:15px}.ftgh p b{color:var(--ember)}
+.ftgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:10px}.ftgs button{display:grid;gap:2px;justify-items:center;padding:6px 4px;min-height:52px;border-radius:8px;border:1px solid var(--line);background:#0f1b27;color:inherit}.ftgs button.us{border-color:var(--ember);background:#33271c}.ftgs small{font-size:12px;color:var(--mute);white-space:nowrap}
+.ftrules{margin-top:24px}.ftrules summary{cursor:pointer;font-weight:700;font-size:18px;min-height:30px}.ftrules li{margin:6px 0;line-height:1.5}
+@media(max-width:1000px){.ftgrid,.ftcr{grid-template-columns:repeat(2,minmax(0,1fr))}.ftcol{grid-template-columns:1fr;gap:0}}
+@media(max-width:700px){.ftgl,.ftour{grid-template-columns:1fr}.ftsea{grid-template-columns:1fr}}
+@media(max-width:560px){.ftcr{grid-template-columns:1fr}.ftgrid{gap:8px}.ftc{padding:10px}.fth{flex-direction:column;align-items:flex-start;gap:4px}.fttab th span{display:none}.fttab th,.fttab td{padding:8px 6px}}
+/* Décor de l'événement : image et particules (feux, fumée, neige) */
 .nxscene{container-type:size}
-.nxscene i.joe::after{display:none}
-#joeFx{position:absolute;right:0;top:50%;width:max(62cqw,169cqh);aspect-ratio:968/588;transform:translateY(-50%);-webkit-mask:linear-gradient(90deg,transparent,#000 34%);mask:linear-gradient(90deg,transparent,#000 34%)}
-#joeFx div{position:absolute;inset:0;transform-origin:50% 72%}
-.on #joeFx div{animation:joego 6s cubic-bezier(.2,.6,.3,1) both}
-#joeFx img,#joeFx canvas{position:absolute;inset:0;width:100%;height:100%}
-.on #joeFx img,.on #joeFx canvas{animation:joerun .22s linear infinite}
-@keyframes joego{from{transform:scale(.94)}to{transform:scale(1.05)}}
-@keyframes joerun{0%,100%{transform:none}25%{transform:translate(.5px,-1px)}50%{transform:translate(-.5px,.5px)}75%{transform:translate(.5px,1px)}}
-@media(max-width:760px){#joeFx{width:max(74cqw,169cqh);opacity:.8}}
-@media(prefers-reduced-motion:reduce){.on #joeFx div,.on #joeFx img,.on #joeFx canvas{animation:none}}
+.nxscene i::after{display:none}
+.scfx{position:absolute;right:0;top:50%;width:max(66cqw,178cqh);aspect-ratio:16/9;transform:translateY(-50%);-webkit-mask:linear-gradient(90deg,transparent,#000 38%);mask:linear-gradient(90deg,transparent,#000 38%)}
+.scfx div{position:absolute;inset:0;transform-origin:68% 60%}
+.on .scfx div{animation:scgo 14s ease-out both}
+.scfx img,.scfx canvas{position:absolute;inset:0;width:100%;height:100%}
+@keyframes scgo{from{transform:scale(1)}to{transform:scale(1.08)}}
+@media(max-width:760px){.scfx{width:max(74cqw,178cqh);opacity:.7}}
+@media(prefers-reduced-motion:reduce){.on .scfx div{animation:none}}
 /* Tuto du chant guerrier */
 .cht{scroll-margin-top:76px;font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:30px 0 4px;text-wrap:balance}
 .cht+p{margin:0 0 14px;color:var(--mute);max-width:65ch}
@@ -1207,7 +1224,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
       <p class="note" style="margin:14px 0 0"><span>Conseils et ratios :</span> <a href="https://wosformations.com/crazy-joe/" target="_blank" rel="noopener" translate="no">WOS Formations</a>, <a href="https://heaven-guardian.com/whiteout-survival-crazy-joe-guide/" target="_blank" rel="noopener" translate="no">Heaven Guardian</a>, <a href="https://altema.jp/whiteoutsurvival/crazyjoyouyou" target="_blank" rel="noopener" translate="no">Altema</a>, <a href="https://www.ajackof.com/games/whiteout-survival-wos/whiteout-survival-crazy-joe-guide/" target="_blank" rel="noopener" translate="no">A Jack Of</a>. <span>Relevés le 28 déc. 2026.</span></p>
     </div>
     <div id="et-chant" hidden>
-      <div class="chtop"><img src="img/jeu/ev-chant.webp" width="964" height="864" alt="Affiche de la Ligue du chant guerrier" loading="lazy"><div>
+      <div class="chtop"><img src="img/scene/chant.webp" width="1600" height="900" alt="Trois champions face à un géant de glace" loading="lazy"><div>
         <h3>Ligue du chant guerrier de la flamme gelée</h3>
         <p>Un tournoi individuel d'une semaine, avec trois équipes. Aucune troupe n'est tuée ni blessée. Il faut un Fourneau de niveau 30 ou plus.</p>
         <div id="chantNext"></div>
@@ -1289,7 +1306,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
 
   <section class="view" id="v-etat" hidden>
     <div class="bar"><div><h2>Région 782</h2><div class="note">Chronologie de l'État et suivi du recrutement, partagés avec les officiers.</div></div></div>
-    <div class="subtabs" id="stTabs"><button type="button" data-st="time" aria-pressed="true">Chronologie</button><button type="button" data-st="rec" aria-pressed="false">Recrutement</button><button type="button" data-st="map" aria-pressed="false">Carte</button></div>
+    <div class="subtabs" id="stTabs"><button type="button" data-st="time" aria-pressed="true">Chronologie</button><button type="button" data-st="rec" aria-pressed="false">Recrutement</button><button type="button" data-st="map" aria-pressed="false">Carte</button><button type="button" data-st="forts" aria-pressed="false">Forts et complexes</button></div>
     <div id="st-time">
       <div class="calc">
         <div class="card"><h3>Ce qui arrive dans l'État</h3><p class="note" style="margin:6px 0 10px">Jours approximatifs : chaque État peut avoir quelques jours d'écart.</p><div id="tlList"></div></div>
@@ -1316,6 +1333,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
         <div class="card" style="position:sticky;top:64px"><div class="note">Plan d'achat</div><div id="shPlan" class="pcsum"></div><p class="note" id="shLeft" style="margin:12px 0 0"></p></div>
       </div>
     </div>
+    <div id="st-forts" hidden><h2 class="ftt">Forts et complexes de la région 782</h2><p class="note" style="margin:0 0 14px">Qui tient quoi, et ce que chaque bâtiment rapporte. Touche un bâtiment pour le voir sur la carte.</p><div id="fortBox"></div></div>
     <div id="st-map" hidden>
       <div class="card" style="margin-bottom:16px"><h3>Carte de toute la région 782</h3><p class="note" style="margin:6px 0 10px">La région vue comme dans le jeu : le château, les bastions, les forts et les complexes avec l'alliance qui les tient, et les villes des chefs colorées par alliance. Touche un bâtiment pour voir qui le tient et qui doit le prendre.</p><div id="smapBox"></div></div>
       <div class="calc">
@@ -1667,32 +1685,39 @@ function gcText(){return (gcodes.list||[]).map(c=>[c.code,c.txt||'',c.until?c.un
 function gcParse(t){const y=+ymd(parisNow()).slice(0,4),m0=+ymd(parisNow()).slice(5,7);return t.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a[0]).map(([code,txt='',d=''])=>{let until='';const mm=/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(d);if(mm){let yy=mm[3]?(+mm[3]<100?2000+ +mm[3]:+mm[3]):(+mm[2]<m0-1?y+1:y);until=yy+'-'+String(mm[2]).padStart(2,'0')+'-'+String(mm[1]).padStart(2,'0')}return {code:code.replace(/\s+/g,''),txt,until}})}
 // Décor du bandeau : image du jeu en fondu, avec un lent zoom
 const SCENE={ours:'ours',fonderie:'fonderie',svs:'svs',forteresse:'forteresse',joe:'joe',chant:'chant'},SCENE_ID={'a-champ':'champ'};let sceneCur=null,sceneI=0;
-// Crazy Joe : particules (flammes, braises, fumée) posées sur les feux de l'image
-let joeEl=null,joeRaf=0;
-function joeFx(host){
- cancelAnimationFrame(joeRaf);if(!host)return;
- if(!joeEl){joeEl=document.createElement('div');joeEl.id='joeFx';joeEl.innerHTML='<div><img alt="" src="img/jeu/ev-joe.webp"><canvas width="968" height="588"></canvas></div>'}
- host.append(joeEl);
- const c=joeEl.querySelector('canvas'),g=c.getContext('2d'),W=968,H=588,R=Math.random;g.clearRect(0,0,W,H);
- if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- // [x, y, largeur, taille, débit]
- const F=[[.496,.19,20,30,.8],[.43,.275,9,19,.5],[.55,.265,9,19,.5],[.287,.445,7,14,.3],[.729,.455,7,14,.3],[.971,.55,6,13,.25]],P=[];
+// Décor animé : feux, fumées, lueurs et neige dessinés par-dessus l'image de l'événement (positions relevées sur l'image, en %)
+// f : feux [x,y,largeur,taille,débit] · s : fumées [x,y,claire ?] · g : lueurs [x,y,rayon,couleur,force]
+const FX={
+ ours:{f:[[53,57,16,13,.5],[88,82,40,20,.8]],s:[[48,11],[89,10],[63,24,1]],g:[[92,59,60,'255,120,30',.45],[53,58,60,'255,120,30',.4],[88,84,90,'255,120,30',.45]]},
+ fonderie:{f:[[44,57,14,12,.4],[72,64,18,14,.6]],s:[[44,17],[68,2],[81,6],[10,29]],g:[[73,51,95,'255,130,30',.6],[46,52,55,'255,130,30',.5],[58,62,80,'255,120,30',.45],[53,71,70,'255,110,30',.4]]},
+ svs:{f:[],s:[[76,25],[59,32],[64,44,1]],g:[[69,15,120,'255,200,90',.6],[61,59,60,'255,150,50',.45],[18,82,110,'255,120,40',.25]]},
+ forteresse:{f:[[38.5,40,10,11,.4],[57.5,40,10,11,.4],[75.3,37.5,12,13,.5],[93.7,44.5,8,10,.35],[96.7,32.5,8,9,.3]],s:[[54,11],[61,28,1],[90,24]],g:[[65.6,66,75,'255,130,40',.5],[50,36,50,'255,130,40',.35]]},
+ chant:{f:[[12.6,21.5,16,17,.6],[34.3,26.5,14,15,.5],[56,56,12,13,.45],[86,56.5,12,13,.45]],s:[[78,9],[55,9],[74,30,1]],g:[[73.5,21,34,'90,210,255',.55],[62,38,50,'90,190,255',.3]]},
+ joe:{f:[[38.3,40,10,11,.4],[57.3,41,10,11,.4],[75.3,38,12,13,.5],[93.6,44.5,8,10,.35],[96.7,32.5,8,9,.3],[66,70,44,20,1],[31.5,92,8,9,.3]],s:[[54,11],[61,28,1],[90,24]],g:[[65.6,53,45,'255,110,20',.6],[66,70,110,'255,110,20',.6]]},
+ champ:{f:[[69.8,9.5,9,11,.5],[64.6,47,16,14,.5],[78.4,47.5,16,14,.5]],s:[[37,28],[59,19],[91,12]],g:[[72,28,110,'255,190,80',.35],[21.5,73,34,'255,160,60',.4],[49.5,90,34,'255,160,60',.4],[55.5,59,28,'255,160,60',.35]]}};
+let fxRaf=0;
+function sceneFx(host,k){
+ cancelAnimationFrame(fxRaf);if(!host)return;
+ let fxEl=host.querySelector('.scfx');
+ if(!fxEl){fxEl=document.createElement('div');fxEl.className='scfx';fxEl.innerHTML='<div><img alt=""><canvas width="960" height="540"></canvas></div>';host.append(fxEl)}
+ fxEl.querySelector('img').src=`img/scene/${k}.webp`;
+ const c=fxEl.querySelector('canvas'),g=c.getContext('2d'),W=960,H=540,R=Math.random,X=FX[k];g.clearRect(0,0,W,H);
+ if(!X||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const P=[],N=Array.from({length:46},()=>({x:R()*W,y:R()*H,s:.7+R()*1.7,v:.5+R()*1.1,o:R()*7}));
  const glow=(x,y,r,col,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(1,`rgba(${col},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)};
  let last=0;
- const step=t=>{joeRaf=requestAnimationFrame(step);if(t-last<30)return;const d=Math.min(3,(t-last)/33);last=t;g.clearRect(0,0,W,H);
-  for(const[x,y,w,s,n]of F)if(R()<n*d)P.push({k:0,x:x*W+(R()-.5)*w,y:y*H,vx:(R()-.5)*.7,vy:-1.6-R()*1.8,s:s*(.7+R()*.6),l:1,d:.045+R()*.03});
-  if(R()<.28*d)P.push({k:1,x:W*(.496+(R()-.5)*.03),y:H*.13,vx:.5+R()*.5,vy:-.9-R()*.5,s:26+R()*18,l:1,d:.012});
-  if(R()<.75*d)P.push({k:2,x:W*(.2+R()*.6),y:H*(.55+R()*.3),vx:(R()-.35)*2,vy:-1.5-R()*2.6,s:1.4+R()*2.2,l:1,d:.009+R()*.01});
-  for(let i=P.length;i--;){const p=P[i];p.l-=p.d*d;if(p.l<=0){P.splice(i,1);continue}p.x+=(p.vx+(p.k===2?Math.sin(t/260+i)*.8:0))*d;p.y+=p.vy*d}
-  g.globalCompositeOperation='source-over';for(const p of P)if(p.k===1)glow(p.x,p.y,p.s*(2.1-p.l),'38,30,56',.34*Math.sin(Math.PI*p.l));
+ const step=t=>{fxRaf=requestAnimationFrame(step);if(t-last<33||document.hidden||!host.classList.contains('on'))return;const d=Math.min(3,(t-last)/33);last=t;g.clearRect(0,0,W,H);
+  for(const[x,y,w,s,n]of X.f){if(R()<n*d)P.push({k:0,x:x/100*W+(R()-.5)*w,y:y/100*H,vx:(R()-.5)*.5,vy:-1-R()*1.2,s:s*(.7+R()*.6),l:1,d:.05+R()*.03});if(R()<.05*d)P.push({k:2,x:x/100*W+(R()-.5)*w,y:y/100*H,vx:(R()-.35)*1.6,vy:-1.2-R()*1.8,s:.8+R()*1.1,l:1,d:.011+R()*.01})}
+  for(const[x,y,w]of X.s)if(R()<.13*d)P.push({k:1,w,x:x/100*W,y:y/100*H,vx:.35+R()*.45,vy:-.5-R()*.4,s:14+R()*12,l:1,d:.011});
+  for(let i=P.length;i--;){const p=P[i];p.l-=p.d*d;if(p.l<=0){P.splice(i,1);continue}p.x+=(p.vx+(p.k===2?Math.sin(t/260+i)*.6:0))*d;p.y+=p.vy*d}
+  g.globalCompositeOperation='source-over';for(const p of P)if(p.k===1)glow(p.x,p.y,p.s*(2.2-p.l),p.w?'215,228,240':'34,34,46',(p.w?.16:.3)*Math.sin(Math.PI*p.l));
+  g.fillStyle='rgba(240,247,255,.75)';for(const n of N){n.y+=n.v*d;n.x+=Math.sin(t/900+n.o)*.35*d-.25*d;if(n.y>H){n.y=-4;n.x=R()*W}if(n.x<0)n.x=W;g.beginPath();g.arc(n.x,n.y,n.s,0,7);g.fill()}
   g.globalCompositeOperation='lighter';
-  const f=.62+.2*Math.sin(t/170)+.12*Math.sin(t/67)+R()*.08;
-  g.save();g.translate(W*.503,H*.635);g.scale(1,.42);glow(0,0,150,'255,96,16',.5*f);glow(0,0,80,'255,190,60',.42*f);g.restore();
-  g.save();g.translate(W*.503,H*.92);g.scale(1,.38);glow(0,0,210,'255,50,30',.26*f);g.restore();
-  for(const p of P){if(p.k===0)glow(p.x,p.y,p.s*(.35+.65*p.l),p.l>.6?'255,205,90':'255,96,20',.62*p.l);
-   else if(p.k===2){glow(p.x,p.y,p.s*4,'255,110,30',.4*p.l);g.fillStyle=`rgba(255,215,130,${p.l})`;g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fill()}}};
- joeRaf=requestAnimationFrame(step)}
-function nxScene(n){const k=n&&!n.gift?(SCENE_ID[n.e.id]||SCENE[n.e.type]||''):'';if(k===sceneCur)return;sceneCur=k;const L=$('nxScene').children;L[sceneI].classList.remove('on');sceneI^=1;const e=L[sceneI];if(k){e.style.setProperty('--im',`url(img/jeu/ev-${k}.webp)`);e.classList.toggle('joe',k==='joe');if(k!=='joe'&&joeEl&&joeEl.parentNode===e)joeEl.remove();joeFx(k==='joe'?e:null);e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}else joeFx(null);$('nextBox').classList.toggle('scene',!!k)}
+  X.g.forEach(([x,y,r,col,a],i)=>glow(x/100*W,y/100*H,r,col,a*(.6+.22*Math.sin(t/310+i*2)+.1*Math.sin(t/97+i))));
+  for(const p of P){if(p.k===0)glow(p.x,p.y,p.s*(.35+.65*p.l),p.l>.6?'255,205,90':'255,96,20',.55*p.l);
+   else if(p.k===2){g.fillStyle=`rgba(255,200,110,${p.l})`;g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fill()}}};
+ fxRaf=requestAnimationFrame(step)}
+function nxScene(n){const k=n&&!n.gift?(SCENE_ID[n.e.id]||SCENE[n.e.type]||''):'';if(k===sceneCur)return;sceneCur=k;const L=$('nxScene').children;L[sceneI].classList.remove('on');sceneI^=1;const e=L[sceneI];if(k){e.style.setProperty('--im',`url(img/scene/${k}.webp)`);sceneFx(e,k);e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}else sceneFx(null);$('nextBox').classList.toggle('scene',!!k)}
 // Résumé « nous contre eux » sur les diapositives des batailles (Fonderie, SvS), avec les données des pages Batailles.
 function nxVs(n){const el=$('nxVs');if(!el)return;let h='',bv='';const ty=n&&!n.gift?n.e.type:'';const nb=v=>(+v).toLocaleString('fr-FR');
  const row=(lab,a,b,fa,fb)=>{const w=a>b?'u':b>a?'t':'';return `<div class="nxvr"><small>${lab}</small><b class="vu${w==='u'?' w':''}">${fa}</b><span class="vs">VS</span><b class="vt${w==='t'?' w':''}">${fb}</b>${a+b>0?`<div class="nxvb"><i style="width:${Math.round(a/(a+b)*1000)/10}%"></i></div>`:''}</div>`};
@@ -1704,7 +1729,7 @@ function nxVs(n){const el=$('nxVs');if(!el)return;let h='',bv='';const ty=n&&!n.
   h+=`<div class="nxvx"><span><em>Plus fort</em> <b class="vu">${pa?esc(pa.n)+' '+fmtP(pa.p):'—'}</b> · <b class="vt">${pb?esc(pb.n)+' '+fmtP(pb.p):'—'}</b></span><span><em>Alliance n° 1</em> <b class="vu">${la?'['+esc(la.t)+'] '+fmtP(la.p):'—'}</b> · <b class="vt">${lb?'['+esc(lb.t)+'] '+fmtP(lb.p):'—'}</b></span></div><div class="nxvx"><em>Classements publics · détails dans Batailles › Château SvS</em></div>`}}
  let go=bv,cta=bv==='fonderie'?'Voir la Fonderie':'Voir le Château SvS',hr='#batailles';
  const tip=(im,ti,tx,chips)=>`<div class="nxtip${im?'':' noim'}">${im?`<img src="${im}" alt="" width="64" height="64">`:''}<div><b>${ti}</b><span>${tx}</span>${chips?`<div class="nxchips">${chips.map(c=>c[0]==='!'?`<i class="todo">${c.slice(1)}</i>`:`<i>${c}</i>`).join('')}</div>`:''}</div></div>`;
- if(ty==='chant'){go='chant';hr='#evts';cta='Voir le tuto';h=tip('img/jeu/ev-chant.webp','Tuto et stratégie sur le QG',"Prépare ta Ligue pas à pas, avec les trois équipes à monter et la bonne répartition des troupes.",['6 étapes','3 équipes types','Calcul des troupes','Match animé'])}
+ if(ty==='chant'){go='chant';hr='#evts';cta='Voir le tuto';h=tip('img/scene/chant.webp','Tuto et stratégie sur le QG',"Prépare ta Ligue pas à pas, avec les trois équipes à monter et la bonne répartition des troupes.",['6 étapes','3 équipes types','Calcul des troupes','Match animé'])}
  if(ty==='ours'){go='bear';hr='#evts';cta='Trouver mes formations';let nh=0;try{nh=Object.keys((JSON.parse(localStorage.getItem('qg-ours')||'{}').h)||{}).length}catch{}
   h=`<div class="nxhero" aria-hidden="true">${['jeronimo','natalia','molly','philly','alonso','mia'].map(n=>`<img src="img/heros/${n}.webp" alt="" width="160" height="160">`).join('')}</div>`+tip('',"Mes formations pour l'Ours","Renseigne tes héros avec leurs étoiles : le QG te donne tes meilleures formations pour l'Ours. Tout reste sur ton appareil.",[nh?nh+' héros enregistré'+(nh>1?'s':''):'!Ajoute tes héros','Rallye principal','Rejoindre un rallye'])}
  if(h)h+=`<div class="nxcta"><span>${cta}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
@@ -2326,15 +2351,15 @@ const EXPS=[['Cyrille','Chasse à l\'ours',275,21150],['Agnes','Économie de la 
 const FORGE=Array.from({length:20},(_,i)=>[(i+1)*10,i>=10?i-9:0]);
 const VIPP=[0,2500,5000,12500,30000,40000,60000,100000,350000,600000,1200000,2400000];
 const PIECES=['Chapeau','Montre','Manteau','Pantalon','Bague','Bâton'];
-// Images et noms relevés dans le jeu (apparence Légendaire P5 et P6)
+// Noms relevés dans le jeu (apparence Légendaire P5 et P6)
 const EQI=['chapeau','montre','manteau','pantalon','bague','baton'],EQN=['Couronne Polaris','Marque Éternelle','Aube Enneigée','Sentier de Météore','Serment de Lumière','Éclat Majestueux'],EQT=[['lancier','Lanciers'],['inf','Infanterie'],['tireur','Tireurs']];
 const EQC={Vert:['#3f8f45','#6fd077','#a9e0a4'],Bleu:['#2a5ea8','#62aef5','#9ccdf2'],Violet:['#6d2bb8','#b27bff','#cfaef0'],Or:['#a3561f','#ff9a5a','#f2c49b'],'Légendaire':['#a8303a','#ff7f84','#eda9a6']};
 const ICO={'Alliage durci':'alliage','Solution de polissage':'solution','Plans de conception':'plans','Ambre lunaire':'ambre','Guides de talisman':'guide','Plans de talisman':'plan-tal','Secrets de talisman':'secret'};
 let curEq=0;
 function eqUI(){const lv=i=>+$('gA'+i).value,inf=i=>{const n=lv(i);if(n<0)return null;const m=/^(\S+?)(?: P(\d))? ★(\d)$/.exec(GEAR[n][0]);return {c:EQC[m[1]],p:m[2],s:+m[3],n}};
- const slot=i=>{const q=inf(i);return `<button type="button" class="eqs${q?'':' no'}" data-eq="${i}" aria-pressed="${i===curEq}" aria-label="${PIECES[i]}"${q?` style="--ra:${q.c[0]};--rb:${q.c[1]};--rc:${q.c[2]}"`:''}><span class="f"><img src="img/jeu/eq-${EQI[i]}.webp" alt=""></span>${q&&q.p?`<span class="p">P${q.p}</span>`:''}${q&&q.s?`<span class="s">${'★'.repeat(q.s)}</span>`:''}<span class="t">${`<img src="img/jeu/mat-tal-${EQT[i>>1][0]}.webp" alt="">`.repeat(3)}</span></button>`};
+ const slot=i=>{const q=inf(i);return `<button type="button" class="eqs${q?'':' no'}" data-eq="${i}" aria-pressed="${i===curEq}" aria-label="${PIECES[i]}"${q?` style="--ra:${q.c[0]};--rb:${q.c[1]};--rc:${q.c[2]}"`:''}><span class="f"><img src="img/obj/eq-${EQI[i]}.webp" alt=""></span>${q&&q.p?`<span class="p">P${q.p}</span>`:''}${q&&q.s?`<span class="s">${'★'.repeat(q.s)}</span>`:''}<span class="t">${`<img src="img/obj/mat-tal-${EQT[i>>1][0]}.webp" alt="">`.repeat(3)}</span></button>`};
  const q=inf(curEq),pw=q?GEAR[q.n][5]:0;
- $('eqBox').innerHTML=`<div class="eqc">${[0,2,4].map(slot).join('')}</div><div class="eqm"><img class="g" src="img/jeu/eq-${EQI[curEq]}.webp" alt=""><b>${q&&pw>=4692000?EQN[curEq]:PIECES[curEq]}</b><span>${q?GEAR[q.n][0]:'Pas encore renseigné'}</span>${q?`<span class="pw">${FR(pw)}</span>`:''}<span class="st">${EQT[curEq>>1][1]}</span>${q?`<span class="st">Attaque et défense +${FR(pw/24000,2)} %</span>`:''}</div><div class="eqc">${[1,3,5].map(slot).join('')}</div>`;
+ $('eqBox').innerHTML=`<div class="eqc">${[0,2,4].map(slot).join('')}</div><div class="eqm"><img class="g" src="img/obj/eq-${EQI[curEq]}.webp" alt=""><b>${q&&pw>=4692000?EQN[curEq]:PIECES[curEq]}</b><span>${q?GEAR[q.n][0]:'Pas encore renseigné'}</span>${q?`<span class="pw">${FR(pw)}</span>`:''}<span class="st">${EQT[curEq>>1][1]}</span>${q?`<span class="st">Attaque et défense +${FR(pw/24000,2)} %</span>`:''}</div><div class="eqc">${[1,3,5].map(slot).join('')}</div>`;
  document.querySelectorAll('[data-eqr]').forEach(e=>e.classList.toggle('on',+e.dataset.eqr===curEq))}
 let curPc='four';
 const pv=()=>LSv('qg-pc-'+curPc,{});
@@ -2342,7 +2367,7 @@ const sel=(id,opts,cur)=>`<select id="${id}">${opts.map(([v,t])=>`<option value=
 const num=(id,cur,ph='')=>`<input id="${id}" type="number" min="0" inputmode="numeric" value="${cur??''}" placeholder="${ph}">`;
 const row=(l,v,stock,hi)=>{const miss=stock!=null&&stock!==''?v-(+stock):null;return `<div class="r${hi?' hi':''}"><span>${l}</span><b>${v}${''}</b></div>`};
 function sumRow(l,need,fmt,stock,hi){const st=stock===''||stock==null?null:+stock;const m=st==null?'':(need>st?`<span class="miss">il manque ${fmt(need-st)}</span>`:`<span class="ok">tu as assez</span>`);
- return `<div class="r${hi?' hi':''}"><span>${ICO[l]?`<img class="mi" src="img/jeu/mat-${ICO[l]}.webp" alt="">`:''}${l}</span><div><b>${fmt(need)}</b>${m}</div></div>`}
+ return `<div class="r${hi?' hi':''}"><span>${ICO[l]?`<img class="mi" src="img/obj/mat-${ICO[l]}.webp" alt="">`:''}${l}</span><div><b>${fmt(need)}</b>${m}</div></div>`}
 function renderPc(){document.querySelectorAll('[data-pc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pc===curPc));const v=pv();let h='';
  if(curPc==='four'){const o=FSTEPS.map((x,i)=>[i,x.n]);
   h=`<h3>Fourneau</h3><p class="note" style="margin:0 0 10px">Du niveau 30 à FC10, étape par étape. L'Ambassade doit être au même niveau, plus un camp de troupes selon le palier.</p>
@@ -2355,7 +2380,7 @@ function renderPc(){document.querySelectorAll('[data-pc]').forEach(b=>b.setAttri
   <div class="g2" style="margin-top:12px"><label>Bonus de vitesse d'entraînement (%)${num('tSp',v.tSp,'Ex. 120')}</label><div></div></div>
   <p class="note">Une promotion coûte la différence entre les deux niveaux. Le type choisi en haut sert aussi pour la promotion.</p>`}
  else if(curPc==='charm'){const o=Array.from({length:19},(_,i)=>[i,'Niveau '+i]);
-  h=`<h3>Talismans du chef</h3><div class="taltop">${EQT.map(e=>`<figure><img src="img/jeu/mat-tal-${e[0]}.webp" alt=""><figcaption>${e[1]}</figcaption></figure>`).join('')}</div><p class="note" style="margin:0 0 10px">Chaque pièce d'équipement porte 3 talismans, soit 18 au total. Calcule pour un groupe de talismans au même niveau.</p>
+  h=`<h3>Talismans du chef</h3><div class="taltop">${EQT.map(e=>`<figure><img src="img/obj/mat-tal-${e[0]}.webp" alt=""><figcaption>${e[1]}</figcaption></figure>`).join('')}</div><p class="note" style="margin:0 0 10px">Chaque pièce d'équipement porte 3 talismans, soit 18 au total. Calcule pour un groupe de talismans au même niveau.</p>
   <div class="g3"><label>Nombre de talismans${num('cN',v.cN??3)}</label><label>Niveau actuel${sel('cA',o,v.cA??0)}</label><label>Objectif${sel('cB',o,v.cB??10)}</label></div>
   <div class="g3" style="margin-top:12px"><label>Mes guides${num('cS1',v.cS1)}</label><label>Mes plans de talisman${num('cS2',v.cS2)}</label><label>Mes secrets de talisman${num('cS3',v.cS3)}</label></div>`}
  else if(curPc==='hero'){const o=HSTEPS.map((x,i)=>[i,x.n]);
@@ -2417,7 +2442,7 @@ function calcPc(){const g=id=>$(id)?.value??'',v={};$('pcIn').querySelectorAll('
    if(b>a)t[4]+=GEAR[b][5]-(a>=0?GEAR[a][5]:0)});
   $('pcSumT').textContent=n?`${n} amélioration${n>1?'s':''} à faire`:'Choisis un objectif pour au moins une pièce';
   h=sumRow('Alliage durci',t[0],FR,g('gS1'),true)+sumRow('Solution de polissage',t[1],FR,g('gS2'))+sumRow('Plans de conception',t[2],FR,g('gS3'))+sumRow('Ambre lunaire',t[3],FR,g('gS4'))+sumRow('Puissance gagnée',t[4],big);
-  src='Coûts relevés en décembre 2026 et contrôlés dans le jeu sur trois niveaux P5 et P6. Images : apparence Légendaire P5 et P6.'}
+  src='Coûts relevés en décembre 2026 et contrôlés dans le jeu sur trois niveaux P5 et P6.'}
  $('pcSum').innerHTML=h;$('pcSrc').textContent=src}
 $('pcTabs').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(b){curPc=b.dataset.pc;renderPc()}});
 $('pcIn').addEventListener('click',e=>{const b=e.target.closest('[data-eq]');if(b){curEq=+b.dataset.eq;eqUI()}});
@@ -2452,7 +2477,7 @@ for(const[b,t]of[['chMy','chantGen'],['chGo','chTuto'],['joeMy','joeGen'],['joeG
 {const K=[['inf','Infanterie','#7ddc8f'],['lancier','Lanciers','#5aa9ff'],['tireur','Tireurs','#ff9b4a']],f=n=>n.toLocaleString('fr-FR');
  const calc=()=>{const n=Math.max(0,Math.floor(+$('chCap').value||0)),tot=[0,0,0];
   document.querySelectorAll('[data-ch]').forEach(d=>{const p=d.dataset.ch.split(',').map(Number),q=p.map(x=>Math.round(n*x/100));q[0]=n-q[1]-q[2];q.forEach((x,i)=>tot[i]+=x);
-   d.innerHTML='<div class="chbar" aria-hidden="true">'+K.map((k,i)=>p[i]?`<i style="--w:${p[i]};--c:${k[2]}"></i>`:'').join('')+'</div>'+K.map((k,i)=>`<div class="chr"><img src="img/jeu/mat-tal-${k[0]}.webp" width="118" height="122" alt=""><span><span>${k[1]}</span> <small>${p[i]} %</small></span><b>${f(q[i])}</b></div>`).join('')});
+   d.innerHTML='<div class="chbar" aria-hidden="true">'+K.map((k,i)=>p[i]?`<i style="--w:${p[i]};--c:${k[2]}"></i>`:'').join('')+'</div>'+K.map((k,i)=>`<div class="chr"><img src="img/obj/mat-tal-${k[0]}.webp" width="118" height="122" alt=""><span><span>${k[1]}</span> <small>${p[i]} %</small></span><b>${f(q[i])}</b></div>`).join('')});
   $('chTot').innerHTML='<span>Il te faut en tout :</span> '+K.map((k,i)=>`<b>${f(tot[i])}</b> <span>${k[1]}</span>`).join(', ')};
  $('chCap').addEventListener('input',calc);calc();
  const U=[...$('chFight').querySelectorAll('.chu')],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -2495,7 +2520,7 @@ $('rcForm').addEventListener('submit',e=>{e.preventDefault();saveRec({id:'r'+Dat
 $('rcBody').addEventListener('change',e=>{const id=e.target.dataset.rs;if(!id)return;const r=recs.find(x=>x.id===id);if(r)saveRec({...r,status:e.target.value})});
 $('rcBody').addEventListener('click',e=>{const id=e.target.closest('[data-rx]')?.dataset.rx;if(!id)return;const r=recs.find(x=>x.id===id);if(r)saveRec(r,true)});
 $('rcFilter').addEventListener('click',e=>{const b=e.target.closest('[data-rf]');if(b){rcF=b.dataset.rf;renderRec()}});
-$('stTabs').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',x===b));['time','rec','shop','map'].forEach(k=>$('st-'+k).hidden=b.dataset.st!==k)});
+$('stTabs').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;document.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',x===b));['time','rec','shop','map','forts'].forEach(k=>$('st-'+k).hidden=b.dataset.st!==k)});
 try{const a=JSON.parse(localStorage.getItem('qg-evt-state')||'null');if(a)stAge=a;recs=JSON.parse(localStorage.getItem('qg-recrues')||'[]')}catch{}
 renderTl();renderRec();setInterval(renderTl,3600000);
 
@@ -2640,7 +2665,7 @@ const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur
  db.collection('events').onSnapshot(s=>{events=s.docs.map(x=>x.data());render()},()=>setSync('Erreur de lecture'));
  db.collection('members').onSnapshot(s=>{members=s.docs.map(x=>x.data());render();renderSlots();renderFond();renderBat()},()=>setSync('Erreur de lecture'));
  db.collection('fplan').onSnapshot(s=>{fplan=Object.fromEntries(s.docs.map(x=>[x.data().k,x.data()]));renderFond()},()=>{});
- db.collection('evtplan').onSnapshot(s=>{s.docs.forEach(x=>{const d=x.data();if(d.id==='plan')bear=d;if(d.id==='joe')joe=d;if(d.id==='state')stAge=d;if(d.id==='cal'){cal={...cal,...d,hours:d.hours||{},off:d.off||{}};render()}if(d.id==='svs'&&window.svsSet)svsSet(d);if(d.id==='smap'&&window.smapSet)smapSet(d);if(d.id==='occ'&&window.smapOcc)smapOcc(d);if(d.id==='codes'){gcodes={...d,list:d.list||[]};renderCodes();if(document.activeElement!==$('gcTxt'))$('gcTxt').value=gcText();renderHero()}});renderBear();renderJoe();renderTl()},()=>{});
+ db.collection('evtplan').onSnapshot(s=>{s.docs.forEach(x=>{const d=x.data();if(d.id==='plan')bear=d;if(d.id==='joe')joe=d;if(d.id==='state')stAge=d;if(d.id==='cal'){cal={...cal,...d,hours:d.hours||{},off:d.off||{}};render()}if(d.id==='svs'&&window.svsSet)svsSet(d);if(d.id==='smap'&&window.smapSet)smapSet(d);if(d.id==='occ'){if(window.smapOcc)smapOcc(d);if(window.fortsSet)fortsSet(d)}if(d.id==='codes'){gcodes={...d,list:d.list||[]};renderCodes();if(document.activeElement!==$('gcTxt'))$('gcTxt').value=gcText();renderHero()}});renderBear();renderJoe();renderTl()},()=>{});
  // Lectures à la demande : chaque collection n'est chargée que quand une page qui l'utilise est ouverte (quota gratuit de Firestore).
  const LIS={fonderie:()=>db.collection('fonderie').onSnapshot(s=>{fsign=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data()]));renderFond()},()=>setSync('Erreur de lecture')),shops:()=>db.collection('shops').onSnapshot(s=>{const o=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data()]));shops=Object.keys(o).length?o:{alliance:SHOP0};renderShop()},()=>{}),carte:()=>db.collection('carte').onSnapshot(s=>{pts=s.docs.map(x=>x.data());renderMap()},()=>{}),recrues:()=>db.collection('recrues').onSnapshot(s=>{recs=s.docs.map(x=>x.data());renderRec()},()=>{}),fimg:()=>db.collection('fimg').onSnapshot(s=>{fimg=Object.fromEntries(s.docs.map(x=>[x.data().k,x.data()]));renderFond();renderBat()},()=>{}),bsign:()=>db.collection('bsign').onSnapshot(s=>{bsign=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data()]));renderBat()},()=>{}),bplan:()=>db.collection('bplan').onSnapshot(s=>{bplan=Object.fromEntries(s.docs.map(x=>[x.data().k,x.data()]));renderBat()},()=>{}),slots:()=>db.collection('slots').onSnapshot(s=>{slots=s.docs.map(x=>x.data());renderSlots()},()=>setSync('Erreur de lecture'))};
  const VCOL={batailles:['fonderie','fimg','bsign','bplan'],membres:['fonderie','bsign'],ministeres:['slots'],etat:['carte','shops','recrues']},on={};
@@ -2666,7 +2691,8 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="experts.js?v=1"></script>
 <script src="ours.js?v=4"></script>
 <script src="svs.js?v=8"></script>
-<script src="smap.js?v=12"></script>
+<script src="smap.js?v=13"></script>
+<script src="forts.js?v=1"></script>
 <script src="presence.js?v=4"></script>
 <script src="acces.js?v=11"></script>
 <script src="disc.js?v=6"></script>
