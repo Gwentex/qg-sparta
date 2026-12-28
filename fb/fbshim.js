@@ -34,6 +34,7 @@ window.__FB={fs,F,auth,ready,listen,wrapQ,get who(){return who},get adm(){return
  login:async code=>{code=String(code||'').trim();if(!code)return null;let k;try{k=await F.getDoc(F.doc(fs,'keys/'+code))}catch{return null}if(!k.exists())return null;const kd=k.data();
   const cred=auth.currentUser||(await F.signInAnonymously(auth)).user;await F.setDoc(F.doc(fs,'sessions/'+cred.uid),{code,oid:kd.oid,role:kd.role,at:Date.now()});return loadWho(cred)},
  logout:async()=>{try{if(auth.currentUser){await F.deleteDoc(F.doc(fs,'sessions/'+auth.currentUser.uid));await F.signOut(auth)}}catch{}location.reload()},
+ setRole:async(oid,role)=>{await F.setDoc(F.doc(fs,'officers/'+oid),{role},{merge:true})},
  newOfficer:async(name,mid,role)=>{const oid='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const code='SPARTA-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('').replace(/(...)(...)/,'$1-$2');
   await F.setDoc(F.doc(fs,'officers/'+oid),{id:oid,name,mid:mid||'',role:role||'r4',active:true,at:Date.now()});await F.setDoc(F.doc(fs,'keys/'+code),{oid,role:role||'r4'});return code},
  setActive:async(oid,active)=>F.setDoc(F.doc(fs,'officers/'+oid),{active,_t:Date.now()},{merge:true})};

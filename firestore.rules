@@ -6,8 +6,10 @@ service cloud.firestore {
     function sess() { return get(/databases/$(database)/documents/sessions/$(request.auth.uid)).data; }
     function ok() { return hasSess() && get(/databases/$(database)/documents/officers/$(sess().oid)).data.active == true; }
     // Rôles : chef = Admin, aide = Aide admin (mêmes droits), ca = Chef d'alliance (droits R4 + lecture du journal), r4 = officier.
-    function chef() { return ok() && sess().role in ['chef', 'aide']; }
-    function logr() { return chef() || (ok() && sess().role == 'ca'); }
+    // Le rôle vient de la fiche officier (modifiable par l'Admin), sinon du code
+    function orole() { return get(/databases/$(database)/documents/officers/$(sess().oid)).data.get('role', sess().role); }
+    function chef() { return ok() && orole() in ['chef', 'aide']; }
+    function logr() { return chef() || (ok() && orole() == 'ca'); }
     function initing() { return !exists(/databases/$(database)/documents/meta/init) && existsAfter(/databases/$(database)/documents/meta/init); }
     function notDel() { return request.resource.data.get('_del', false) == false; }
     // Accès membres : un joueur validé par un officier (acces/<uid>.st == 'ok')
@@ -26,7 +28,11 @@ service cloud.firestore {
     match /officers/{o} {
       allow read: if true;
       allow create: if chef() || initing();
-      allow update: if chef();
+      // un seul Admin : personne ne devient « chef », et seul l'Admin touche à la fiche de l'Admin
+      allow update: if chef()
+        && request.resource.data.get('role', 'r4') in ['r4', 'ca', 'aide', 'chef']
+        && (request.resource.data.get('role', 'r4') != 'chef' || resource.data.get('role', 'r4') == 'chef')
+        && (resource.data.get('role', 'r4') != 'chef' || orole() == 'chef');
     }
     match /meta/{m} {
       allow read: if true;
