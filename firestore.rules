@@ -152,6 +152,12 @@ service cloud.firestore {
       allow read: if ok();
       allow write: if chef();
     }
+    // Stats détaillées des joueurs (whiteoutstats) : lues par les officiers seulement (R4, Chef d'alliance, Aide admin, Admin).
+    // Écrites chaque jour par .github/stats.mjs avec le compte de service, jamais depuis le site.
+    match /wstats/{id} {
+      allow read: if ok();
+      allow write: if false;
+    }
     match /{col}/{id} {
       allow read: if (open() && col in ['events','fplan','bplan','slots','carte','shops','evtplan','fimg']) || (col == 'recrues' && ok());
       allow create, update: if ok() && col in ['events','fplan','bplan','slots','carte','shops','evtplan','fimg','recrues'];

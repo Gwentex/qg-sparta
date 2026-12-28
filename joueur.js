@@ -26,8 +26,12 @@ const fc=h=>{h=+h;if(!h)return '—';return h>30?'FC'+Math.ceil((h-30)/5)+' ('+h
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();
 let W=null,WP=null,J=null,JP=null,R8=null,R8P=null;
 const loadJ=()=>JP||(JP=fetch('data/joueurs.json?v='+VER).then(r=>r.ok?r.json():null).then(d=>J=d).catch(()=>null));
-// Stats détaillées de nos membres : relevé du jour (.github/stats.mjs), le navigateur vérifie à chaque visite s'il a changé
-const loadW=()=>WP||(WP=fetch('data/stats.json?v='+VER,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>W=d).catch(()=>null));
+// Stats détaillées (relevé du jour, .github/stats.mjs) : dans la base, collection wstats, lisibles par les officiers seulement (firestore.rules).
+// Le relevé est coupé en morceaux ; on ne garde que ceux d'un même relevé, et rien n'est mémorisé en cas d'échec ou sans code officier.
+const loadW=()=>WP||(WP=(async()=>{const B=window.__FB;if(!B)return null;await B.ready;if(!B.who)return null;
+ const q=await B.F.getDocs(B.F.collection(B.fs,'wstats'));const D=q.docs.map(d=>d.data()).filter(d=>typeof d.s==='string');if(!D.length)return null;
+ const at=Math.max(...D.map(d=>d.at)),L=D.filter(d=>d.at===at).sort((x,y)=>x.i-y.i);
+ return L.length===L[0].n?JSON.parse(L.map(d=>d.s).join('')):null})().catch(()=>null).then(d=>{W=d;if(!d)WP=null;return d}));
 const loadR=()=>R8P||(R8P=fetch('data/r876.json?v='+VER).then(r=>r.ok?r.json():null).then(d=>R8=d).catch(()=>null));
 const pct=(arr,v)=>{const s=arr.filter(x=>isFinite(x)).sort((a,b)=>a-b);if(!s.length)return null;let i=0;while(i<s.length&&s[i]<=v)i++;return Math.round(i/s.length*100)};
 
@@ -122,7 +126,7 @@ async function openP(key,extra){const d=dlg('plDlg','pldlg');d.innerHTML='<div c
  if(p&&p.nh&&p.nh.length>1)h+=`<section><h3>Anciens pseudos</h3><ul class="plhist">${p.nh.map(([n,t])=>`<li><b>${e(n)}</b>${t?' <span>depuis le '+e(dd(t))+'</span>':''}</li>`).join('')}</ul></section>`;
  if(p&&p.ah&&p.ah.length)h+=`<section><h3>Parcours d'alliances</h3><ul class="plhist">${p.ah.map(([t,n,a,b])=>`<li><b>[${e(t||'?')}]</b> ${e(n||'')} <span>${a?'du '+e(dd(a)):''}${b?' au '+e(dd(b)):' · actuelle'}</span></li>`).join('')}</ul></section>`;
  if(E.length)h+=`<section class="plest"><h3>Estimations du QG</h3><p class="note" style="margin:0 0 8px">Calculs faits à partir des chiffres ci-dessus. Ce ne sont pas des données du jeu.</p>${E.map(([l,v,b,raw])=>`<div class="ple"><b>${e(l)}</b><span>${raw?v:e(v)}</span><small>${e(b)}</small></div>`).join('')}</section>`;
- h+=`<section class="plno"><h3>Non disponible</h3><ul>${(w&&w.h?NOPUB2:NOPUB).map(([a,b])=>`<li><b>${a}</b> <span>(${b})</span></li>`).join('')}</ul><p class="note">Aucune source publique ne donne ces informations : le jeu ne les montre qu'au joueur lui-même. Le QG ne les invente pas.</p></section>`;
+ h+=`<section class="plno"><h3>Non disponible</h3><ul>${(w&&w.h?NOPUB2:NOPUB).map(([a,b])=>`<li><b>${a}</b> <span>(${b})</span></li>`).join('')}</ul><p class="note">${w||(window.__FB&&window.__FB.who)?"Aucune source publique ne donne ces informations : le jeu ne les montre qu'au joueur lui-même. Le QG ne les invente pas.":"Les stats détaillées (héros, troupes, équipement, puissances) sont réservées aux officiers de l'alliance."}</p></section>`;
 
  h+='</div>';d.innerHTML=h;d.setAttribute('aria-labelledby','plT');d.querySelector('.plx').addEventListener('click',()=>d.close())}
 
