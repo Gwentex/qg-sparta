@@ -66,6 +66,8 @@ function openForm(id,pre){if(lvl()<1)return;edit=id;const x=id?H[id]:{ev:'fonder
   const doc={id:nid,ev:E,leg:L,date,time:$('hTime').value,res:$('hRes').value,us:{score:n('hUs'),power:n('hUp'),players:n('hUpl')},op:{name:$('hOn').value.trim(),tag:$('hOt').value.trim(),state:$('hOs').value.trim(),score:n('hOsc'),power:n('hOp'),players:n('hOpl'),best:$('hOb').value.trim()},note:$('hNote').value.trim(),rank:$('hRank').value?+$('hRank').value:'',of:$('hRank').value?3:'',op2:{name:$('hO2n').value.trim(),tag:$('hO2t').value.trim(),state:$('hO2s').value.trim(),score:n('hO2sc')},_t:Date.now()};
   const abs=[...$('hAbs').querySelectorAll('input:checked')].map(i=>({id:i.value,n:i.dataset.n}));let signed=[];try{signed=JSON.parse($('hAbs').dataset.signed||'[]')}catch{}
   try{await FB.F.setDoc(FB.F.doc(FB.fs,'hist/'+nid),doc);await FB.F.setDoc(FB.F.doc(FB.fs,'histp/'+nid),{id:nid,signed,abs,_t:Date.now()});
+   // la carte du match (Fonderie) reprend l'adversaire et le score du résultat
+   if(E==='fonderie'&&doc.op.name)try{await FB.F.setDoc(FB.F.doc(FB.fs,'fplan/leg'+L),{opp:(doc.op.tag?'['+doc.op.tag+'] ':'')+doc.op.name,oppTag:doc.op.tag,oppSt:doc.op.state,res:doc.res,game:{us:doc.us.score||'',op:doc.op.score||'',usN:doc.us.players||'',opN:doc.op.players||''},_t:Date.now()},{merge:true})}catch{}
    const by=FB.who?'o_'+FB.who.oid:'';if(by)try{const t=Date.now(),lid=t+'_'+Math.random().toString(36).slice(2,7);await FB.F.setDoc(FB.F.doc(FB.fs,'log/'+lid),{id:lid,t,by,col:'hist',doc:nid,op:'set',txt:(EV[E]+' '+dfmt(date)+' : '+((rk(doc)||RES[doc.res])[0])+(abs.length?' · '+abs.length+' absent'+(abs.length>1?'s':''):'')).slice(0,140)})}catch{}
    d.close()}catch(err){$('hMsg').textContent="Échec de l'enregistrement."}});
  d.showModal()}
