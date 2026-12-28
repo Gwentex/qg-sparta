@@ -203,7 +203,7 @@ const I18N={
 "Aucune date prévue.":["No date planned.", "Kein Termin geplant."],
 "Prochaines chasses":["Next hunts", "Nächste Jagden"],
 "Prochains passages":["Next runs", "Nächste Termine"],
-"Piège 1 à 20h05 UTC, Piège 2 à 22h05 UTC, 30 minutes chacun. Aussi dans le":["Trap 1 at 20:05 UTC, Trap 2 at 22:05 UTC, 30 minutes each. Also in the", "Falle 1 um 20:05 UTC, Falle 2 um 22:05 UTC, je 30 Minuten. Auch im"],
+"Deux pièges de 30 minutes chacun. Les horaires de l'alliance sont dans le":["Two traps of 30 minutes each. The alliance times are in the", "Zwei Fallen von je 30 Minuten. Die Zeiten der Allianz stehen im"],
 "Le jeu ouvre Crazy Joe du mardi 01h00 au vendredi 01h00. Un R4 ou un R5 choisit l'heure. Aussi dans le":["The game opens Crazy Joe from Tuesday 01:00 to Friday 01:00. An R4 or R5 chooses the time. Also in the", "Das Spiel öffnet Crazy Joe von Dienstag 01:00 bis Freitag 01:00. Ein R4 oder R5 wählt die Uhrzeit. Auch im"],
 "planning":["schedule", "Zeitplan"],
 "Les experts":["Experts","Die Experten"],
