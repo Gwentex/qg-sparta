@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head><script>if(location.hash==='#recrutement')document.documentElement.classList.add('recpre');if(location.hostname==='gwentex.github.io'){const u=new URL('https://qg-sparta.web.app/');u.search=location.search;u.hash=location.hash;try{const l=localStorage.getItem('qg-lang');if(l&&l!=='fr'&&!u.searchParams.has('lang'))u.searchParams.set('lang',l)}catch{}location.replace(u.href)}</script>
-<script>window.__FBCFG={"apiKey": "AIzaSyB8-qhP69nqho4r7Jw61OWemUiCMFBm_FQ", "authDomain": "qg-sparta.firebaseapp.com", "projectId": "qg-sparta", "storageBucket": "qg-sparta.firebasestorage.app", "messagingSenderId": "211292780171", "appId": "1:211292780171:web:f5e0cf6e8ace5f8a43068e"};</script><script src="fb/fbx.js?v=2"></script><script src="fb/fbshim.js?v=6"></script>
+<script>window.__FBCFG={"apiKey": "AIzaSyB8-qhP69nqho4r7Jw61OWemUiCMFBm_FQ", "authDomain": "qg-sparta.firebaseapp.com", "projectId": "qg-sparta", "storageBucket": "qg-sparta.firebasestorage.app", "messagingSenderId": "211292780171", "appId": "1:211292780171:web:f5e0cf6e8ace5f8a43068e"};</script><link rel="preload" as="script" href="fb/fbx.js?v=2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/barlow-400.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/barlow-700.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/barlowc-700.woff2">
+<script>document.documentElement.dataset.v=location.hash.slice(1)||'planning'</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>QG GRC SPARTA</title>
@@ -972,6 +973,27 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
 .ogdg{height:14px;border-radius:7px;background:#0b1520;overflow:hidden}.ogdg i{display:block;height:100%;background:linear-gradient(90deg,#ff9b4a,#ffd27a);transform:scaleX(0);transform-origin:left}.ogdq{margin:6px 0 0}.ogdq b{font:700 22px/1.2 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.ogdh{grid-template-columns:repeat(4,minmax(0,1fr))}.ogdm{grid-template-columns:minmax(0,1fr)}.ogcap{min-height:4.5em}}
 @media(prefers-reduced-motion:reduce){.ogdt,.ogdt *,.ogdc{transition:none}}
+/* ---- Stabilité et fluidité (téléphone surtout) ---- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+/* Diaporama hors de l'écran : tout s'arrête */
+#nextBox.off,#nextBox.off *,#nextBox.off::before,#nextBox.off::after,#nextBox.off *::before,#nextBox.off *::after{animation-play-state:paused!important}
+.fbdown{position:fixed;top:auto;bottom:0;left:0;right:0;border-bottom:0;border-top:1px solid #ff9b4a}
+#chMsg{min-height:84px}
+@media(max-width:760px){
+ .hero{background-image:url(img/hero-1100.webp)}
+ /* Place réservée aux boutons qui arrivent après le chargement */
+ .top>div>p{min-height:3.1em}
+ .top .offbar{flex-basis:100%;min-height:32px;justify-content:flex-start;flex-wrap:wrap}.top .offbar[hidden]{display:flex;visibility:hidden}
+ .top>div[style*="text-align:right"]{min-height:153px;align-content:flex-start}
+ #nextBox{min-height:440px}
+ .soon{min-height:250px}
+ /* Le diaporama reste sur l'accueil : les autres onglets s'ouvrent directement sur leur contenu */
+ html[data-v]:not([data-v=planning]):not([data-v=""]) .hero .next{display:none}
+ /* Sous 16 px, l'iPhone zoome tout seul quand on touche un champ */
+ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}
+ .big,.soon,nav.tabs,#v-codes .card,.adm-grid>.panel,#v-admin>.panel{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .big,.soon{background-color:rgba(13,24,35,.72)}nav.tabs{background:#0f1b27}
+}
 </style>
 <link rel="stylesheet" href="vendor/leaflet.css">
 </head>
@@ -982,7 +1004,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
       <div>
         <a class="homeln" href="#planning" title="Accueil" aria-label="Accueil du QG GRC SPARTA"><h1 class="gold"><img class="grc" src="img/grc-128.webp" srcset="img/grc-128.webp 1x, img/grc-256.webp 2x" alt="GRC" width="128" height="128"><span class="lt">SP</span><img class="casque" src="img/casque.webp" alt="A" width="296" height="572"><span class="lt">RTA</span></h1></a>
         <p>QG GRC SPARTA · Région 782 · <span id="hdrStats">planning des événements et registre des membres</span></p>
-        <button type="button" class="vxbtn" id="vxBtn" hidden>Voir les vœux 2027</button>
+        <button type="button" class="vxbtn" id="vxBtn">Voir les vœux 2027</button>
       </div>
       <div style="text-align:right">
         <div class="clock" id="clock">UTC --:--</div>
@@ -1318,9 +1340,9 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
           <li><b>Sauvegarde encore mardi soir</b><p>Tes améliorations ne comptent qu'après une nouvelle sauvegarde. À partir de jeudi, tu peux changer tes équipes jusqu'à une minute avant chaque match.</p></li>
         </ol></div>
         <div class="card" style="position:sticky;top:64px"><h3>Comment se passe un match</h3>
-          <div class="chfight" id="chFight"><div class="chside"><div class="chu"><img src="img/jeu/hero-bradley.webp" width="112" height="112" alt=""><span>Équipe 1</span><i></i></div><div class="chu"><img src="img/jeu/hero-karol.webp" width="112" height="112" alt=""><span>Équipe 2</span><i></i></div><div class="chu"><img src="img/jeu/hero-j.webp" width="112" height="112" alt=""><span>Équipe 3</span><i></i></div></div>
+          <div class="chfight" id="chFight"><div class="chside"><div class="chu"><img loading="lazy" src="img/jeu/hero-bradley.webp" width="112" height="112" alt=""><span>Équipe 1</span><i></i></div><div class="chu"><img loading="lazy" src="img/jeu/hero-karol.webp" width="112" height="112" alt=""><span>Équipe 2</span><i></i></div><div class="chu"><img loading="lazy" src="img/jeu/hero-j.webp" width="112" height="112" alt=""><span>Équipe 3</span><i></i></div></div>
             <div class="chmsg" id="chMsg"></div>
-            <div class="chside adv"><div class="chu"><img src="img/jeu/hero-a1.webp" width="112" height="112" alt=""><span>Adverse 1</span><i></i></div><div class="chu"><img src="img/jeu/hero-a2.webp" width="112" height="112" alt=""><span>Adverse 2</span><i></i></div><div class="chu"><img src="img/jeu/hero-a3.webp" width="112" height="112" alt=""><span>Adverse 3</span><i></i></div></div></div>
+            <div class="chside adv"><div class="chu"><img loading="lazy" src="img/jeu/hero-a1.webp" width="112" height="112" alt=""><span>Adverse 1</span><i></i></div><div class="chu"><img loading="lazy" src="img/jeu/hero-a2.webp" width="112" height="112" alt=""><span>Adverse 2</span><i></i></div><div class="chu"><img loading="lazy" src="img/jeu/hero-a3.webp" width="112" height="112" alt=""><span>Adverse 3</span><i></i></div></div></div>
           <div class="drow" style="justify-content:space-between"><span class="note">Exemple simplifié : l'ordre exact peut varier.</span><button type="button" class="ghost" id="chPlay">Pause</button></div></div>
       </div>
       <div class="card oggen" id="chantGen"></div>
@@ -1350,7 +1372,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
   </section>
 
   <section class="view" id="v-experts" hidden>
-    <header class="xhero"><img src="img/experts/groupe.webp" srcset="img/experts/groupe-1000.webp 1000w, img/experts/groupe.webp 2400w" sizes="(max-width:760px) 180vw, 1400px" alt="" width="2400" height="1030"><div><h2>Tes experts veillent sur toi</h2><p>Ils sont onze, et chacun est le meilleur dans son domaine. Fais-les progresser : ils seront là à chaque bataille.</p></div></header>
+    <header class="xhero"><img loading="lazy" src="img/experts/groupe.webp" srcset="img/experts/groupe-1000.webp 1000w, img/experts/groupe.webp 2400w" sizes="(max-width:760px) 180vw, 1400px" alt="" width="2400" height="1030"><div><h2>Tes experts veillent sur toi</h2><p>Ils sont onze, et chacun est le meilleur dans son domaine. Fais-les progresser : ils seront là à chaque bataille.</p></div></header>
     <h3 class="xask">Où as-tu besoin de renfort ?</h3>
     <div class="subtabs" id="expFlt" role="group" aria-label="Filtrer les experts"></div>
     <div id="expList"></div>
@@ -1422,14 +1444,14 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
     <div class="adm-grid">
       <div class="panel">
         <h3>Niveaux d'accès</h3>
-        <table class="lvtab"><thead><tr><th></th><th>Admin et Aide admin</th><th>Chef d'alliance</th><th>Officier R4</th><th>Joueur</th></tr></thead><tbody>
+        <div class="scroll"><table class="lvtab"><thead><tr><th></th><th>Admin et Aide admin</th><th>Chef d'alliance</th><th>Officier R4</th><th>Joueur</th></tr></thead><tbody>
           <tr><td>Consulter le site</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
           <tr><td>Planning, postes de bataille, rangs, ministères, retirer un membre</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
           <tr><td>Voir le journal</td><td>✓</td><td>✓</td><td>—</td><td>—</td></tr>
           <tr><td>Télécharger une sauvegarde</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
           <tr><td>Créer les codes officiers, voir qui est connecté, verrouiller le site, relier le salon Discord</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
           <tr><td>Sauvegarde, restauration, nettoyer le journal</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
-        </tbody></table>
+        </tbody></table></div>
         <p class="note" id="admHow">Pour nommer un officier : bouton <b>Partager</b> de la page, invite-le avec le rôle <b>Contributeur</b>. Pour lui retirer l'accès, enlève-le de la même liste.</p>
         <h3 style="margin-top:18px">Mon pseudo en jeu</h3>
         <p class="note" style="margin-top:0">Il s'affiche dans le journal à côté de tes modifications.</p>
@@ -1497,17 +1519,18 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
 
 <!-- Vœux 2027 : s'ouvre à la première visite, disparaît tout seul après VX_FIN -->
 <dialog id="vxDlg" aria-labelledby="vxT">
-  <video id="vxVid" controls playsinline preload="none" poster="img/voeux-2027.webp" width="1280" height="720" aria-label="Vidéo des vœux de l'alliance SPARTA"><source src="video/voeux-2027.mp4" type="video/mp4"></video>
+  <video id="vxVid" controls playsinline preload="none" width="1280" height="720" aria-label="Vidéo des vœux de l'alliance SPARTA"><source src="video/voeux-2027.mp4" type="video/mp4"></video>
   <div class="vxb"><div><h3 id="vxT">Bonne année 2027, SPARTA !</h3><p>Merci à toute l'alliance de garder la flamme allumée.</p></div><button type="button" class="primary" id="vxX">Entrer dans le QG</button></div>
 </dialog>
 <script>(()=>{const VX_FIN=new Date(2027,1,1),d=document.getElementById('vxDlg'),b=document.getElementById('vxBtn'),v=document.getElementById('vxVid');
-if(new Date()>=VX_FIN||!d.showModal)return;b.hidden=false;
+if(new Date()>=VX_FIN||!d.showModal){b.hidden=true;return}
 const vu=()=>{try{return localStorage.getItem('qg-voeux-2027')}catch{return 1}};
-b.onclick=()=>{d.showModal();v.play().catch(()=>{})};
+const ouvre=()=>{v.poster='img/voeux-2027.webp';d.showModal()};
+b.onclick=()=>{ouvre();v.play().catch(()=>{})};
 document.getElementById('vxX').onclick=()=>d.close();
 d.addEventListener('click',e=>{if(e.target===d)d.close()});
 d.addEventListener('close',()=>{v.pause();try{localStorage.setItem('qg-voeux-2027','1')}catch{}});
-if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector('dialog[open]')&&location.hash!=='#recrutement')d.showModal()},600))})()</script>
+if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector('dialog[open]')&&location.hash!=='#recrutement')ouvre()},600))})()</script>
 <dialog id="loDlg"><form id="loForm" method="dialog">
   <h3>Connexion officier</h3>
   <p class="note" style="margin-top:0">Tape le code personnel que le chef t'a donné. Il reste enregistré sur cet appareil.</p>
@@ -1652,6 +1675,7 @@ if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector(
   <div class="drow"><span class="note" id="csvMsg"></span><button type="button" id="csvCopy">Copier</button><button class="primary">Fermer</button></div>
 </form></dialog>
 
+<script src="fb/fbx.js?v=2"></script><script src="fb/fbshim.js?v=6"></script>
 <script>
 {
 const TYPES=[
@@ -1752,6 +1776,8 @@ const SCENE_NM=[[/manchot|penguin|pinguin/i,'manchot'],[/f[êe]te|festival|fest\
 // Variante pour la 2e fois qu'un décor revient dans le diaporama
 const SCENE_ALT={ours:'ours2',joe:'joe2',chant:'chant2',chant2:'chant',ours2:'ours',joe2:'joe'};
 const SCENE_ALL=['fete','manchot','ours','ours2','fonderie','forteresse','joe','joe2','champ','chant','chant2','svs','transfert','duel'];
+// Téléphone : décor en 960 px, environ quatre fois plus léger
+let sceneNxt='';const PHONE=matchMedia('(max-width:760px)');const sceneSrc=k=>`img/scene/${PHONE.matches?'m/':''}${k}.webp`;
 function sceneBase(e){return SCENE_ID[e.id]||(SCENE_NM.find(([r])=>r.test(e.name||''))||[])[1]||SCENE[e.type]||''}
 // Un décor différent par diapositive : variante si le décor est déjà pris, sinon un décor encore libre
 function sceneKeys(sl){const used=new Set();let gi=0;return sl.map(o=>{if(o.gift)return 'g'+(gi++%3);let k=sceneBase(o.e);
@@ -1778,13 +1804,13 @@ function sceneFx(host,k){
  cancelAnimationFrame(fxRaf);if(!host)return;
  let fxEl=host.querySelector('.scfx');
  if(!fxEl){fxEl=document.createElement('div');fxEl.className='scfx';fxEl.innerHTML='<div><img alt=""><canvas width="960" height="540"></canvas></div>';host.append(fxEl)}
- fxEl.querySelector('img').src=`img/scene/${k}.webp`;
- const c=fxEl.querySelector('canvas'),g=c.getContext('2d'),W=960,H=540,R=Math.random,X=FX[k];g.clearRect(0,0,W,H);
+ fxEl.querySelector('img').src=sceneSrc(k);
+ const c=fxEl.querySelector('canvas'),g=c.getContext('2d'),W=960,H=540,R=Math.random,X=FX[k],cw=PHONE.matches?640:960;if(c.width!==cw){c.width=cw;c.height=cw*9/16}g.setTransform(cw/W,0,0,cw/W,0,0);g.clearRect(0,0,W,H);
  if(!X||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const P=[],N=Array.from({length:46},()=>({x:R()*W,y:R()*H,s:.7+R()*1.7,v:.5+R()*1.1,o:R()*7}));
  const glow=(x,y,r,col,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${col},${a})`);q.addColorStop(1,`rgba(${col},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)};
  let last=0;
- const step=t=>{fxRaf=requestAnimationFrame(step);if(t-last<33||document.hidden||!host.classList.contains('on'))return;const d=Math.min(3,(t-last)/33);last=t;g.clearRect(0,0,W,H);
+ const step=t=>{fxRaf=requestAnimationFrame(step);if(t-last<33||document.hidden||!nxVis||!host.classList.contains('on'))return;const d=Math.min(3,(t-last)/33);last=t;g.clearRect(0,0,W,H);
   for(const[x,y,w,s,n]of X.f){if(R()<n*d)P.push({k:0,x:x/100*W+(R()-.5)*w,y:y/100*H,vx:(R()-.5)*.5,vy:-1-R()*1.2,s:s*(.7+R()*.6),l:1,d:.05+R()*.03});if(R()<.05*d)P.push({k:2,x:x/100*W+(R()-.5)*w,y:y/100*H,vx:(R()-.35)*1.6,vy:-1.2-R()*1.8,s:.8+R()*1.1,l:1,d:.011+R()*.01})}
   for(const[x,y,w]of X.s)if(R()<.13*d)P.push({k:1,w,x:x/100*W,y:y/100*H,vx:.35+R()*.45,vy:-.5-R()*.4,s:14+R()*12,l:1,d:.011});
   for(let i=P.length;i--;){const p=P[i];p.l-=p.d*d;if(p.l<=0){P.splice(i,1);continue}p.x+=(p.vx+(p.k===2?Math.sin(t/260+i)*.6:0))*d;p.y+=p.vy*d}
@@ -1798,7 +1824,7 @@ function sceneFx(host,k){
 // Codes cadeaux : trois animations différentes (coffre qui s'ouvre, lettre scellée qui tombe, paquet qui rebondit)
 const GIFTV={g0:['img/coffre.webp','img/coffre-ouvert.webp'],g1:['img/lettre.webp','img/lettre.webp'],g2:['img/cadeau.webp','img/cadeau.webp']};
 function nxGift(v){const b=$('nextBox'),c=$('nxChest');if(!c)return;for(const x of ['g0','g1','g2'])b.classList.toggle('gv-'+x,v===x);if(!v||c.dataset.v===v)return;c.dataset.v=v;const[a,o]=GIFTV[v]||GIFTV.g0;c.querySelector('.c0').src=a;c.querySelector('.c1').src=o}
-function nxScene(n,kk){const k=n&&!n.gift?(kk||sceneBase(n.e)||'champ'):'';if(k===sceneCur)return;sceneCur=k;const L=$('nxScene').children;L[sceneI].classList.remove('on');sceneI^=1;const e=L[sceneI];if(k){e.style.setProperty('--im',`url(img/scene/${k}.webp)`);sceneFx(e,k);e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}else sceneFx(null);$('nextBox').classList.toggle('scene',!!k)}
+function nxScene(n,kk){const k=n&&!n.gift?(kk||sceneBase(n.e)||'champ'):'';if(k===sceneCur)return;sceneCur=k;const L=$('nxScene').children;L[sceneI].classList.remove('on');sceneI^=1;const e=L[sceneI];if(k){e.style.setProperty('--im',`url(${sceneSrc(k)})`);sceneFx(e,k);e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}else sceneFx(null);$('nextBox').classList.toggle('scene',!!k)}
 // Résumé « nous contre eux » sur les diapositives des batailles (Fonderie, SvS), avec les données des pages Batailles.
 function nxVs(n){const el=$('nxVs');if(!el)return;let h='',bv='';const ty=n&&!n.gift?n.e.type:'';const nb=v=>(+v).toLocaleString('fr-FR');
  const row=(lab,a,b,fa,fb)=>{const w=a>b?'u':b>a?'t':'';return `<div class="nxvr"><small>${lab}</small><b class="vu${w==='u'?' w':''}">${fa}</b><span class="vs">VS</span><b class="vt${w==='t'?' w':''}">${fb}</b>${a+b>0?`<div class="nxvb"><i style="width:${Math.round(a/(a+b)*1000)/10}%"></i></div>`:''}</div>`};
@@ -1809,36 +1835,47 @@ function nxVs(n){const el=$('nxVs');if(!el)return;let h='',bv='';const ty=n&&!n.
   const pa=(a.players||[])[0],pb=(b.players||[])[0],la=(a.allies||[])[0],lb=(b.allies||[])[0];
   h+=`<div class="nxvx"><span><em>Plus fort</em> <b class="vu">${pa?esc(pa.n)+' '+fmtP(pa.p):'—'}</b> · <b class="vt">${pb?esc(pb.n)+' '+fmtP(pb.p):'—'}</b></span><span><em>Alliance n° 1</em> <b class="vu">${la?'['+esc(la.t)+'] '+fmtP(la.p):'—'}</b> · <b class="vt">${lb?'['+esc(lb.t)+'] '+fmtP(lb.p):'—'}</b></span></div><div class="nxvx"><em>Classements publics · détails dans Batailles › Château SvS</em></div>`}}
  let go=bv,cta=bv==='fonderie'?'Voir la Fonderie':'Voir le Château SvS',hr='#batailles';
- const tip=(im,ti,tx,chips)=>`<div class="nxtip${im?'':' noim'}">${im?`<img src="${im}" alt="" width="64" height="64">`:''}<div><b>${ti}</b><span>${tx}</span>${chips?`<div class="nxchips">${chips.map(c=>c[0]==='!'?`<i class="todo">${c.slice(1)}</i>`:`<i>${c}</i>`).join('')}</div>`:''}</div></div>`;
+ const tip=(im,ti,tx,chips)=>`<div class="nxtip${im?'':' noim'}">${im?`<img loading="lazy" src="${im}" alt="" width="64" height="64">`:''}<div><b>${ti}</b><span>${tx}</span>${chips?`<div class="nxchips">${chips.map(c=>c[0]==='!'?`<i class="todo">${c.slice(1)}</i>`:`<i>${c}</i>`).join('')}</div>`:''}</div></div>`;
  if(ty==='chant'){go='chant';hr='#evts';cta='Voir le tuto';h=tip('img/scene/chant.webp','Tuto et stratégie sur le QG',"Prépare ta Ligue pas à pas, avec les trois équipes à monter et la bonne répartition des troupes.",['6 étapes','3 équipes types','Calcul des troupes','Match animé'])}
  if(ty==='ours'){go='bear';hr='#evts';cta='Trouver mes formations';let nh=0;try{nh=Object.keys((JSON.parse(localStorage.getItem('qg-ours')||'{}').h)||{}).length}catch{}
   h=`<div class="nxhero" aria-hidden="true">${['jeronimo','natalia','molly','philly','alonso','mia'].map(n=>`<img src="img/heros/${n}.webp" alt="" width="160" height="160">`).join('')}</div>`+tip('',"Mes formations pour l'Ours","Renseigne tes héros avec leurs étoiles : le QG te donne tes meilleures formations pour l'Ours. Tout reste sur ton appareil.",[nh?nh+' héros enregistré'+(nh>1?'s':''):'!Ajoute tes héros','Rallye principal','Rejoindre un rallye'])}
  if(h)h+=`<div class="nxcta"><span>${cta}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
  el.hidden=!h;el.dataset.go=go;el.setAttribute('href',hr);el.classList.toggle('tipmode',ty==='chant'||ty==='ours');if(el._h!==h){el.innerHTML=h;el._h=h}}
-// Hauteur du diaporama : fixée à la plus haute diapositive (mesurée sur toutes), pour que la page ne saute plus
-let nxH=0,nxW=0,nxN=-1,nxMeas=false;
-function nxNat(){const b=$('nextBox');const o=b.style.minHeight;b.style.minHeight='';const h=b.offsetHeight;b.style.minHeight=o;return h}
-function nxLock(){if(nxMeas)return;const b=$('nextBox');if(!b||!b.offsetParent)return;const w=b.clientWidth;const n=$('nxDots').children.length;
- if(w!==nxW||n!==nxN){nxW=w;nxN=n;nxH=0;if(n>1){nxMeas=true;const sv=[heroIdx,heroAt,heroPause,lastHero];try{for(let i=0;i<n;i++){heroIdx=i;heroAt=parisNow();heroPause=Date.now()+1e9;renderHero();nxH=Math.max(nxH,nxNat())}}finally{[heroIdx,heroAt,heroPause,lastHero]=sv;renderHero();nxMeas=false}}}
- nxH=Math.max(nxH,nxNat());b.style.minHeight=nxH+'px'}
-addEventListener('resize',()=>{clearTimeout(nxLock.t);nxLock.t=setTimeout(()=>{nxW=0;nxLock()},200)});
-addEventListener('load',()=>setTimeout(()=>{nxW=0;nxLock()},1500));
-function renderHero(){const now=parisNow();{const u=new Date();$('clock').textContent='UTC · '+dayLabel(now)+' · '+hm0(now)}
+// Hauteur du diaporama : fixée à la plus haute diapositive, pour que la page ne saute plus.
+// On ne mesure que si la largeur ou les diapositives changent (jamais à chaque seconde : retirer la hauteur, même un instant,
+// raccourcit la page et le téléphone remonte tout seul). La hauteur trouvée est gardée sur l'appareil pour la visite suivante.
+let nxH=0,nxW=0,nxSig='',nxMeas=false,nxVis=null;
+try{const k=JSON.parse(localStorage.getItem('qg-nxh')||'null');if(k&&k.h<900&&$('nextBox').clientWidth===k.w)$('nextBox').style.minHeight=k.h+'px'}catch{}
+function nxLock(force){if(nxMeas)return;const b=$('nextBox');if(!b||!b.offsetParent)return;const w=b.clientWidth,n=$('nxDots').children.length;
+ const sig=n+'|'+activeCodes().map(c=>c.code+c.txt).join()+'|'+document.documentElement.classList.contains('gros');
+ if(force||w!==nxW||sig!==nxSig){nxW=w;nxSig=sig;const hold=b.parentElement,sv=[heroIdx,heroAt,heroPause,lastHero];
+  hold.style.minHeight=hold.offsetHeight+'px';b.style.minHeight='';b.style.alignSelf='start';nxH=0;nxMeas=true;
+  try{for(let i=0;i<Math.max(n,1);i++){heroIdx=i;heroAt=parisNow();heroPause=Date.now()+1e9;renderHero();nxH=Math.max(nxH,b.offsetHeight)}}
+  finally{[heroIdx,heroAt,heroPause,lastHero]=sv;renderHero();nxMeas=false;b.style.alignSelf='';b.style.minHeight=nxH+'px';hold.style.minHeight=''}
+  try{localStorage.setItem('qg-nxh',JSON.stringify({w,h:nxH}))}catch{}}}
+// Le téléphone envoie « resize » à chaque fois que la barre d'adresse se cache : seul un changement de largeur compte.
+addEventListener('resize',()=>{clearTimeout(nxLock.t);nxLock.t=setTimeout(()=>nxLock(),200)});
+document.fonts?.ready.then(()=>setTimeout(()=>nxLock(true)));
+// Hors de l'écran, le diaporama s'arrête (images, particules, animations) : page plus fluide et batterie épargnée.
+new IntersectionObserver(e=>{const v=e[e.length-1].isIntersecting;if(v===nxVis)return;nxVis=v;$('nextBox').classList.toggle('off',!v);if(v){heroAt=parisNow();renderHero()}}).observe($('nextBox'));
+// N'écrit dans la page que si le contenu change
+const setT=(el,t)=>{if(el._t!==t){el._t=t;el.textContent=t}},setH=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+function renderHero(){const now=parisNow();if(nxVis===null)nxVis=!!$('nextBox').offsetParent;setT($('clock'),'UTC · '+dayLabel(now)+' · '+hm0(now));
  const up=upcoming(now,now+60*DAY);const vu=new Set(),wk=upcoming(now,now+7*DAY).filter(o=>!vu.has(o.e.id)&&vu.add(o.e.id));if(!heroAt)heroAt=now;const first=up.find(o=>!o.e.auto||o.e.dur)||up[0];
- const gs=activeCodes().map(c=>({gift:c,e:{id:'gc_'+c.code,name:'Code cadeau'},t:0}));const sl=wk.length+gs.length>1?[...wk.slice(0,1),...gs,...wk.slice(1)]:[];if(sl.length){if(heroPause<Date.now()&&now-heroAt>=5000){heroIdx=(heroIdx+1)%sl.length;heroAt=now}heroIdx%=sl.length}
- const n=sl.length?sl[heroIdx]:first;$('nxK').textContent=n&&n.gift?'Code cadeau · '+(heroIdx+1)+' sur '+sl.length:sl.length?'Cette semaine · '+(heroIdx+1)+' sur '+sl.length+(heroIdx===0?' · le prochain':''):'Prochain événement';
- $('nxDots').innerHTML=sl.map((o,i)=>`<button type="button" data-nx="${i}"${o.gift?' class="gc"':''} aria-label="${esc(o.gift?'Code cadeau '+o.gift.code:evName(o.e))}"${i===heroIdx?' aria-current="true"':''}></button>`).join('');
- const SK=sl.length?sceneKeys(sl):[],sk=sl.length?SK[heroIdx]:'';nxScene(n,sk);nxVs(n);nxGift(n&&n.gift?sk:'');{const ART={ours:'ours',joe:'joe',svs:'capitale',chateau:'chateau',fonderie:'fonderie',canyon:'citadelle',mobil:'mobile',forteresse:'forteresse',tyran:'dragonite'};const k=n?(n.gift?'cadeau':ART[n.e.type]||''):'';const src=k?'img/'+k+'.webp':'';if(($('nxImg').getAttribute('src')||'')!==src){if(src)$('nxImg').setAttribute('src',src);else $('nxImg').removeAttribute('src')}$('nxImg').hidden=!src;$('nextBox').classList.toggle('gift',!!(n&&n.gift));$('nxGlow').style.setProperty('--gc',n&&n.gift?'#8fd0f5':(T[n?.e?.type]||T.autre).c)}
- const hk=n?n.e.id+'@'+n.t:'';if(hk!==lastHero){lastHero=hk;$('nextBox').classList.remove('swap');void $('nextBox').offsetWidth;$('nextBox').classList.add('swap')}
- $('nxC').classList.toggle('gcode',!!(n&&n.gift));if(n&&n.gift){const g=n.gift;$('nxT').textContent='Code cadeau à échanger';$('nxT').title='';$('nxT').style.color='#8fd0f5';if($('nxC').dataset.gc!==g.code||!$('nxC').querySelector('span')){$('nxC').dataset.gc=g.code;$('nxC').innerHTML=[...g.code].map((ch,i)=>`<span style="--i:${i}">${esc(ch)}</span>`).join('')}$('nxC').title='Cliquer pour copier';$('nxW').textContent=(g.txt?g.txt+' · ':'')+(g.until?"valable jusqu'au "+dayLabel(wall(g.until,'12:00'))+' · ':'')+'inscrit au QG avec ton ID : il arrive tout seul dans ta boîte aux lettres du jeu'}
- else if(n){$('nxC').title='';delete $('nxC').dataset.gc;const ty=T[n.e.type]||T.autre;const nm=evName(n.e),mm=/^(.*?)\s*\((.*)\)$/.exec(nm);const title=(mm?mm[1]:nm).replace(/\s*:\s*/,' : ');$('nxT').textContent=title;$('nxT').title=nm;$('nxT').style.color=ty.c;$('nxC').textContent=cdTxt(n.t-now);$('nxW').textContent=dayLabel(n.t)+' à '+hm(n.t)+(mm?' · '+mm[2]:'')+(n.e.note?' · '+n.e.note:'')}
- else{$('nxT').textContent='Aucun événement prévu';$('nxT').style.color='';$('nxC').textContent='—';$('nxW').textContent="Ajoute un événement dans l'onglet Planning."}
+ const gs=activeCodes().map(c=>({gift:c,e:{id:'gc_'+c.code,name:'Code cadeau'},t:0}));const sl=wk.length+gs.length>1?[...wk.slice(0,1),...gs,...wk.slice(1)]:[];if(sl.length){if(nxVis&&heroPause<Date.now()&&now-heroAt>=5000){heroIdx=(heroIdx+1)%sl.length;heroAt=now}heroIdx%=sl.length}
+ const n=sl.length?sl[heroIdx]:first;setT($('nxK'),n&&n.gift?'Code cadeau · '+(heroIdx+1)+' sur '+sl.length:sl.length?'Cette semaine · '+(heroIdx+1)+' sur '+sl.length+(heroIdx===0?' · le prochain':''):'Prochain événement');
+ setH($('nxDots'),sl.map((o,i)=>`<button type="button" data-nx="${i}"${o.gift?' class="gc"':''} aria-label="${esc(o.gift?'Code cadeau '+o.gift.code:evName(o.e))}"${i===heroIdx?' aria-current="true"':''}></button>`).join(''));
+ const SK=sl.length?sceneKeys(sl):[],sk=sl.length?SK[heroIdx]:'';if(!nxMeas&&nxVis){nxScene(n,sk);if(sl.length>1){const nk=SK[(heroIdx+1)%sl.length];if(nk&&nk[0]!=='g'&&nk!==sceneNxt){sceneNxt=nk;new Image().src=sceneSrc(nk)}}}nxVs(n);nxGift(n&&n.gift?sk:'');{const ART={ours:'ours',joe:'joe',svs:'capitale',chateau:'chateau',fonderie:'fonderie',canyon:'citadelle',mobil:'mobile',forteresse:'forteresse',tyran:'dragonite'};const k=n?(n.gift?'cadeau':ART[n.e.type]||''):'';const src=k?'img/'+k+'.webp':'';if(($('nxImg').getAttribute('src')||'')!==src){if(src)$('nxImg').setAttribute('src',src);else $('nxImg').removeAttribute('src')}$('nxImg').hidden=!src;$('nextBox').classList.toggle('gift',!!(n&&n.gift));$('nxGlow').style.setProperty('--gc',n&&n.gift?'#8fd0f5':(T[n?.e?.type]||T.autre).c)}
+ const hk=n?n.e.id+'@'+n.t:'';if(hk!==lastHero&&!nxMeas){lastHero=hk;$('nextBox').classList.remove('swap');void $('nextBox').offsetWidth;$('nextBox').classList.add('swap')}
+ $('nxC').classList.toggle('gcode',!!(n&&n.gift));if(n&&n.gift){const g=n.gift;setT($('nxT'),'Code cadeau à échanger');$('nxT').title='';$('nxT').style.color='#8fd0f5';if($('nxC').dataset.gc!==g.code||!$('nxC').querySelector('span')){$('nxC').dataset.gc=g.code;$('nxC').innerHTML=[...g.code].map((ch,i)=>`<span style="--i:${i}">${esc(ch)}</span>`).join('')}$('nxC').title='Cliquer pour copier';setT($('nxW'),(g.txt?g.txt+' · ':'')+(g.until?"valable jusqu'au "+dayLabel(wall(g.until,'12:00'))+' · ':'')+'inscrit au QG avec ton ID : il arrive tout seul dans ta boîte aux lettres du jeu')}
+ else if(n){$('nxC').title='';delete $('nxC').dataset.gc;const ty=T[n.e.type]||T.autre;const nm=evName(n.e),mm=/^(.*?)\s*\((.*)\)$/.exec(nm);const title=(mm?mm[1]:nm).replace(/\s*:\s*/,' : ');setT($('nxT'),title);$('nxT').title=nm;$('nxT').style.color=ty.c;$('nxC').textContent=cdTxt(n.t-now);setT($('nxW'),dayLabel(n.t)+' à '+hm(n.t)+(mm?' · '+mm[2]:'')+(n.e.note?' · '+n.e.note:''))}
+ else{setT($('nxT'),'Aucun événement prévu');$('nxT').style.color='';$('nxC').textContent='—';setT($('nxW'),"Ajoute un événement dans l'onglet Planning.")}
  const soon=upcoming(now,now+7*DAY).slice(0,4);
- $('soonList').innerHTML=soon.length?soon.map(o=>{const ty=T[o.e.type]||T.autre;return `<div class="srow"><span class="dot" style="background:${ty.c}"></span><div><b>${esc(evName(o.e))}</b><small>${dayLabel(o.t)} · ${hm(o.t)}</small></div><span class="in">${inTxt(o.t-now)}</span></div>`}).join(''):'<div class="empty" >Rien d\'autre de prévu.</div>'}
+ setH($('soonList'),soon.length?soon.map(o=>{const ty=T[o.e.type]||T.autre;return `<div class="srow"><span class="dot" style="background:${ty.c}"></span><div><b>${esc(evName(o.e))}</b><small>${dayLabel(o.t)} · ${hm(o.t)}</small></div><span class="in">${inTxt(o.t-now)}</span></div>`}).join(''):'<div class="empty" >Rien d\'autre de prévu.</div>')}
 function renderWeek(){const now=parisNow();const d0=wall(ymd(now),'00:00');let h='';
  for(let i=0;i<7;i++){const a=d0+i*DAY,b=a+DAY-1;const it=upcoming(a,b).filter(o=>o.t>=a);
   h+=`<div class="day${i?'':' today'}"><h3>${i?dayLabel(a):"Aujourd'hui"}</h3>${it.length?it.map(o=>{const ty=T[o.e.type]||T.autre;return `<button class="ev${o.e.auto?' auto':''}" ${o.e.auto?'data-cal':'data-ev'}="${esc(o.e.id)}" style="border-color:${ty.c}"><b>${o.e.dur||!o.e.auto?hm(o.t)+' · ':''}${esc(evName(o.e))}</b>${o.e.note?`<span>${esc(o.e.note)}</span>`:''}</button>`}).join(''):'<div class="empty">Libre</div>'}</div>`}
- $('week').innerHTML=h;
+ setH($('week'),h);
  const REP={0:'une fois',1:'tous les jours',2:'tous les 2 jours',7:'chaque semaine',14:'toutes les 2 semaines'};
  const rows=events.map(e=>({e,n:occ(e,now,now+400*DAY)[0]})).sort((x,y)=>(x.n??9e15)-(y.n??9e15));
  $('evList').innerHTML=rows.length?rows.map(({e,n})=>{const ty=T[e.type]||T.autre;return `<div class="lrow"><span class="d" style="background:${ty.c}"></span><div><b>${esc(evName(e))}</b> <small>· ${esc(ty.n)} · ${REP[e.rep||0]||''}</small><br><small>${n?'Prochain : '+dayLabel(n)+' à '+hm(n):'Terminé'}${e.dur?' · '+esc(e.dur)+' min':''}</small></div><div class="acts"><button data-ev="${esc(e.id)}">Modifier</button></div></div>`}).join(''):'<p class="empty">Aucun événement pour l\'instant. Commence par l\'Ours ou Crazy Joe avec le bouton Ajouter.</p>'}
@@ -1916,10 +1953,12 @@ function render(){renderEvNext();renderHero();nxLock();renderWeek();renderMember
 
 // ---------- tabs ----------
 function curView(){const h=location.hash.slice(1);return h==='fonderie'?'batailles':h}
-function route(){if(location.hash==='#fonderie'){history.replaceState(null,'','#batailles');setTimeout(()=>{curBv='fonderie';renderBat()})}const v=['planning','membres','batailles','codes','ministeres','calculs','evts','experts','compte','etat','liens','admin'].includes(location.hash.slice(1))?location.hash.slice(1):'planning';
+function route(){if(location.hash==='#fonderie'){history.replaceState(null,'','#batailles');setTimeout(()=>{curBv='fonderie';renderBat()})}const v=['planning','membres','batailles','codes','ministeres','calculs','evts','experts','compte','etat','liens','admin'].includes(location.hash.slice(1))?location.hash.slice(1):'planning';document.documentElement.dataset.v=v;
  document.querySelectorAll('section.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(window.__needCols)__needCols(v);if(window.__adminView)__adminView(v==='admin');
  document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)&&a.setAttribute('aria-current','page'));{const cur=document.querySelector('nav.tabs a[aria-current]'),w=cur&&cur.parentElement;if(w&&w.scrollWidth>w.clientWidth)w.scrollTo({left:cur.offsetLeft-w.clientWidth/2+cur.offsetWidth/2,behavior:'smooth'})}}
-addEventListener('hashchange',route);route();
+addEventListener('hashchange',()=>{const nv=document.querySelector('nav.tabs'),stuck=nv.getBoundingClientRect().top<=1;route();
+ // Changer d'onglet ramène au début de la page choisie (avant, on restait à la hauteur de défilement de l'onglet précédent)
+ if(stuck)scrollTo(0,document.querySelector('main').getBoundingClientRect().top+scrollY-nv.offsetHeight)});route();
 document.querySelector('.homeln')?.addEventListener('click',()=>setTimeout(()=>scrollTo({top:0,behavior:'smooth'})));
 
 // ---------- event dialog ----------
@@ -1966,7 +2005,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-se
 
 // Chef d'alliance (R5) en tête de Membres. LEADG = ce qu'on a lu sur son profil dans le jeu (regard seulement).
 const LEADG={p30881041:{at:'28/12 à 12:40 UTC',likes:3449,orig:840,kills:34.7}};
-const ALOGO={'GRC':'img/grc-rond.png'};// logos d'alliance relevés dans le jeu : 'TAG' ou 'région:TAG' -> image
+const ALOGO={'GRC':'img/grc-rond-256.webp'};// logos d'alliance relevés dans le jeu : 'TAG' ou 'région:TAG' -> image
 // Emblèmes relevés dans le jeu (couleur, forme, symbole), redessinés avec notre propre art. c: r rouge, b bleu, v violet ; f: 1 fanion à pointes ; g: 1 liseré doré
 const AEMB={'876:FOG':'r.loup','876:AZE':'v.balance.f','876:NOC':'b.flocon','876:H2O':'b.loup.g','876:SKY':'b.flocon','876:KNY':'b.patte.g','876:ZUP':'r.tour','876:KZN':'v.tour.f','876:SH2':'b.tour','876:MKa':'v.balance.f','876:ZZZ':'b.patte','876:FOC':'v.cerf.f','876:SPY':'r.tour','876:HOD':'r.patte','782:2SQ':'b.loup.g','782:TLK':'b.patte.g','782:NSQ':'r.tour','782:WAL':'b.balance.g','782:SCF':'b.canon.g','782:VKG':'b.tour.g','782:DDS':'b.tour.g','782:UST':'r.balance','782:VIP':'b.patte.g','782:hxR':'r.cerf','782:MAX':'r.balance','782:BUF':'b.loup','782:SzU':'b.flocon','782:EVO':'r.tour','782:TRR':'r.loup'};
 const EMBC={r:['#ff7a4d','#d8361f'],b:['#5aa0ff','#1f4fb8'],v:['#c77bff','#7a2bb0']};
@@ -2756,11 +2795,11 @@ if(window.__FB){
 }
 
 // ---------- boot ----------
-$('nxC').addEventListener('click',()=>{if(!$('nxC').classList.contains('gcode'))return;const c=$('nxC').textContent;navigator.clipboard?.writeText(c).then(()=>{$('nxW').textContent='Code '+c+' copié !'}).catch(()=>{})});
+$('nxC').addEventListener('click',()=>{if(!$('nxC').classList.contains('gcode'))return;const c=$('nxC').textContent;navigator.clipboard?.writeText(c).then(()=>{setT($('nxW'),'Code '+c+' copié !')}).catch(()=>{})});
 $('gcList').addEventListener('click',e=>{const b=e.target.closest('[data-gc]');if(!b)return;const s=b.querySelector('small'),o=s.textContent;navigator.clipboard?.writeText(b.dataset.gc).then(()=>{s.textContent='Code copié !';setTimeout(()=>s.textContent=o,1500)}).catch(()=>{})});
 $('gcSave').addEventListener('click',async()=>{gcodes={id:'codes',list:gcParse($('gcTxt').value),upd:Date.now()};$('gcTxt').value=gcText();renderHero();renderCodes();try{if(db){await db.doc('evtplan/codes').set(gcodes);$('gcMsg').textContent='Enregistré.'}else{LSs('qg-evt-codes',gcodes);$('gcMsg').textContent='Enregistré sur cet appareil.'}}catch{$('gcMsg').textContent="Échec de l'enregistrement."}});
 $('nxDots').addEventListener('click',e=>{const b=e.target.closest('[data-nx]');if(!b)return;heroIdx=+b.dataset.nx;heroAt=parisNow();heroPause=Date.now()+15000;renderHero()});
-$('nextBox').addEventListener('mouseenter',()=>heroPause=Date.now()+6e5);$('nextBox').addEventListener('mouseleave',()=>{heroPause=0;heroAt=parisNow()});
+if(matchMedia('(hover:hover)').matches)$('nextBox').addEventListener('mouseenter',()=>heroPause=Date.now()+6e5),$('nextBox').addEventListener('mouseleave',()=>{heroPause=0;heroAt=parisNow()});
 render();setInterval(()=>{renderHero();nxLock()},1000);rsShow();setInterval(()=>{renderWeek()},60000);
 const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur cet appareil')},10000);
 (async()=>{try{const d=await window.claude?.use?.('db');if(!d){clearTimeout(timer);localMode('Données gardées sur cet appareil seulement');return}
@@ -2797,7 +2836,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="smap.js?v=13"></script>
 <script src="forts.js?v=1"></script>
 <script src="presence.js?v=4"></script>
-<script src="acces.js?v=13"></script>
+<script src="acces.js?v=14"></script>
 <script src="disc.js?v=6"></script>
 <script src="fstrat.js?v=18"></script>
 <script src="bstrat.js?v=4"></script>
@@ -2817,8 +2856,9 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
   if(d.dataset.dirty&&!d.dataset.warned){d.dataset.warned='1';let w=d.querySelector('.dlgwarn');if(!w){w=document.createElement('p');w.className='dlgwarn';w.textContent='Tu as tapé du texte sans enregistrer. Clique sur Enregistrer, ou clique encore à côté pour fermer sans enregistrer.';(d.querySelector('form')||d).appendChild(w)}w.scrollIntoView({block:'nearest'});return}
   d.close()},true)})();
 // Nouvelle version du site : un bandeau propose de recharger (sans recharger tout seul, pour ne rien perdre).
-(()=>{const sig=h=>(h.match(/\.js\?v=\d+/g)||[]).join()+'|'+h.length;let mine=null,shown=false;
- const chk=async()=>{if(shown||document.hidden)return;try{const h=await (await fetch('/?vc='+Date.now(),{cache:'no-store'})).text();const s=sig(h);if(mine===null){mine=s;return}
+// On ne demande que l'empreinte de la page (ETag), pas la page entière.
+(()=>{let mine=null,shown=false;
+ const chk=async()=>{if(shown||document.hidden)return;try{const s=(await fetch('/',{method:'HEAD',cache:'no-store'})).headers.get('etag');if(!s)return;if(mine===null){mine=s;return}
   if(s!==mine){shown=true;const b=document.createElement('div');b.className='newver';b.innerHTML='<span>Une nouvelle version du QG est disponible.</span> <button type="button" class="primary">Recharger</button>';b.querySelector('button').addEventListener('click',()=>location.reload());document.body.appendChild(b)}}catch{}};
  chk();setInterval(chk,5*60*1000);document.addEventListener('visibilitychange',chk)})();
 </script>
