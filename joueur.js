@@ -97,6 +97,9 @@ const HG={Helmet:'Casque',Gloves:'Gants',Armor:'Armure',Boots:'Bottes'};
 const CG={Helmet:['Chapeau','chapeau'],Charm:['Montre','montre'],Chest:['Manteau','manteau'],Legs:['Pantalon','pantalon'],Accessory:['Bague','bague'],Weapon:['Bâton','baton']};
 const CQ={2:'vert',3:'bleu',4:'violet',5:'or',6:'rouge'};
 const LB={'Kill Count':'Ennemis tués','Personal Power':'Puissance','Furnace Level':'Fourneau','Migrant Score':'Score de migration','The Labyrinth':'Labyrinthe','Land of Heroes':'Terre des héros','Cave of Monsters':'Grotte des monstres','Charm Mine':'Mine des talismans','Research Center':'Centre de recherche','Gear Forge':"Forge d'équipement",'Gaia Heart':'Cœur de Gaïa','Exploration Stage':'Exploration','Island Prosperity':"Prospérité de l'île"};
+// Palier d'une pièce : le libellé reçu dit « Red T3 » pour un simple rouge, c'est le niveau (l) qui fait foi
+const gTier=d=>{const l=+d.l||0,fr=!window.QG_LANG||window.QG_LANG==='fr';if(l>=15){const i=Math.min(9,Math.floor((l-15)/4)),g=i<3,t=g?i:i-3;return (g?(fr?'Or':'Gold'):(fr?'Rouge':'Red'))+(t?' T'+t:'')}
+ return fr?String(d.t||'').replace(/^(Purple|Epic|Blue|Green)/,c=>({Purple:'Violet',Epic:'Violet',Blue:'Bleu',Green:'Vert'}[c])):d.t||''};
 const stars=v=>{const m=/^(\d)\D*(?:Tier (\d))?/.exec(String(v??''));if(!m)return '';const n=+m[1],t=+m[2]||0;return `<span class="gjst" role="img" aria-label="${n}★${t?' +'+t:''}">${'★'.repeat(n)}<i>${'★'.repeat(Math.max(0,5-n))}</i>${t?`<small>+${t}</small>`:''}</span>`};
 function statsH(w){if(!w)return '';let h='';const s=w.s||{},src=t=>t?`<p class="plsrc">Whiteout Stats, relevé le ${e(dt(t))}.</p>`:'';
  const sp=SP.filter(([k])=>s[k]),rk=sp.filter(([k])=>s[k][1]&&k!=='building_power').sort((a,b)=>s[a[0]][1]-s[b[0]][1]);
@@ -105,7 +108,7 @@ function statsH(w){if(!w)return '';let h='';const s=w.s||{},src=t=>t?`<p class="
  if(w.h&&w.h.length)h+=`<section><h3>Héros de sa défense d'arène</h3><div class="gjhs">${w.h.map(([n,l,st,x,d])=>{d=d||{};const f=String(n).toLowerCase().replace(/ /g,'-');
   return `<article class="gjh"><div class="gjp"><img src="img/heros/${e(f)}.webp" alt="" width="160" height="160" loading="lazy"><b>${e(l)}</b></div><div class="gji"><h4 translate="no">${e(n)}</h4>${stars(st)}${d.s&&d.s.length?`<p><span>Compétences</span> <b>${d.s.map(e).join(' · ')}</b></p>`:''}${x?`<p><span>Arme exclusive</span> <b>${e(x)}</b></p>`:''}</div>${d.g&&d.g.length?`<ul class="gjg">${d.g.map(([sl,en,re,q])=>`<li class="q-${e(q)}"><span>${e(HG[sl]||sl)}</span><b>+${e(en)}</b>${re?`<em>⚒ ${e(re)}</em>`:''}</li>`).join('')}</ul>`:''}</article>`}).join('')}</div><p class="plsrc">Équipement : + est l'amélioration, ⚒ la forge de maîtrise. Cadre rouge : légendaire, or : mythique, violet : épique.</p></section>`;
  if(w.gh)h+=`<section><h3>Équipement du chef</h3><p class="note">Ce joueur cache son équipement dans le jeu.</p></section>`;
- else if(w.g&&w.g.length)h+=`<section><h3>Équipement du chef</h3><div class="gjcg">${w.g.map(([n,st,d])=>{d=d||{};const c=CG[d.sl]||[d.sl||n,''];return `<div class="c-${CQ[d.q]||'x'}">${c[1]?`<img src="img/obj/eq-${c[1]}.webp" alt="" loading="lazy">`:''}<span>${e(c[0])}</span><b translate="no">${e(window.QG_LANG&&window.QG_LANG!=='fr'?d.t||'':String(d.t||'').replace(/^(Red|Gold|Mythic|Purple|Epic|Blue|Green)/,c=>({Red:'Rouge',Gold:'Or',Mythic:'Or',Purple:'Violet',Epic:'Violet',Blue:'Bleu',Green:'Vert'}[c])))}</b><i class="gjst">${'★'.repeat(+st||0)||'☆'}</i></div>`}).join('')}</div></section>`;
+ else if(w.g&&w.g.length)h+=`<section><h3>Équipement du chef</h3><div class="gjcg">${w.g.map(([n,st,d])=>{d=d||{};const c=CG[d.sl]||[d.sl||n,''];return `<div class="c-${CQ[d.q]||'x'}">${c[1]?`<img src="img/obj/eq-${c[1]}.webp" alt="" loading="lazy">`:''}<span>${e(c[0])}</span><b translate="no">${e(gTier(d))}</b><i class="gjst">${'★'.repeat(+st||0)||'☆'}</i></div>`}).join('')}</div></section>`;
  if(sp.length)h+=`<section><h3>Détail de la puissance</h3><div class="gjpw">${sp.map(([k,l])=>`<div><span>${l}</span><b>${e(fmt(s[k][0]))}</b>${s[k][1]?`<em>#${e(s[k][1])}</em>`:''}</div>`).join('')}</div><p class="plsrc">Le # est le rang du joueur dans la région.</p></section>`;
  const lb=(w.r||[]).filter(x=>x[2]&&!['Personal Power','Furnace Level'].includes(x[0]));
  if(lb.length)h+=`<section><h3>Classements dans sa région</h3><div class="gjpw">${lb.map(([n,v,r])=>`<div><span>${e(LB[n]||n)}</span><b>#${e(r)}</b></div>`).join('')}</div></section>`;
@@ -114,7 +117,7 @@ function statsH(w){if(!w)return '';let h='';const s=w.s||{},src=t=>t?`<p class="
 // Avec les stats détaillées, seuls ces détails restent introuvables
 const NOPUB2=[['Autres héros','ceux hors de sa défense d\'arène'],['Animaux','niveaux et talents'],['Experts','niveaux et compétences'],['Talismans','niveaux par pièce'],['Recherche','technologies une par une'],['Nombre de troupes','le jeu ne le montre pas']];
 
-async function openP(key,extra){const d=dlg('plDlg','pldlg');d.innerHTML='<div class="plb"><p class="note">Chargement de la fiche…</p></div>';if(!d.open)d.showModal();await Promise.all([loadJ(),loadW()]);const f=findP(key),w=wOf(f);if(!f.p&&extra)f.p={n:f.name,...extra,_map:1};const p=f.p,m=f.m;
+async function openP(key,extra){if(window.qgFoe&&await window.qgFoe(key).catch(()=>false))return;const d=dlg('plDlg','pldlg');d.innerHTML='<div class="plb"><p class="note">Chargement de la fiche…</p></div>';if(!d.open)d.showModal();await Promise.all([loadJ(),loadW()]);const f=findP(key),w=wOf(f);if(!f.p&&extra)f.p={n:f.name,...extra,_map:1};const p=f.p,m=f.m;
  const name=(p&&p.n)||(m&&m.name)||f.name;const av0=m&&window.avHtmlX?window.avHtmlX(m):w&&/^https:\/\/[\w.-]+\.akamaized\.net\//.test(w.a||'')?`<img class="plav" src="${e(w.a)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="plav none">${e(([...String(name).replace(/[^\p{L}\p{N}]/gu,'')][0]||'?').toUpperCase())}</span>`;const av=m&&window.rankAvX?window.rankAvX(m,av0):av0;
  const F=facts(f),E=estim(f),S=siteRows(f),tag=p&&p.at?p.at:(m?'GRC':'');
  const tbl=r=>`<dl class="plgrid">${r.map(([l,v])=>`<div><dt>${e(l)}</dt><dd>${v&&v.h?v.h:e(v)}</dd></div>`).join('')}</dl>`;
@@ -158,5 +161,7 @@ window.qgStatsCmp=async(us,them)=>{await Promise.all([loadJ(),loadW()]);const P=
  const A=L(us),B=L(them),n=Math.min(100,A.length,B.length);if(n<20)return null;
  const S=(l,k)=>l.slice(0,n).reduce((t,i)=>t+((w[i].s[k]||[0])[0]||0),0);
  return {n,rows:SP.filter(([k])=>k!=='building_power').map(([k,l])=>[l,S(A,k)/1e6,S(B,k)/1e6])}};
+// Pour la page Ennemis (ennemis.js)
+window.qgFiche={e,fmt,dt,dd,fc,LB,facts,load:async()=>{const r=await Promise.all([loadJ(),loadW(),loadR()]);return r}};
 window.qgPlayer=openP;window.qgCityMap=openM;window.qgAllyMap=openA;
 }
