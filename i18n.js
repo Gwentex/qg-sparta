@@ -2,6 +2,9 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"🔒 Le site sera réservé aux membres validés à partir de {0} aujourd'hui.":["🔒 From {0} today, the site will be for validated members only.","🔒 Ab {0} heute ist die Seite nur noch für bestätigte Mitglieder."],
+"Demande ton accès avant cette heure avec le bouton « Accès membre SPARTA ».":["Request your access before then with the “Accès membre SPARTA” button.","Beantrage deinen Zugang vorher mit der Schaltfläche „Accès membre SPARTA“."],
+"Ta demande d'accès est envoyée : un officier va la valider.":["Your access request is sent: an officer will approve it.","Deine Zugangsanfrage ist gesendet: Ein Offizier bestätigt sie."],
 "Rejoins [GRC] SPARTA":["Join [GRC] SPARTA","Tritt [GRC] SPARTA bei"],
 "Alliance n° 1 de la Région 782 dans Whiteout Survival.":["Number 1 alliance of State 782 in Whiteout Survival.","Allianz Nr. 1 im Staat 782 in Whiteout Survival."],
 "Une alliance active et internationale, qui parle français, anglais et allemand.":["An active, international alliance that speaks French, English and German.","Eine aktive, internationale Allianz, die Französisch, Englisch und Deutsch spricht."],

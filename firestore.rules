@@ -15,7 +15,8 @@ service cloud.firestore {
     // Accès membres : un joueur validé par un officier (acces/<uid>.st == 'ok')
     function member() { return request.auth != null && exists(/databases/$(database)/documents/acces/$(request.auth.uid)) && get(/databases/$(database)/documents/acces/$(request.auth.uid)).data.st == 'ok'; }
     // Site fermé quand le chef coche « réservé aux membres » (meta/lock.on)
-    function locked() { return exists(/databases/$(database)/documents/meta/lock) && get(/databases/$(database)/documents/meta/lock).data.on == true; }
+    // ou fermeture programmée : meta/lock.from (ms) atteint, même si personne n'est connecté à ce moment-là
+    function locked() { return exists(/databases/$(database)/documents/meta/lock) && (get(/databases/$(database)/documents/meta/lock).data.on == true || request.time.toMillis() >= get(/databases/$(database)/documents/meta/lock).data.get('from', 99999999999999)); }
     function open() { return !locked() || ok() || member(); }
 
     // Codes officiers : lisibles seulement si on connait le code, jamais listables
@@ -26,7 +27,8 @@ service cloud.firestore {
       allow update, delete: if false;
     }
     match /officers/{o} {
-      allow read: if true;
+      // liste des officiers : réservée aux officiers (les règles lisent la fiche avec get(), sans passer par ici)
+      allow read: if ok();
       allow create: if chef() || initing();
       // un seul Admin : personne ne devient « chef », et seul l'Admin touche à la fiche de l'Admin
       allow update: if chef()
@@ -36,8 +38,8 @@ service cloud.firestore {
     }
     match /meta/{m} {
       allow read: if true;
-      allow create: if !exists(/databases/$(database)/documents/meta/init) || (m == 'lock' && chef());
-      allow update: if m == 'lock' && chef() && request.resource.data.keys().hasOnly(['on','by','at']) && request.resource.data.on is bool;
+      allow create: if !exists(/databases/$(database)/documents/meta/init) || (m == 'lock' && chef() && request.resource.data.get('from', 0) is int);
+      allow update: if m == 'lock' && chef() && request.resource.data.keys().hasOnly(['on','by','at','from']) && request.resource.data.on is bool && request.resource.data.get('from', 0) is int;
     }
     // Historique des codes cadeaux échangés pour un joueur (gifts/<ID de joueur>) :
     // visible par l'Admin et l'Aide admin, par le joueur dont l'accès est validé avec cet ID, et par un officier lié à ce joueur.
