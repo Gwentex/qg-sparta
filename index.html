@@ -731,7 +731,10 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 .pgsum{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}.pgsum b{font:700 34px 'Barlow Condensed',sans-serif;color:#ffd27a}.pgsum span{color:var(--mute)}
 .pgt{width:100%;border-collapse:collapse}.pgt th,.pgt td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}.pgt th{font-size:13px;color:var(--mute)}
 .pgr{display:inline-block;padding:2px 8px;border-radius:6px;font-size:13px;font-weight:600}.pgr.ok{background:rgba(110,200,120,.18);color:#9fe3a6}.pgr.info{background:rgba(143,208,245,.14);color:#bfe3fa}.pgr.no{background:rgba(255,110,90,.15);color:#ffb0a4}
-#pcGiftB{color:#ffd27a}
+#pcGiftB{display:inline-flex;align-items:center;gap:8px;padding-left:10px;color:#ffe3a0;border:1px solid rgba(240,190,90,.65);background:linear-gradient(180deg,rgba(255,206,110,.16),rgba(255,160,60,.06));box-shadow:0 0 14px rgba(255,190,80,.18)}
+#pcGiftB .pgico{width:30px;height:30px;margin:-6px 0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));transition:transform .2s}#pcGiftB:hover .pgico{transform:rotate(-8deg) scale(1.1)}
+#pcGiftB[aria-pressed="true"]{color:#2a1500;background:linear-gradient(180deg,#ffe08a,#f0a93a);border-color:#ffe7a8;box-shadow:0 0 18px rgba(255,190,80,.45)}
+.pgh{display:flex;align-items:center;gap:10px}.pgh .pgico{width:40px;height:40px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
 .gcauto{margin:0 0 16px;padding:12px 14px;border:1px solid rgba(255,210,122,.45);border-radius:10px;background:linear-gradient(90deg,rgba(255,190,80,.14),rgba(143,208,245,.08));line-height:1.5}
 .gidx{margin:-4px 0 4px;font-size:13px;line-height:1.45}.gask h2{font-size:24px}#gate.ask{background:rgba(8,14,22,.9)}
 .gst{padding:10px 12px;border-radius:8px;background:rgba(143,208,245,.1)}.gst.ok{background:rgba(110,200,120,.14)}.gst.no{background:rgba(255,110,90,.14)}.gerr{color:#ff9b8a}.gwarn{color:#ffb36b;font-size:13px}.gx{position:absolute;top:10px;right:10px}.closable .gbox h2{padding-right:48px}.gofc{margin:16px 0 0;text-align:right}.lockchk{display:flex;gap:8px;align-items:center;margin:6px 0}
@@ -2573,7 +2576,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="fstrat.js?v=18"></script>
 <script src="bstrat.js?v=4"></script>
 <script src="hist.js?v=2"></script>
-<script src="cadeaux.js?v=2"></script><script src="offreq.js?v=1"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
+<script src="cadeaux.js?v=3"></script><script src="offreq.js?v=1"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
 <script src="joueur.js?v=10"></script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
