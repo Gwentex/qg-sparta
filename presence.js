@@ -22,7 +22,7 @@ function draw(){const now=Date.now(),L=Object.values(docs).filter(d=>now-d.at<5*
   +`<p class="note" style="margin:8px 0 0">Les officiers apparaissent avec leur nom. Un joueur apparaît avec son pseudo dès qu'il a demandé l'accès au site ou s'est inscrit à une bataille sur cet appareil. Sinon, il apparaît comme visiteur sans pseudo.</p>`;}
 // Lu seulement quand le Chef est sur la page Admin, et seulement les appareils vus dans les dernières 24 h (quota gratuit de Firestore).
 let tick=null;
-function start(){const chef=FB.who&&FB.who.role==='chef';document.getElementById('livePanel').hidden=!chef;const here=location.hash==='#admin';
+function start(){const chef=!!FB.adm;document.getElementById('livePanel').hidden=!chef;const here=location.hash==='#admin';
  if(!chef||!here){if(un){un();un=null;clearInterval(tick)}return}if(un)return;
  const q0=F.query?F.query(F.collection(fs,'presence'),F.where('at','>',Date.now()-864e5)):F.collection(fs,'presence');
  un=F.onSnapshot(q0,q=>{docs={};q.docs.forEach(d=>{docs[d.id]=d.data()});draw()},()=>{box.innerHTML='<p class="note">Lecture impossible pour le moment.</p>'});

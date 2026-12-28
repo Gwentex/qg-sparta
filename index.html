@@ -451,7 +451,23 @@ dialog{background:#172636;border-radius:10px;border-color:rgba(170,200,225,.2)}
 .bld[data-bb=chateau] .art{filter:drop-shadow(0 0 22px rgba(255,196,80,.55)) drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 .bld[data-bb^=tourelle] .art{width:92%;margin:0 auto}
 .bld[data-bb=chateau]{width:min(22%,250px)}
-.mwho{display:flex;align-items:center;gap:10px}.mav{width:40px;height:40px;border-radius:9px;object-fit:cover;flex:none;border:1px solid rgba(201,163,91,.45);box-shadow:0 2px 6px rgba(0,0,0,.35)}.mav.none{display:grid;place-items:center;background:rgba(143,208,245,.1);color:var(--mute);font:600 16px 'Barlow Condensed',sans-serif}
+.mwho{display:flex;align-items:center;gap:10px}
+/* Chef d'alliance (R5) mis en avant */
+.lead{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:18px 22px;align-items:center;margin:0 0 14px;padding:18px 22px;border-radius:14px;border:1px solid rgba(201,163,91,.55);background:radial-gradient(120% 140% at 0% 0%,rgba(201,163,91,.22),transparent 55%),linear-gradient(180deg,#1d2c3b,#152230);box-shadow:inset 0 1px 0 rgba(255,231,180,.12),0 10px 26px rgba(0,0,0,.35)}
+.lead .lav{position:relative;width:104px;height:104px}
+.lead .lav img,.lead .lav .none{width:104px;height:104px;border-radius:18px;object-fit:cover;border:2px solid var(--brass);box-shadow:0 0 0 4px rgba(201,163,91,.18),0 0 26px rgba(255,170,80,.35)}
+.lead .lav .none{display:grid;place-items:center;background:#24384b;font:700 40px 'Barlow Condensed',sans-serif;color:var(--brass)}
+.lead .crown{position:absolute;top:-17px;left:50%;transform:translateX(-50%);width:38px;height:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.lead .lk{font:600 13px 'Barlow',sans-serif;color:var(--brass);letter-spacing:.02em;margin:0 0 2px}
+.lead h3{margin:0;font:700 30px/1.05 'Barlow Condensed',sans-serif;color:#fff4dc}
+.lead .lsub{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.lead .lst{display:flex;flex-wrap:wrap;gap:6px 22px}
+.lead .lst div{display:flex;flex-direction:column}.lead .lst b{font:700 21px 'Barlow Condensed',sans-serif;color:#fff}.lead .lst small{color:var(--mute);font-size:12px}
+.lead .lsrc{grid-column:1/-1;margin:0;font-size:12px;color:var(--mute)}
+.lead .lgo{align-self:start}
+@media(max-width:700px){.lead{grid-template-columns:auto 1fr;padding:18px 16px}.lead .lav,.lead .lav img,.lead .lav .none{width:78px;height:78px}.lead h3{font-size:24px}.lead .lgo{grid-column:1/-1;justify-self:start}}
+#mt tr.r5row td{background:linear-gradient(90deg,rgba(201,163,91,.2),rgba(201,163,91,.04) 60%,transparent)}#mt tr.r5row td:first-child{box-shadow:inset 3px 0 0 var(--brass)}#mt tr.r5row .mav{border:2px solid var(--brass);box-shadow:0 0 12px rgba(255,170,80,.4)}
+.r5tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:5px;background:var(--brass);color:#241a06;font:700 11px 'Barlow',sans-serif;vertical-align:2px}.mav{width:40px;height:40px;border-radius:9px;object-fit:cover;flex:none;border:1px solid rgba(201,163,91,.45);box-shadow:0 2px 6px rgba(0,0,0,.35)}.mav.none{display:grid;place-items:center;background:rgba(143,208,245,.1);color:var(--mute);font:600 16px 'Barlow Condensed',sans-serif}
 .combo{position:relative;flex:1}.combo input{width:100%}.cbl{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);max-height:300px;overflow:auto;margin:0;padding:4px;list-style:none;background:#0f1b27;border:1px solid rgba(201,163,91,.45);border-radius:10px;box-shadow:0 12px 28px rgba(0,0,0,.55)}.cbl li{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:7px;cursor:pointer}.cbl li.hi,.cbl li:hover{background:rgba(255,155,74,.16)}.cbl li.here{opacity:.55}.cbl li.none{color:var(--mute);cursor:default}.cbl .cn{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cbl .cn small{display:block;font-weight:400;color:var(--mute);font-size:12px}.cbl em{font-style:normal;font-size:12px;color:#ff9b4a;white-space:nowrap}.cav{width:32px;height:32px;border-radius:7px;object-fit:cover;flex:none;border:1px solid rgba(201,163,91,.4)}.cav.none{display:grid;place-items:center;background:rgba(143,208,245,.1);color:var(--mute);font:600 14px 'Barlow Condensed',sans-serif}
 .plc.on{background:linear-gradient(90deg,rgba(255,155,74,.32),rgba(255,155,74,.14));border:1px solid #ff9b4a;color:#fff;font-weight:600;padding-left:4px;box-shadow:0 0 0 3px rgba(255,155,74,.12)}.plc .pav{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}.plc .pav.none{display:grid;place-items:center;background:rgba(0,0,0,.3);font-size:12px}.plk{font-size:10px;text-transform:none;letter-spacing:.02em;background:#ff9b4a;color:#1a0f05;border-radius:99px;padding:1px 7px;font-weight:700}.cbl li.here{opacity:1;background:rgba(255,155,74,.1);box-shadow:inset 3px 0 #ff9b4a}.cbl li em{color:#ff9b4a}
 .adm-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}@media(max-width:900px){.adm-grid{grid-template-columns:1fr}}.lvtab,.logtab{width:100%;border-collapse:collapse;font-size:14px}.lvtab th,.lvtab td,.logtab th,.logtab td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}.lvtab td:not(:first-child),.lvtab th:not(:first-child){text-align:center;width:90px}.lvtab td:not(:first-child){color:#ff9b4a;font-weight:700}.logtab td:first-child{white-space:nowrap;color:var(--mute)}.logtab .who{display:flex;align-items:center;gap:8px;white-space:nowrap}.logtab .who img{width:24px;height:24px;border-radius:50%}.logtab .op{display:inline-block;font-size:11px;border-radius:99px;padding:1px 8px;margin-right:6px;background:rgba(143,208,245,.14)}.logtab .op.del{background:rgba(255,107,90,.2);color:#ff9a8f}.lvbadge{display:inline-block;border-radius:99px;padding:2px 10px;font-weight:700;background:#ff9b4a;color:#1a0f05}
@@ -669,6 +685,22 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 .smcard{margin:10px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(15,27,39,.7)}.smi{margin:0 0 8px;line-height:1.7}.tg{display:inline-block;padding:0 8px;border-radius:6px;color:#0b1622;font-weight:700}
 .livet{width:100%;border-collapse:collapse}.livet th,.livet td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.smap{max-width:860px;margin:0 auto}.smap svg{width:100%;aspect-ratio:1;display:block;background:#0e1a26;border-radius:8px}.smap text{fill:rgba(220,235,245,.5)}.smap .sml{fill:#fff;stroke:#0b1622;paint-order:stroke;font-weight:700}.smn{font-family:"Barlow Condensed",sans-serif;font-weight:600;pointer-events:none}.smal{pointer-events:none}.smal text{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.02em}
 .smleg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.smleg button,.smleg span{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--line);background:#132232;color:inherit;font:inherit;font-size:13px;cursor:pointer}.smleg span{cursor:default}.smleg button.on{border-color:var(--ember);background:#2a2018}.smleg i{width:10px;height:10px;border-radius:50%;display:inline-block}.smleg i.sq{border-radius:2px}.smleg i.tri{width:0;height:0;border-radius:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #c9a35b}.smb text{fill:#cfe6f5;font-weight:700}
+/* Fiche joueur et carte d'alliance (joueur.js) */
+.plk{all:unset;cursor:pointer;font-weight:700;color:inherit;border-bottom:1px dotted rgba(201,163,91,.7)}.plk:hover{color:var(--brass)}.plk:focus-visible{outline:2px solid var(--sky);outline-offset:2px;border-radius:3px}
+dialog.pldlg{width:min(640px,95vw);max-height:92vh;overflow:auto;padding:0;background:#152230;border:1px solid rgba(201,163,91,.4)}dialog.amdlg{width:min(1100px,97vw)}
+.plb{position:relative;padding:22px 22px 18px}
+.plx{position:absolute;top:10px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#1d3042;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.plh{display:flex;gap:16px;align-items:center;margin:0 40px 14px 0}.plh h2{margin:0;font:700 28px/1.05 'Barlow Condensed',sans-serif}.plh p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.plav{width:72px;height:72px;border-radius:14px;object-fit:cover;flex:none;border:1px solid rgba(201,163,91,.5)}.plav.none{display:grid;place-items:center;background:#24384b;color:var(--brass);font:700 30px 'Barlow Condensed',sans-serif}.plav.amt{font-size:20px;width:auto;min-width:72px;padding:0 8px}
+.plh.r5 .plav{border:2px solid var(--brass);box-shadow:0 0 18px rgba(255,170,80,.4)}
+.plb section{border-top:1px solid var(--line);padding:12px 0 4px}.plb h3{margin:0 0 8px;font:700 17px 'Barlow Condensed',sans-serif;color:var(--brass)}
+.plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 16px;margin:0}.plgrid div{min-width:0}.plgrid dt{font-size:12px;color:var(--mute)}.plgrid dd{margin:1px 0 0;font-weight:700;overflow-wrap:anywhere}
+.plsrc{font-size:12px;color:var(--mute);margin:8px 0 0}.plsrc a{color:var(--sky)}
+.plhist{margin:0;padding-left:18px;display:grid;gap:3px}.plhist span{color:var(--mute);font-size:13px}
+.plest{background:linear-gradient(180deg,rgba(143,208,245,.06),transparent);border-radius:8px}
+.ple{display:grid;gap:1px;padding:7px 10px;margin:0 0 6px;border-left:3px dashed rgba(143,208,245,.55);background:rgba(143,208,245,.05)}.ple b{font-size:13px;color:var(--sky)}.ple small{color:var(--mute);font-size:12px}
+.plno ul{margin:0;padding-left:18px;columns:2;column-gap:18px}.plno li{color:var(--mute)}.plno li b{color:#d9e4ee;font-weight:600}
+@media(max-width:560px){.plno ul{columns:1}.plh h2{font-size:23px}.plav{width:58px;height:58px}}
 /* Adversaire du SvS (svs.js) */
 .svx,.fmatch{--us:#5cb4ff;--them:#ff5a6c}
 .fmatch{margin:0 0 14px;padding:14px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(90deg,rgba(92,180,255,.18),rgba(15,27,39,.7) 40%,rgba(15,27,39,.7) 60%,rgba(255,90,108,.2))}
@@ -820,6 +852,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
         <button class="primary" id="addMb">Ajouter un membre</button>
       </div>
     </div>
+    <div id="leadCard"></div>
     <div class="stats">
       <div class="stat"><div class="n" id="sCount">0</div><div class="l">membres sur 100</div></div>
       <div class="stat"><div class="n" id="sTotal">0</div><div class="l">puissance totale</div></div>
@@ -1161,12 +1194,13 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
     <div class="adm-grid">
       <div class="panel">
         <h3>Niveaux d'accès</h3>
-        <table class="lvtab"><thead><tr><th></th><th>Chef</th><th>Officier R4</th><th>Joueur</th></tr></thead><tbody>
-          <tr><td>Consulter le site</td><td>✓</td><td>✓</td><td>✓</td></tr>
-          <tr><td>Planning, postes de bataille, rangs, ministères</td><td>✓</td><td>✓</td><td>—</td></tr>
-          <tr><td>Voir le journal, télécharger une sauvegarde</td><td>✓</td><td>✓</td><td>—</td></tr>
-          <tr><td>Retirer un membre</td><td>✓</td><td>—</td><td>—</td></tr>
-          <tr><td>Restaurer une sauvegarde, nettoyer le journal</td><td>✓</td><td>—</td><td>—</td></tr>
+        <table class="lvtab"><thead><tr><th></th><th>Admin et Aide admin</th><th>Chef d'alliance</th><th>Officier R4</th><th>Joueur</th></tr></thead><tbody>
+          <tr><td>Consulter le site</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+          <tr><td>Planning, postes de bataille, rangs, ministères, retirer un membre</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+          <tr><td>Voir le journal</td><td>✓</td><td>✓</td><td>—</td><td>—</td></tr>
+          <tr><td>Télécharger une sauvegarde</td><td>✓</td><td>✓</td><td>✓</td><td>—</td></tr>
+          <tr><td>Créer les codes officiers, voir qui est connecté, verrouiller le site, relier le salon Discord</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>Sauvegarde, restauration, nettoyer le journal</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
         </tbody></table>
         <p class="note" id="admHow">Pour nommer un officier : bouton <b>Partager</b> de la page, invite-le avec le rôle <b>Contributeur</b>. Pour lui retirer l'accès, enlève-le de la même liste.</p>
         <h3 style="margin-top:18px">Mon pseudo en jeu</h3>
@@ -1192,7 +1226,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
     <div class="panel" id="offPanel" style="margin-top:18px" hidden>
       <h3>Officiers et codes d'accès</h3>
       <p class="note" style="margin-top:0">Chaque officier se connecte avec son propre code, sans compte. Le code n'est affiché qu'une fois : transmets-le en message privé dans le jeu. Pour retirer l'accès, désactive l'officier.</p>
-      <form id="offForm" class="pick" style="flex-wrap:wrap"><input id="offName" placeholder="Pseudo de l'officier" autocomplete="off" style="flex:1"><select id="offRole" style="width:auto"><option value="r4">Officier R4</option><option value="chef">Chef</option></select><button type="submit" class="primary">Créer un code</button></form>
+      <form id="offForm" class="pick" style="flex-wrap:wrap"><input id="offName" placeholder="Pseudo de l'officier" autocomplete="off" style="flex:1"><select id="offRole" style="width:auto"><option value="r4">Officier R4</option><option value="ca">Chef d'alliance</option><option value="aide">Aide admin</option></select><button type="submit" class="primary">Créer un code</button></form>
       <p class="newcode" id="offNew" hidden></p>
       <div class="tblwrap"><table class="logtab"><thead><tr><th>Officier</th><th>Niveau</th><th>Créé le</th><th></th></tr></thead><tbody id="offList"></tbody></table></div>
     </div>
@@ -1552,7 +1586,9 @@ const pow=m=>+m.power||0;
 const fmtP=v=>v>=1000?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:2})+' Md':v.toLocaleString('fr-FR',{maximumFractionDigits:1})+' M';
 function relDay(ts){if(!ts)return '—';const d=Math.floor((Date.now()-ts)/DAY);return d<=0?"aujourd'hui":d===1?'hier':'il y a '+d+' j'}
 const fcScore=m=>{const r=fcRank(m.fc);if(r<0)return -1;const s=/\((\d+)\)/.exec(m.fcFull||'');return r*100+(s?+s[1]:0)};
-function avHtml(m,c='mav'){return m.pic?`<img class="${c}" src="img/av/${encodeURIComponent(m.id)}.webp" alt="" loading="lazy">`:`<span class="${c} none" aria-hidden="true">${esc(([...(m.name||'?').replace(/[^\p{L}\p{N}]/gu,'')][0]||'?').toUpperCase())}</span>`}
+// Avatars ajoutés au site (recadrés depuis le jeu) pour des membres sans `pic` en base
+const AVX=new Set(['p30881041']);
+function avHtml(m,c='mav'){return (m.pic||AVX.has(m.id))?`<img class="${c}" src="img/av/${encodeURIComponent(m.id)}.webp" alt="" loading="lazy">`:`<span class="${c} none" aria-hidden="true">${esc(([...(m.name||'?').replace(/[^\p{L}\p{N}]/gu,'')][0]||'?').toUpperCase())}</span>`}
 function renderMembers(){
  const cur=members.filter(m=>!+m.left),tot=cur.reduce((s,m)=>s+pow(m),0),withP=cur.filter(m=>pow(m)>0),wk=cur.filter(m=>m.week!=null);
  $('sCount').textContent=cur.length;$('sTotal').textContent=fmtP(tot);$('sAvg').textContent=withP.length?fmtP(tot/withP.length):'—';
@@ -1567,12 +1603,12 @@ function renderMembers(){
  const q=$('q').value.trim().toLowerCase(),fr=$('fRank').value;
  let rows=members.filter(m=>(!fr||(fr==='?'?!m.rkv:m.rank===fr))&&(!q||[m.name,m.rank,m.troop,m.avail,m.note,m.pid,m.fc].join(' ').toLowerCase().includes(q)));
  const key={name:m=>(m.name||'').toLowerCase(),rank:m=>m.rank||'',power:pow,fc:fcScore,kills:m=>+m.kills||0,week:m=>m.week==null?-1e9:+m.week,seen:m=>+m.seen||0}[sortK];
- rows.sort((a,b)=>{const x=key(a),y=key(b);return (x>y?1:x<y?-1:0)*sortD});
+ rows.sort((a,b)=>{const l=(b.rank==='R5'&&!b.left)-(a.rank==='R5'&&!a.left);if(l)return l;const x=key(a),y=key(b);return (x>y?1:x<y?-1:0)*sortD});renderLead();
  const sgn=v=>(v>0?'+':'')+v.toLocaleString('fr-FR',{maximumFractionDigits:1})+' M';
  $('mb').innerHTML=rows.length?rows.map(m=>{
-  const gone=m.left?`<br><span class="gone">Sorti le ${dmy(m.left)} · retiré le ${dmy(+m.left+GONE)}</span> <button type="button" class="seenb" data-back="${esc(m.id)}" title="Il est revenu dans l'alliance">Revenu</button>`:'';const nm=/^\d+$/.test(String(m.atlas||''))?`<a href="https://wosatlas.com/fr/players/${m.atlas}">${esc(m.name)}</a>`:`<b>${esc(m.name)}</b>`;
+  const gone=m.left?`<br><span class="gone">Sorti le ${dmy(m.left)} · retiré le ${dmy(+m.left+GONE)}</span> <button type="button" class="seenb" data-back="${esc(m.id)}" title="Il est revenu dans l'alliance">Revenu</button>`:'';const nm=`<button type="button" class="plk" data-pl="${esc(m.id)}" title="Voir la fiche du joueur">${esc(m.name)}</button>`;
   const fcTxt=m.fcFull||m.fc||'';const wkTxt=m.week!=null?`<span class="${m.week>=0?'up':'down'}">${sgn(+m.week)}</span>`:(m.prev!=null&&pow(m)!==+m.prev?`<span class="${pow(m)>m.prev?'up':'down'}">${sgn(pow(m)-m.prev)}</span>`:'—');
-  return `<tr><td><div class="mwho">${avHtml(m)}<div>${nm}${m.pid?`<br><small class="note">ID ${esc(m.pid)}</small>`:''}${gone}</div></div></td><td><select class="rksel ${esc(m.rank||'')}${m.rkv?'':' unv'}" data-rk="${esc(m.id)}" aria-label="Rang de ${esc(m.name)}" title="${m.rkv?'Rang confirmé':'Rang à confirmer'}">${['R5','R4','R3','R2','R1'].map(r=>`<option${m.rank===r?' selected':''}>${r}</option>`).join('')}</select></td><td class="num">${pow(m)?fmtP(pow(m)):'—'}</td><td>${fcTxt?`<span class="fc${/FC10/.test(fcTxt)?' top':''}">${esc(fcTxt)}</span>`:'—'}</td><td class="num">${m.kills?fmtP(+m.kills):'—'}</td><td>${esc(m.troop||'')}</td><td>${esc(m.avail||'')}</td><td class="num">${wkTxt}</td><td>${seenTxt(m)}</td><td><button data-mb="${esc(m.id)}">Modifier</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">${members.length?'Aucun résultat.':'Aucun membre pour l\'instant. Ajoute-les un par un ou colle une liste.'}</td></tr>`}
+  return `<tr${m.rank==='R5'&&!m.left?' class="r5row"':''}><td><div class="mwho">${avHtml(m)}<div>${nm}${m.rank==='R5'&&!m.left?'<span class="r5tag">Chef d\'alliance</span>':''}${m.pid?`<br><small class="note">ID ${esc(m.pid)}</small>`:''}${gone}</div></div></td><td><select class="rksel ${esc(m.rank||'')}${m.rkv?'':' unv'}" data-rk="${esc(m.id)}" aria-label="Rang de ${esc(m.name)}" title="${m.rkv?'Rang confirmé':'Rang à confirmer'}">${['R5','R4','R3','R2','R1'].map(r=>`<option${m.rank===r?' selected':''}>${r}</option>`).join('')}</select></td><td class="num">${pow(m)?fmtP(pow(m)):'—'}</td><td>${fcTxt?`<span class="fc${/FC10/.test(fcTxt)?' top':''}">${esc(fcTxt)}</span>`:'—'}</td><td class="num">${m.kills?fmtP(+m.kills):'—'}</td><td>${esc(m.troop||'')}</td><td>${esc(m.avail||'')}</td><td class="num">${wkTxt}</td><td>${seenTxt(m)}</td><td><button data-mb="${esc(m.id)}">Modifier</button></td></tr>`}).join(''):`<tr><td colspan="10" class="empty">${members.length?'Aucun résultat.':'Aucun membre pour l\'instant. Ajoute-les un par un ou colle une liste.'}</td></tr>`}
 // Départs : un membre marqué « sorti » (champ left = jour du départ constaté) est retiré du site au 7e jour :
 // fiche membre, inscriptions aux batailles et accès au site. S'il revient avant, on efface left.
 const GONE=7*864e5;const dmy=t=>new Date(+t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',timeZone:'UTC'});
@@ -1642,7 +1678,13 @@ $('mbDel').addEventListener('click',async()=>{if(!editMb)return;if(!confirm('Ret
 $('mbSeenNow').addEventListener('click',()=>{const d=new Date();$('mbSeen').value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)});
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-seen]');if(!b)return;const m=members.find(x=>x.id===b.dataset.seen);if(!m)return;try{await save('members',{...m,seen:Date.now()})}catch(e){setSync("Échec de l'enregistrement")}});
 
-const RK_INFO={R5:"Chef (1 seul)",R4:"Officiers",R3:"Membres confirmés",R2:"Membres",R1:"Nouveaux"};
+// Chef d'alliance (R5) en tête de Membres. LEADG = ce qu'on a lu sur son profil dans le jeu (regard seulement).
+const LEADG={p30881041:{at:'28/12 à 12:40 UTC',likes:3449,orig:840,kills:34.7}};
+const CROWN='<svg class="crown" viewBox="0 0 38 26" aria-hidden="true"><path d="M3 23 1 6l10 8 8-13 8 13 10-8-2 17z" fill="#e8c06a" stroke="#7a5a1c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="19" cy="15" r="2.6" fill="#ff7a3d"/></svg>';
+function renderLead(){const box=$('leadCard');if(!box)return;const m=members.find(x=>x.rank==='R5'&&!x.left);if(!m){box.innerHTML='';return}const g=LEADG[m.id]||{},P=pow(m);
+ const st=[[P?fmtP(P):'—','Puissance'],[m.kills?fmtP(+m.kills):g.kills?fmtP(g.kills):'—','Ennemis tués'],[m.fcFull||m.fc||'—','Fourneau'],[m.week!=null?(m.week>=0?'+':'')+(+m.week).toLocaleString('fr-FR',{maximumFractionDigits:1})+' M':'—','Gain sur 7 jours']];if(g.likes)st.push([g.likes.toLocaleString('fr-FR'),'J\'aime sur son profil']);
+ box.innerHTML=`<section class="lead" aria-label="Chef d'alliance"><div class="lav">${CROWN}${avHtml(m,'lavi')}</div><div><p class="lk">Chef d'alliance · R5</p><h3>${esc(m.name)}</h3><p class="lsub">[GRC] SPARTA · Région 782${g.orig?' · région de départ '+g.orig:''}${m.pid?' · ID '+esc(m.pid):''}</p><div class="lst">${st.map(([v,l])=>`<div><b>${esc(String(v))}</b><small>${l}</small></div>`).join('')}</div></div><button type="button" class="ghost lgo" data-pl="${esc(m.id)}">Voir sa fiche</button>${g.at?`<p class="lsrc">Avatar et « J'aime » lus sur son profil dans le jeu le ${g.at}. Puissance et fourneau : données du site.</p>`:''}</section>`}
+const RK_INFO={R5:"Chef d'alliance (1 seul)",R4:"Officiers",R3:"Membres confirmés",R2:"Membres",R1:"Nouveaux"};
 function renderRanks(){if(!$('rkSum'))return;const c=r=>members.filter(m=>m.rank===r).length,unv=members.filter(m=>!m.rkv).length,fr=$('fRank').value;
  $('rkSum').innerHTML=['R5','R4','R3','R2','R1'].map(r=>`<button type="button" class="rkchip ${r}" data-rkf="${r}"${fr===r?' aria-pressed="true"':''}><b>${r}</b><span>${c(r)}</span><small>${RK_INFO[r]}</small></button>`).join('')+`<button type="button" class="rkchip unv" data-rkf="?"${fr==='?'?' aria-pressed="true"':''}><b>?</b><span>${unv}</span><small>à confirmer</small></button>`;
  const r4=members.filter(m=>m.rank==='R4').map(m=>m.name);
@@ -2329,9 +2371,10 @@ async function logW(path,op,v){if(!rawDb||window.__STATIC)return;const [col,...r
 let rawDb=null;
 function wrapDb(d){return {collection:p=>d.collection(p),doc:p=>{const r=d.doc(p);return {get:(...a)=>r.get(...a),onSnapshot:(...a)=>r.onSnapshot(...a),
  set:async(v,o)=>{const x=await r.set(v,o);logW(p,'set',v);return x},update:async(v)=>{const x=await r.update(v);logW(p,'set',v);return x},delete:async()=>{const old=p.startsWith('members/')?members.find(m=>'members/'+m.id===p):null;const x=await r.delete();logW(p,'del',old);return x}}}}}
-function lvlName(){return lvl>=2?'Chef':lvl===1?'Officier R4':'Joueur'}
+const ROLEN={chef:'Admin',aide:'Aide admin',ca:"Chef d'alliance",r4:'Officier R4'};
+function lvlName(){const r=window.__FB&&window.__FB.who&&window.__FB.who.role;return r&&ROLEN[r]?ROLEN[r]:lvl>=2?'Admin':lvl===1?'Officier R4':'Joueur'}
 function applyLvl(){document.querySelectorAll('.offonly').forEach(e=>e.style.display=lvl<1?'none':'');if(lvl>=1)setTimeout(()=>{try{purgeGone()}catch{}},15000);if(window.QGDisc)QGDisc.refresh();if($('fTeams'))$('fTeams').hidden=lvl<1;if($('bTeams'))$('bTeams').hidden=lvl<1;if(window.bstratLvl)bstratLvl();if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAdm();if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&location.hash==='#admin')location.hash='#planning';
- $('admLvl').innerHTML=`Ton niveau : <span class="lvbadge">${lvlName()}</span>`;$('bkOwner').hidden=lvl<2;$('logClean').hidden=lvl<2;if($('logPanel'))$('logPanel').hidden=window.__FB?lvl<2:lvl<1;$('admHow').hidden=lvl<2;renderLog()}
+ $('admLvl').innerHTML=`Ton niveau : <span class="lvbadge">${lvlName()}</span>`;$('bkOwner').hidden=lvl<2;$('logClean').hidden=lvl<2;if($('logPanel'))$('logPanel').hidden=window.__FB?!window.__FB.logr:lvl<1;$('admHow').hidden=lvl<2;renderLog()}
 async function renderLog(){if(!$('logBody'))return;const f=$('logF').value;const L=logs.filter(x=>!f||x.col===f).sort((a,b)=>b.t-a.t).slice(0,300);
  const cols=[...new Set(logs.map(x=>x.col))];const cur=$('logF').value;$('logF').innerHTML='<option value="">Tout</option>'+cols.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(CNAME[c]||c)}</option>`).join('');
  const ids=[...new Set(L.map(x=>x.by).filter(Boolean))];let ps={};try{if(uapi&&ids.length)ps=await uapi.profiles(ids)}catch{}
@@ -2360,7 +2403,7 @@ async function initAdmin(){try{uapi=await window.claude?.use?.('user')}catch{uap
  lvl=own?2:cw===true?1:0;applyLvl();render();
  const FB=window.__FB;let unA=[];
  const startA=()=>{if(unA.length)return;
-  if(FB&&FB.listen){if(!own)return;unA.push(FB.listen(FB.F.query(FB.F.collection(FB.fs,'log'),FB.F.orderBy('t','desc'),FB.F.limit(300)),q=>{logs=FB.wrapQ(q).docs.map(x=>x.data());renderLog()},()=>{}))}
+  if(FB&&FB.listen){if(!FB.logr)return;unA.push(FB.listen(FB.F.query(FB.F.collection(FB.fs,'log'),FB.F.orderBy('t','desc'),FB.F.limit(300)),q=>{logs=FB.wrapQ(q).docs.map(x=>x.data());renderLog()},()=>{}))}
   else unA.push(rawDb.collection('log').onSnapshot(s=>{logs=s.docs.map(x=>x.data());if(lvl<1&&cw===null&&uapi&&me&&me.id){lvl=1;applyLvl()}renderLog()},()=>{if(!own&&cw!==true){lvl=0;applyLvl()}}));
   unA.push(rawDb.collection('who').onSnapshot(s=>{whoMap=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data().mid]));const m=me&&me.id&&members.find(x=>x.id===whoMap[me.id]);if(m&&!$('whoName').value)$('whoName').value=m.name;renderLog()},()=>{}))};
  window.__adminView=a=>{if(a)startA();else if(unA.length){unA.forEach(u=>{try{u()}catch{}});unA=[]}};__adminView(curView()==='admin');if(!FB)startA()}
@@ -2379,9 +2422,9 @@ $('rsForm').addEventListener('submit',async e=>{e.preventDefault();const all=$('
 // ---------- version GitHub : codes officiers (Firebase) ----------
 let officers=[];
 function renderOffBar(){const b=$('offBar');if(!window.__FB){b.hidden=true;return}b.hidden=false;const w=window.__FB.who;
- b.innerHTML=w?`<span>Officier : <b>${esc((members.find(m=>m.id===w.mid)||{}).name||w.name||'')}</b> (${w.role==='chef'?'Chef':'R4'})</span><button type="button" class="ghost" id="loOut">Déconnexion</button>`:`<button type="button" class="ghost" id="loIn">Connexion officier</button>`}
+ b.innerHTML=w?`<span>Officier : <b>${esc((members.find(m=>m.id===w.mid)||{}).name||w.name||'')}</b> (${ROLEN[w.role]||'R4'})</span><button type="button" class="ghost" id="loOut">Déconnexion</button>`:`<button type="button" class="ghost" id="loIn">Connexion officier</button>`}
 function renderOff(){if(!window.__FB)return;$('offPanel').hidden=lvl<2;const fmt=t=>t?new Date(t).toLocaleDateString('fr-FR',{timeZone:'UTC'}):'';
- $('offList').innerHTML=officers.length?officers.slice().sort((a,b)=>(b.active-a.active)||a.name.localeCompare(b.name)).map(o=>{const m=members.find(x=>x.id===o.mid);return `<tr class="${o.active?'':'offoff'}"><td><span class="who">${m?avHtml(m,'cav'):''}${esc(m?m.name:o.name)}</span></td><td>${o.role==='chef'?'Chef':'Officier R4'}${o.active?'':' · désactivé'}</td><td>${fmt(o.at)}</td><td style="text-align:right">${window.__FB.who&&window.__FB.who.oid===o.id?'<small class="note">toi</small>':`<button type="button" class="ghost" data-offact="${esc(o.id)}" data-on="${o.active?0:1}">${o.active?'Désactiver':'Réactiver'}</button>`}</td></tr>`}).join(''):'<tr><td colspan="4" class="note">Aucun officier.</td></tr>';
+ $('offList').innerHTML=officers.length?officers.slice().sort((a,b)=>(b.active-a.active)||a.name.localeCompare(b.name)).map(o=>{const m=members.find(x=>x.id===o.mid);return `<tr class="${o.active?'':'offoff'}"><td><span class="who">${m?avHtml(m,'cav'):''}${esc(m?m.name:o.name)}</span></td><td>${ROLEN[o.role]||'Officier R4'}${o.active?'':' · désactivé'}</td><td>${fmt(o.at)}</td><td style="text-align:right">${window.__FB.who&&window.__FB.who.oid===o.id?'<small class="note">toi</small>':o.role==='chef'&&window.__FB.who?.role!=='chef'?'':`<button type="button" class="ghost" data-offact="${esc(o.id)}" data-on="${o.active?0:1}">${o.active?'Désactiver':'Réactiver'}</button>`}</td></tr>`}).join(''):'<tr><td colspan="4" class="note">Aucun officier.</td></tr>';
  whoMap=Object.fromEntries(officers.map(o=>['o_'+o.id,o.mid]))}
 if(window.__FB){
  document.addEventListener('click',async e=>{if(e.target.id==='loIn'){$('loMsg').textContent='';$('loCode').value='';$('loDlg').showModal()}if(e.target.id==='loOut')window.__FB.logout();
@@ -2416,6 +2459,7 @@ const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur
  const VCOL={batailles:['fonderie','fimg','bsign','bplan'],membres:['fonderie','bsign'],ministeres:['slots'],etat:['carte','shops','recrues']},on={};
  window.__needCols=v=>{for(const c of (VCOL[v]||[]))if(!on[c]){on[c]=1;try{LIS[c]()}catch{}}};__needCols(curView());
 }catch(e){clearTimeout(timer);localMode('Données gardées sur cet appareil seulement')}})();
+window.avHtmlX=m=>avHtml(m,'plav');
 window.__QG={get members(){return members},fOf,saveSign,savePlan,FBk,get curLeg(){return curLeg},get fplan(){return fplan},pow,setSync,get lvl(){return lvl},bOf,saveBS,saveBP,BEV,get curBv(){return curBv},get curBL(){return curBL},get bplan(){return bplan},renderBat,bsOf:(ev,m)=>bsign[ev+'_'+m.id],fimg:()=>fimg,bImg,baseK,dn,tLabel,atP,postsOf,teamCol,bTeams,teamsOf,shownWho};
 }
 </script>
@@ -2434,14 +2478,15 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 })()</script>
 <script src="experts.js?v=1"></script>
 <script src="ours.js?v=3"></script>
-<script src="svs.js?v=5"></script>
-<script src="smap.js?v=7"></script>
+<script src="svs.js?v=6"></script>
+<script src="smap.js?v=8"></script>
 <script src="presence.js?v=3"></script>
 <script src="acces.js?v=5"></script>
 <script src="disc.js?v=6"></script>
 <script src="fstrat.js?v=17"></script>
 <script src="bstrat.js?v=4"></script>
 <script src="hist.js?v=2"></script>
+<script src="joueur.js?v=1"></script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
 (()=>{let downOut=null;const out=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};

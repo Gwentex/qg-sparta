@@ -4,8 +4,8 @@
 // Occupation des bâtiments : document evtplan/occ {b:{<clé>:{now,next,note,t}}, scan, upd}, modifiable par les officiers.
 // Bâtiments en coordonnées du jeu (relevées dans le jeu le 27/12/2026) : complexes x:y:niveau, forts et bastions numérotés comme dans le jeu.
 {
-const box=document.getElementById('smapBox');
-if(box){
+// SMAP(box,cfg) : une carte par boîte. cfg.ro = lecture seule (carte d'une autre région), cfg.st = numéro de région, cfg.note = texte sous la carte.
+function SMAP(box,cfg){cfg=cfg||{};const I=cfg.id||'sm',RO=!!cfg.ro;
 const CPX='590:328:4 818:718:4 389:718:4 389:487:4 818:487:4 590:868:4 488:868:3 329:568:3 770:328:3 869:667:3 329:868:3 329:328:3 869:328:3 869:868:3 329:667:3 488:328:3 869:568:3 770:868:3 770:1039:2 488:958:2 140:748:2 239:487:2 488:139:2 770:238:2 1070:487:2 959:748:2 740:958:2 539:1039:2 239:769:2 140:538:2 440:268:2 668:139:2 959:439:2 1070:667:2 869:1069:2 440:1069:2 140:868:2 140:439:2 368:139:2 869:139:2 1070:328:2 1070:868:2 668:1069:1 140:1039:1 140:667:1 140:139:1 539:139:1 1070:139:1 1070:568:1 1070:1069:1 539:937:1 239:958:1 269:538:1 239:238:1 668:268:1 959:238:1 938:538:1 959:958:1 269:1069:1 89:667:1 140:238:1 539:88:1 959:139:1 1139:568:1 1070:937:1 638:1138:1 329:1039:1 140:958:1 140:328:1 239:139:1 770:139:1 1070:238:1 1070:748:1 959:1069:1'.split(' ').map((t,i)=>{const [x,y,l]=t.split(':').map(Number);return {k:'X'+i,x,y,l,kind:'cpx'}});
 const FORTS=[[237,828],[237,606],[237,348],[366,237],[588,237],[846,237],[957,348],[957,606],[957,828],[846,957],[606,957],[366,957]].map(([x,y],i)=>({k:'F'+(i+1),x,y,kind:'fort',n:'Fort n° '+(i+1)}));
 const BAST=[[597,800],[400,597],[597,400],[800,597]].map(([x,y],i)=>({k:'B'+(i+1),x,y,kind:'bast',n:'Bastion n° '+(i+1)}));
@@ -62,54 +62,59 @@ function render(){
  const grid=[];for(let g=100;g<1200;g+=100){grid.push(`<line x1="${g}" y1="0" x2="${g}" y2="1200"/><line x1="0" y1="${g}" x2="1200" y2="${g}"/>`)}
  const ticks=[0,200,400,600,800,1000,1200].map(g=>{const [ax,ay]=ISO(g,0),[bx,by]=ISO(0,g);return `<text x="${ax+14}" y="${ay-8}">${g}</text><text x="${bx-14}" y="${by-8}" text-anchor="end">${g}</text>`}).join('');
  const ours=ALLB.filter(b=>occ(b.k).now==='GRC').length,todo=ALLB.filter(b=>occ(b.k).next==='GRC').length;
- box.innerHTML=`<div class="g3" style="align-items:end;margin-bottom:10px"><label>Chercher un joueur<input id="smQ" value="${e(q)}" placeholder="Pseudo" autocomplete="off"></label><label>Alliance<select id="smA"><option value="">Toutes</option>${A.map((a,i)=>`<option value="${i}"${String(i)===sel?' selected':''}>[${e(a.t)}] ${e(a.n&&a.n!=='null'?a.n:'')}</option>`).join('')}</select></label><div class="tools"><button type="button" class="ghost" id="smAll">Toute la région</button><button type="button" class="ghost" id="smC">Autour de SPARTA</button><button type="button" class="ghost" id="smK">Château</button><button type="button" class="ghost" id="smV" title="Changer l'angle de vue">${K<.6?'Vue plongeante':'Vue rasante'}</button></div></div>`
+ box.innerHTML=`<div class="g3" style="align-items:end;margin-bottom:10px"><label>Chercher un joueur<input id="${I}Q" value="${e(q)}" placeholder="Pseudo" autocomplete="off"></label><label>Alliance<select id="${I}A"><option value="">Toutes</option>${A.map((a,i)=>`<option value="${i}"${String(i)===sel?' selected':''}>[${e(a.t)}] ${e(a.n&&a.n!=='null'?a.n:'')}</option>`).join('')}</select></label><div class="tools"><button type="button" class="ghost" id="${I}All">Toute la région</button><button type="button" class="ghost" id="${I}C">${RO?"Leur alliance":"Autour de SPARTA"}</button><button type="button" class="ghost" id="${I}K">Château</button><button type="button" class="ghost" id="${I}V" title="Changer l'angle de vue">${K<.6?'Vue plongeante':'Vue rasante'}</button></div></div>`
   +(ql?`<p class="note" style="margin:0 0 8px">${hit.length?hit.length+' joueur'+(hit.length>1?'s':'')+' trouvé'+(hit.length>1?'s':'')+(hit.length<=5?' : '+hit.map(r=>`${e(r.n)} (X ${r.x} Y ${r.y})`).join(', '):''):'Aucun joueur trouvé. Seuls les membres des 50 premières alliances sont sur la carte.'}</p>`:'')
-  +`<div class="smwrap"><svg id="smSvg" preserveAspectRatio="xMidYMid slice" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" role="img" aria-label="Carte isométrique de la région 782"><defs><pattern id="smTer" patternUnits="userSpaceOnUse" width="400" height="400"><image href="img/terrain.webp" width="400" height="400"/></pattern><radialGradient id="smGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient></defs>
-   <g transform="matrix(1 ${K} -1 ${K} 0 0)"><rect x="-30" y="-30" width="1260" height="1260" fill="#0c1a28" opacity=".55"/><rect x="0" y="0" width="1200" height="1200" fill="url(#smTer)"/><rect x="0" y="0" width="1200" height="1200" fill="rgba(10,26,44,.28)" stroke="rgba(220,240,255,.55)" stroke-width="3"/>${zones}<g stroke="rgba(220,240,255,.07)" stroke-width="1.2">${grid.join('')}</g><circle cx="600" cy="600" r="260" fill="url(#smGlow)"/>${terr}</g>
+  +`<div class="smwrap"><svg id="${I}Svg" preserveAspectRatio="xMidYMid slice" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" role="img" aria-label="Carte isométrique de la région ${cfg.st||782}"><defs><pattern id="${I}Ter" patternUnits="userSpaceOnUse" width="400" height="400"><image href="img/terrain.webp" width="400" height="400"/></pattern><radialGradient id="${I}Glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient></defs>
+   <g transform="matrix(1 ${K} -1 ${K} 0 0)"><rect x="-30" y="-30" width="1260" height="1260" fill="#0c1a28" opacity=".55"/><rect x="0" y="0" width="1200" height="1200" fill="url(#${I}Ter)"/><rect x="0" y="0" width="1200" height="1200" fill="rgba(10,26,44,.28)" stroke="rgba(220,240,255,.55)" stroke-width="3"/>${zones}<g stroke="rgba(220,240,255,.07)" stroke-width="1.2">${grid.join('')}</g><circle cx="600" cy="600" r="260" fill="url(#${I}Glow)"/>${terr}</g>
    <g class="smtk">${ticks}</g>${bldSvg()}${dots}${names}${alab}${labs}</svg>
-   <div class="smzoom"><button type="button" class="ghost" id="smZi" aria-label="Zoomer">+</button><button type="button" class="ghost" id="smZo" aria-label="Dézoomer">−</button></div></div>`
-  +`<div id="smInfo">${info()}</div>`
+   <div class="smzoom"><button type="button" class="ghost" id="${I}Zi" aria-label="Zoomer">+</button><button type="button" class="ghost" id="${I}Zo" aria-label="Dézoomer">−</button></div></div>`
+  +`<div id="${I}Info">${info()}</div>`
   +`<div class="smleg">${A.slice(0,10).map((a,i)=>`<button type="button" data-sa="${i}" class="${String(i)===sel?'on':''}"><i style="background:${col(i)}"></i>[${e(a.t)}] ${P(a.p)}</button>`).join('')}<span><i style="background:#8a9bab"></i>Autres alliances</span></div>
-   <div class="smleg"><label class="chk"><input type="checkbox" id="smB"${showB?' checked':''}> Bâtiments</label><label class="chk"><input type="checkbox" id="smP"${showP?' checked':''}> Joueurs</label><span>SPARTA tient <b>${ours}</b> bâtiment${ours>1?'s':''}${todo?`, <b>${todo}</b> à prendre`:''}.</span></div>`
-  +`<p class="note" style="margin:8px 0 0">Touche un bâtiment pour voir qui le tient${lev()>=1?' et choisir quelle alliance doit le prendre':''}. Glisse pour te déplacer, molette ou boutons pour zoomer. ${R.length} chefs placés (membres des 50 premières alliances), positions relevées par wosatlas${D.scan?' le '+new Date(D.scan).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' UTC':''}, environ une fois par jour.${O._scan?' Occupation relevée dans le jeu le '+new Date(O._scan).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' UTC'+'.':''}</p>`;
+   <div class="smleg"><label class="chk"><input type="checkbox" id="${I}B"${showB?' checked':''}> Bâtiments</label><label class="chk"><input type="checkbox" id="${I}P"${showP?' checked':''}> Joueurs</label>${RO?'':`<span>SPARTA tient <b>${ours}</b> bâtiment${ours>1?'s':''}${todo?`, <b>${todo}</b> à prendre`:''}.</span>`}</div>`
+  +(RO?`<p class="note" style="margin:8px 0 0">${cfg.note?cfg.note(R,D):''}</p>`:`<p class="note" style="margin:8px 0 0">Touche un bâtiment pour voir qui le tient${lev()>=1?' et choisir quelle alliance doit le prendre':''}. Glisse pour te déplacer, molette ou boutons pour zoomer. ${R.length} chefs placés (membres des 50 premières alliances), positions relevées par wosatlas${D.scan?' le '+new Date(D.scan).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' UTC':''}, environ une fois par jour.${O._scan?' Occupation relevée dans le jeu le '+new Date(O._scan).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' UTC'+'.':''}</p>`);
  bind(R);
 }
 function info(){if(!pick)return '';const b=ALLB.find(x=>x.k===pick);if(!b)return '';const o=occ(b.k),A=al();
  const nm=b.kind==='cpx'?`Complexe niveau ${b.l}`:b.n;
+ if(RO)return `<div class="smcard"><p class="smi"><b>${e(nm)}</b> · X ${b.x} Y ${b.y}</p></div>`;
  const tags=[...new Set(['GRC',...A.map(a=>a.t),o.now,o.next].filter(Boolean))];
  const opt=v=>`<option value="">—</option>${tags.map(t=>`<option${t===v?' selected':''}>${e(t)}</option>`).join('')}`;
  const view=`<p class="smi"><b>${e(nm)}</b>${o.t?' · '+e(o.t):''} · X ${b.x} Y ${b.y}<br>Tenu par : ${o.now?`<span class="tg" style="background:${tagCol(o.now)}">${e(o.now)}</span>`:'<span class="note">inconnu</span>'} · À prendre par : ${o.next?`<span class="tg" style="background:${tagCol(o.next)}">${e(o.next)}</span>`:'<span class="note">personne</span>'}${o.note?`<br><span class="note">${e(o.note)}</span>`:''}</p>`;
- if(lev()<1)return `<div class="smcard">${view}</div>`;
- return `<form class="smcard" id="smF">${view}<div class="g3"><label>Tenu par<select id="smNow">${opt(o.now)}</select></label><label>À prendre par<select id="smNext">${opt(o.next)}</select></label>${b.kind==='cpx'?`<label>Type<select id="smT"><option value="">—</option>${CT.map(t=>`<option${t===o.t?' selected':''}>${t}</option>`).join('')}</select></label>`:''}</div><label>Remarque<input id="smN" maxlength="120" value="${e(o.note||'')}"></label><div class="tools" style="margin-top:8px"><button type="submit" class="primary">Enregistrer</button><button type="button" class="ghost" id="smX">Fermer</button><span class="note" id="smS"></span></div></form>`}
-function setVb(n){const mw=180;n.w=Math.max(mw,Math.min(FU().w*1.2,n.w));n.h=n.w*FU().h/FU().w;vb=n;const s=document.getElementById('smSvg');if(s)s.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
+ if(RO||lev()<1)return `<div class="smcard">${view}</div>`;
+ return `<form class="smcard" id="${I}F">${view}<div class="g3"><label>Tenu par<select id="${I}Now">${opt(o.now)}</select></label><label>À prendre par<select id="${I}Next">${opt(o.next)}</select></label>${b.kind==='cpx'?`<label>Type<select id="${I}T"><option value="">—</option>${CT.map(t=>`<option${t===o.t?' selected':''}>${t}</option>`).join('')}</select></label>`:''}</div><label>Remarque<input id="${I}N" maxlength="120" value="${e(o.note||'')}"></label><div class="tools" style="margin-top:8px"><button type="submit" class="primary">Enregistrer</button><button type="button" class="ghost" id="${I}X">Fermer</button><span class="note" id="${I}S"></span></div></form>`}
+function setVb(n){const mw=180;n.w=Math.max(mw,Math.min(FU().w*1.2,n.w));n.h=n.w*FU().h/FU().w;vb=n;const s=box.querySelector('#'+I+'Svg');if(s)s.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
 function zoomAt(f,cx,cy){if(cx==null){cx=vb.x+vb.w/2;cy=vb.y+vb.h/2}const w=vb.w*f,h=w*FU().h/FU().w;setVb({x:cx-(cx-vb.x)*f,y:cy-(cy-vb.y)*f,w,h});clearTimeout(zoomAt.t);zoomAt.t=setTimeout(render,180)}
 function bind(R){
- const $$=id=>document.getElementById(id);
- const qi=$$('smQ');qi.addEventListener('input',()=>{q=qi.value;const h=q.trim()?R.filter(r=>r.n.toLowerCase().includes(q.trim().toLowerCase())):[];if(h.length)vb=fit(h);render();const n=$$('smQ');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
- $$('smA').addEventListener('change',ev=>{sel=ev.target.value;vb=sel!==''?fit(R.filter(r=>r.a===+sel)):FU();render()});
- $$('smB').addEventListener('change',ev=>{showB=ev.target.checked;render()});
- $$('smP').addEventListener('change',ev=>{showP=ev.target.checked;render()});
- $$('smV').addEventListener('click',()=>{const c=vb?[vb.x+vb.w/2,vb.y+vb.h/2]:null;const old=K;K=K<.6?.72:.5;localStorage.setItem('qg-smK',K);if(c){const gy=c[1]/old;vb={...vb,y:gy*K-vb.h/2}}render()});
- $$('smAll').addEventListener('click',()=>{sel='';q='';vb=FU();render()});
- $$('smC').addEventListener('click',()=>{sel='';q='';const A=al();vb=fit([...R.filter(r=>A[r.a]&&A[r.a].t==='GRC'),...ALLB.filter(b=>occ(b.k).now==='GRC')]);render()});
- $$('smK').addEventListener('click',()=>{const [cx,cy]=ISO(600,600);setVb({x:cx-330,y:cy-200,w:660,h:0});render()});
- $$('smZi').addEventListener('click',()=>zoomAt(.7));$$('smZo').addEventListener('click',()=>zoomAt(1/.7));
+ const $$=id=>box.querySelector('#'+id);
+ const qi=$$(I+'Q');qi.addEventListener('input',()=>{q=qi.value;const h=q.trim()?R.filter(r=>r.n.toLowerCase().includes(q.trim().toLowerCase())):[];if(h.length)vb=fit(h);render();const n=$$(I+'Q');n.focus();n.setSelectionRange(n.value.length,n.value.length)});
+ $$(I+'A').addEventListener('change',ev=>{sel=ev.target.value;vb=sel!==''?fit(R.filter(r=>r.a===+sel)):FU();render()});
+ $$(I+'B').addEventListener('change',ev=>{showB=ev.target.checked;render()});
+ $$(I+'P').addEventListener('change',ev=>{showP=ev.target.checked;render()});
+ $$(I+'V').addEventListener('click',()=>{const c=vb?[vb.x+vb.w/2,vb.y+vb.h/2]:null;const old=K;K=K<.6?.72:.5;localStorage.setItem('qg-smK',K);if(c){const gy=c[1]/old;vb={...vb,y:gy*K-vb.h/2}}render()});
+ $$(I+'All').addEventListener('click',()=>{sel='';q='';vb=FU();render()});
+ $$(I+'C').addEventListener('click',()=>{if(RO){q='';if(sel==='')sel='0';vb=fit(R.filter(r=>r.a===+sel));render();return}sel='';q='';const A=al();vb=fit([...R.filter(r=>A[r.a]&&A[r.a].t==='GRC'),...ALLB.filter(b=>occ(b.k).now==='GRC')]);render()});
+ $$(I+'K').addEventListener('click',()=>{const [cx,cy]=ISO(600,600);setVb({x:cx-330,y:cy-200,w:660,h:0});render()});
+ $$(I+'Zi').addEventListener('click',()=>zoomAt(.7));$$(I+'Zo').addEventListener('click',()=>zoomAt(1/.7));
  box.querySelectorAll('[data-sa]').forEach(b=>b.addEventListener('click',()=>{sel=sel===b.dataset.sa?'':b.dataset.sa;q='';vb=sel!==''?fit(R.filter(r=>r.a===+sel)):FU();render()}));
- const svg=$$('smSvg');
+ const svg=$$(I+'Svg');
  const toSvg=(ev)=>{const r=svg.getBoundingClientRect();return [vb.x+(ev.clientX-r.left)/r.width*vb.w,vb.y+(ev.clientY-r.top)/r.height*vb.h]};
  svg.addEventListener('wheel',ev=>{ev.preventDefault();const [cx,cy]=toSvg(ev);zoomAt(ev.deltaY>0?1.15:1/1.15,cx,cy)},{passive:false});
  svg.addEventListener('pointerdown',ev=>{const tg=ev.target.closest&&ev.target.closest('[data-bk]');drag={x:ev.clientX,y:ev.clientY,vx:vb.x,vy:vb.y,moved:false,bk:tg?tg.dataset.bk:null};svg.setPointerCapture(ev.pointerId)});
  svg.addEventListener('pointermove',ev=>{if(!drag)return;const r=svg.getBoundingClientRect(),dx=(ev.clientX-drag.x)/r.width*vb.w,dy=(ev.clientY-drag.y)/r.height*vb.h;if(Math.abs(ev.clientX-drag.x)+Math.abs(ev.clientY-drag.y)>4)drag.moved=true;if(drag.moved)setVb({...vb,x:drag.vx-dx,y:drag.vy-dy})});
- svg.addEventListener('pointerup',ev=>{const d=drag;drag=null;if(d&&!d.moved&&d.bk){{pick=pick===d.bk?null:d.bk;render();const i=document.getElementById('smInfo');if(i&&pick)i.scrollIntoView({block:'nearest'})}}});
+ svg.addEventListener('pointerup',ev=>{const d=drag;drag=null;if(d&&!d.moved&&d.bk){{pick=pick===d.bk?null:d.bk;render();const i=box.querySelector('#'+I+'Info');if(i&&pick)i.scrollIntoView({block:'nearest'})}}});
  svg.addEventListener('keydown',ev=>{const g=ev.target.closest&&ev.target.closest('[data-bk]');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();pick=g.dataset.bk;render()}});
- const x=$$('smX');if(x)x.addEventListener('click',()=>{pick=null;render()});
- const f=$$('smF');if(f)f.addEventListener('submit',async ev=>{ev.preventDefault();const s=$$('smS');const v={now:$$('smNow').value,next:$$('smNext').value,note:$$('smN').value.trim().slice(0,120)};const t=$$('smT');if(t)v.t=t.value;
+ const x=$$(I+'X');if(x)x.addEventListener('click',()=>{pick=null;render()});
+ const f=$$(I+'F');if(f)f.addEventListener('submit',async ev=>{ev.preventDefault();const s=$$(I+'S');const v={now:$$(I+'Now').value,next:$$(I+'Next').value,note:$$(I+'N').value.trim().slice(0,120)};const t=$$(I+'T');if(t)v.t=t.value;
   O[pick]={...occ(pick),...v};s.textContent='Enregistrement…';
   try{const FB=window.__FB;await FB.F.setDoc(FB.F.doc(FB.fs,'evtplan/occ'),{id:'occ',b:{[pick]:v},upd:Date.now()},{merge:true});s.textContent='Enregistré.';render()}catch{s.textContent="Échec de l'enregistrement."}});
 }
-window.smapRender=()=>render();
-window.smapSet=d=>{D=d;if(!box.contains(document.activeElement))render()};
-window.smapOcc=d=>{O={...(d.b||{}),_scan:d.scan};if(!box.contains(document.activeElement))render()};
-render();
-}
+const api={render,set:d=>{D=d;if(!box.contains(document.activeElement))render()},occ:d=>{O={...(d.b||{}),_scan:d.scan};if(!box.contains(document.activeElement))render()},
+ pick:i=>{sel=i==null?'':String(i);q='';vb=sel!==''?fit(core(rows().filter(r=>r.a===+sel))):FU();render()}};
+// le gros du groupe (sans les villes isolées loin du reste)
+function core(rs){if(rs.length<5)return rs;const md=v=>{const s=v.slice().sort((a,b)=>a-b);return s[s.length>>1]};const mx=md(rs.map(r=>r.x)),my=md(rs.map(r=>r.y));const c=rs.filter(r=>Math.abs(r.x-mx)+Math.abs(r.y-my)<120);return c.length>=rs.length*.5?c:rs}
+if(!RO){window.smapRender=()=>render();window.smapSet=api.set;window.smapOcc=api.occ}
+if(cfg.data)D=cfg.data;if(cfg.sel!=null){api.pick(cfg.sel)}else render();
+return api}
+window.SMAP=SMAP;
+const box0=document.getElementById('smapBox');if(box0)SMAP(box0);
 }

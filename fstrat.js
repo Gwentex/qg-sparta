@@ -121,7 +121,7 @@ ann.addEventListener('click',()=>announce(ann,false));$('fLeg').addEventListener
 // Admin : le Chef relie le salon Discord (adresse du webhook, jamais affichée en entier).
 const adm=$('accPanel');
 if(adm){const box=document.createElement('div');box.className='panel';box.id='discPanel';box.style.marginTop='18px';box.hidden=true;adm.parentNode.insertBefore(box,adm);
- window.fstratAdm=async()=>{const FB=window.__FB;box.hidden=!(FB&&FB.who&&FB.who.role==='chef');if(box.hidden)return;const u=await hook();
+ window.fstratAdm=async()=>{const FB=window.__FB;box.hidden=!(FB&&FB.adm);if(box.hidden)return;const u=await hook();
   box.innerHTML=`<h3>Salon Discord de l'alliance</h3><p class="note" style="margin-top:0">Pour annoncer les stratégies, crée un webhook dans Discord (Paramètres du salon > Intégrations > Webhooks > Nouveau webhook > Copier l'URL) et colle son adresse ici. Seuls les officiers peuvent la lire.</p><form id="discF" class="pick" style="flex-wrap:wrap"><input id="discU" type="url" placeholder="${u?'Relié : '+u.slice(0,45)+'…':'https://discord.com/api/webhooks/…'}" style="flex:1;min-width:220px" autocomplete="off"><input id="discC" placeholder="Nom du salon, ex. #test" value="${(window.__discChan||'').replace(/"/g,'&quot;')}" maxlength="40" style="width:200px" autocomplete="off"><button type="submit" class="primary">Enregistrer</button></form><p class="note" id="discM"></p>`;
   $('discF').addEventListener('submit',async ev=>{ev.preventDefault();const v=$('discU').value.trim();if(v&&!/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.test(v)){$('discM').textContent="Ce n'est pas une adresse de webhook Discord.";return}
    const ch=$('discC').value.trim().slice(0,40);

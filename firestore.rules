@@ -5,7 +5,9 @@ service cloud.firestore {
     function hasSess() { return request.auth != null && exists(/databases/$(database)/documents/sessions/$(request.auth.uid)); }
     function sess() { return get(/databases/$(database)/documents/sessions/$(request.auth.uid)).data; }
     function ok() { return hasSess() && get(/databases/$(database)/documents/officers/$(sess().oid)).data.active == true; }
-    function chef() { return ok() && sess().role == 'chef'; }
+    // Rôles : chef = Admin, aide = Aide admin (mêmes droits), ca = Chef d'alliance (droits R4 + lecture du journal), r4 = officier.
+    function chef() { return ok() && sess().role in ['chef', 'aide']; }
+    function logr() { return chef() || (ok() && sess().role == 'ca'); }
     function initing() { return !exists(/databases/$(database)/documents/meta/init) && existsAfter(/databases/$(database)/documents/meta/init); }
     function notDel() { return request.resource.data.get('_del', false) == false; }
     // Accès membres : un joueur validé par un officier (acces/<uid>.st == 'ok')
@@ -75,7 +77,7 @@ service cloud.firestore {
     }
     // Journal : ecrit par les officiers, a leur nom
     match /log/{id} {
-      allow read: if chef();
+      allow read: if logr();
       allow create, update: if ok() && request.resource.data.by == 'o_' + sess().oid;
     }
     // Inscriptions : les joueurs s'inscrivent sans code, seuls les officiers placent sur un poste
