@@ -2,6 +2,20 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"Détail de la puissance":["Power breakdown", "Kampfkraft im Detail"],
+"Puissance des troupes":["Troop power", "Truppenkampfkraft"],
+"Puissance des bâtiments":["Building power", "Gebäudekampfkraft"],
+"Puissance de la recherche":["Research power", "Forschungskampfkraft"],
+"Puissance des héros":["Hero power", "Heldenkampfkraft"],
+"Équipement des héros":["Hero Gear", "Heldenausrüstung"],
+"Puissance des animaux":["Pet power", "Tierkampfkraft"],
+"Puissance des experts":["Expert power", "Expertenkampfkraft"],
+"Le # est le rang du joueur dans la région.":["# is the player's rank in the state.", "# ist der Rang des Spielers im Staat."],
+"Whiteout Stats, relevé le {0}.":["Whiteout Stats, read on {0}.", "Whiteout Stats, abgelesen am {0}."],
+"Plus haut niveau vu dans sa défense d'arène.":["Highest level seen in their arena defense.", "Höchste Stufe in der Arena-Verteidigung."],
+"Héros de sa défense d'arène":["Arena defense heroes", "Helden der Arena-Verteidigung"],
+"Niveau, étoiles (★) et niveau de l'arme exclusive (🗡).":["Level, stars (★) and exclusive weapon level (🗡).", "Stufe, Sterne (★) und Stufe der exklusiven Waffe (🗡)."],
+"Ce joueur cache son équipement dans le jeu.":["This player hides their gear in the game.", "Dieser Spieler verbirgt seine Ausrüstung im Spiel."],
 "Vu en jeu : relevé dans le jeu le {0}.":["Seen in game: read in the game on {0}.","Im Spiel gesehen: im Spiel abgelesen am {0}."],
 "Ce relevé a plus d'un jour : il se refait dès que le PC de l'Admin est allumé avec le jeu ouvert.":["This reading is more than a day old: it is redone as soon as the Admin's PC is on with the game open.","Diese Ablesung ist älter als einen Tag: Sie wird wiederholt, sobald der PC des Admins mit offenem Spiel läuft."],
 "✓ Validé sur le QG":["✓ Approved on the HQ","✓ Im HQ bestätigt"],

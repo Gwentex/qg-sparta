@@ -10,8 +10,10 @@ const dt=v=>v?new Date(v).toLocaleString('fr-FR',{day:'numeric',month:'short',ye
 const dd=v=>v?new Date(v).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'';
 const fc=h=>{h=+h;if(!h)return '—';return h>30?'FC'+Math.ceil((h-30)/5)+' ('+h+')':'Niveau '+h};
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();
-let J=null,JP=null,R8=null,R8P=null;
+let W=null,WP=null,J=null,JP=null,R8=null,R8P=null;
 const loadJ=()=>JP||(JP=fetch('data/joueurs.json?v='+VER).then(r=>r.ok?r.json():null).then(d=>J=d).catch(()=>null));
+// Stats détaillées de nos membres : relevé du jour (.github/stats.mjs), jamais gardé en cache plus d'une heure
+const loadW=()=>WP||(WP=fetch('data/stats.json?h='+Math.floor(Date.now()/36e5)).then(r=>r.ok?r.json():null).then(d=>W=d).catch(()=>null));
 const loadR=()=>R8P||(R8P=fetch('data/r876.json?v='+VER).then(r=>r.ok?r.json():null).then(d=>R8=d).catch(()=>null));
 const pct=(arr,v)=>{const s=arr.filter(x=>isFinite(x)).sort((a,b)=>a-b);if(!s.length)return null;let i=0;while(i<s.length&&s[i]<=v)i++;return Math.round(i/s.length*100)};
 
@@ -68,17 +70,34 @@ function siteRows(f){const m=f.m;if(!m)return [];const q=Q(),rows=[],off=(q.lvl|
 
 const NOPUB=[['Héros','niveaux, étoiles, équipement'],['Animaux','niveaux et talents'],['Experts','niveaux et compétences'],['Équipement du chef','pièces et qualité'],['Talismans','niveaux par pièce'],['Recherche et troupes','technologies, niveaux de troupes']];
 
-async function openP(key,extra){const d=dlg('plDlg','pldlg');d.innerHTML='<div class="plb"><p class="note">Chargement de la fiche…</p></div>';if(!d.open)d.showModal();await loadJ();const f=findP(key);if(!f.p&&extra)f.p={n:f.name,...extra,_map:1};const p=f.p,m=f.m;
+// ---------- stats détaillées (whiteoutstats) ----------
+const SP=[['troop_power','Puissance des troupes'],['building_power','Puissance des bâtiments'],['research_power','Puissance de la recherche'],['hero_power','Puissance des héros'],['hero_gear_power','Équipement des héros'],['chief_gear_power','Équipement du chef'],['chief_charm_power','Talismans du chef'],['pet_power','Puissance des animaux'],['expert_power','Puissance des experts']];
+const TT={infantry:'Infanterie',lancer:'Lanciers',marksman:'Tireurs'};
+function wOf(f){const P=(W&&W.p)||{};const g=String((f.p&&f.p.gid)||(f.m&&f.m.pid)||'');return (f.id&&P[f.id])||(f.m&&f.m.atlas&&P[f.m.atlas])||(g&&Object.values(P).find(x=>x.gid===g))||null}
+function statsH(w){if(!w)return '';let h='';const s=w.s||{},src=t=>t?`<p class="plsrc">Whiteout Stats, relevé le ${e(dt(t))}.</p>`:'';
+ const sp=SP.filter(([k])=>s[k]);
+ if(sp.length)h+=`<section><h3>Détail de la puissance</h3><dl class="plgrid">${sp.map(([k,l])=>`<div><dt>${l}</dt><dd>${e(fmt(s[k][0]))}${s[k][1]?` <small>#${e(s[k][1])}</small>`:''}</dd></div>`).join('')}</dl><p class="plsrc">Le # est le rang du joueur dans la région.</p>${src(w.sat)}</section>`;
+ if(w.t&&w.t.length)h+=`<section><h3>Troupes</h3><dl class="plgrid">${w.t.map(([t,n,c])=>`<div><dt>${e(TT[t]||t)}</dt><dd>T${e(n)}${c?' · FC'+e(c):''}</dd></div>`).join('')}</dl><p class="plsrc">Plus haut niveau vu dans sa défense d'arène.</p></section>`;
+ if(w.h&&w.h.length)h+=`<section><h3>Héros de sa défense d'arène</h3><dl class="plgrid" translate="no">${w.h.map(([n,l,st,x])=>`<div><dt>${e(n)}</dt><dd>${e(l)}${st!=null&&st!==''?' · ★ '+e(String(st).replace(/[★☆]/g,'').trim()):''}${x?' · 🗡 '+e(x):''}</dd></div>`).join('')}</dl><p class="plsrc">Niveau, étoiles (★) et niveau de l'arme exclusive (🗡).</p></section>`;
+ if(w.gh)h+=`<section><h3>Équipement du chef</h3><p class="note">Ce joueur cache son équipement dans le jeu.</p></section>`;
+ else if(w.g&&w.g.length)h+=`<section><h3>Équipement du chef</h3><dl class="plgrid" translate="no">${w.g.map(([n,st])=>`<div><dt>${e(n)}</dt><dd>★ ${e(st)}</dd></div>`).join('')}</dl></section>`;
+ if((w.h||w.t||w.g)&&w.at)h+=src(w.at);
+ return h}
+// Avec les stats détaillées, seuls ces détails restent introuvables
+const NOPUB2=[['Autres héros','ceux hors de sa défense d\'arène'],['Animaux','niveaux et talents'],['Experts','niveaux et compétences'],['Talismans','niveaux par pièce'],['Recherche','technologies une par une']];
+
+async function openP(key,extra){const d=dlg('plDlg','pldlg');d.innerHTML='<div class="plb"><p class="note">Chargement de la fiche…</p></div>';if(!d.open)d.showModal();await Promise.all([loadJ(),loadW()]);const f=findP(key),w=wOf(f);if(!f.p&&extra)f.p={n:f.name,...extra,_map:1};const p=f.p,m=f.m;
  const name=(p&&p.n)||(m&&m.name)||f.name;const av0=m&&window.avHtmlX?window.avHtmlX(m):`<span class="plav none">${e(([...String(name).replace(/[^\p{L}\p{N}]/gu,'')][0]||'?').toUpperCase())}</span>`;const av=m&&window.rankAvX?window.rankAvX(m,av0):av0;
  const F=facts(f),E=estim(f),S=siteRows(f),tag=p&&p.at?p.at:(m?'GRC':'');
  const tbl=r=>`<dl class="plgrid">${r.map(([l,v])=>`<div><dt>${e(l)}</dt><dd>${v&&v.h?v.h:e(v)}</dd></div>`).join('')}</dl>`;
  let h=`<div class="plb"><button type="button" class="plx" aria-label="Fermer">×</button><header class="plh${m&&m.rank==='R5'?' r5':''}">${av}<div><h2 id="plT">${e(name)}</h2><p>${tag?'['+e(tag)+'] ':''}${p&&p.an?e(p.an):m?'SPARTA':''}${(p&&p.st)||f.st?' · Région #'+e((p&&p.st)||f.st):''}${m&&m.rank?' · '+e(m.rank):''}</p></div></header>`;
  h+=`<section><h3>Ce qu'on sait</h3>${F.length?tbl(F):'<p class="note">Ce joueur n\'est pas encore dans le relevé du QG.</p>'}<p class="plsrc">${p&&p._map?'Puissance et position tirées du relevé des positions. Ce joueur n\'est pas dans le relevé détaillé du QG (100 premiers de la région et nos membres).':p?'Données publiques, relevées par le QG le '+dt(J.at)+'.':m?'Données du site.':''}</p></section>`;
+ h+=statsH(w);
  if(S.length)h+=`<section><h3>Sur le QG</h3>${tbl(S)}</section>`;
  if(p&&p.nh&&p.nh.length>1)h+=`<section><h3>Anciens pseudos</h3><ul class="plhist">${p.nh.map(([n,t])=>`<li><b>${e(n)}</b>${t?' <span>depuis le '+e(dd(t))+'</span>':''}</li>`).join('')}</ul></section>`;
  if(p&&p.ah&&p.ah.length)h+=`<section><h3>Parcours d'alliances</h3><ul class="plhist">${p.ah.map(([t,n,a,b])=>`<li><b>[${e(t||'?')}]</b> ${e(n||'')} <span>${a?'du '+e(dd(a)):''}${b?' au '+e(dd(b)):' · actuelle'}</span></li>`).join('')}</ul></section>`;
  if(E.length)h+=`<section class="plest"><h3>Estimations du QG</h3><p class="note" style="margin:0 0 8px">Calculs faits à partir des chiffres ci-dessus. Ce ne sont pas des données du jeu.</p>${E.map(([l,v,b,raw])=>`<div class="ple"><b>${e(l)}</b><span>${raw?v:e(v)}</span><small>${e(b)}</small></div>`).join('')}</section>`;
- h+=`<section class="plno"><h3>Non disponible</h3><ul>${NOPUB.map(([a,b])=>`<li><b>${a}</b> <span>(${b})</span></li>`).join('')}</ul><p class="note">Aucune source publique ne donne ces informations : le jeu ne les montre qu'au joueur lui-même. Le QG ne les invente pas.</p></section>`;
+ h+=`<section class="plno"><h3>Non disponible</h3><ul>${(w&&w.h?NOPUB2:NOPUB).map(([a,b])=>`<li><b>${a}</b> <span>(${b})</span></li>`).join('')}</ul><p class="note">Aucune source publique ne donne ces informations : le jeu ne les montre qu'au joueur lui-même. Le QG ne les invente pas.</p></section>`;
 
  h+='</div>';d.innerHTML=h;d.setAttribute('aria-labelledby','plT');d.querySelector('.plx').addEventListener('click',()=>d.close())}
 
