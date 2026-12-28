@@ -93,7 +93,9 @@ function warn(){let w=$('lockWarn');const show=!locked&&lockFrom>Date.now()&&!al
  const st=my&&my.st;w.innerHTML=`<b>🔒 Le QG sera réservé aux membres validés à partir de ${hm(lockFrom)} ${dayTxt(lockFrom)}.</b> ${st==='attente'?'Ta demande d\'accès est envoyée : un officier va la valider.':'Demande ton accès avant cette heure avec le bouton « Mon accès au QG ».'}`}
 setInterval(warn,60000);
 // ---------- bouton dans la barre (site encore ouvert) ----------
-function badge(){const b=$('offBar');if(!b||isOff())return;let a=$('accBtn');if(!a){a=document.createElement('button');a.type='button';a.className='ghost';a.id='accBtn';a.addEventListener('click',()=>showGate(true));b.prepend(a)}
+// Sur téléphone, le bouton d'accès est dans le menu : tant que l'accès n'est pas validé, un gros bouton reste visible sous le nom du QG
+function quick(){const ok=isOff()||!!(my&&my.st==='ok');document.documentElement.dataset.acc=ok?'ok':'';try{localStorage.setItem('qg-accok',ok?'ok':'')}catch{}const q=$('accQuick'),t=my&&my.st==='attente'?'Accès membre : en attente':'Mon accès au QG';if(q&&q._t!==t){q._t=t;q.textContent=t}}
+function badge(){quick();const b=$('offBar');if(!b||isOff())return;let a=$('accBtn');if(!a){a=document.createElement('button');a.type='button';a.className='ghost';a.id='accBtn';a.addEventListener('click',()=>showGate(true));b.prepend(a)}
  a.textContent=my&&my.st==='ok'?'Membre du QG ✓':my&&my.st==='attente'?'Accès membre : en attente':'Mon accès au QG';a.disabled=false;a.title=my&&my.st==='ok'?'Ton accès, et la demande de code officier pour les R4':''}
 const obs=new MutationObserver(()=>{if(!$('accBtn'))badge()});const ob=$('offBar');if(ob)obs.observe(ob,{childList:true});
 badge();
