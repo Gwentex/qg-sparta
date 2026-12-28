@@ -13,7 +13,8 @@ async function fs(path,opt={}){const r=await fetch(FS+path,{...opt,headers:{Auth
  if(!r.ok)throw new Error('Firestore HTTP '+r.status+(r.status===403?" : le compte publication-github n'a pas le rôle roles/datastore.user":''));return r.json()}
 async function lire(){const D=((await fs('/wstats?pageSize=100')).documents||[]).map(d=>({at:+d.fields.at.integerValue,i:+d.fields.i.integerValue,n:+d.fields.n.integerValue,s:d.fields.s.stringValue,name:d.name}));
  const at=Math.max(0,...D.map(d=>d.at)),L=D.filter(d=>d.at===at).sort((x,y)=>x.i-y.i);
- return {noms:D.map(d=>d.name),p:L.length&&L.length===L[0].n?JSON.parse(L.map(d=>d.s).join('')).p||{}:{}}}
+ const j=L.length&&L.length===L[0].n?JSON.parse(L.map(d=>d.s).join('')):{};
+ return {noms:D.map(d=>d.name),p:j.p||{},b:j.b||{}}}
 // Tout est remplacé en une seule fois : jamais un mélange de deux relevés
 async function ecrire(json,noms){const car=[...json],M=[];for(let i=0;i<car.length;i+=TAILLE)M.push(car.slice(i,i+TAILLE).join(''));const at=String(Date.now());
  const writes=M.map((s,i)=>({update:{name:`${PROJ}/wstats/m${i}`,fields:{i:{integerValue:String(i)},n:{integerValue:String(M.length)},at:{integerValue:at},s:{stringValue:s}}}}));
@@ -84,6 +85,19 @@ for(const tour of [1,2])for(const [i,ids] of lots.entries())for(const [u,fn] of 
  try{const d=await get(u);(d.players||[]).forEach(fn);if(!reste(d))fini.add(u);console.log(`adversaires tour ${tour} lot ${i+1} ${fn.name} : ${d.players?.length??0} joueurs, refresh ${JSON.stringify(d.refresh??null)}, introuvables ${d.not_found?.length??0}`)}
  catch(e){console.log(`adversaires tour ${tour} lot ${i+1} ignoré :`,e.message)}
 }
+// ---------- classements : les 100 premiers des deux régions (qui est devant et derrière chaque joueur) ----------
+const BOARDS={kills:'Kill Count',migrant_score:'Migrant Score',labyrinth:'The Labyrinth',land_of_heroes:'Land of Heroes',cave_of_monsters:'Cave of Monsters',charm_mine:'Charm Mine',research_center:'Research Center',gear_forge:'Gear Forge',gaia_heart:'Gaia Heart',island_prosperity:'Island Prosperity'};
+const liste=x=>{if(Array.isArray(x)&&x[0]&&typeof x[0]==='object'&&'score' in x[0]&&uidOf(x[0])!=null)return x;if(x&&typeof x==='object')for(const y of Object.values(x)){const r=liste(y);if(r)return r}return null};
+const regions=[...new Set([String(KID),...foes.map(([,x])=>String(x.st||''))])].filter(Boolean),Bd={};
+let bok=0,bko=0,id0=0,idn=0;
+await sleep(PAUSE);
+for(const st of regions){Bd[st]={...(avant.b[st]||{})};
+ for(const [k,nom] of Object.entries(BOARDS))try{const l=liste(await get(`/states/${st}/ranks?board=${k}&limit=100`));if(!l)throw new Error('forme inconnue pour '+k);
+  Bd[st][k]=l.map(x=>[uidOf(x),x.nick_name??'',+x.score]).filter(x=>x[2]>0).sort((x,y)=>y[2]-x[2]);bok++;
+  // Contrôle : le rang donné sur la fiche du joueur doit être celui du classement
+  Bd[st][k].forEach(([id],i)=>{const r=P[id]?.r?.find(y=>y[0]===nom)?.[2];if(r){idn++;if(r===i+1)id0++}})}
+ catch(e){bko++;console.log(`classement ${st} ${k} ignoré :`,e.message)}}
+console.log(`classements : ${bok} relevés, ${bko} ignorés · rang identique à la fiche ${id0}/${idn}`);
 const v=Object.values(P);
 console.log(`${v.length} joueurs (dont ${foes.filter(([id])=>P[id]).length} adversaires) · héros ${v.filter(x=>x.h).length} · équipement ${v.filter(x=>x.g).length} · troupes ${v.filter(x=>x.t).length} · puissances ${v.filter(x=>x.s&&Object.keys(x.s).length).length}`);
-console.log('Enregistré dans la base en',await ecrire(JSON.stringify({at:new Date().toISOString(),src:'whiteoutstats',p:P}),avant.noms),'morceaux.');
+console.log('Enregistré dans la base en',await ecrire(JSON.stringify({at:new Date().toISOString(),src:'whiteoutstats',p:P,b:Bd}),avant.noms),'morceaux.');
