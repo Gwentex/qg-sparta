@@ -2,6 +2,8 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"Vu en jeu : relevé dans le jeu le {0}.":["Seen in game: read in the game on {0}.","Im Spiel gesehen: im Spiel abgelesen am {0}."],
+"Ce relevé a plus d'un jour : il se refait dès que le PC de l'Admin est allumé avec le jeu ouvert.":["This reading is more than a day old: it is redone as soon as the Admin's PC is on with the game open.","Diese Ablesung ist älter als einen Tag: Sie wird wiederholt, sobald der PC des Admins mit offenem Spiel läuft."],
 "✓ Validé sur le QG":["✓ Approved on the HQ","✓ Im HQ bestätigt"],
 "⏳ Accès en attente":["⏳ Access pending","⏳ Zugang ausstehend"],
 "Accès refusé":["Access refused","Zugang abgelehnt"],
