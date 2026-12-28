@@ -2,6 +2,11 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"✓ Validé sur le QG":["✓ Approved on the HQ","✓ Im HQ bestätigt"],
+"⏳ Accès en attente":["⏳ Access pending","⏳ Zugang ausstehend"],
+"Accès refusé":["Access refused","Zugang abgelehnt"],
+"Accès pas encore demandé":["Access not requested yet","Zugang noch nicht beantragt"],
+"Connecté avec un code officier":["Signed in with an officer code","Mit Offizierscode angemeldet"],
 "Tes codes arrivent tout seuls":["Your codes arrive by themselves","Deine Codes kommen von allein"],
 "Donne ton ID de joueur au QG : chaque nouveau code est réclamé pour toi, et les récompenses arrivent dans ta boîte aux lettres du jeu.":["Give your player ID to the HQ: every new code is redeemed for you, and the rewards arrive in your in-game mailbox.","Gib dem HQ deine Spieler-ID: Jeder neue Code wird für dich eingelöst, und die Belohnungen kommen in dein Postfach im Spiel."],
 "Donner mon ID":["Give my ID","Meine ID angeben"],
