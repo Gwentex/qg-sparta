@@ -158,6 +158,14 @@ service cloud.firestore {
       allow read: if ok();
       allow write: if false;
     }
+    // Rapports des officiers sur les chefs ennemis, et captures jointes : officiers seulement
+    match /intel/{id} {
+      allow read, create, update: if ok();
+    }
+    match /intelimg/{id} {
+      allow read: if ok();
+      allow create, update: if ok() && request.resource.data.get('d', '') is string && request.resource.data.get('d', '').size() < 750000;
+    }
     match /{col}/{id} {
       allow read: if (open() && col in ['events','fplan','bplan','slots','carte','shops','evtplan','fimg']) || (col == 'recrues' && ok());
       allow create, update: if ok() && col in ['events','fplan','bplan','slots','carte','shops','evtplan','fimg','recrues'];

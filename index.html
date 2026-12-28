@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=41"></script>
+<script src="i18n.js?v=42"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -1045,7 +1045,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
   <a href="#membres" data-v="membres">Membres</a>
   <a href="#etat" data-v="etat">État 782</a>
   <a href="#liens" data-v="liens">Liens utiles</a>
-  <a href="#admin" data-v="admin" id="navAdmin" hidden>Admin</a>
+  <a href="#ennemis" data-v="ennemis" id="navEnn" hidden>Ennemis</a><a href="#admin" data-v="admin" id="navAdmin" hidden>Admin</a>
 </div></nav>
 
 <main class="wrap">
@@ -1439,6 +1439,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
   </section>
 
 
+  <section class="view" id="v-ennemis" hidden><div id="enBox"></div></section>
   <section class="view" id="v-admin" hidden>
     <div class="bar"><div><h2>Administration</h2><div class="note" id="admLvl"></div></div></div>
     <div class="adm-grid">
@@ -1953,7 +1954,7 @@ function render(){renderEvNext();renderHero();nxLock();renderWeek();renderMember
 
 // ---------- tabs ----------
 function curView(){const h=location.hash.slice(1);return h==='fonderie'?'batailles':h}
-function route(){if(location.hash==='#fonderie'){history.replaceState(null,'','#batailles');setTimeout(()=>{curBv='fonderie';renderBat()})}const v=['planning','membres','batailles','codes','ministeres','calculs','evts','experts','compte','etat','liens','admin'].includes(location.hash.slice(1))?location.hash.slice(1):'planning';document.documentElement.dataset.v=v;
+function route(){if(location.hash==='#fonderie'){history.replaceState(null,'','#batailles');setTimeout(()=>{curBv='fonderie';renderBat()})}const v=['planning','membres','batailles','codes','ministeres','calculs','evts','experts','compte','etat','liens','ennemis','admin'].includes(location.hash.slice(1))?location.hash.slice(1):'planning';document.documentElement.dataset.v=v;
  document.querySelectorAll('section.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(window.__needCols)__needCols(v);if(window.__adminView)__adminView(v==='admin');
  document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===v)&&a.setAttribute('aria-current','page'));{const cur=document.querySelector('nav.tabs a[aria-current]'),w=cur&&cur.parentElement;if(w&&w.scrollWidth>w.clientWidth)w.scrollTo({left:cur.offsetLeft-w.clientWidth/2+cur.offsetWidth/2,behavior:'smooth'})}}
 addEventListener('hashchange',()=>{const nv=document.querySelector('nav.tabs'),stuck=nv.getBoundingClientRect().top<=1;route();
@@ -2711,12 +2712,12 @@ try{const sh=JSON.parse(localStorage.getItem('qg-shops')||'null');if(sh)shops=sh
 renderShop();renderMap();$('mpNames').addEventListener('change',renderMap);$('mpAll').addEventListener('change',renderMap);
 
 // ---------- admin : niveaux, journal, sauvegarde ----------
-const COLS=['events','members','fonderie','fplan','bsign','bplan','slots','carte','recrues','shops','evtplan','fimg'];
-const CNAME={events:'Planning',members:'Membres',fonderie:'Fonderie · inscription',fplan:'Fonderie · plan',bsign:'Bataille · poste',bplan:'Bataille · plan',slots:'Ministères',carte:'Carte',recrues:'Recrues',shops:'Boutiques',evtplan:'Événements',fimg:'Image de bâtiment',acces:'Accès au site',hist:'Historique des batailles'};
+const COLS=['events','members','fonderie','fplan','bsign','bplan','slots','carte','recrues','shops','evtplan','fimg','intel'];
+const CNAME={events:'Planning',members:'Membres',fonderie:'Fonderie · inscription',fplan:'Fonderie · plan',bsign:'Bataille · poste',bplan:'Bataille · plan',slots:'Ministères',carte:'Carte',recrues:'Recrues',shops:'Boutiques',evtplan:'Événements',fimg:'Image de bâtiment',acces:'Accès au site',hist:'Historique des batailles',intel:'Rapport sur un ennemi'};
 const lastLog={};
 function logLabel(col,id,v){const mb=x=>(members.find(m=>m.id===x)||{}).name;
  if(col==='evtplan'&&id==='backup')return 'Sauvegarde téléchargée';if(col==='evtplan'&&id==='restore')return 'Sauvegarde restaurée';
- if(col==='members')return (v&&v.name)||mb(id)||id;if(col==='bsign'){const [ev,...r]=id.split('_');const b=(typeof BEV!=='undefined'&&BEV[ev])?BEV[ev].n||ev:ev;return b+' · '+(mb(r.join('_'))||'')+(v&&v.post?' → '+v.post.replace(/^cc/,''):'')}
+ if(col==='intel')return (v&&v.name)||'rapport';if(col==='members')return (v&&v.name)||mb(id)||id;if(col==='bsign'){const [ev,...r]=id.split('_');const b=(typeof BEV!=='undefined'&&BEV[ev])?BEV[ev].n||ev:ev;return b+' · '+(mb(r.join('_'))||'')+(v&&v.post?' → '+v.post.replace(/^cc/,''):'')}
  if(col==='fonderie')return (mb(id)||id)+(v&&v.post?' → '+v.post:'');if(col==='events')return (v&&v.name)||id;if(col==='slots')return (v&&(v.name||v.n))?(v.name||v.n)+' · '+id:id;if(col==='carte')return (v&&v.n)||id;if(col==='recrues')return (v&&(v.name||v.n))||id;return id}
 async function logW(path,op,v){if(!rawDb||window.__STATIC)return;const [col,...r]=path.split('/');if(!COLS.includes(col))return;const id=r.join('/');const now=Date.now();const k=path;
  const prev=lastLog[k];let lid=prev&&now-prev.t<120000?prev.id:now+'_'+Math.random().toString(36).slice(2,7);lastLog[k]={id:lid,t:now};
@@ -2726,7 +2727,7 @@ function wrapDb(d){return {collection:p=>d.collection(p),doc:p=>{const r=d.doc(p
  set:async(v,o)=>{const x=await r.set(v,o);logW(p,'set',v);return x},update:async(v)=>{const x=await r.update(v);logW(p,'set',v);return x},delete:async()=>{const old=p.startsWith('members/')?members.find(m=>'members/'+m.id===p):null;const x=await r.delete();logW(p,'del',old);return x}}}}}
 const ROLEN={chef:'Admin',aide:'Aide admin',ca:"Chef d'alliance",r4:'Officier R4'};
 function lvlName(){const r=window.__FB&&window.__FB.who&&window.__FB.who.role;return r&&ROLEN[r]?ROLEN[r]:lvl>=2?'Admin':lvl===1?'Officier R4':'Joueur'}
-function applyLvl(){document.querySelectorAll('.offonly').forEach(e=>e.style.display=lvl<1?'none':'');if(lvl>=1)setTimeout(()=>{try{purgeGone()}catch{}},15000);if(window.QGDisc)QGDisc.refresh();if($('fTeams'))$('fTeams').hidden=lvl<1;if($('bTeams'))$('bTeams').hidden=lvl<1;if(window.bstratLvl)bstratLvl();if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAdm();if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&location.hash==='#admin')location.hash='#planning';
+function applyLvl(){document.querySelectorAll('.offonly').forEach(e=>e.style.display=lvl<1?'none':'');if(lvl>=1)setTimeout(()=>{try{purgeGone()}catch{}},15000);if(window.QGDisc)QGDisc.refresh();if($('fTeams'))$('fTeams').hidden=lvl<1;if($('bTeams'))$('bTeams').hidden=lvl<1;if(window.bstratLvl)bstratLvl();if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAdm();if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;$('navEnn').hidden=lvl<1;if(window.qgEnnemis)qgEnnemis();renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&(location.hash==='#admin'||location.hash==='#ennemis'))location.hash='#planning';
  $('admLvl').innerHTML=`Ton niveau : <span class="lvbadge">${lvlName()}</span>`;$('bkOwner').hidden=lvl<2;$('logClean').hidden=lvl<2;if($('logPanel'))$('logPanel').hidden=window.__FB?!window.__FB.logr:lvl<1;$('admHow').hidden=lvl<2;renderLog()}
 async function renderLog(){if(!$('logBody'))return;const f=$('logF').value;const L=logs.filter(x=>!f||x.col===f).sort((a,b)=>b.t-a.t).slice(0,300);
  const cols=[...new Set(logs.map(x=>x.col))];const cur=$('logF').value;$('logF').innerHTML='<option value="">Tout</option>'+cols.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(CNAME[c]||c)}</option>`).join('');
@@ -2832,7 +2833,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 })()</script>
 <script src="experts.js?v=2"></script>
 <script src="ours.js?v=5"></script>
-<script src="svs.js?v=9"></script>
+<script src="svs.js?v=10"></script>
 <script src="smap.js?v=13"></script>
 <script src="forts.js?v=1"></script>
 <script src="presence.js?v=4"></script>
@@ -2842,7 +2843,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="bstrat.js?v=4"></script>
 <script src="hist.js?v=5"></script>
 <script src="cadeaux.js?v=4"></script><script src="offreq.js?v=3"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
-<script src="joueur.js?v=17"></script>
+<script src="joueur.js?v=18"></script><script src="ennemis.js?v=1"></script>
 <script src="grostexte.js?v=2"></script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
