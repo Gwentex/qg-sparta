@@ -123,5 +123,11 @@ async function openM(st,x,y,n){const d=dlg('pmDlg','pldlg amdlg');d.innerHTML='<
 document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('[data-pl]');if(a){ev.preventDefault();openP(a.dataset.pl);return}
  const pm=ev.target.closest&&ev.target.closest('[data-plmap]');if(pm){ev.preventDefault();const [st,x,y,...n]=pm.dataset.plmap.split('|');openM(st,x,y,n.join('|'));return}
  const b=ev.target.closest&&ev.target.closest('[data-amap]');if(b){ev.preventDefault();openA(b.dataset.amap)}});
+// Totaux comparés de deux régions (SvS) : même nombre de joueurs de chaque côté, les plus puissants d'abord
+window.qgStatsCmp=async(us,them)=>{await Promise.all([loadJ(),loadW()]);const P=(J&&J.p)||{},w=(W&&W.p)||{};
+ const L=st=>Object.keys(P).filter(k=>String(P[k].st)===String(st)&&P[k].p&&w[k]&&w[k].s).sort((x,y)=>P[y].p-P[x].p);
+ const A=L(us),B=L(them),n=Math.min(100,A.length,B.length);if(n<20)return null;
+ const S=(l,k)=>l.slice(0,n).reduce((t,i)=>t+((w[i].s[k]||[0])[0]||0),0);
+ return {n,rows:SP.filter(([k])=>k!=='building_power').map(([k,l])=>[l,S(A,k)/1e6,S(B,k)/1e6])}};
 window.qgPlayer=openP;window.qgCityMap=openM;window.qgAllyMap=openA;
 }
