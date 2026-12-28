@@ -1446,7 +1446,8 @@ document.addEventListener('DOMContentLoaded',()=>{const box=document.getElementB
  box.querySelectorAll('button').forEach(b=>{if(b.dataset.lang===lang)b.setAttribute('aria-pressed','true');else b.setAttribute('aria-pressed','false')});
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.lang===lang)return;let ok=true;try{localStorage.setItem('qg-lang',b.dataset.lang)}catch{ok=false}
   const u=new URL(location.href);u.searchParams.delete('lang');if(!ok)u.searchParams.set('lang',b.dataset.lang);if(u.href===location.href)location.reload();else{history.replaceState(null,'',u);location.reload()}})});
-if(lang==='fr')return;
+// En français rien n'est traduit, mais les heures restent en UTC (heure du jeu), quel que soit le fuseau de l'appareil
+if(lang==='fr'){for(const f of ['toLocaleString','toLocaleDateString','toLocaleTimeString']){const o=Date.prototype[f];Date.prototype[f]=function(l,a){return o.call(this,l,{timeZone:'UTC',...(a||{})})}}return}
 const L=lang==='en'?0:1,LOC=lang==='en'?'en-GB':'de-DE';
 document.documentElement.lang=lang;
 const exact=new Map(),pats=[];
@@ -1489,7 +1490,7 @@ function fb(n,d){let m;const go=x=>core(x,d+1);
  return n}
 window.QG_TR=tr;
 // Nombres et dates au format de la langue
-for(const P of [Number,Date])for(const f of ['toLocaleString','toLocaleDateString']){const o=P.prototype[f];if(!o||(P===Number&&f!=='toLocaleString'))continue;P.prototype[f]=P===Date?function(l,a,...r){return o.call(this,l==='fr-FR'?LOC:l,{timeZone:'UTC',...(a||{})},...r)}:function(l,...a){return o.call(this,l==='fr-FR'?LOC:l,...a)}}
+for(const P of [Number,Date])for(const f of ['toLocaleString','toLocaleDateString','toLocaleTimeString']){const o=P.prototype[f];if(!o||(P===Number&&f!=='toLocaleString'))continue;P.prototype[f]=P===Date?function(l,a,...r){return o.call(this,l==='fr-FR'?LOC:l,{timeZone:'UTC',...(a||{})},...r)}:function(l,...a){return o.call(this,l==='fr-FR'?LOC:l,...a)}}
 for(const f of ['alert','confirm','prompt']){const o=window[f].bind(window);window[f]=(m,...a)=>o(typeof m==='string'?tr(m):m,...a)}
 for(const C of [HTMLInputElement,HTMLSelectElement,HTMLTextAreaElement]){const o=C.prototype.setCustomValidity;C.prototype.setCustomValidity=function(m){return o.call(this,m?tr(m):m)}}
 // Affichage : chaque texte ajouté à la page est traduit avant d'être dessiné. Les pseudos ne sont jamais traduits.
