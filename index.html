@@ -886,7 +886,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
 
   <section class="view" id="v-membres" hidden>
     <div class="bar">
-      <div><h2>Membres de l'alliance</h2><div class="note">Puissance, Fourneau et progression importés de WoS Atlas le 20 déc. 2026. Rangs, troupes et dispos à compléter.</div></div>
+      <div><h2>Membres de l'alliance</h2><div class="note">Puissance, Fourneau et progression relevés automatiquement par le QG. Rangs, troupes et dispos à compléter.</div></div>
       <div class="tools">
         <button id="impBtn" class="ghost">Coller une liste</button>
         <button id="csvBtn" class="ghost">Copier en CSV</button>
@@ -1074,7 +1074,8 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
     <div class="subtabs" id="evTabs"><button type="button" data-et="bear" aria-pressed="true">Piège à Ours</button><button type="button" data-et="joe" aria-pressed="false">Crazy Joe</button><button type="button" data-et="chant" aria-pressed="false">Chant guerrier</button></div>
     <div id="et-bear">
       <div class="card evnext"><h3>Prochaines chasses</h3><div id="bearNext"></div><p class="note" style="margin:8px 0 0">Deux pièges de 30 minutes chacun. Les horaires de l'alliance sont dans le <a href="#planning">planning</a>.</p></div>
-      <div class="calc">
+      <!-- Minuteur de rallyes retiré le 28/12 à la demande de l'Admin (enlever hidden pour le remettre) -->
+      <div class="calc" id="bTimer" hidden style="display:none">
         <div class="card">
           <h3>Minuteur de rallyes</h3>
           <p class="note" style="margin:6px 0 12px">Ajoute les capitaines avec leur temps de marche jusqu'au piège. Le tableau donne l'heure de lancement de chacun pour que les rallyes frappent l'un après l'autre.</p>
@@ -1593,7 +1594,7 @@ function nxVs(n){const el=$('nxVs');if(!el)return;let h='',bv='';const ty=n&&!n.
  if(ty==='svs'&&window.svsData){const S=svsData(),a=S.ours,b=S.enemy;if(S.state&&a&&b&&String(b.state)===String(S.state)){bv='chateau';const sm=x=>(x.players||[]).reduce((s,y)=>s+(+y.p||0),0),s10=x=>(x.players||[]).slice(0,10).reduce((s,y)=>s+(+y.p||0),0);
   h+=row('Top 100',sm(a),sm(b),'#782 · '+fmtP(sm(a)),'#'+esc(S.state)+' · '+fmtP(sm(b)))+row('Top 10',s10(a),s10(b),fmtP(s10(a)),fmtP(s10(b)));
   const pa=(a.players||[])[0],pb=(b.players||[])[0],la=(a.allies||[])[0],lb=(b.allies||[])[0];
-  h+=`<div class="nxvx"><span><em>Plus fort</em> <b class="vu">${pa?esc(pa.n)+' '+fmtP(pa.p):'—'}</b> · <b class="vt">${pb?esc(pb.n)+' '+fmtP(pb.p):'—'}</b></span><span><em>Alliance n° 1</em> <b class="vu">${la?'['+esc(la.t)+'] '+fmtP(la.p):'—'}</b> · <b class="vt">${lb?'['+esc(lb.t)+'] '+fmtP(lb.p):'—'}</b></span></div><div class="nxvx"><em>Classements wosatlas · détails dans Batailles › Château SvS</em></div>`}}
+  h+=`<div class="nxvx"><span><em>Plus fort</em> <b class="vu">${pa?esc(pa.n)+' '+fmtP(pa.p):'—'}</b> · <b class="vt">${pb?esc(pb.n)+' '+fmtP(pb.p):'—'}</b></span><span><em>Alliance n° 1</em> <b class="vu">${la?'['+esc(la.t)+'] '+fmtP(la.p):'—'}</b> · <b class="vt">${lb?'['+esc(lb.t)+'] '+fmtP(lb.p):'—'}</b></span></div><div class="nxvx"><em>Classements publics · détails dans Batailles › Château SvS</em></div>`}}
  let go=bv,cta=bv==='fonderie'?'Voir la Fonderie':'Voir le Château SvS',hr='#batailles';
  const tip=(im,ti,tx,chips)=>`<div class="nxtip${im?'':' noim'}">${im?`<img src="${im}" alt="" width="64" height="64">`:''}<div><b>${ti}</b><span>${tx}</span>${chips?`<div class="nxchips">${chips.map(c=>c[0]==='!'?`<i class="todo">${c.slice(1)}</i>`:`<i>${c}</i>`).join('')}</div>`:''}</div></div>`;
  if(ty==='chant'){go='chant';hr='#evts';cta='Voir le tuto';h=tip('img/jeu/ev-chant.webp','Tuto et stratégie sur le QG',"Prépare ta Ligue pas à pas, avec les trois équipes à monter et la bonne répartition des troupes.",['6 étapes','3 équipes types','Calcul des troupes','Match animé'])}
@@ -2520,15 +2521,15 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 })()</script>
 <script src="experts.js?v=1"></script>
 <script src="ours.js?v=3"></script>
-<script src="svs.js?v=6"></script>
-<script src="smap.js?v=10"></script>
+<script src="svs.js?v=7"></script>
+<script src="smap.js?v=11"></script>
 <script src="presence.js?v=4"></script>
 <script src="acces.js?v=6"></script>
 <script src="disc.js?v=6"></script>
 <script src="fstrat.js?v=18"></script>
 <script src="bstrat.js?v=4"></script>
 <script src="hist.js?v=2"></script>
-<script src="joueur.js?v=5"></script>
+<script src="joueur.js?v=6"></script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
 (()=>{let downOut=null;const out=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};

@@ -40,8 +40,8 @@ function facts(f){const p=f.p||{},m=f.m||{},rows=[];const add=(l,v)=>{if(v!=null
  if(p.x!=null)rows.push(['Position de la ville',{h:`<button type="button" class="plpos" data-plmap="${e(p.st)}|${p.x}|${p.y}|${e(p.n)}" title="Voir sur la carte">X ${p.x} · Y ${p.y} <span>Voir sur la carte</span></button>`}]);
  if(p.sh&&new Date(p.sh)>new Date())add('Bouclier','jusqu\'au '+dt(p.sh));
  if(p.nal)add('Alliances connues',String(p.nal));
- if(p.first)add('Suivi par wosatlas depuis',dd(p.first));
- if(p.seen)add('Dernier relevé de wosatlas',dt(p.seen));
+ if(p.first)add('Suivi par le QG depuis',dd(p.first));
+ if(p.seen)add('Dernière position relevée',dt(p.seen));
  return rows}
 
 function estim(f){const p=f.p,P=(J&&J.p)||{},all=Object.values(P),out=[];if(!p||!p.p)return out;const ms=Q().members||[];
@@ -73,27 +73,27 @@ async function openP(key,extra){const d=dlg('plDlg','pldlg');d.innerHTML='<div c
  const F=facts(f),E=estim(f),S=siteRows(f),tag=p&&p.at?p.at:(m?'GRC':'');
  const tbl=r=>`<dl class="plgrid">${r.map(([l,v])=>`<div><dt>${e(l)}</dt><dd>${v&&v.h?v.h:e(v)}</dd></div>`).join('')}</dl>`;
  let h=`<div class="plb"><button type="button" class="plx" aria-label="Fermer">×</button><header class="plh${m&&m.rank==='R5'?' r5':''}">${av}<div><h2 id="plT">${e(name)}</h2><p>${tag?'['+e(tag)+'] ':''}${p&&p.an?e(p.an):m?'SPARTA':''}${(p&&p.st)||f.st?' · Région #'+e((p&&p.st)||f.st):''}${m&&m.rank?' · '+e(m.rank):''}</p></div></header>`;
- h+=`<section><h3>Ce qu'on sait</h3>${F.length?tbl(F):'<p class="note">Ce joueur n\'est pas encore dans le relevé du QG.</p>'}<p class="plsrc">${p&&p._map?'Puissance et position tirées du relevé des positions de wosatlas. Ce joueur n\'est pas dans le relevé détaillé du QG (100 premiers de la région et nos membres).':p?'Données publiques de wosatlas, relevées par le QG le '+dt(J.at)+'. '+(p.seen?'wosatlas l\'a vu pour la dernière fois le '+dt(p.seen)+'.':''):m?'Données du site.':''}</p></section>`;
+ h+=`<section><h3>Ce qu'on sait</h3>${F.length?tbl(F):'<p class="note">Ce joueur n\'est pas encore dans le relevé du QG.</p>'}<p class="plsrc">${p&&p._map?'Puissance et position tirées du relevé des positions. Ce joueur n\'est pas dans le relevé détaillé du QG (100 premiers de la région et nos membres).':p?'Données publiques, relevées par le QG le '+dt(J.at)+'.':m?'Données du site.':''}</p></section>`;
  if(S.length)h+=`<section><h3>Sur le QG</h3>${tbl(S)}</section>`;
  if(p&&p.nh&&p.nh.length>1)h+=`<section><h3>Anciens pseudos</h3><ul class="plhist">${p.nh.map(([n,t])=>`<li><b>${e(n)}</b>${t?' <span>depuis le '+e(dd(t))+'</span>':''}</li>`).join('')}</ul></section>`;
  if(p&&p.ah&&p.ah.length)h+=`<section><h3>Parcours d'alliances</h3><ul class="plhist">${p.ah.map(([t,n,a,b])=>`<li><b>[${e(t||'?')}]</b> ${e(n||'')} <span>${a?'du '+e(dd(a)):''}${b?' au '+e(dd(b)):' · actuelle'}</span></li>`).join('')}</ul></section>`;
  if(E.length)h+=`<section class="plest"><h3>Estimations du QG</h3><p class="note" style="margin:0 0 8px">Calculs faits à partir des chiffres ci-dessus. Ce ne sont pas des données du jeu.</p>${E.map(([l,v,b,raw])=>`<div class="ple"><b>${e(l)}</b><span>${raw?v:e(v)}</span><small>${e(b)}</small></div>`).join('')}</section>`;
  h+=`<section class="plno"><h3>Non disponible</h3><ul>${NOPUB.map(([a,b])=>`<li><b>${a}</b> <span>(${b})</span></li>`).join('')}</ul><p class="note">Aucune source publique ne donne ces informations : le jeu ne les montre qu'au joueur lui-même. Le QG ne les invente pas.</p></section>`;
- const at=f.id||(m&&m.atlas);if(at&&/^\d+$/.test(String(at)))h+=`<p class="plsrc"><a href="https://wosatlas.com/fr/players/${e(at)}" target="_blank" rel="noopener">Voir sa page sur wosatlas</a></p>`;
+
  h+='</div>';d.innerHTML=h;d.setAttribute('aria-labelledby','plT');d.querySelector('.plx').addEventListener('click',()=>d.close())}
 
 // ---------- carte d'une alliance ennemie ----------
 async function openA(tag){const d=dlg('amDlg','pldlg amdlg');d.innerHTML='<div class="plb"><p class="note">Chargement de la carte…</p></div>';if(!d.open)d.showModal();await loadR();
  if(!R8){d.innerHTML='<div class="plb"><button type="button" class="plx" aria-label="Fermer">×</button><p class="note">Les positions ne sont pas disponibles pour le moment.</p></div>';d.querySelector('.plx').addEventListener('click',()=>d.close());return}
  const i=R8.al.findIndex(a=>a.t===tag),a=R8.al[i];
- d.innerHTML=`<div class="plb"><button type="button" class="plx" aria-label="Fermer">×</button><header class="plh"><span class="plav none amt">${e(tag)}</span><div><h2 id="amT">[${e(tag)}] ${e(a&&a.n&&a.n!=='null'?a.n:'')}</h2><p>Région #${e(R8.state)} · positions relevées par wosatlas le ${e(dt(R8.scan))}${a?' · '+a.m+' chefs placés · '+fmt(a.p*1e6):''}</p></div></header>${a?'':`<p class="note">Cette alliance n'est pas dans le relevé des positions (seules les ${R8.al.length} plus grosses alliances de la région y sont). La carte montre les autres.</p>`}<div id="amBox"></div></div>`;
+ d.innerHTML=`<div class="plb"><button type="button" class="plx" aria-label="Fermer">×</button><header class="plh"><span class="plav none amt">${e(tag)}</span><div><h2 id="amT">[${e(tag)}] ${e(a&&a.n&&a.n!=='null'?a.n:'')}</h2><p>Région #${e(R8.state)} · positions relevées le ${e(dt(R8.scan))}${a?' · '+a.m+' chefs placés · '+fmt(a.p*1e6):''}</p></div></header>${a?'':`<p class="note">Cette alliance n'est pas dans le relevé des positions (seules les ${R8.al.length} plus grosses alliances de la région y sont). La carte montre les autres.</p>`}<div id="amBox"></div></div>`;
  d.setAttribute('aria-labelledby','amT');d.querySelector('.plx').addEventListener('click',()=>d.close());
- if(window.SMAP)window.SMAP(d.querySelector('#amBox'),{id:'am',ro:true,st:R8.state,data:R8,sel:i>=0?i:null,note:(R)=>`Chaque point est la ville d'un chef. Touche une ville pour ouvrir la fiche du joueur. Glisse pour te déplacer, molette, pincement ou boutons pour zoomer : de près, chaque ville apparaît à sa place avec son nom et sa puissance. Choisis une autre alliance dans la liste. ${R.length} chefs des ${R8.al.length} plus grosses alliances de la région #${e(R8.state)}, positions relevées par wosatlas le ${e(dt(R8.scan))} (environ une fois par jour) : elles peuvent avoir changé depuis.`})}
+ if(window.SMAP)window.SMAP(d.querySelector('#amBox'),{id:'am',ro:true,st:R8.state,data:R8,sel:i>=0?i:null,note:(R)=>`Chaque point est la ville d'un chef. Touche une ville pour ouvrir la fiche du joueur. Glisse pour te déplacer, molette, pincement ou boutons pour zoomer : de près, chaque ville apparaît à sa place avec son nom et sa puissance. Choisis une autre alliance dans la liste. ${R.length} chefs des ${R8.al.length} plus grosses alliances de la région #${e(R8.state)}, positions relevées le ${e(dt(R8.scan))} (environ une fois par jour) : elles peuvent avoir changé depuis.`})}
 
 // ---------- ville d'un joueur sur la carte ----------
 async function openM(st,x,y,n){const d=dlg('pmDlg','pldlg amdlg');d.innerHTML='<div class="plb"><p class="note">Chargement de la carte…</p></div>';if(!d.open)d.showModal();
- let data=null,src='';if(String(st)==='876'){await loadR();data=R8;src=R8?'positions relevées par wosatlas le '+dt(R8.scan):''}
- else if(String(st)==='782'&&window.SMAP0&&window.SMAP0.data()){data=window.SMAP0.data();src=data.scan?'positions relevées par wosatlas le '+dt(data.scan):''}
+ let data=null,src='';if(String(st)==='876'){await loadR();data=R8;src=R8?'positions relevées le '+dt(R8.scan):''}
+ else if(String(st)==='782'&&window.SMAP0&&window.SMAP0.data()){data=window.SMAP0.data();src=data.scan?'positions relevées le '+dt(data.scan):''}
  if(!data)data={rows:'',al:[]};
  const c=`X ${x} · Y ${y}`;
  d.innerHTML=`<div class="plb"><button type="button" class="plx" aria-label="Fermer">×</button><header class="plh"><span class="plav none amt" style="background:#ff3b3b;color:#fff;border-color:#fff">📍</span><div><h2 id="pmT">${e(n)}</h2><p>Région #${e(st)} · <b class="pmc">${c}</b> <button type="button" class="ghost pmcp">Copier</button></p></div></header><p class="note" style="margin:0 0 10px">Dans le jeu : ouvre la carte de la région #${e(st)}, touche la loupe des coordonnées et tape X ${x}, Y ${y}. Les villes peuvent bouger : ${e(src||'position tirée du relevé du QG')}.</p><div id="pmBox"></div></div>`;
