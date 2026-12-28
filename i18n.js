@@ -2,6 +2,7 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"Gros texte":["Large text","Große Schrift"],
 "Détail de la puissance":["Power breakdown", "Kampfkraft im Detail"],
 "Puissance des troupes":["Troop power", "Truppenkampfkraft"],
 "Puissance des bâtiments":["Building power", "Gebäudekampfkraft"],

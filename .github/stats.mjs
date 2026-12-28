@@ -1,4 +1,4 @@
-// Relève les stats des membres de [GRC] SPARTA (région 782) sur api.whiteoutstats.com et les écrit dans data/stats.json.
+// Relève les stats des membres de [GRC] SPARTA (région 782) et des adversaires du relevé data/joueurs.json (SvS d'abord) sur api.whiteoutstats.com et les écrit dans data/stats.json.
 // La clé vient du secret GitHub WOS_API_KEY : elle n'est jamais écrite dans le site ni affichée ici.
 import {readFileSync,writeFileSync} from 'node:fs';
 const BASE=process.env.WOS_BASE||'https://api.whiteoutstats.com/v1',KID=782,TAG='GRC',OUT='data/stats.json';
@@ -47,6 +47,19 @@ for(const [i,[url,fn]] of [[F,full],[S,stats],[F,full],[S,stats]].entries()){
  console.log(`${fn.name} : ${l.length} membres, refresh ${JSON.stringify(d.refresh??null)}, à jour ${d.members_fresh??'?'}, en attente ${d.members_pending??d.pending?.length??'?'}`);
 }
 if(nb<20)throw new Error('Réponse incomplète ('+nb+' membres) : le fichier actuel est gardé.');
+// ---------- adversaires : joueurs de data/joueurs.json hors de SPARTA, l'autre région (SvS) d'abord ----------
+const nous=new Set(Object.keys(P));
+let foes=[];try{const J=JSON.parse(readFileSync('data/joueurs.json','utf8')).p||{};
+ foes=Object.entries(J).filter(([id,x])=>x.gid&&!nous.has(id)&&x.at!==TAG).sort(([,a],[,b])=>(String(a.st)===String(KID))-(String(b.st)===String(KID)))}catch(e){console.log('Adversaires ignorés :',e.message)}
+// En cas d'échec, les dernières stats connues d'un adversaire restent affichées avec leur date
+for(const [id] of foes)if(old[id])P[id]=old[id];
+const lots=[];for(let i=0;i<foes.length;i+=50)lots.push(foes.slice(i,i+50).map(([,x])=>x.gid).join(','));
+// Un lot de 50 joueurs = 50 requêtes, limite 60 par minute : une pause entre chaque appel
+for(const tour of [1,2])for(const [i,ids] of lots.entries())for(const [u,fn] of [[`/players?ids=${ids}&include=base,heroes,chief_gear,troops&wait=60`,full],[`/players/stats?ids=${ids}&wait=60`,stats]]){
+ await sleep(PAUSE);
+ try{const d=await get(u);(d.players||[]).forEach(fn);console.log(`adversaires tour ${tour} lot ${i+1} ${fn.name} : ${d.players?.length??0} joueurs, refresh ${JSON.stringify(d.refresh??null)}, introuvables ${d.not_found?.length??0}`)}
+ catch(e){console.log(`adversaires tour ${tour} lot ${i+1} ignoré :`,e.message)}
+}
 const v=Object.values(P);
-console.log(`${v.length} membres · héros ${v.filter(x=>x.h).length} · équipement ${v.filter(x=>x.g).length} · troupes ${v.filter(x=>x.t).length} · puissances ${v.filter(x=>x.s&&Object.keys(x.s).length).length}`);
+console.log(`${v.length} joueurs (dont ${foes.filter(([id])=>P[id]).length} adversaires) · héros ${v.filter(x=>x.h).length} · équipement ${v.filter(x=>x.g).length} · troupes ${v.filter(x=>x.t).length} · puissances ${v.filter(x=>x.s&&Object.keys(x.s).length).length}`);
 writeFileSync(OUT,JSON.stringify({at:new Date().toISOString(),src:'whiteoutstats',p:P}));
