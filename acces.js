@@ -88,9 +88,26 @@ let lockOn=false;
 F.onSnapshot(F.doc(fs,'meta/lock'),s=>{const d=s.exists()?s.data():{};lockOn=d.on===true;lockFrom=+d.from||0;locked=lockOn||(lockFrom>0&&Date.now()>=lockFrom);clearTimeout(lockT);if(lockFrom>Date.now()&&lockFrom-Date.now()<864e5)lockT=setTimeout(()=>{lockCalc();setTimeout(()=>location.reload(),1500)},lockFrom-Date.now()+500);refresh();renderAdm();warn()},()=>{});
 const hm=t=>{const d=new Date(t);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')+' UTC'};
 const dayTxt=t=>{const d=new Date(t),n=new Date();return d.toISOString().slice(0,10)===n.toISOString().slice(0,10)?"aujourd'hui":'le '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',timeZone:'UTC'})};
-function warn(){let w=$('lockWarn');const show=!locked&&lockFrom>Date.now()&&!allowed()&&!isRec();if(!show){if(w)w.remove();return}
- if(!w){w=document.createElement('div');w.id='lockWarn';w.setAttribute('role','status');document.body.prepend(w)}
- const st=my&&my.st;w.innerHTML=`<b>🔒 Le QG sera réservé aux membres validés à partir de ${hm(lockFrom)} ${dayTxt(lockFrom)}.</b> ${st==='attente'?'Ta demande d\'accès est envoyée : un officier va la valider.':'Demande ton accès avant cette heure avec le bouton « Mon accès au QG ».'}`}
+function warn(){let w=$('lockWarn');const soon=!locked&&lockFrom>Date.now();if(!soon||isRec()){if(w)w.remove();return}
+ if(!w){w=document.createElement('div');w.id='lockWarn';w.setAttribute('role','status');document.body.prepend(w);w.addEventListener('click',ev=>{if(ev.target.closest('[data-lwgo]'))showGate(true);if(ev.target.closest('[data-lwx]')){w.classList.toggle('mini');try{sessionStorage.setItem('qg-lwmini',w.classList.contains('mini')?'1':'')}catch{}}})}
+ const st=my&&my.st,off=isOff(),ok=st==='ok',left=lockFrom-Date.now(),hh=Math.floor(left/36e5),mn=Math.floor(left%36e5/6e4);
+ const cd=hh>0?hh+' h '+String(mn).padStart(2,'0'):mn+' min';
+ const home=!location.hash||location.hash==='#planning';let mini=false;try{mini=sessionStorage.getItem('qg-lwmini')==='1'}catch{}
+ w.className=(ok?'lwok':off?'lwoff':'')+(mini||!home?' mini':'');
+ const key=[st,off,cd,hm(lockFrom),w.className].join('|');if(w._k===key)return;w._k=key;
+ if(ok&&!off){w.innerHTML=`<div class="lwh"><span class="lwi" aria-hidden="true">✅</span><div><span class="lwt"><span>Ton accès est validé : tu gardes le QG après la fermeture au public de</span> <b>${hm(lockFrom)}</b><span>.</span></span></div></div>`;return}
+ const s1=!!(st==='attente'||st==='ok'),s2=st==='ok';
+ w.innerHTML=`<div class="lwh"><span class="lwi" aria-hidden="true">🔒</span><div class="lwx"><span class="lwt"><span>Le QG ferme au public à</span> <b>${hm(lockFrom)}</b> <span>${dayTxt(lockFrom)}</span></span> <span class="lwc"><span>dans</span> <b>${cd}</b></span>
+  <p><span>Après cette heure, seuls les membres de SPARTA validés par un officier pourront voir le QG. Fais-le maintenant, c'est rapide :</span></p></div>
+  ${s1?'':`<button type="button" class="primary" data-lwgo>Demander mon accès</button>`}<button type="button" class="ghost lwm" data-lwx aria-label="Réduire ou ouvrir">${mini||!home?'▾':'▴'}</button></div>
+  <ol class="lws">
+   <li class="${s1?'done':'now'}"><i>${s1?'✓':'1'}</i><span>${s1?'Demande envoyée':'Clique sur « Demander mon accès »'}</span><small>${s1?(my&&my.name?'Pseudo : '+e(my.name):''):'Ou sur « Mon accès au QG », en haut de la page.'}</small></li>
+   <li class="${s1?'done':''}"><i>${s1?'✓':'2'}</i><span>Écris ton pseudo exactement comme dans le jeu</span><small>Ajoute ton ID de joueur si tu veux recevoir les codes cadeaux tout seuls.</small></li>
+   <li class="${s1?'now':''}"><i>3</i><span>Un officier (R4 ou R5) valide ta demande</span><small>${s1?'Préviens un R4 dans le chat de l\'alliance pour aller plus vite.':'Il vérifie dans le jeu que c\'est bien toi.'}</small></li>
+  </ol>
+  <p class="lwn">Sans validation, après la fermeture, tu verras seulement l'écran de demande d'accès et la page de recrutement. Tu pourras toujours demander l'accès, et le QG s'ouvrira dès qu'un officier t'aura validé. La validation vaut pour cet appareil.</p>
+  ${off?'<p class="lwn lwp">Aperçu officier : c\'est ce que voient les joueurs non validés. Toi, tu gardes ton accès.</p>':''}`}
+addEventListener('hashchange',()=>{const w=$('lockWarn');if(w)w._k='';warn()});
 setInterval(warn,60000);
 // ---------- bouton dans la barre (site encore ouvert) ----------
 function badge(){const b=$('offBar');if(!b||isOff())return;let a=$('accBtn');if(!a){a=document.createElement('button');a.type='button';a.className='ghost';a.id='accBtn';a.addEventListener('click',()=>showGate(true));b.prepend(a)}
