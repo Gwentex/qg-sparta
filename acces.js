@@ -20,13 +20,13 @@ const isRec=()=>location.hash==='#recrutement';
 function recHtml(){const L=window.QG_LANG||'fr';return `<div class="gbox grec"><p class="grl" translate="no">${['fr','en','de'].map(l=>`<button type="button" class="ghost" data-rl="${l}"${l===L?' aria-pressed="true"':''}>${l.toUpperCase()}</button>`).join('')}</p>
  <img class="grlogo" src="img/grc-rond.png" alt="">
  <h2>Rejoins [GRC] SPARTA</h2>
- <p class="grlead">Alliance n° 1 de la Région 782 dans Whiteout Survival.</p>
+ <p class="grlead">Alliance n° 1 de la Région 782 dans Whiteout Survival.</p><p class="grsite" translate="no">QG GRC SPARTA</p>
  <ul class="grpts"><li>Une alliance active et internationale, qui parle français, anglais et allemand.</li><li>Des stratégies préparées pour chaque bataille : Fonderie, Canyon, SvS et Tyran.</li><li>Notre propre site pour s'organiser, avec les codes cadeaux envoyés automatiquement dans ta boîte aux lettres du jeu.</li></ul>
  <section><h3>Ma candidature</h3><p class="note">Remplis ce formulaire. Un officier te contactera dans le jeu.</p>${CANDF}</section>
  <p class="gofc">${allowed()?'<button type="button" class="ghost" id="gRecX">Voir le reste du site</button>':'<button type="button" class="ghost" id="gRecM">Je suis déjà membre de SPARTA</button>'}</p></div>`}
 function gateHtml(closable,ask,rec){
  if(rec)return recHtml();
- if(ask)return `<div class="gbox gask"><h2>Bienvenue au QG de [GRC] SPARTA</h2>
+ if(ask)return `<div class="gbox gask"><h2>Bienvenue au QG GRC SPARTA</h2>
  <p class="note">Avant d'entrer, dis-nous qui tu es. C'est à faire une seule fois sur cet appareil.</p>
  <form id="gReq" class="gform"><label>Mon pseudo dans le jeu<input id="gName" required maxlength="40" autocomplete="off" list="gMem"></label><datalist id="gMem">${memOpts()}</datalist>
  <label>Mon ID de joueur (facultatif)<input id="gId" inputmode="numeric" maxlength="12" placeholder="Ex. 95424757" pattern="[0-9]{6,12}" title="6 à 12 chiffres"></label><p class="note gidx">🎁 ${IDTXT}</p>
@@ -40,7 +40,7 @@ function gateHtml(closable,ask,rec){
    <form id="gReq" class="gform"><label>Mon pseudo dans le jeu<input id="gName" required maxlength="40" autocomplete="off" list="gMem"></label><datalist id="gMem">${memOpts()}</datalist><label>Mon ID de joueur (facultatif)<input id="gId" inputmode="numeric" maxlength="12"></label><p class="note gidx">🎁 ${IDTXT}</p><button class="primary" type="submit">Demander l'accès</button></form>
    <p class="note">Un officier vérifie dans le jeu que c'est bien toi, puis valide. Ensuite, c'est bon pour toujours sur cet appareil.</p>`;
  return `<div class="gbox">${closable?'<button type="button" class="ghost gx" id="gClose" aria-label="Fermer">✕</button>':''}
- <h2>QG de l'alliance [GRC] SPARTA</h2>
+ <h2>QG GRC SPARTA</h2>
  ${closable?'':'<p class="note">Le site est réservé aux membres de SPARTA.</p>'}
  <section><h3>Je suis membre de SPARTA</h3>${req}</section>
  ${closable?'':`<section><h3>Je veux rejoindre SPARTA</h3><p class="note">Région 782, alliance n° 1 de la région. Laisse ta candidature, un officier te contactera dans le jeu.</p>

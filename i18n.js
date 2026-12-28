@@ -2,6 +2,10 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"Bienvenue au QG GRC SPARTA":["Welcome to QG GRC SPARTA","Willkommen im QG GRC SPARTA"],
+"QG GRC SPARTA · Région 782 ·":["QG GRC SPARTA · State 782 ·","QG GRC SPARTA · Staat 782 ·"],
+"QG GRC SPARTA · État 782 · site créé et géré par El cafard":["QG GRC SPARTA · State 782 · site created and run by El cafard","QG GRC SPARTA · Staat 782 · Seite erstellt und betrieben von El cafard"],
+"Accueil du QG GRC SPARTA":["QG GRC SPARTA home","Startseite QG GRC SPARTA"],
 "(accès au site coupé tout de suite, fiche retirée au 7e jour)":["(site access cut at once, profile removed on day 7)","(Zugang sofort gesperrt, Profil am 7. Tag entfernt)"],
 "🎮 jeu":["🎮 game","🎮 Spiel"],
 "Inscription relevée dans le jeu":["Sign-up read from the game","Anmeldung aus dem Spiel übernommen"],
