@@ -78,12 +78,15 @@ function render(){
   +(RO?`<p class="note" style="margin:8px 0 0">${cfg.note?cfg.note(R,D):''}</p>`:`<p class="note" style="margin:8px 0 0">Touche une ville pour ouvrir la fiche du joueur, un bâtiment pour voir qui le tient${lev()>=1?' et choisir quelle alliance doit le prendre':''}. Glisse pour te déplacer, molette ou boutons pour zoomer. ${R.length} chefs placés (membres des 50 premières alliances), positions relevées${D.scan?' le '+new Date(D.scan).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' UTC':''}, environ une fois par jour.${O._scan?' Occupation relevée dans le jeu le '+new Date(O._scan).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' UTC'+'.':''}</p>`);
  bind(R);
 }
+// Récompense du fort ou bonus du complexe, et nom complet de l'alliance (forts.js)
+const gain=(b,o)=>{const t=window.QG_FORTS&&window.QG_FORTS.gain(b.k,o.t,b.l);return t?`<span>${b.kind==='cpx'?'Bonus':'Récompense'} : </span><b>${e(t)}</b><br>`:''};
+const full=t=>{const n=window.QG_FORTS&&window.QG_FORTS.name(t);return n?` <span translate="no">${e(n)}</span>`:''};
 function info(){if(!pick)return '';const b=ALLB.find(x=>x.k===pick);if(!b)return '';const o=occ(b.k),A=al();
  const nm=b.kind==='cpx'?`Complexe niveau ${b.l}`:b.n;
  if(RO)return `<div class="smcard"><p class="smi"><b>${e(nm)}</b> · X ${b.x} Y ${b.y}</p></div>`;
  const tags=[...new Set(['GRC',...A.map(a=>a.t),o.now,o.next].filter(Boolean))];
  const opt=v=>`<option value="">—</option>${tags.map(t=>`<option${t===v?' selected':''}>${e(t)}</option>`).join('')}`;
- const view=`<p class="smi"><b>${e(nm)}</b>${o.t?' · '+e(o.t):''} · X ${b.x} Y ${b.y}<br>Tenu par : ${o.now?`<span class="tg" style="background:${tagCol(o.now)}">${e(o.now)}</span>`:'<span class="note">inconnu</span>'} · À prendre par : ${o.next?`<span class="tg" style="background:${tagCol(o.next)}">${e(o.next)}</span>`:'<span class="note">personne</span>'}${o.note?`<br><span class="note">${e(o.note)}</span>`:''}</p>`;
+ const view=`<p class="smi"><b>${e(nm)}</b>${o.t?' · '+e(o.t):''} · X ${b.x} Y ${b.y}<br>${gain(b,o)}Tenu par : ${o.now?`<span class="tg" translate="no" style="background:${tagCol(o.now)}">${e(o.now)}</span>${full(o.now)}`:'<span class="note">inconnu</span>'} · À prendre par : ${o.next?`<span class="tg" style="background:${tagCol(o.next)}">${e(o.next)}</span>`:'<span class="note">personne</span>'}${o.note?`<br><span class="note">${e(o.note)}</span>`:''}</p>`;
  if(RO||lev()<1)return `<div class="smcard">${view}</div>`;
  return `<form class="smcard" id="${I}F">${view}<div class="g3"><label>Tenu par<select id="${I}Now">${opt(o.now)}</select></label><label>À prendre par<select id="${I}Next">${opt(o.next)}</select></label>${b.kind==='cpx'?`<label>Type<select id="${I}T"><option value="">—</option>${CT.map(t=>`<option${t===o.t?' selected':''}>${t}</option>`).join('')}</select></label>`:''}</div><label>Remarque<input id="${I}N" maxlength="120" value="${e(o.note||'')}"></label><div class="tools" style="margin-top:8px"><button type="submit" class="primary">Enregistrer</button><button type="button" class="ghost" id="${I}X">Fermer</button><span class="note" id="${I}S"></span></div></form>`}
 function setVb(n){const mw=45;n.w=Math.max(mw,Math.min(FU().w*1.2,n.w));n.h=n.w*FU().h/FU().w;vb=n;const s=box.querySelector('#'+I+'Svg');if(s)s.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
@@ -114,7 +117,9 @@ function bind(R){
   O[pick]={...occ(pick),...v};s.textContent='Enregistrement…';
   try{const FB=window.__FB;await FB.F.setDoc(FB.F.doc(FB.fs,'evtplan/occ'),{id:'occ',b:{[pick]:v},upd:Date.now()},{merge:true});s.textContent='Enregistré.';render()}catch{s.textContent="Échec de l'enregistrement."}});
 }
-const api={data:()=>D,render,set:d=>{D=d;if(!box.contains(document.activeElement))render()},occ:d=>{O={...(d.b||{}),_scan:d.scan};if(!box.contains(document.activeElement))render()},
+const api={data:()=>D,render,tagCol,cpx:()=>CPX,
+ bld:k=>{const b=ALLB.find(x=>x.k===k);if(!b)return;showB=true;pick=k;q='';sel='';const [cx,cy]=ISO(b.x,b.y);setVb({x:cx-450,y:cy-240,w:900,h:0});render()},
+ set:d=>{D=d;if(!box.contains(document.activeElement))render()},occ:d=>{O={...(d.b||{}),_scan:d.scan};if(!box.contains(document.activeElement))render()},
  pick:i=>{sel=i==null?'':String(i);q='';vb=sel!==''?fit(core(rows().filter(r=>r.a===+sel))):FU();render()}};
 // le gros du groupe (sans les villes isolées loin du reste)
 function core(rs){if(rs.length<5)return rs;const md=v=>{const s=v.slice().sort((a,b)=>a-b);return s[s.length>>1]};const mx=md(rs.map(r=>r.x)),my=md(rs.map(r=>r.y));const c=rs.filter(r=>Math.abs(r.x-mx)+Math.abs(r.y-my)<50);return c.length>=rs.length*.5?c:rs}
