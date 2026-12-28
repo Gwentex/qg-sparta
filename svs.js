@@ -3,7 +3,7 @@
 {
 const box=document.getElementById('svsEn');
 if(box){
-let S={id:'svs',state:'',note:'',upd:0,ours:null,enemy:null},fAl='',fQ='';
+let S={id:'svs',state:'',note:'',upd:0,ours:null,enemy:null},fAl='',fQ='',CMP=null,asked='';
 const OUR=782;
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=v=>v==null?'—':v>=1000?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:2})+' Md':v.toLocaleString('fr-FR',{maximumFractionDigits:1})+' M';
@@ -25,6 +25,8 @@ function render(){
  h+=`<div class="svx"><div class="svhead"><div class="sside us">${window.qgCrest?qgCrest('us','GRC',OUR):''}<div><small>Nous</small><b><span class="srl">Région </span>#${OUR}</b><span>${U[0]?'['+e(U[0].t)+'] '+e(U[0].n||'')+' en tête':''}</span></div></div><div class="svvs">VS</div><div class="sside them"><div><small>Adversaire</small><b><span class="srl">Région </span>#${e(st)}</b><span>${T[0]?'['+e(T[0].t)+'] '+e(T[0].n||'')+' en tête':''}</span></div>${window.qgCrest?qgCrest('them',T[0]?T[0].t:st,st):''}</div></div>`;
  h+=`<div class="svbars">${bar('Puissance des 100 premiers',a.t100,b.t100)}${bar('Puissance des 10 premiers',a.t10,b.t10)}${bar('Chefs à 1 Md ou plus',a.md,b.md,v=>v==null?'—':String(v))}</div>`;
  h+=`<div class="svtops"><div class="stop us"><small>Notre plus puissant</small><b>${a.top?pk(a.top.n,OUR):'—'}</b><span>${a.top?P(a.top.p):''}</span></div><div class="stop them"><small>Leur plus puissant</small><b>${b.top?pk(b.top.n,st):'—'}</b><span>${b.top?(b.top.a?'['+e(b.top.a)+'] ':'')+P(b.top.p):''}</span></div></div>`;
+ if(CMP&&String(CMP.st)===String(st))h+=CMP.d?`<h4 class="svh">Leurs forces et les nôtres</h4><p class="note" style="margin:-4px 0 8px">${`Total des ${CMP.d.n} joueurs les plus puissants de chaque région.`} Touche un pseudo pour voir ses troupes et ses héros.</p><div class="svbars">${CMP.d.rows.map(([l,x,y])=>bar(l,x,y)).join('')}</div>`:'';
+ else if(window.qgStatsCmp&&asked!==String(st)){asked=String(st);window.qgStatsCmp(OUR,st).then(d=>{CMP={st,d};if(!box.contains(document.activeElement)||!document.activeElement.matches('input,select'))render()}).catch(()=>{})}
  const mx=Math.max(1,...U.slice(0,6).map(x=>+x.p||0),...T.slice(0,6).map(x=>+x.p||0));
  const alr=(x,them)=>`<${them?'button type="button"':'div'} class="salr${them&&fAl===x.t?' on':''}"${them?` data-amap="${e(x.t)}" title="Voir où sont ses joueurs sur la carte"`:''}><span class="sat">[${e(x.t)}]</span><span class="san">${e(x.n||'')}</span><span class="sap">${P(x.p)}</span><i style="width:${Math.round((+x.p||0)/mx*100)}%"></i></${them?'button':'div'}>`;
  if(T.length)h+=`<h4 class="svh">Alliances les plus fortes</h4><p class="note" style="margin:-4px 0 8px">Touche une de leurs alliances pour voir où sont ses joueurs sur la carte. Touche un pseudo pour voir sa fiche.</p><div class="svals2"><div>${U.slice(0,6).map(x=>alr(x,0)).join('')}</div><div>${T.slice(0,6).map(x=>alr(x,1)).join('')}</div></div>`;
@@ -44,6 +46,8 @@ function bind(){
  const a=document.getElementById('svA');if(a)a.addEventListener('change',()=>{fAl=a.value;render()});
  
 }
+// joueur.js est chargé après ce fichier
+addEventListener('load',()=>render());
 window.svsSet=d=>{S={...S,...d};if(!box.contains(document.activeElement)||!document.activeElement.matches('#svSt,#svNote'))render()};
 window.svsRender=render;window.svsData=()=>S;
 try{const v=JSON.parse(localStorage.getItem('qg-evt-svs')||'null');if(v)S={...S,...v}}catch{}

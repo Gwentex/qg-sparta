@@ -2,7 +2,21 @@
 // Données : data/joueurs.json (relevé public wosatlas : 100 premiers de 782 et 876 + nos membres) et data/r876.json (positions).
 // Les faits lus et les estimations sont séparés : une estimation est un calcul, jamais une donnée du jeu.
 {
-const VER='20261228d';
+const VER='20261228e';
+const GJ=document.createElement('style');GJ.textContent=`
+.gjhd{margin:-22px -22px 0;padding:22px 60px 16px 22px;background:linear-gradient(100deg,#1f63a8,#17395f 70%);border-bottom:3px solid #7cc6ff}.gjhd.foe{background:linear-gradient(100deg,#a82a2a,#4f1620 70%);border-color:#ff8a7a}.gjhd p{color:#fff}
+.gjhd .plav{border:3px solid #ffd27a}
+.gjtop{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.gjtop div{background:linear-gradient(#2d5f92,#1d4166);border:1px solid #6fb2ea;border-radius:10px;padding:8px;text-align:center;min-width:0}.gjtop span{display:block;font-size:13px;color:#d9ecff}.gjtop b{font:700 22px 'Barlow Condensed',sans-serif;color:#fff}
+.gjst{color:#ffc93c;font-style:normal;letter-spacing:1px;font-size:16px;white-space:nowrap}.gjst i{color:rgba(255,255,255,.25);font-style:normal}.gjst small{color:#fff;margin-left:4px;font-size:13px}
+.gjff{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gjff>div{border-radius:10px;padding:10px 12px;background:rgba(80,200,120,.14);border:1px solid #58c47c}.gjff>.ko{background:rgba(255,100,90,.13);border-color:#ff7d70}.gjff ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}.gjff li{display:flex;justify-content:space-between;gap:8px}.gjff .plsrc{grid-column:1/-1;margin:0}.plb .gjff h3{color:#fff}
+.gjtr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gjtr div{border-radius:10px;padding:10px 6px;text-align:center;border:2px solid;background:linear-gradient(#274766,#182c40)}.gjtr .inf{border-color:#5fb6ff}.gjtr .lan{border-color:#ff7f6e}.gjtr .tir{border-color:#ffc65c}.gjtr i{display:block;font-style:normal;font-size:24px}.gjtr span{display:block;font-size:14px;color:#fff}.gjtr b{font:700 26px 'Barlow Condensed',sans-serif}.gjtr em{font-style:normal;font-weight:700;font-size:14px;color:#1a0f05;background:#ff9b4a;border-radius:6px;padding:1px 7px;margin-left:6px}
+.gjhs{display:grid;gap:10px}.gjh{display:grid;grid-template-columns:92px 1fr;gap:8px 12px;background:linear-gradient(#29496a,#1a3047);border:1px solid #5688b5;border-radius:12px;padding:10px}.gjp{position:relative;width:92px;height:92px;border:3px solid #ffb13b;border-radius:10px;overflow:hidden;background:#c26a1e}.gjp img{width:100%;height:100%;object-fit:cover;display:block}.gjp b{position:absolute;left:0;bottom:0;background:rgba(0,0,0,.75);color:#fff;font-size:14px;padding:1px 7px;border-radius:0 8px 0 0}
+.gji h4{margin:0;font:700 21px/1.1 'Barlow Condensed',sans-serif;color:#fff}.gji p{margin:2px 0 0;font-size:14px}.gji p span{color:#d5e6f5}
+.gjg{grid-column:1/-1;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.gjg li{border:2px solid #7d93a8;border-radius:8px;text-align:center;padding:5px 2px;background:#14263a;min-width:0}.gjg span{display:block;font-size:12px;color:#fff}.gjg b{font-size:16px}.gjg em{display:block;font-style:normal;font-size:12px;color:#ffd98a}.gjg .q-legendary{border-color:#ff5a4d;background:#42161a}.gjg .q-mythic{border-color:#ffb13b;background:#3d2a10}.gjg .q-epic{border-color:#b57bff;background:#2b1b45}.gjg .q-rare{border-color:#57a8ff}
+.gjcg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gjcg div{border:2px solid #7d93a8;border-radius:10px;padding:8px 4px;text-align:center;background:#14263a}.gjcg img{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto 2px}.gjcg span,.gjcg b,.gjcg i{display:block}.gjcg span{font-size:14px}.gjcg .c-rouge{border-color:#ff5a4d;background:#42161a}.gjcg .c-or{border-color:#ffb13b;background:#3d2a10}.gjcg .c-violet{border-color:#b57bff;background:#2b1b45}.gjcg .c-bleu{border-color:#57a8ff}.gjcg .c-vert{border-color:#62c96f}
+.gjpw{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:6px}.gjpw div{display:flex;align-items:baseline;gap:8px;background:rgba(120,180,235,.12);border-radius:8px;padding:7px 10px}.gjpw span{flex:1;font-size:14px}.gjpw em{font-style:normal;font-weight:700;font-size:14px;color:#ffd27a}
+@media(max-width:520px){html.gros .gjtr{grid-template-columns:1fr}}html.gros .gjff,html.gros .gjg{grid-template-columns:1fr 1fr}@media(max-width:520px){html.gros .gjff,html.gros .gjtop{grid-template-columns:1fr}html.gros .gjcg{grid-template-columns:1fr 1fr}.gjtr span{font-size:13px}}
+`;document.head.appendChild(GJ);
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const Q=()=>window.__QG||{};
 const fmt=v=>{v=+v;if(!isFinite(v)||!v)return '—';const M=v/1e6;return M>=1000?(M/1000).toLocaleString('fr-FR',{maximumFractionDigits:2})+' Md':M.toLocaleString('fr-FR',{maximumFractionDigits:1})+' M'};
@@ -10,8 +24,10 @@ const dt=v=>v?new Date(v).toLocaleString('fr-FR',{day:'numeric',month:'short',ye
 const dd=v=>v?new Date(v).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'';
 const fc=h=>{h=+h;if(!h)return '—';return h>30?'FC'+Math.ceil((h-30)/5)+' ('+h+')':'Niveau '+h};
 const norm=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/\s+/g,' ').trim();
-let J=null,JP=null,R8=null,R8P=null;
+let W=null,WP=null,J=null,JP=null,R8=null,R8P=null;
 const loadJ=()=>JP||(JP=fetch('data/joueurs.json?v='+VER).then(r=>r.ok?r.json():null).then(d=>J=d).catch(()=>null));
+// Stats détaillées de nos membres : relevé du jour (.github/stats.mjs), le navigateur vérifie à chaque visite s'il a changé
+const loadW=()=>WP||(WP=fetch('data/stats.json?v='+VER,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>W=d).catch(()=>null));
 const loadR=()=>R8P||(R8P=fetch('data/r876.json?v='+VER).then(r=>r.ok?r.json():null).then(d=>R8=d).catch(()=>null));
 const pct=(arr,v)=>{const s=arr.filter(x=>isFinite(x)).sort((a,b)=>a-b);if(!s.length)return null;let i=0;while(i<s.length&&s[i]<=v)i++;return Math.round(i/s.length*100)};
 
@@ -54,7 +70,7 @@ function estim(f){const p=f.p,P=(J&&J.p)||{},all=Object.values(P),out=[];if(!p||
   const can=ours.filter(o=>o.v>=p.p*.9).slice(0,5);
   out.push(['Menace',`${lvl} (plus puissant que ${c} % des joueurs relevés)`,'Place de sa puissance parmi les '+all.length+' joueurs du fichier.']);
   out.push(['Chez nous, de taille à lui tenir tête',can.length?can.map(o=>`${e(o.m.name)} (${fmt(o.v)})`).join(', '):'personne à 90 % de sa puissance ou plus','Membres de SPARTA dont la puissance atteint au moins 90 % de la sienne. La puissance ne dit pas tout : héros, troupes et bonus comptent aussi.',1])}
- else if(f.m){const ours=ms.filter(m=>!m.left).map(m=>Q().pow?Q().pow(m):+m.power||0).filter(v=>v>0).sort((a,b)=>b-a),v=Q().pow?Q().pow(f.m):+f.m.power,r=ours.indexOf(v)+1;if(r)out.push(['Place dans SPARTA',`#${r} sur ${ours.length} par la puissance`,'Puissance enregistrée sur le site.'])}
+ else if(f.m){const ours=ms.filter(m=>!m.left).map(m=>Q().pow?Q().pow(m):+m.power||0).filter(v=>v>0).sort((a,b)=>b-a),v=Q().pow?Q().pow(f.m):+f.m.power,r=ours.indexOf(v)+1;if(r)out.push(['Place dans SPARTA',`#${r} sur ${ours.length} par la puissance`,'Puissance enregistrée sur le QG.'])}
  return out}
 
 function siteRows(f){const m=f.m;if(!m)return [];const q=Q(),rows=[],off=(q.lvl||0)>=1;
@@ -68,17 +84,45 @@ function siteRows(f){const m=f.m;if(!m)return [];const q=Q(),rows=[],off=(q.lvl|
 
 const NOPUB=[['Héros','niveaux, étoiles, équipement'],['Animaux','niveaux et talents'],['Experts','niveaux et compétences'],['Équipement du chef','pièces et qualité'],['Talismans','niveaux par pièce'],['Recherche et troupes','technologies, niveaux de troupes']];
 
-async function openP(key,extra){const d=dlg('plDlg','pldlg');d.innerHTML='<div class="plb"><p class="note">Chargement de la fiche…</p></div>';if(!d.open)d.showModal();await loadJ();const f=findP(key);if(!f.p&&extra)f.p={n:f.name,...extra,_map:1};const p=f.p,m=f.m;
- const name=(p&&p.n)||(m&&m.name)||f.name;const av0=m&&window.avHtmlX?window.avHtmlX(m):`<span class="plav none">${e(([...String(name).replace(/[^\p{L}\p{N}]/gu,'')][0]||'?').toUpperCase())}</span>`;const av=m&&window.rankAvX?window.rankAvX(m,av0):av0;
+// ---------- stats détaillées (whiteoutstats) ----------
+const SP=[['troop_power','Puissance des troupes'],['building_power','Puissance des bâtiments'],['research_power','Puissance de la recherche'],['hero_power','Puissance des héros'],['hero_gear_power','Équipement des héros'],['chief_gear_power','Équipement du chef'],['chief_charm_power','Talismans du chef'],['pet_power','Puissance des animaux'],['expert_power','Puissance des experts']];
+const TT={infantry:'Infanterie',lancer:'Lanciers',marksman:'Tireurs'};
+function wOf(f){const P=(W&&W.p)||{};const g=String((f.p&&f.p.gid)||(f.m&&f.m.pid)||'');return (f.id&&P[f.id])||(f.m&&f.m.atlas&&P[f.m.atlas])||(g&&Object.values(P).find(x=>x.gid===g))||(!f.p&&(!f.st||String(f.st)==='782')&&Object.values(P).find(x=>norm(x.n)===norm(f.name)))||null}
+const TI={infantry:['inf','🛡'],lancer:['lan','⚔'],marksman:['tir','🏹']};
+const HG={Helmet:'Casque',Gloves:'Gants',Armor:'Armure',Boots:'Bottes'};
+const CG={Helmet:['Chapeau','chapeau'],Charm:['Montre','montre'],Chest:['Manteau','manteau'],Legs:['Pantalon','pantalon'],Accessory:['Bague','bague'],Weapon:['Bâton','baton']};
+const CQ={2:'vert',3:'bleu',4:'violet',5:'or',6:'rouge'};
+const LB={'Kill Count':'Ennemis tués','Personal Power':'Puissance','Furnace Level':'Fourneau','Migrant Score':'Score de migration','The Labyrinth':'Labyrinthe','Land of Heroes':'Terre des héros','Cave of Monsters':'Grotte des monstres','Charm Mine':'Mine des talismans','Research Center':'Centre de recherche','Gear Forge':"Forge d'équipement",'Gaia Heart':'Cœur de Gaïa','Exploration Stage':'Exploration','Island Prosperity':"Prospérité de l'île"};
+const stars=v=>{const m=/^(\d)\D*(?:Tier (\d))?/.exec(String(v??''));if(!m)return '';const n=+m[1],t=+m[2]||0;return `<span class="gjst" role="img" aria-label="${n}★${t?' +'+t:''}">${'★'.repeat(n)}<i>${'★'.repeat(Math.max(0,5-n))}</i>${t?`<small>+${t}</small>`:''}</span>`};
+function statsH(w){if(!w)return '';let h='';const s=w.s||{},src=t=>t?`<p class="plsrc">Whiteout Stats, relevé le ${e(dt(t))}.</p>`:'';
+ const sp=SP.filter(([k])=>s[k]),rk=sp.filter(([k])=>s[k][1]&&k!=='building_power').sort((a,b)=>s[a[0]][1]-s[b[0]][1]);
+ if(rk.length>3){const li=a=>a.map(([k,l])=>`<li><span>${l}</span> <b>#${e(s[k][1])}</b></li>`).join('');h+=`<section class="gjff"><div class="ok"><h3>Points forts</h3><ul>${li(rk.slice(0,3))}</ul></div><div class="ko"><h3>Points faibles</h3><ul>${li(rk.slice(-3).reverse())}</ul></div><p class="plsrc">Ses meilleurs et ses moins bons rangs dans sa région.</p></section>`}
+ if(w.t&&w.t.length)h+=`<section><h3>Troupes</h3><div class="gjtr">${w.t.map(([t,n,c])=>`<div class="${(TI[t]||[''])[0]}"><i aria-hidden="true">${(TI[t]||['',''])[1]}</i><span>${e(TT[t]||t)}</span><b>T${e(n)}</b>${c?`<em>FC${e(c)}</em>`:''}</div>`).join('')}</div><p class="plsrc">Plus haut niveau vu dans sa défense d'arène.</p></section>`;
+ if(w.h&&w.h.length)h+=`<section><h3>Héros de sa défense d'arène</h3><div class="gjhs">${w.h.map(([n,l,st,x,d])=>{d=d||{};const f=String(n).toLowerCase().replace(/ /g,'-');
+  return `<article class="gjh"><div class="gjp"><img src="img/heros/${e(f)}.webp" alt="" width="160" height="160" loading="lazy"><b>${e(l)}</b></div><div class="gji"><h4 translate="no">${e(n)}</h4>${stars(st)}${d.s&&d.s.length?`<p><span>Compétences</span> <b>${d.s.map(e).join(' · ')}</b></p>`:''}${x?`<p><span>Arme exclusive</span> <b>${e(x)}</b></p>`:''}</div>${d.g&&d.g.length?`<ul class="gjg">${d.g.map(([sl,en,re,q])=>`<li class="q-${e(q)}"><span>${e(HG[sl]||sl)}</span><b>+${e(en)}</b>${re?`<em>⚒ ${e(re)}</em>`:''}</li>`).join('')}</ul>`:''}</article>`}).join('')}</div><p class="plsrc">Équipement : + est l'amélioration, ⚒ la forge de maîtrise. Cadre rouge : légendaire, or : mythique, violet : épique.</p></section>`;
+ if(w.gh)h+=`<section><h3>Équipement du chef</h3><p class="note">Ce joueur cache son équipement dans le jeu.</p></section>`;
+ else if(w.g&&w.g.length)h+=`<section><h3>Équipement du chef</h3><div class="gjcg">${w.g.map(([n,st,d])=>{d=d||{};const c=CG[d.sl]||[d.sl||n,''];return `<div class="c-${CQ[d.q]||'x'}">${c[1]?`<img src="img/obj/eq-${c[1]}.webp" alt="" loading="lazy">`:''}<span>${e(c[0])}</span><b translate="no">${e(window.QG_LANG&&window.QG_LANG!=='fr'?d.t||'':String(d.t||'').replace(/^(Red|Gold|Mythic|Purple|Epic|Blue|Green)/,c=>({Red:'Rouge',Gold:'Or',Mythic:'Or',Purple:'Violet',Epic:'Violet',Blue:'Bleu',Green:'Vert'}[c])))}</b><i class="gjst">${'★'.repeat(+st||0)||'☆'}</i></div>`}).join('')}</div></section>`;
+ if(sp.length)h+=`<section><h3>Détail de la puissance</h3><div class="gjpw">${sp.map(([k,l])=>`<div><span>${l}</span><b>${e(fmt(s[k][0]))}</b>${s[k][1]?`<em>#${e(s[k][1])}</em>`:''}</div>`).join('')}</div><p class="plsrc">Le # est le rang du joueur dans la région.</p></section>`;
+ const lb=(w.r||[]).filter(x=>x[2]&&!['Personal Power','Furnace Level'].includes(x[0]));
+ if(lb.length)h+=`<section><h3>Classements dans sa région</h3><div class="gjpw">${lb.map(([n,v,r])=>`<div><span>${e(LB[n]||n)}</span><b>#${e(r)}</b></div>`).join('')}</div></section>`;
+ if(w.at||w.sat)h+=src(w.at||w.sat);
+ return h}
+// Avec les stats détaillées, seuls ces détails restent introuvables
+const NOPUB2=[['Autres héros','ceux hors de sa défense d\'arène'],['Animaux','niveaux et talents'],['Experts','niveaux et compétences'],['Talismans','niveaux par pièce'],['Recherche','technologies une par une'],['Nombre de troupes','le jeu ne le montre pas']];
+
+async function openP(key,extra){const d=dlg('plDlg','pldlg');d.innerHTML='<div class="plb"><p class="note">Chargement de la fiche…</p></div>';if(!d.open)d.showModal();await Promise.all([loadJ(),loadW()]);const f=findP(key),w=wOf(f);if(!f.p&&extra)f.p={n:f.name,...extra,_map:1};const p=f.p,m=f.m;
+ const name=(p&&p.n)||(m&&m.name)||f.name;const av0=m&&window.avHtmlX?window.avHtmlX(m):w&&/^https:\/\/[\w.-]+\.akamaized\.net\//.test(w.a||'')?`<img class="plav" src="${e(w.a)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="plav none">${e(([...String(name).replace(/[^\p{L}\p{N}]/gu,'')][0]||'?').toUpperCase())}</span>`;const av=m&&window.rankAvX?window.rankAvX(m,av0):av0;
  const F=facts(f),E=estim(f),S=siteRows(f),tag=p&&p.at?p.at:(m?'GRC':'');
  const tbl=r=>`<dl class="plgrid">${r.map(([l,v])=>`<div><dt>${e(l)}</dt><dd>${v&&v.h?v.h:e(v)}</dd></div>`).join('')}</dl>`;
- let h=`<div class="plb"><button type="button" class="plx" aria-label="Fermer">×</button><header class="plh${m&&m.rank==='R5'?' r5':''}">${av}<div><h2 id="plT">${e(name)}</h2><p>${tag?'['+e(tag)+'] ':''}${p&&p.an?e(p.an):m?'SPARTA':''}${(p&&p.st)||f.st?' · Région #'+e((p&&p.st)||f.st):''}${m&&m.rank?' · '+e(m.rank):''}</p></div></header>`;
+ let h=`<div class="plb"><button type="button" class="plx" aria-label="Fermer">×</button><header class="plh${m&&m.rank==='R5'?' r5':''}${w?' gjhd':''}${w&&((p&&String(p.st)!=='782')||(!p&&f.st&&f.st!=='782'))?' foe':''}">${av}<div><h2 id="plT">${e(name)}</h2><p>${tag?'['+e(tag)+'] ':''}${p&&p.an?e(p.an):m?'SPARTA':''}${(p&&p.st)||f.st?' · Région #'+e((p&&p.st)||f.st):''}${m&&m.rank?' · '+e(m.rank):''}</p></div></header>`;
+ if(w)h+=`<div class="gjtop"><div><span>Puissance</span><b>${e(fmt((p&&p.p)||w.p))}</b></div><div><span>Ennemis tués</span><b>${e(fmt((p&&p.k)||w.k))}</b></div><div><span>Fourneau</span><b>${e(fc((p&&p.hq)||w.hq).replace(/ \(.*/,''))}</b></div></div>`;
+ h+=statsH(w);
  h+=`<section><h3>Ce qu'on sait</h3>${F.length?tbl(F):'<p class="note">Ce joueur n\'est pas encore dans le relevé du QG.</p>'}<p class="plsrc">${p&&p._map?'Puissance et position tirées du relevé des positions. Ce joueur n\'est pas dans le relevé détaillé du QG (100 premiers de la région et nos membres).':p?'Données publiques, relevées par le QG le '+dt(J.at)+'.':m?'Données du site.':''}</p></section>`;
  if(S.length)h+=`<section><h3>Sur le QG</h3>${tbl(S)}</section>`;
  if(p&&p.nh&&p.nh.length>1)h+=`<section><h3>Anciens pseudos</h3><ul class="plhist">${p.nh.map(([n,t])=>`<li><b>${e(n)}</b>${t?' <span>depuis le '+e(dd(t))+'</span>':''}</li>`).join('')}</ul></section>`;
  if(p&&p.ah&&p.ah.length)h+=`<section><h3>Parcours d'alliances</h3><ul class="plhist">${p.ah.map(([t,n,a,b])=>`<li><b>[${e(t||'?')}]</b> ${e(n||'')} <span>${a?'du '+e(dd(a)):''}${b?' au '+e(dd(b)):' · actuelle'}</span></li>`).join('')}</ul></section>`;
  if(E.length)h+=`<section class="plest"><h3>Estimations du QG</h3><p class="note" style="margin:0 0 8px">Calculs faits à partir des chiffres ci-dessus. Ce ne sont pas des données du jeu.</p>${E.map(([l,v,b,raw])=>`<div class="ple"><b>${e(l)}</b><span>${raw?v:e(v)}</span><small>${e(b)}</small></div>`).join('')}</section>`;
- h+=`<section class="plno"><h3>Non disponible</h3><ul>${NOPUB.map(([a,b])=>`<li><b>${a}</b> <span>(${b})</span></li>`).join('')}</ul><p class="note">Aucune source publique ne donne ces informations : le jeu ne les montre qu'au joueur lui-même. Le QG ne les invente pas.</p></section>`;
+ h+=`<section class="plno"><h3>Non disponible</h3><ul>${(w&&w.h?NOPUB2:NOPUB).map(([a,b])=>`<li><b>${a}</b> <span>(${b})</span></li>`).join('')}</ul><p class="note">Aucune source publique ne donne ces informations : le jeu ne les montre qu'au joueur lui-même. Le QG ne les invente pas.</p></section>`;
 
  h+='</div>';d.innerHTML=h;d.setAttribute('aria-labelledby','plT');d.querySelector('.plx').addEventListener('click',()=>d.close())}
 
@@ -104,5 +148,11 @@ async function openM(st,x,y,n){const d=dlg('pmDlg','pldlg amdlg');d.innerHTML='<
 document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('[data-pl]');if(a){ev.preventDefault();openP(a.dataset.pl);return}
  const pm=ev.target.closest&&ev.target.closest('[data-plmap]');if(pm){ev.preventDefault();const [st,x,y,...n]=pm.dataset.plmap.split('|');openM(st,x,y,n.join('|'));return}
  const b=ev.target.closest&&ev.target.closest('[data-amap]');if(b){ev.preventDefault();openA(b.dataset.amap)}});
+// Totaux comparés de deux régions (SvS) : même nombre de joueurs de chaque côté, les plus puissants d'abord
+window.qgStatsCmp=async(us,them)=>{await Promise.all([loadJ(),loadW()]);const P=(J&&J.p)||{},w=(W&&W.p)||{};
+ const L=st=>Object.keys(P).filter(k=>String(P[k].st)===String(st)&&P[k].p&&w[k]&&w[k].s).sort((x,y)=>P[y].p-P[x].p);
+ const A=L(us),B=L(them),n=Math.min(100,A.length,B.length);if(n<20)return null;
+ const S=(l,k)=>l.slice(0,n).reduce((t,i)=>t+((w[i].s[k]||[0])[0]||0),0);
+ return {n,rows:SP.filter(([k])=>k!=='building_power').map(([k,l])=>[l,S(A,k)/1e6,S(B,k)/1e6])}};
 window.qgPlayer=openP;window.qgCityMap=openM;window.qgAllyMap=openA;
 }

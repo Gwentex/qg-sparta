@@ -21,17 +21,17 @@ function recHtml(){const L=window.QG_LANG||'fr';return `<div class="gbox grec"><
  <img class="grlogo" src="img/grc-rond.png" alt="">
  <h2>Rejoins [GRC] SPARTA</h2>
  <p class="grlead">Alliance n° 1 de la Région 782 dans Whiteout Survival.</p><p class="grsite" translate="no">QG GRC SPARTA</p>
- <ul class="grpts"><li>Une alliance active et internationale, qui parle français, anglais et allemand.</li><li>Des stratégies préparées pour chaque bataille : Fonderie, Canyon, SvS et Tyran.</li><li>Notre propre site pour s'organiser, avec les codes cadeaux envoyés automatiquement dans ta boîte aux lettres du jeu.</li></ul>
+ <ul class="grpts"><li>Une alliance active et internationale, qui parle français, anglais et allemand.</li><li>Des stratégies préparées pour chaque bataille : Fonderie, Canyon, SvS et Tyran.</li><li>Notre propre QG en ligne pour s'organiser, avec les codes cadeaux envoyés automatiquement dans ta boîte aux lettres du jeu.</li></ul>
  <section><h3>Ma candidature</h3><p class="note">Remplis ce formulaire. Un officier te contactera dans le jeu.</p>${CANDF}</section>
- <p class="gofc">${allowed()?'<button type="button" class="ghost" id="gRecX">Voir le reste du site</button>':'<button type="button" class="ghost" id="gRecM">Je suis déjà membre de SPARTA</button>'}</p></div>`}
+ <p class="gofc">${allowed()?'<button type="button" class="ghost" id="gRecX">Voir le reste du QG</button>':'<button type="button" class="ghost" id="gRecM">Je suis déjà membre de SPARTA</button>'}</p></div>`}
 function gateHtml(closable,ask,rec){
  if(rec)return recHtml();
  if(ask)return `<div class="gbox gask"><h2>Bienvenue au QG GRC SPARTA</h2>
  <p class="note">Avant d'entrer, dis-nous qui tu es. C'est à faire une seule fois sur cet appareil.</p>
  <form id="gReq" class="gform"><label>Mon pseudo dans le jeu<input id="gName" required maxlength="40" autocomplete="off" list="gMem"></label><datalist id="gMem">${memOpts()}</datalist>
  <label>Mon ID de joueur (facultatif)<input id="gId" inputmode="numeric" maxlength="12" placeholder="Ex. 95424757" pattern="[0-9]{6,12}" title="6 à 12 chiffres"></label><p class="note gidx">🎁 ${IDTXT}</p>
- <button class="primary" type="submit">Entrer sur le site</button></form>
- <section><h3>Tu veux rejoindre SPARTA ?</h3><p class="note">Pas besoin d'entrer sur le site : laisse ta candidature sur notre page de recrutement.</p><button type="button" class="ghost" id="gToRec">Poser ma candidature</button></section>
+ <button class="primary" type="submit">Entrer dans le QG</button></form>
+ <section><h3>Tu veux rejoindre SPARTA ?</h3><p class="note">Pas besoin d'entrer dans le QG : laisse ta candidature sur notre page de recrutement.</p><button type="button" class="ghost" id="gToRec">Poser ma candidature</button></section>
  <p class="gofc"><button type="button" class="ghost" id="gOff">Connexion officier</button></p></div>`;
  const st=my&&my.st;
  const req=st==='attente'?`<p class="gst wait">Ta demande est envoyée (pseudo : <b>${e(my.name)}</b>). Un officier va la valider. Cette page s'ouvrira toute seule.</p>`
@@ -41,7 +41,7 @@ function gateHtml(closable,ask,rec){
    <p class="note">Un officier vérifie dans le jeu que c'est bien toi, puis valide. Ensuite, c'est bon pour toujours sur cet appareil.</p>`;
  return `<div class="gbox">${closable?'<button type="button" class="ghost gx" id="gClose" aria-label="Fermer">✕</button>':''}
  <h2>QG GRC SPARTA</h2>
- ${closable?'':'<p class="note">Le site est réservé aux membres de SPARTA.</p>'}
+ ${closable?'':'<p class="note">Le QG GRC SPARTA est réservé aux membres de l\'alliance.</p>'}
  <section><h3>Je suis membre de SPARTA</h3>${req}</section>
  ${closable?'':`<section><h3>Je veux rejoindre SPARTA</h3><p class="note">Région 782, alliance n° 1 de la région. Laisse ta candidature, un officier te contactera dans le jeu.</p>
  ${CANDF}</section>
@@ -90,11 +90,11 @@ const hm=t=>{const d=new Date(t);return String(d.getUTCHours()).padStart(2,'0')+
 const dayTxt=t=>{const d=new Date(t),n=new Date();return d.toISOString().slice(0,10)===n.toISOString().slice(0,10)?"aujourd'hui":'le '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',timeZone:'UTC'})};
 function warn(){let w=$('lockWarn');const show=!locked&&lockFrom>Date.now()&&!allowed()&&!isRec();if(!show){if(w)w.remove();return}
  if(!w){w=document.createElement('div');w.id='lockWarn';w.setAttribute('role','status');document.body.prepend(w)}
- const st=my&&my.st;w.innerHTML=`<b>🔒 Le site sera réservé aux membres validés à partir de ${hm(lockFrom)} ${dayTxt(lockFrom)}.</b> ${st==='attente'?'Ta demande d\'accès est envoyée : un officier va la valider.':'Demande ton accès avant cette heure avec le bouton « Accès membre SPARTA ».'}`}
+ const st=my&&my.st;w.innerHTML=`<b>🔒 Le QG sera réservé aux membres validés à partir de ${hm(lockFrom)} ${dayTxt(lockFrom)}.</b> ${st==='attente'?'Ta demande d\'accès est envoyée : un officier va la valider.':'Demande ton accès avant cette heure avec le bouton « Mon accès au QG ».'}`}
 setInterval(warn,60000);
 // ---------- bouton dans la barre (site encore ouvert) ----------
 function badge(){const b=$('offBar');if(!b||isOff())return;let a=$('accBtn');if(!a){a=document.createElement('button');a.type='button';a.className='ghost';a.id='accBtn';a.addEventListener('click',()=>showGate(true));b.prepend(a)}
- a.textContent=my&&my.st==='ok'?'Membre SPARTA ✓':my&&my.st==='attente'?'Accès membre : en attente':'Accès membre SPARTA';a.disabled=false;a.title=my&&my.st==='ok'?'Ton accès, et la demande de code officier pour les R4':''}
+ a.textContent=my&&my.st==='ok'?'Membre du QG ✓':my&&my.st==='attente'?'Accès membre : en attente':'Mon accès au QG';a.disabled=false;a.title=my&&my.st==='ok'?'Ton accès, et la demande de code officier pour les R4':''}
 const obs=new MutationObserver(()=>{if(!$('accBtn'))badge()});const ob=$('offBar');if(ob)obs.observe(ob,{childList:true});
 badge();
 // ---------- Admin : demandes d'accès ----------

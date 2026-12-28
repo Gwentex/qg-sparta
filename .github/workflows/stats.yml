@@ -1,0 +1,39 @@
+# Relève chaque jour les stats des membres et des adversaires (héros, équipement, troupes, puissances) puis publie le site.
+# La clé est dans le secret WOS_API_KEY (Settings > Secrets and variables > Actions).
+name: Relever les stats
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: stats
+  cancel-in-progress: false
+jobs:
+  relever:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node .github/stats.mjs
+        env:
+          WOS_API_KEY: ${{ secrets.WOS_API_KEY }}
+      - name: Enregistrer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/stats.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Stats des membres : relevé du jour"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          # Un envoi fait par un robot ne lance pas la publication : on la demande.
+          if [ "$GITHUB_REF_NAME" = main ]; then gh workflow run publier.yml --ref main; fi

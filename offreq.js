@@ -21,7 +21,7 @@ function sec(){if(FB.who)return '';const st=mine&&mine.st;
 function paint(){const g=$('gate');if(!g||g.hidden||g.classList.contains('rec'))return;const box=g.querySelector('.gbox');if(!box)return;let s=box.querySelector('#orSec');
  if(FB.who){if(s)s.remove();return}
  if(!s){s=document.createElement('section');s.id='orSec';const ofc=box.querySelector('.gofc');ofc?box.insertBefore(s,ofc):box.appendChild(s)}
- s.innerHTML=`<h3>Officier R4</h3><p class="note">Les R4 peuvent avoir un code officier pour gérer la Fonderie, les batailles, les membres et les codes cadeaux sur le site.</p>${sec()}`;bindSec(s)}
+ s.innerHTML=`<h3>Officier R4</h3><p class="note">Les R4 peuvent avoir un code officier pour gérer la Fonderie, les batailles, les membres et les codes cadeaux sur le QG.</p>${sec()}`;bindSec(s)}
 function bindSec(s){const o=s.querySelector('#orOpen');if(o)o.addEventListener('click',()=>{s.querySelector('#orForm').hidden=false;o.hidden=true;s.querySelector('#orName').focus()});
  const a=s.querySelector('#orAgain');if(a)a.addEventListener('click',async()=>{try{await F.deleteDoc(F.doc(fs,'offreq/'+FB.uid()))}catch{}mine=null;paint()});
  const v=s.querySelector('#orShow');if(v)v.addEventListener('click',showCode);
