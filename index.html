@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head><script>if(location.hostname==='gwentex.github.io'){const u=new URL('https://qg-sparta.web.app/');u.search=location.search;u.hash=location.hash;try{const l=localStorage.getItem('qg-lang');if(l&&l!=='fr'&&!u.searchParams.has('lang'))u.searchParams.set('lang',l)}catch{}location.replace(u.href)}</script>
-<script>window.__FBCFG={"apiKey": "AIzaSyB8-qhP69nqho4r7Jw61OWemUiCMFBm_FQ", "authDomain": "qg-sparta.firebaseapp.com", "projectId": "qg-sparta", "storageBucket": "qg-sparta.firebasestorage.app", "messagingSenderId": "211292780171", "appId": "1:211292780171:web:f5e0cf6e8ace5f8a43068e"};</script><script src="fb/fbx.js"></script><script src="fb/fbshim.js"></script>
+<script>window.__FBCFG={"apiKey": "AIzaSyB8-qhP69nqho4r7Jw61OWemUiCMFBm_FQ", "authDomain": "qg-sparta.firebaseapp.com", "projectId": "qg-sparta", "storageBucket": "qg-sparta.firebasestorage.app", "messagingSenderId": "211292780171", "appId": "1:211292780171:web:f5e0cf6e8ace5f8a43068e"};</script><script src="fb/fbx.js"></script><script src="fb/fbshim.js?v=2"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>QG de l'alliance</title>
@@ -1184,7 +1184,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
       <p class="newcode" id="offNew" hidden></p>
       <div class="tblwrap"><table class="logtab"><thead><tr><th>Officier</th><th>Niveau</th><th>Créé le</th><th></th></tr></thead><tbody id="offList"></tbody></table></div>
     </div>
-    <div class="panel" style="margin-top:18px">
+    <div class="panel" id="logPanel" style="margin-top:18px" hidden>
       <div class="logbar"><h3 style="margin:0">Journal des modifications</h3><div class="tools"><select id="logF" aria-label="Filtrer le journal"><option value="">Tout</option></select><button type="button" class="ghost" id="logClean" hidden>Effacer ce qui a plus de 30 jours</button></div></div>
       <div class="tblwrap"><table class="logtab"><thead><tr><th>Quand</th><th>Qui</th><th>Quoi</th></tr></thead><tbody id="logBody"></tbody></table></div>
     </div>
@@ -1614,14 +1614,14 @@ $('evDel').addEventListener('click',async()=>{if(!editEv)return;$('evDlg').close
 $('mbFc').innerHTML='<option value="">—</option>'+FCS.slice().reverse().map(f=>`<option>${f}</option>`).join('');
 let editMb=null;
 function openMb(id){const m=members.find(x=>x.id===id);editMb=m||null;$('mbTitle').textContent=m?'Modifier le membre':'Nouveau membre';
- $('mbLeft').checked=!!m?.left;$('mbLeftT').textContent=m?.left?'(sorti le '+dmy(m.left)+', retiré le '+dmy(+m.left+GONE)+')':'(retiré automatiquement du site au 7e jour)';$('mbName').value=m?.name||'';$('mbAka').value=m?.aka||'';$('mbId').value=m?.pid||'';$('mbRank').value=m?.rank||'R3';$('mbPow').value=m?.power||'';$('mbFc').value=m?.fc||'';$('mbTr').value=m?.troop||'';$('mbAv').value=m?.avail||'';$('mbNote').value=m?.note||'';$('mbSeen').value=m?.seen?new Date(+m.seen-new Date(+m.seen).getTimezoneOffset()*6e4).toISOString().slice(0,10):'';$('mbDel').hidden=!m||(mode==='db'&&lvl<2);$('mbDlg').showModal()}
+ $('mbLeft').checked=!!m?.left;$('mbLeftT').textContent=m?.left?'(sorti le '+dmy(m.left)+', retiré le '+dmy(+m.left+GONE)+')':'(retiré automatiquement du site au 7e jour)';$('mbName').value=m?.name||'';$('mbAka').value=m?.aka||'';$('mbId').value=m?.pid||'';$('mbRank').value=m?.rank||'R3';$('mbPow').value=m?.power||'';$('mbFc').value=m?.fc||'';$('mbTr').value=m?.troop||'';$('mbAv').value=m?.avail||'';$('mbNote').value=m?.note||'';$('mbSeen').value=m?.seen?new Date(+m.seen-new Date(+m.seen).getTimezoneOffset()*6e4).toISOString().slice(0,10):'';$('mbDel').hidden=!m||(mode==='db'&&lvl<1);$('mbDlg').showModal()}
 $('addMb').addEventListener('click',()=>openMb());
 function mergeMember(base,patch){const it={...(base||{id:uid()}),...patch};if(base&&patch.power!==undefined&&+patch.power!==+base.power){it.prev=base.power??null;it.upd=Date.now()}else if(!base)it.upd=Date.now();return it}
 $('mbForm').addEventListener('submit',async ev=>{ev.preventDefault();const p=$('mbPow').value===''?null:Math.max(0,+$('mbPow').value);
  const item=mergeMember(editMb,{name:$('mbName').value.trim(),aka:$('mbAka').value.trim(),pid:$('mbId').value.trim(),rank:$('mbRank').value,...($('mbRank').value!==(editMb?.rank||'')||editMb?.rkv?{rkv:editMb?.rkv&&$('mbRank').value===editMb.rank?editMb.rkv:Date.now()}:{}),power:p,fc:$('mbFc').value,...($('mbFc').value!==(editMb?.fc||'')?{fcFull:$('mbFc').value}:{}),troop:$('mbTr').value,avail:$('mbAv').value.trim(),note:$('mbNote').value.trim(),left:$('mbLeft').checked?(editMb?.left||Date.now()):0,seen:$('mbSeen').value?new Date($('mbSeen').value+'T12:00').getTime():null});
  if(editMb&&!item.upd)item.upd=Date.now();
  if(!item.name)return;$('mbDlg').close();try{await save('members',item)}catch(e){setSync("Échec de l'enregistrement")}});
-$('mbDel').addEventListener('click',async()=>{if(!editMb)return;$('mbDlg').close();try{await remove('members',editMb.id)}catch(e){setSync('Échec de la suppression')}});
+$('mbDel').addEventListener('click',async()=>{if(!editMb)return;if(!confirm('Retirer '+editMb.name+' de la liste des membres ?'))return;$('mbDlg').close();try{await remove('members',editMb.id)}catch(e){setSync('Échec de la suppression')}});
 $('mbSeenNow').addEventListener('click',()=>{const d=new Date();$('mbSeen').value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)});
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-seen]');if(!b)return;const m=members.find(x=>x.id===b.dataset.seen);if(!m)return;try{await save('members',{...m,seen:Date.now()})}catch(e){setSync("Échec de l'enregistrement")}});
 
@@ -2299,7 +2299,7 @@ renderShop();renderMap();$('mpNames').addEventListener('change',renderMap);$('mp
 
 // ---------- admin : niveaux, journal, sauvegarde ----------
 const COLS=['events','members','fonderie','fplan','bsign','bplan','slots','carte','recrues','shops','evtplan','fimg'];
-const CNAME={events:'Planning',members:'Membres',fonderie:'Fonderie · inscription',fplan:'Fonderie · plan',bsign:'Bataille · poste',bplan:'Bataille · plan',slots:'Ministères',carte:'Carte',recrues:'Recrues',shops:'Boutiques',evtplan:'Événements',fimg:'Image de bâtiment'};
+const CNAME={events:'Planning',members:'Membres',fonderie:'Fonderie · inscription',fplan:'Fonderie · plan',bsign:'Bataille · poste',bplan:'Bataille · plan',slots:'Ministères',carte:'Carte',recrues:'Recrues',shops:'Boutiques',evtplan:'Événements',fimg:'Image de bâtiment',acces:'Accès au site'};
 const lastLog={};
 function logLabel(col,id,v){const mb=x=>(members.find(m=>m.id===x)||{}).name;
  if(col==='evtplan'&&id==='backup')return 'Sauvegarde téléchargée';if(col==='evtplan'&&id==='restore')return 'Sauvegarde restaurée';
@@ -2313,13 +2313,13 @@ function wrapDb(d){return {collection:p=>d.collection(p),doc:p=>{const r=d.doc(p
  set:async(v,o)=>{const x=await r.set(v,o);logW(p,'set',v);return x},update:async(v)=>{const x=await r.update(v);logW(p,'set',v);return x},delete:async()=>{const old=p.startsWith('members/')?members.find(m=>'members/'+m.id===p):null;const x=await r.delete();logW(p,'del',old);return x}}}}}
 function lvlName(){return lvl>=2?'Chef':lvl===1?'Officier R4':'Joueur'}
 function applyLvl(){document.querySelectorAll('.offonly').forEach(e=>e.style.display=lvl<1?'none':'');if(lvl>=1)setTimeout(()=>{try{purgeGone()}catch{}},15000);if(window.QGDisc)QGDisc.refresh();if($('fTeams'))$('fTeams').hidden=lvl<1;if($('bTeams'))$('bTeams').hidden=lvl<1;if(window.bstratLvl)bstratLvl();if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAdm();if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&location.hash==='#admin')location.hash='#planning';
- $('admLvl').innerHTML=`Ton niveau : <span class="lvbadge">${lvlName()}</span>`;$('bkOwner').hidden=lvl<2;$('logClean').hidden=lvl<2;$('admHow').hidden=lvl<2;renderLog()}
+ $('admLvl').innerHTML=`Ton niveau : <span class="lvbadge">${lvlName()}</span>`;$('bkOwner').hidden=lvl<2;$('logClean').hidden=lvl<2;if($('logPanel'))$('logPanel').hidden=window.__FB?lvl<2:lvl<1;$('admHow').hidden=lvl<2;renderLog()}
 async function renderLog(){if(!$('logBody'))return;const f=$('logF').value;const L=logs.filter(x=>!f||x.col===f).sort((a,b)=>b.t-a.t).slice(0,300);
  const cols=[...new Set(logs.map(x=>x.col))];const cur=$('logF').value;$('logF').innerHTML='<option value="">Tout</option>'+cols.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(CNAME[c]||c)}</option>`).join('');
  const ids=[...new Set(L.map(x=>x.by).filter(Boolean))];let ps={};try{if(uapi&&ids.length)ps=await uapi.profiles(ids)}catch{}
  const fmt=t=>new Date(t).toLocaleString('fr-FR',{timeZone:'UTC',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
- $('logBody').innerHTML=L.length?L.map(x=>{const mid=whoMap[x.by];const m=mid&&members.find(y=>y.id===mid);const p=ps[x.by]||{};const nm=m?m.name:(p.name||'Un officier');
-  return `<tr><td>${fmt(x.t)}</td><td><span class="who">${m?avHtml(m,'cav'):(p.avatarUrl?`<img src="${esc(p.avatarUrl)}" alt="">`:'')}${esc(nm)}</span></td><td><span class="op${x.op==='del'?' del':''}">${x.op==='del'?'Supprimé':'Modifié'}</span><b>${esc(CNAME[x.col]||x.col)}</b> · ${esc(x.txt||'')}</td></tr>`}).join(''):'<tr><td colspan="3" class="note">Aucune modification enregistrée pour l\'instant. Chaque changement fait par un officier apparaîtra ici.</td></tr>'}
+ $('logBody').innerHTML=L.length?L.map(x=>{const mid=whoMap[x.by];const m=mid&&members.find(y=>y.id===mid);const p=ps[x.by]||{};const of=String(x.by||'').startsWith('o_')&&typeof officers!=='undefined'&&officers.find(o=>o.id===x.by.slice(2));const nm=m?m.name:of?of.name:(p.name||'Un officier');
+  return `<tr><td>${fmt(x.t)}</td><td><span class="who">${m?avHtml(m,'cav'):(p.avatarUrl?`<img src="${esc(p.avatarUrl)}" alt="">`:'')}${esc(nm)}</span></td><td><span class="op${x.op==='del'||x.op==='non'?' del':''}">${x.op==='del'?'Supprimé':x.op==='ok'?'Validé':x.op==='non'?'Refusé':'Modifié'}</span><b>${esc(CNAME[x.col]||x.col)}</b> · ${esc(x.txt||'')}</td></tr>`}).join(''):'<tr><td colspan="3" class="note">Aucune modification enregistrée pour l\'instant. Chaque changement fait par un officier apparaîtra ici.</td></tr>'}
 $('logF').addEventListener('change',renderLog);
 $('logClean').addEventListener('click',async()=>{if(lvl<2||!rawDb)return;const old=logs.filter(x=>Date.now()-x.t>30*DAY);if(!old.length){setSync('Rien à effacer');return}if(!confirm(old.length+' entrées de plus de 30 jours seront effacées. Continuer ?'))return;for(const x of old){try{await rawDb.doc('log/'+x.id).delete()}catch{}}});
 nameCombo($('whoName'));
@@ -2340,7 +2340,7 @@ async function initAdmin(){try{uapi=await window.claude?.use?.('user')}catch{uap
  try{me=uapi?await uapi.me():null}catch{me=null}
  let own=false,cw=null;try{own=uapi?await uapi.isOwner():false}catch{}try{cw=uapi?await uapi.can('data.write'):null}catch{}
  lvl=own?2:cw===true?1:0;applyLvl();render();
- rawDb.collection('log').onSnapshot(s=>{logs=s.docs.map(x=>x.data());if(lvl<1&&cw===null&&uapi&&me&&me.id){lvl=1;applyLvl()}renderLog()},()=>{if(!own&&cw!==true){lvl=0;applyLvl()}});
+ if(!window.__FB||own)rawDb.collection('log').onSnapshot(s=>{logs=s.docs.map(x=>x.data());if(lvl<1&&cw===null&&uapi&&me&&me.id){lvl=1;applyLvl()}renderLog()},()=>{if(!own&&cw!==true){lvl=0;applyLvl()}});
  rawDb.collection('who').onSnapshot(s=>{whoMap=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data().mid]));const m=me&&me.id&&members.find(x=>x.id===whoMap[me.id]);if(m&&!$('whoName').value)$('whoName').value=m.name;renderLog()},()=>{})}
 
 // ---------- remise à zéro d'une bataille ----------
@@ -2418,8 +2418,8 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="ours.js?v=3"></script>
 <script src="svs.js?v=5"></script>
 <script src="smap.js?v=7"></script>
-<script src="presence.js?v=2"></script>
-<script src="acces.js?v=4"></script>
+<script src="presence.js?v=3"></script>
+<script src="acces.js?v=5"></script>
 <script src="disc.js?v=6"></script>
 <script src="fstrat.js?v=17"></script>
 <script src="bstrat.js?v=4"></script>

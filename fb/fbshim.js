@@ -21,7 +21,9 @@ window.__FB={fs,F,auth,ready,get who(){return who},
  uid:()=>auth.currentUser?auth.currentUser.uid:null,
  reqAccess:async(name,mid)=>{const u=auth.currentUser||(await F.signInAnonymously(auth)).user;await F.setDoc(F.doc(fs,'acces/'+u.uid),{uid:u.uid,name:String(name).slice(0,40),mid:String(mid||'').slice(0,40),st:'attente',at:Date.now()});return u.uid},
  myAccess:async()=>{await ready;const u=auth.currentUser;if(!u)return null;try{const s=await F.getDoc(F.doc(fs,'acces/'+u.uid));return s.exists()?s.data():null}catch{return null}},
- setAccess:async(uid,st)=>F.setDoc(F.doc(fs,'acces/'+uid),{st,by:who?'o_'+who.oid:'',dt:Date.now()},{merge:true}),
+ setAccess:async(uid,st,name)=>{await F.setDoc(F.doc(fs,'acces/'+uid),{st,by:who?'o_'+who.oid:'',dt:Date.now()},{merge:true});
+  // Journal : qui a validé, refusé ou retiré l'accès de quel joueur
+  if(who)try{const t=Date.now(),id=t+'_'+Math.random().toString(36).slice(2,7);await F.setDoc(F.doc(fs,'log/'+id),{id,t,by:'o_'+who.oid,col:'acces',doc:uid,op:st==='ok'?'ok':'non',txt:String((st==='ok'?'Accès validé : ':st==='non'?'Accès refusé ou retiré : ':'Accès remis en attente : ')+(name||uid)).slice(0,140)})}catch{}},
  setLock:async on=>F.setDoc(F.doc(fs,'meta/lock'),{on:!!on,by:who?'o_'+who.oid:'',at:Date.now()}),
  login:async code=>{code=String(code||'').trim();if(!code)return null;let k;try{k=await F.getDoc(F.doc(fs,'keys/'+code))}catch{return null}if(!k.exists())return null;const kd=k.data();
   const cred=auth.currentUser||(await F.signInAnonymously(auth)).user;await F.setDoc(F.doc(fs,'sessions/'+cred.uid),{code,oid:kd.oid,role:kd.role,at:Date.now()});return loadWho(cred)},

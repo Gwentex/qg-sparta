@@ -32,7 +32,7 @@ let gateOpen=false;
 function showGate(closable){gate.innerHTML=gateHtml(closable);gate.hidden=false;gate.className=closable?'closable':'';document.body.classList.toggle('gated',!closable);gateOpen=true;bindGate()}
 function hideGate(){gate.hidden=true;document.body.classList.remove('gated');gateOpen=false}
 function bindGate(){
- const r=$('gReq');if(r)r.addEventListener('submit',async ev=>{ev.preventDefault();const n=$('gName').value.trim();if(!n)return;r.querySelector('button').disabled=true;try{await FB.reqAccess(n,$('gId').value.replace(/\D/g,''));my=await FB.myAccess();watchMy()}catch{alertMsg(r,"L'envoi a échoué. Réessaie dans un moment.")}refresh(true)});
+ const r=$('gReq');if(r)r.addEventListener('submit',async ev=>{ev.preventDefault();const n=$('gName').value.trim();if(!n)return;r.querySelector('button').disabled=true;try{localStorage.setItem('qg-pseudo',n.slice(0,40))}catch{};try{await FB.reqAccess(n,$('gId').value.replace(/\D/g,''));my=await FB.myAccess();watchMy()}catch{alertMsg(r,"L'envoi a échoué. Réessaie dans un moment.")}refresh(true)});
  const c=$('gCand');if(c)c.addEventListener('submit',async ev=>{ev.preventDefault();if($('cWeb').value){c.reset();return}let u;try{u=FB.auth.currentUser||(await F.signInAnonymously(FB.auth)).user}catch{$('cOk').textContent="L'envoi a échoué. Réessaie dans un moment.";return}const id='w'+u.uid;
   if(localStorage.getItem('qg-cand')){$('cOk').textContent='Ta candidature est déjà envoyée. Un officier te contactera dans le jeu.';return}
   try{await F.setDoc(F.doc(fs,'recrues/'+id),{id,name:$('cName').value.trim().slice(0,40),pid:$('cId').value.replace(/\D/g,'').slice(0,12),state:$('cSt').value.replace(/\D/g,'').slice(0,4),power:String($('cPow').value||'').slice(0,10),fc:$('cFc').value.trim().toUpperCase().slice(0,8),lang:$('cLang').value.trim().slice(0,20),note:$('cMsg').value.trim().slice(0,200),status:'Candidature',src:'web',at:Date.now()});c.reset();localStorage.setItem('qg-cand','1');$('cOk').textContent='Candidature envoyée. Merci !'}catch{$('cOk').textContent=localStorage.getItem('qg-cand')?'Ta candidature est déjà envoyée. Un officier te contactera dans le jeu.':"L'envoi a échoué. Réessaie dans un moment."}});
@@ -46,7 +46,7 @@ function refresh(keep){
  else if(gateOpen&&keep)showGate(true);
  badge();
 }
-function watchMy(){if(unMy||!FB.uid())return;unMy=F.onSnapshot(F.doc(fs,'acces/'+FB.uid()),s=>{const was=my&&my.st;my=s.exists()?s.data():null;if(my&&my.st==='ok'&&was!=='ok'&&locked)location.reload();refresh(gateOpen)},()=>{})}
+function watchMy(){if(unMy||!FB.uid())return;unMy=F.onSnapshot(F.doc(fs,'acces/'+FB.uid()),s=>{const was=my&&my.st;my=s.exists()?s.data():null;if(my&&my.name)try{localStorage.setItem('qg-pseudo',String(my.name).slice(0,40))}catch{};if(my&&my.st==='ok'&&was!=='ok'&&locked)location.reload();refresh(gateOpen)},()=>{})}
 if(FB.uid())watchMy();
 F.onSnapshot(F.doc(fs,'meta/lock'),s=>{locked=!!(s.exists()&&s.data().on);refresh();renderAdm()},()=>{});
 // ---------- bouton dans la barre (site encore ouvert) ----------
@@ -69,7 +69,7 @@ function renderAdm(){if(!adm)return;adm.hidden=!isOff();if(!isOff())return;
  ${NO.length?`<details><summary>Refusés ou retirés (${NO.length})</summary><table class="livet"><tbody>${NO.map(r=>row(r,`<button type="button" class="ghost" data-acc="${e(r.uid)}" data-st="ok">Valider</button>`)).join('')}</tbody></table></details>`:''}`;
  const lk=$('accLock');if(lk)lk.addEventListener('change',async()=>{if(lk.checked&&!confirmLock(OK.length)){lk.checked=false;return}try{await FB.setLock(lk.checked)}catch{lk.checked=!lk.checked;$('accLockN').textContent="Échec : les règles de la base ne sont peut-être pas encore publiées."}});
  const pv=$('accPrev');if(pv)pv.addEventListener('click',()=>window.__ACC.preview());
- adm.querySelectorAll('[data-acc]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;try{await FB.setAccess(b.dataset.acc,b.dataset.st)}catch{b.disabled=false;b.textContent='Échec'}}));
+ adm.querySelectorAll('[data-acc]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;try{await FB.setAccess(b.dataset.acc,b.dataset.st,(reqs[b.dataset.acc]||{}).name)}catch{b.disabled=false;b.textContent='Échec'}}));
 }
 function confirmLock(n){const p=$('accLockN');if(p&&p.dataset.ask!=='1'){p.dataset.ask='1';p.innerHTML=`<b>Sûr ?</b> Seuls les ${n} membres validés et les officiers verront le site. Coche encore une fois pour confirmer.`;return false}return true}
 function startAdm(){if(!isOff()||unReq)return;unReq=F.onSnapshot(F.collection(fs,'acces'),q=>{reqs={};q.docs.forEach(d=>{reqs[d.id]=d.data()});renderAdm();const t=$('navAdmin');if(t)t.dataset.pending=Object.values(reqs).filter(r=>r.st==='attente').length||''},()=>{if(adm)adm.innerHTML='<h3>Accès des membres</h3><p class="note">Lecture impossible : les règles de la base ne sont pas encore publiées.</p>'})}
