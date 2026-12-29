@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=54"></script>
+<script src="i18n.js?v=55"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#261910;--ink:#ffffff;--mute:#e5d2be;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#ffcf9e;--steel:#b57c45;--amber:#da9b3d}
@@ -994,6 +994,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
 .ogdo .ogp{filter:saturate(.2) brightness(.65);transition:filter .25s}.ogdo .os{width:15px;height:15px}.ogdo .os.f{animation:ogpop .3s ease-out}.ogdo.ok{border:1px solid var(--ember);background:#3e281a}.ogdo.ok .ogp{filter:none}
 @keyframes ogpop{from{transform:scale(2)}}
 .ogdo small{font-size:14px;line-height:1.15}.ogdo em{font-style:normal;font-weight:700;color:#ffb347;line-height:1.15}
+.ogou{display:flex;align-items:center;gap:10px;margin:8px 0 -4px;color:var(--mute);font-size:14px}.ogou::before,.ogou::after{content:'';flex:1;border-top:1px solid var(--line)}.ogtot+.ogtot{margin-top:-4px}
 .ogdg{height:10px;border-radius:5px;background:#0e0906;overflow:hidden}.ogdg i{display:block;height:100%;background:linear-gradient(90deg,#ff9b4a,#ffd27a);transform:scaleX(0);transform-origin:left}
 @media(max-width:760px){.ogdm{grid-template-columns:minmax(0,1fr)}.ogcap{min-height:4.5em}.ogds{max-width:none}.ogrem{align-items:flex-start;flex-direction:column;gap:6px}}
 @media(prefers-reduced-motion:reduce){.ogdo,.ogdo *,.ogdc{transition:none;animation:none!important}}
@@ -3166,7 +3167,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(Object.hasO
 const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>envoi('voeux-lecture','Vidéo des vœux : lancée',1));v.addEventListener('ended',()=>envoi('voeux-fin','Vidéo des vœux : vue en entier',1))}
 })()</script>
 <script src="experts.js?v=2"></script>
-<script src="ours.js?v=8"></script><script src="mine.js?v=1"></script>
+<script src="ours.js?v=9"></script><script src="mine.js?v=1"></script>
 <script src="svs.js?v=10"></script>
 <script src="smap.js?v=13"></script>
 <script src="forts.js?v=1"></script>
