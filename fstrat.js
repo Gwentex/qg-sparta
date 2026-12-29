@@ -111,7 +111,7 @@ function msg(){const L=Q().curLeg,pl=Q().fplan['leg'+L]||{};const note=$('fNote'
  const posts=Object.values(Q().FBk).map(b=>({n:MT(b.n),names:ms.filter(m=>Q().atP(Q().fOf(m),b.k)).map(m=>m.aka||m.name).join(', ')}));
  return {L,pl,note,parts:window.QGDisc.build({posts,title:'Fonderie · Légion '+L,titleDe:'Gießerei · Legion '+L,time:pl.time,note,teams:T,de:D.de(),link:'https://qg-sparta.web.app/#batailles'})}}
 window.fstratMsg=()=>msg().parts;
-async function announce(btn,replace){if(lv()<1)return;const url=await hook();if(!url){$('fSaved').textContent="Aucun salon Discord n'est relié : le Chef l'ajoute dans Admin.";return}
+async function announce(btn,replace){if(lv()<1)return;const url=await hook();if(!url){$('fSaved').textContent="Aucun salon Discord n'est relié : l'Admin l'ajoute dans l'onglet Admin.";return}
  const {L,pl,note,parts}=msg();if(!note){$('fSaved').textContent='Rien à annoncer : la consigne est vide.';return}
  const lab=btn.textContent;if(btn.dataset.ask!=='1'){btn.dataset.ask='1';btn.dataset.lab=lab;btn.textContent='Confirmer';$('fSaved').textContent=replace?"Clique encore pour remplacer l'annonce déjà publiée dans Discord.":"Clique encore pour publier la consigne dans le salon Discord de l'alliance.";setTimeout(()=>{if(btn.dataset.ask==='1'){btn.dataset.ask='';btn.textContent=btn.dataset.lab}},8000);return}
  btn.dataset.ask='';btn.textContent=btn.dataset.lab;

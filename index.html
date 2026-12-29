@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=51"></script>
+<script src="i18n.js?v=52"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -1658,7 +1658,7 @@ nav.tabs a:focus-visible,.tbar button:focus-visible{outline:2px solid #ffd27a;ou
         <div class="tools"><button type="button" class="primary" id="bkDl">Télécharger une sauvegarde</button></div>
         <p class="note" id="bkInfo"></p>
         <div id="bkOwner" hidden>
-          <h3 style="margin-top:18px">Restaurer (chef uniquement)</h3>
+          <h3 style="margin-top:18px">Restaurer (Admin uniquement)</h3>
           <p class="note">Remplace les données actuelles par celles d'une sauvegarde. Les éléments créés depuis seront retirés.</p>
           <input type="file" id="bkFile" accept="application/json,.json">
           <p class="note" id="bkRes"></p>
@@ -1728,7 +1728,7 @@ d.addEventListener('close',()=>{v.pause();try{localStorage.setItem('qg-voeux-202
 if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector('dialog[open]')&&location.hash!=='#recrutement')ouvre()},600))})()</script>
 <dialog id="loDlg"><form id="loForm" method="dialog">
   <h3>Connexion officier</h3>
-  <p class="note" style="margin-top:0">Tape le code personnel que le chef t'a donné. Il reste enregistré sur cet appareil.</p>
+  <p class="note" style="margin-top:0">Tape le code personnel que l'Admin t'a donné. Il reste enregistré sur cet appareil.</p>
   <input id="loCode" placeholder="SPARTA-XXX-XXX" autocomplete="off" autocapitalize="characters" required>
   <p class="note" id="loMsg"></p>
   <div class="drow"><button type="button" class="ghost" data-close>Annuler</button><button type="submit" class="primary">Se connecter</button></div>
@@ -2935,7 +2935,7 @@ async function renderLog(){if(!$('logBody'))return;const f=$('logF').value;const
  const ids=[...new Set(L.map(x=>x.by).filter(Boolean))];let ps={};try{if(uapi&&ids.length)ps=await uapi.profiles(ids)}catch{}
  const fmt=t=>new Date(t).toLocaleString('fr-FR',{timeZone:'UTC',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
  $('logBody').innerHTML=L.length?L.map(x=>{const mid=whoMap[x.by];const m=mid&&members.find(y=>y.id===mid);const p=ps[x.by]||{};const of=String(x.by||'').startsWith('o_')&&typeof officers!=='undefined'&&officers.find(o=>o.id===x.by.slice(2));const nm=m?m.name:of?of.name:(p.name||'Un officier');
-  return `<tr><td>${fmt(x.t)}</td><td><span class="who">${m?avHtml(m,'cav'):(p.avatarUrl?`<img src="${esc(p.avatarUrl)}" alt="">`:'')}${esc(nm)}</span></td><td><span class="op${x.op==='del'||x.op==='non'?' del':''}">${x.op==='del'?'Supprimé':x.op==='ok'?'Validé':x.op==='non'?'Refusé':'Modifié'}</span><b>${esc(CNAME[x.col]||x.col)}</b> · ${esc(x.txt||'')}</td></tr>`}).join(''):'<tr><td colspan="3" class="note">Aucune modification enregistrée pour l\'instant. Chaque changement fait par un officier apparaîtra ici.</td></tr>'}
+  return `<tr><td>${fmt(x.t)}</td><td><span class="who">${m?avHtml(m,'cav'):(p.avatarUrl?`<img src="${esc(p.avatarUrl)}" alt="">`:'')}${esc(nm)}</span></td><td><span class="op${x.op==='del'||x.op==='non'?' del':''}">${x.op==='del'?'Supprimé':x.op==='ok'?'Validé':x.op==='non'?'Refusé':'Modifié'}</span><b>${esc(CNAME[x.col]||x.col)}</b> · ${esc(String(x.txt||'').replace(/\bChef\b(?! d)/g,'Admin'))}</td></tr>`}).join(''):'<tr><td colspan="3" class="note">Aucune modification enregistrée pour l\'instant. Chaque changement fait par un officier apparaîtra ici.</td></tr>'}
 $('logF').addEventListener('change',renderLog);
 $('logClean').addEventListener('click',async()=>{if(lvl<2||!rawDb)return;let old=logs.filter(x=>Date.now()-x.t>30*DAY);const FB=window.__FB;if(FB&&FB.listen){try{old=FB.wrapQ(await FB.F.getDocs(FB.F.query(FB.F.collection(FB.fs,'log'),FB.F.where('t','<',Date.now()-30*DAY)))).docs.map(x=>x.data())}catch{setSync('Lecture impossible');return}}if(!old.length){setSync('Rien à effacer');return}if(!confirm(old.length+' entrées de plus de 30 jours seront effacées. Continuer ?'))return;for(const x of old){try{await rawDb.doc('log/'+x.id).delete()}catch{}}});
 nameCombo($('whoName'));
@@ -3037,11 +3037,11 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="svs.js?v=10"></script>
 <script src="smap.js?v=13"></script>
 <script src="forts.js?v=1"></script>
-<script src="presence.js?v=4"></script>
+<script src="presence.js?v=5"></script>
 <script src="acces.js?v=17"></script>
 <script src="disc.js?v=6"></script>
-<script src="fstrat.js?v=18"></script>
-<script src="bstrat.js?v=4"></script>
+<script src="fstrat.js?v=19"></script>
+<script src="bstrat.js?v=5"></script>
 <script src="hist.js?v=6"></script>
 <script src="cadeaux.js?v=4"></script><script src="offreq.js?v=3"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
 <script src="joueur.js?v=21"></script><script src="ennemis.js?v=4"></script>
