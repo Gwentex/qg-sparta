@@ -36,7 +36,7 @@ window.__FB={fs,F,auth,ready,listen,wrapQ,get who(){return who},get adm(){return
  logout:async()=>{try{if(auth.currentUser){await F.deleteDoc(F.doc(fs,'sessions/'+auth.currentUser.uid));await F.signOut(auth)}}catch{}location.reload()},
  setRole:async(oid,role)=>{await F.setDoc(F.doc(fs,'officers/'+oid),{role},{merge:true})},
  newOfficer:async(name,mid,role)=>{const oid='o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const code='SPARTA-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('').replace(/(...)(...)/,'$1-$2');
-  await F.setDoc(F.doc(fs,'officers/'+oid),{id:oid,name,mid:mid||'',role:role||'r4',active:true,at:Date.now()});await F.setDoc(F.doc(fs,'keys/'+code),{oid,role:role||'r4'});return code},
+  await F.setDoc(F.doc(fs,'officers/'+oid),{id:oid,name,mid:mid||'',role:role||'r4',active:true,at:Date.now(),by:(who&&who.oid)||''});await F.setDoc(F.doc(fs,'keys/'+code),{oid,role:role||'r4'});return code},
  setActive:async(oid,active)=>F.setDoc(F.doc(fs,'officers/'+oid),{active,_t:Date.now()},{merge:true})};
 window.claude={use:async k=>k==='db'?DB:k==='user'?USER:k==='downloads'?DL:null};
 })();
