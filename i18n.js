@@ -219,6 +219,8 @@ const I18N={
 "Bienvenue au QG GRC SPARTA":["Welcome to QG GRC SPARTA","Willkommen im QG GRC SPARTA"],
 "QG GRC SPARTA · Région 782 ·":["QG GRC SPARTA · State 782 ·","QG GRC SPARTA · Staat 782 ·"],
 "QG GRC SPARTA · État 782 · site créé et géré par El cafard":["QG GRC SPARTA · State 782 · site created and run by El cafard","QG GRC SPARTA · Staat 782 · Seite erstellt und betrieben von El cafard"],
+"Menu du QG":["HQ menu","HQ-Menü"],
+"Langue et réglages":["Language and settings","Sprache und Einstellungen"],
 "Accueil du QG GRC SPARTA":["QG GRC SPARTA home","Startseite QG GRC SPARTA"],
 "(accès au QG coupé tout de suite, fiche retirée au 7e jour)":["(HQ access cut at once, profile removed on day 7)","(Zugang sofort gesperrt, Profil am 7. Tag entfernt)"],
 "🎮 jeu":["🎮 game","🎮 Spiel"],
