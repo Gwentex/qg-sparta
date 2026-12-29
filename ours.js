@@ -12,7 +12,7 @@ const HEROES=GENS.flatMap((s,g)=>s.split(' ').map(x=>{const [n,c]=x.split(':');r
 const BY=Object.fromEntries(HEROES.map(h=>[h.n,h]));
 const CLS={i:['Infanterie','M12 2 4 5v6c0 5 3.4 9 8 11 4.6-2 8-6 8-11V5z'],l:['Lanciers','M21 3l-8 2.5 2 2L3 19.5 4.500 21l12-12 2 2z'],t:['Tireurs','M5 3c9 1 15 7 16 16l-2-.5C17.5 11 13 6.5 5.500 5zM3 19.5 14 8.5 15.500 10 4.500 21z']};
 // Rallye principal : ordre de préférence par type, repris de guides de la communauté (décembre 2026). Un héros absent passe après, le plus récent d'abord.
-const MAIN={i:'Jeronimo Hector Natalia Flint Magnus',l:'Dominic Mia Karol Sonya Renee Reina Philly Molly',t:'Eleanor Aisling Viveca Cara Rufus Vulcanus Blanchette Xura Bradley Wayne Gwen Lynn Alonso Bahiti'};
+const MAIN={i:'Jeronimo Hector Natalia Flint Magnus',l:'Mia Dominic Karol Sonya Renee Reina Philly Molly',t:'Eleanor Aisling Viveca Rufus Vulcanus Ligeia Cara Blanchette Xura Bradley Wayne Gwen Alonso Lynn Bahiti'};
 // Héros utiles en premier quand on rejoint un rallye, du meilleur groupe au moins bon
 const LEAD=['Jessie Jasser Jeronimo Seo-yoon Hervor Rufus','Blanchette Bradley Gwen Magnus Sonya Dominic','Reina Philly Norah Gregory'].map(s=>s.split(' '));
 // Crazy Joe : héros à mettre en premier d'une marche de renfort. A = cités par les guides de l'événement, B = autres bonus de dégâts, C = défensifs (les guides ne sont pas d'accord).
@@ -89,8 +89,12 @@ function buildJ(){
 const stars=n=>!ETOILES?'':`<span class="ogst" role="img" aria-label="${S.h[n]} ★">${[1,2,3,4,5].map(i=>`<i class="os${i<=S.h[n]?' f':''}"></i>`).join('')}</span>`;
 const chip=(h,first)=>`<div class="ogh${first?' first':''}">${pic(h)}<div><b translate="no">${h.n}</b>${stars(h.n)}</div>${first?'<em>En premier</em>':''}</div>`;
 const tile=h=>{const s=S.h[h.n]||0;return `<div class="ogt${s?' on':''}"><button type="button" class="ogn" data-oh="${h.n}" aria-pressed="${!!s}">${pic(h)}<span translate="no">${h.n}</span></button>${!ETOILES?'':`<div class="ogs" role="group" aria-label="Étoiles">${[1,2,3,4,5].map(i=>`<button type="button" data-os="${h.n}|${i}" aria-label="${i} ★" aria-pressed="${s===i}" ><i class="os${i<=s?' f':''}"></i></button>`).join('')}</div>`}</div>`};
-// Exemple animé : mêmes règles que build(), avec Philly (2 étoiles) laissée de côté
-const DEMO=[['Jeronimo',4],['Mia',5],['Gwen',4],...(ETOILES?[['Philly',2]]:[]),['Jessie',4],['Hector',4],['Lynn',4]],DM=[['Jeronimo','Mia','Gwen'],['Jessie','Hector','Lynn']];
+// Exemple animé : calculé par build() comme si le joueur avait tous les héros jusqu'à la génération choisie, à 4 étoiles, avec six marches
+const DGEN=14,DJOIN=5;
+const demoOf=g=>{const keep=S;S={...S,h:Object.fromEntries(HEROES.filter(h=>h.g<=g).map(h=>[h.n,4])),m:{},r:null,n:DJOIN,jr:0};try{return build()}finally{S=keep}};
+const dhero=(h,first)=>`<span class="ogdo${first?' first':''}">${pic(h)}<small translate="no">${h.n}</small><span class="ogst" role="img" aria-label="4 ★">${[1,2,3,4,5].map(()=>'<i class="os"></i>').join('')}</span>${first?`<em>En premier</em>`:""}</span>`;
+const demoHTML=g=>{const b=demoOf(g),card=(k,t,L,q,ex)=>`<div class="ogdc${k?'':' main'}"><div class="ogdt"><h4>${t}</h4><p class="ogdq"><b>${q}</b></p></div><div class="ogds">${L.map((h,i)=>dhero(h,k&&!i)).join('')}</div><div class="ogdg"><i></i></div>${ex}</div>`;
+ return card(0,'Marche principale',['i','l','t'].map(c=>b.main[c]).filter(Boolean),'<span data-dn translate="no">0 %</span> <span>de ta capacité</span>',ratio(b.r,0))+b.join.map((m,k)=>card(k+1,`Renfort ${k+1}`,[m.lead,...m.rest],'<span data-dn translate="no">0</span> <span>troupes</span>','')).join('')};
 const H=document.createElement('div');
 H.innerHTML=`<details id="ogD"><summary><span>1. Mes héros</span> <b id="ogC"></b></summary>
 <div class="ogbar"><label>J'ai tous les héros jusqu'à<select id="ogG">${GENS.map((_,g)=>`<option value="${g}">Génération ${g}</option>`).join('')}</select></label><button type="button" id="ogAll">Ajouter</button><button type="button" class="ghost" id="ogClr">Tout effacer</button></div>
@@ -101,13 +105,14 @@ box.innerHTML=`<h3>Mes formations pour l'Ours</h3>
 <ul class="chl ogrules"><li><b>Ours 1 : marche principale pleine, toutes les autres à 150 000 troupes.</b> La marche principale est le rallye que tu lances. Les autres sont celles que tu envoies dans les rallyes des alliés.</li>
 <li><b>Ours 2 : toutes tes marches pleines.</b> Pas de limite de 150 000 : envoie le maximum à chaque fois.</li>${ETOILES?`
 <li><b>Priorité aux héros à 4 étoiles et plus.</b> Leur bonus est bien plus fort. Un héros sous 4 étoiles ne sert que s'il ne reste personne d'autre.</li>`:''}</ul>
-<section class="ogdemo" id="ogDemo" aria-label="Exemple animé"><div class="ogbar j"><h4>Exemple pour l'Ours 1</h4><button type="button" class="ghost" id="ogPlay">Revoir l'exemple</button></div>
+<div class="ogrem"><span class="ogst" aria-hidden="true">${'<i class="os f"></i>'.repeat(4)}</span><div><b>Au moins 4 étoiles pour chaque héros, dans toutes tes marches</b><p>À 4 étoiles, toutes ses compétences peuvent monter au niveau 5. En dessous, son bonus reste plus faible : monte-le avant de l'envoyer.</p></div></div>
+<section class="ogdemo" id="ogDemo" aria-label="Exemple animé"><div class="ogbar j"><h4>Exemple pour l'Ours 1</h4><label>Héros jusqu'à<select id="ogDG">${GENS.map((_,g)=>g&&g<=DGEN?`<option value="${g}"${g===DGEN?' selected':''}>Génération ${g}</option>`:'').join('')}</select></label><button type="button" class="ghost" id="ogPlay">Revoir l'exemple</button></div>
 <p class="ogcap" id="ogCap"></p>
-<div class="ogdh">${DEMO.map(([n,st])=>`<div class="ogdt" data-dh="${n}">${pic(BY[n])}<b translate="no">${n}</b>${!ETOILES?'':`<span class="ogst" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i class="os${i<=st?' f':''}"></i>`).join('')}</span>`}</div>`).join('')}</div>
-<div class="ogdm">${[['Marche principale','Pleine',DM[0]],['Deuxième marche','150 000',DM[1]]].map(([t,q,L],k)=>`<div class="ogdc" data-dm="${k}"><h4>${t}</h4><div class="ogds">${L.map(n=>`<span class="ogdo" data-ds="${n}">${pic(BY[n])}<small translate="no">${n}</small></span>`).join('')}</div><div class="ogdg"><i></i></div><p class="ogdq"><b>${k?`<span data-dn translate="no">0</span> <span>troupes</span>`:'<span data-dp translate="no">0 %</span> <span>de ta capacité</span>'}</b></p>${ratio([10,30,60],k?OURS1:0)}</div>`).join('')}</div>
-<p class="note">Exemple avec des héros jusqu'à la génération 5. Tes marches dépendront de tes héros.</p></section>
+<div class="ogdm" id="ogDM"></div>
+<p class="note"><span>Exemple avec tous les héros jusqu'à cette génération.</span> <span>Tes marches dépendront de tes héros.</span></p>
+<p class="note"><span>Dans un renfort, seule la première compétence du premier héros compte pour le rallye : commence par lui.</span> <span>Jeronimo est un héros payant : sans lui, mets Hector à partir de la génération 5.</span> <span>Les guides ne sont pas tous d'accord : l'un met Hector devant Jeronimo, et Ligeia à la place de Rufus aux générations 12 à 14.</span></p></section>
 <h4 class="ogyou">À toi : renseigne tes héros</h4>
-<p class="note"><span>${ETOILES?"Ajoute tous tes héros, mets leurs vraies étoiles, puis lance l'analyse.":"Ajoute tous tes héros, puis lance l'analyse."}</span> ${PRIV}</p>
+<p class="note"><span>${ETOILES?"Ajoute tous tes héros, mets leurs vraies étoiles, puis lance l'analyse.":"Ajoute tous tes héros, puis lance l'analyse."}</span> ${ETOILES?'':"<span>Le QG ne connaît pas leurs étoiles : ajoute d'abord ceux qui ont au moins 4 étoiles.</span> "}${PRIV}</p>
 <div data-hslot></div><div id="ogR"></div>
 <details class="ogrt"><summary><span>Ratios des marches selon ta génération</span></summary><div class="ogrg">${[['Générations 0 et 1',0],['Génération 2',2],['Génération 3',3],['Générations 4 à 6',4],['Générations 7 et 8',7],['Génération 9 et plus',9]].map(([t,g])=>{const r=ratioFor(g);return `<div><h4>${t}</h4>${ratio([r[0],r[1],100-r[0]-r[1]],0)}</div>`}).join('')}</div>
 <p class="note">C'est la génération de ton héros le plus récent qui compte. Le ratio vaut pour ta marche principale et pour les marches que tu envoies en renfort.</p>
@@ -198,24 +203,25 @@ const onChange=e=>{const t=e.target;
  keep();result();refocus('#'+t.id)};
 for(const b of [box,chant,joeB,el('joeRat')]){b.addEventListener('click',onClick);b.addEventListener('change',onChange)}
 el('ogD').open=!S.done;draw();
-// Exemple animé : les héros se cochent un par un, puis partent dans les deux marches. Joué une fois quand il devient visible.
-{const D=el('ogDemo'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,q=x=>D.querySelector(x);let run=0;
- const say=t=>{el('ogCap').textContent=t},wait=ms=>new Promise(r=>setTimeout(r,ms));
- const num=(k,v)=>{const e=q(k?'[data-dn]':'[data-dp]');e.textContent=k?fmt(Math.round(OURS1*v)):Math.round(100*v)+' %';q(`[data-dm="${k}"] .ogdg i`).style.transform=`scaleX(${v})`};
- const reset=()=>{D.querySelectorAll('.on,.out,.gone').forEach(x=>x.classList.remove('on','out','gone'));num(0,0);num(1,0)};
- const SAY1=ETOILES?'1. Tu touches les héros que tu as et tu mets leurs étoiles.':'1. Tu touches les héros que tu as.';
- const END='Voilà : ta marche principale est pleine, et la deuxième part avec 150 000 troupes. Toutes les suivantes aussi. Pour l\'Ours 2, toutes tes marches partent pleines.';
- const end=()=>{D.querySelectorAll('.ogdt').forEach(x=>x.classList.add('on',x.dataset.dh==='Philly'?'out':'gone'));D.querySelectorAll('.ogdo,.ogdc').forEach(x=>x.classList.add('on'));num(0,1);num(1,1);say(END)};
- const fill=(k,id)=>new Promise(done=>{const t0=performance.now(),f=t=>{if(id!==run)return done();const v=Math.min(1,Math.max(0,(t-t0)/1100));num(k,1-(1-v)**3);v<1?requestAnimationFrame(f):done()};requestAnimationFrame(f)});
- const play=async()=>{const id=++run,off=()=>id!==run;reset();if(calm)return end();
-  say(SAY1);await wait(700);
-  for(const [n] of DEMO){if(off())return;q(`[data-dh="${n}"]`).classList.add('on');await wait(480)}
-  if(off())return;await wait(500);if(off())return;say(!ETOILES?'2. Le QG choisit les meilleurs pour chaque marche.':'2. Le QG prend d\'abord les héros à 4 étoiles et plus. Philly n\'en a que 2 : elle reste de côté.');q('[data-dh="Philly"]')?.classList.add('out');await wait(2600);
-  for(const k of [0,1]){if(off())return;say(k?'4. Deuxième marche : le héros avec le meilleur bonus en premier, et 150 000 troupes.':'3. Marche principale : tes trois meilleurs héros, et le maximum de troupes.');q(`[data-dm="${k}"]`).classList.add('on');await wait(500);
-   for(const n of DM[k]){if(off())return;const a=q(`[data-dh="${n}"] .ogp`),o=q(`[data-ds="${n}"]`),b=o.querySelector('.ogp'),A=a.getBoundingClientRect(),B=b.getBoundingClientRect();o.classList.add('on');q(`[data-dh="${n}"]`).classList.add('gone');
-    b.animate([{transform:`translate(${A.x-B.x}px,${A.y-B.y}px)`},{transform:'none'}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)'});await wait(420)}
-   await wait(300);await fill(k,id);if(off())return;await wait(1700)}
+// Exemple animé : dans chaque marche, les étoiles se remplissent jusqu'à 4, puis les troupes. Joué une fois quand il devient visible.
+{const D=el('ogDemo'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let run=0;
+ const say=t=>{el('ogCap').textContent=t},wait=ms=>new Promise(r=>setTimeout(r,ms)),cards=()=>[...D.querySelectorAll('.ogdc')];
+ const num=(c,k,v)=>{c.querySelector('[data-dn]').textContent=k?fmt(Math.round(OURS1*v)):Math.round(100*v)+' %';c.querySelector('.ogdg i').style.transform=`scaleX(${v})`};
+ const star=(o,n)=>{o.querySelectorAll('.os').forEach((x,i)=>x.classList.toggle('f',i<n));o.classList.toggle('ok',n>=4)};
+ const draw=()=>{el('ogDM').innerHTML=demoHTML(+el('ogDG').value);cards().forEach((c,k)=>num(c,k,0))};
+ const START='Au départ, les étoiles sont vides : tes héros ne sont pas encore prêts.',END='Voilà : marche principale pleine, renforts à 150 000 troupes, et 4 étoiles pour chaque héros. Pour l\'Ours 2, toutes tes marches partent pleines.';
+ const end=()=>{cards().forEach((c,k)=>{c.classList.add('on');c.querySelectorAll('.ogdo').forEach(o=>star(o,4));num(c,k,1)});say(END)};
+ const fill=(c,k,id,ms)=>new Promise(done=>{const t0=performance.now(),f=t=>{if(id!==run)return done();const v=Math.min(1,Math.max(0,(t-t0)/ms));num(c,k,1-(1-v)**3);v<1?requestAnimationFrame(f):done()};requestAnimationFrame(f)});
+ const play=async()=>{const id=++run,off=()=>id!==run;draw();if(calm)return end();
+  say(START);await wait(1500);
+  const C=cards();
+  for(const [k,c] of C.entries()){if(off())return;
+   if(k<2)say(k?'2. Marches de renfort : le héros avec le meilleur bonus en premier, 4 étoiles aussi, et 150 000 troupes par marche.':'1. Marche principale : tes trois meilleurs héros, chacun à 4 étoiles, et le maximum de troupes.');
+   c.classList.add('on');await wait(k<2?900:200);
+   const O=[...c.querySelectorAll('.ogdo')],G=k?[O]:O.map(o=>[o]);
+   for(const L of G)for(let n=1;n<=4;n++){if(off())return;L.forEach(o=>star(o,n));await wait(k>1?130:240)}
+   await fill(c,k,id,k>1?500:1000);if(off())return;await wait(k?150:900)}
   if(!off())say(END)};
- el('ogPlay').addEventListener('click',play);reset();say(SAY1);
- const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();play()}},{threshold:.35});io.observe(D)}
+ el('ogPlay').addEventListener('click',play);el('ogDG').addEventListener('change',play);draw();say(START);
+ const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();play()}},{threshold:.2});io.observe(D)}
 }}
