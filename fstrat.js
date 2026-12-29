@@ -58,7 +58,7 @@ const ldImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror
 async function mapPng(L){const src=document.getElementById('fMap');if(!src)return null;
  const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
  const ifr=document.createElement('iframe');ifr.setAttribute('aria-hidden','true');ifr.tabIndex=-1;ifr.style.cssText='position:fixed;left:-4000px;top:0;width:1000px;height:1200px;border:0;pointer-events:none';
- ifr.srcdoc=`<!DOCTYPE html><html><head><base href="${location.href.replace(/[#?].*$/,'')}"><style>${css}</style><style>body{margin:0;padding:20px;background:#0f1b27}#fMap{width:940px!important;margin:0!important}</style></head><body><div class="mapwrap"><div class="map" id="fMap">${src.innerHTML.replace(/ loading="lazy"/g,'')}</div></div></body></html>`;
+ ifr.srcdoc=`<!DOCTYPE html><html><head><base href="${location.href.replace(/[#?].*$/,'')}"><style>${css}</style><style>body{margin:0;padding:20px;background:#160e09}#fMap{width:940px!important;margin:0!important}</style></head><body><div class="mapwrap"><div class="map" id="fMap">${src.innerHTML.replace(/ loading="lazy"/g,'')}</div></div></body></html>`;
  document.body.appendChild(ifr);
  try{await new Promise(r=>{ifr.onload=r;setTimeout(r,4000)});const d=ifr.contentDocument,w=ifr.contentWindow;
   await Promise.all([...d.images].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r;setTimeout(r,4000)})));
@@ -95,7 +95,7 @@ async function mapPng(L){const src=document.getElementById('fMap');if(!src)retur
     for(const l of lines)g.fillText(t.slice(l.start,l.end),X(l.left),Y((l.top+l.bot)/2))}
    g.restore()}
   const pl=Q().fplan['leg'+L]||{};
-  g.fillStyle='#0f1b27';g.fillRect(0,MH,W,64);
+  g.fillStyle='#160e09';g.fillRect(0,MH,W,64);
   g.font='600 30px "Barlow Condensed",sans-serif';g.textBaseline='middle';g.textAlign='left';g.fillStyle='#ff9b4a';g.fillText(MT('Bataille de la Fonderie')+' · '+MT('Légion {0}',L)+(pl.time?' · '+pl.time:''),28,MH+32);
   g.textAlign='right';g.fillStyle='#c9a35b';g.font='500 20px Barlow,sans-serif';g.fillText('qg-sparta.web.app',W-28,MH+32);
   return await new Promise(r=>c.toBlob(r,'image/png'))}
