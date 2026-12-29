@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=55"></script>
+<script src="i18n.js?v=56"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#261910;--ink:#ffffff;--mute:#e5d2be;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#ffcf9e;--steel:#b57c45;--amber:#da9b3d}
@@ -846,37 +846,23 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
 @keyframes lmp{from{transform:scale(.5);opacity:1}to{transform:scale(2.4);opacity:0}}
 @media(prefers-reduced-motion:reduce){.lmpulse{animation:none}}
 /* Face-à-face façon combat : blasons et bandeau */
-.svhead,.fmhead{position:relative;isolation:isolate;overflow:hidden;padding:16px 18px;border-radius:14px;border:1px solid rgba(201,163,91,.5);background:linear-gradient(105deg,rgba(38,112,210,.55) 0%,rgba(27,18,12,.92) 44%,rgba(18,11,8,.95) 50%,rgba(40,12,18,.92) 56%,rgba(205,28,48,.55) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 30px rgba(0,0,0,.5),0 10px 26px rgba(0,0,0,.35)}
-.svhead::before,.fmhead::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 3px,transparent 3px 12px),radial-gradient(60% 120% at 0% 50%,rgba(120,190,255,.25),transparent 60%),radial-gradient(60% 120% at 100% 50%,rgba(255,90,90,.25),transparent 60%)}
-.svhead::after,.fmhead::after{content:"";position:absolute;z-index:-1;left:50%;top:-20%;width:3px;height:140%;transform:translateX(-50%) rotate(18deg);background:linear-gradient(180deg,transparent,rgba(255,230,170,.85),transparent);box-shadow:0 0 18px 4px rgba(255,170,60,.45)}
-.sside b,.fmside b{font-style:italic;font-weight:800;letter-spacing:.3px}
-.sside.us b,.fmside.us b{color:#bfe3ff!important;text-shadow:0 0 12px rgba(80,170,255,.8),0 2px 0 #0b2340}
-.sside.them b,.fmside.them b{color:#ffc2c2!important;text-shadow:0 0 12px rgba(255,60,70,.85),0 2px 0 #3a0a0e}
-.sside small,.fmside small{text-transform:none;letter-spacing:.5px;font-weight:700}
-.sside.us small,.fmside.us small{color:#8fc8ff}.sside.them small,.fmside.them small{color:#ff9a9a}
 .crest{--a:#eaf6ff;--b:#5aa2e6;--c:#163a66;--g:rgba(80,170,255,.55);position:relative;flex:none;width:72px;height:82px;display:grid;place-items:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6)) drop-shadow(0 0 12px var(--g))}
 .crest.them{--a:#ffe1dc;--b:#e23a48;--c:#5a0c14;--g:rgba(255,60,70,.55)}
 .crest::before{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 11%,100% 56%,50% 100%,0 56%,0 11%);background:linear-gradient(160deg,var(--a),var(--b) 45%,var(--c))}
 .crin{position:absolute;inset:5px 5px 7px;clip-path:polygon(50% 0,100% 11%,100% 56%,50% 100%,0 56%,0 11%);background:radial-gradient(circle at 50% 35%,#40291b,#0f0a07);display:grid;place-items:center;overflow:hidden}
 .crin img{width:78%!important;height:auto!important;margin-top:-8%;filter:none!important}
-.crin b{font:900 italic 21px/1 'Barlow Condensed',sans-serif!important;color:#fff!important;text-shadow:0 0 8px var(--g),0 2px 0 #000!important;margin-top:-10%;letter-spacing:.5px}
-.fmside span .fmres{display:inline;font:800 italic 14px Barlow Condensed,sans-serif;padding:1px 8px;border-radius:5px;background:#987252;color:#fff}.fmside span .fmres.w{background:#2f9e57}.fmside span .fmres.l{background:#c7303c}
-.sside .crest,.fmside .crest{display:grid!important;overflow:visible!important}.sside .crin,.fmside .crin{display:grid!important;place-items:center;white-space:normal!important;font-size:inherit!important}.crin b{display:block!important;margin:0 0 14%!important;text-align:center;overflow:visible!important}.sside .crin img,.fmside .crin img{width:78%!important;height:auto!important}
+.crin b{font:900 italic 21px/1 'Barlow Condensed',sans-serif!important;color:#fff!important;text-shadow:0 0 8px var(--g),0 2px 0 #000!important;margin-top:-10%;letter-spacing:.5px}.crin b{display:block!important;margin:0 0 14%!important;text-align:center;overflow:visible!important}
 .crin .emb{width:72%;height:auto;margin-top:-6%;filter:drop-shadow(0 2px 2px #0008)}.crin b.embt{font-size:12px!important;margin:-2px 0 16%!important;letter-spacing:.3px}.crest.sm .crin b.embt{display:none!important}.crest.sm .crin .emb{width:70%}.crest.sm{width:50px;height:57px}.crest.sm .crin{inset:4px 4px 5px}.crest.sm .crin b{font-size:14px!important}
-@media(max-width:700px){.crest{width:52px;height:60px}.crest .crin b{font-size:15px!important}.svhead,.fmhead{padding:12px 10px}.fmside,.fmside.them{flex-direction:column;text-align:center;gap:4px}.fmside b{font-size:20px!important;white-space:normal}.fmside span{font-size:11.5px}.fmside .crest{width:46px;height:53px}}
+@media(max-width:700px){.crest{width:52px;height:60px}.crest .crin b{font-size:15px!important}}
 /* VS épique (SvS, Fonderie, historique, diaporama) */
-.svvs,.fmvs b{position:relative;display:inline-grid;place-items:center;isolation:isolate;font:900 italic 58px/1 'Barlow Condensed',sans-serif!important;letter-spacing:-1px;padding:6px 14px 8px;color:transparent!important;background:linear-gradient(180deg,#fffbe6 0%,#ffe27a 30%,#ffab2e 55%,#ff5a14 78%,#b3161b 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1.6px #3b1404;text-shadow:none!important;filter:drop-shadow(0 3px 0 #2a0e03) drop-shadow(0 0 14px rgba(255,140,40,.75));transform:skewX(-8deg);animation:vsin .7s cubic-bezier(.2,1.6,.4,1) both,vsbeat 2.8s ease-in-out .8s infinite}
-.svvs::before,.fmvs b::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:150%;height:26%;transform:translate(-50%,-50%) rotate(-24deg);background:linear-gradient(90deg,transparent,rgba(255,240,190,.95) 45%,#fff 50%,rgba(255,200,90,.95) 55%,transparent);clip-path:polygon(0 50%,38% 20%,46% 45%,62% 0,56% 55%,100% 50%,60% 80%,52% 58%,36% 100%,44% 52%);filter:blur(.4px) drop-shadow(0 0 8px #ffb347);animation:vsbolt 2.8s ease-in-out .8s infinite}
-.svvs::after,.fmvs b::after{content:"";position:absolute;z-index:-2;inset:-30% -20%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,170,60,.55),rgba(255,80,20,.18) 55%,transparent);animation:vsglow 2.8s ease-in-out .8s infinite}
-.fmvs b{font-size:44px!important;padding:4px 10px 6px}
-@media(max-width:700px){.svvs{font-size:44px!important}.fmvs b{font-size:34px!important}}
+@media(max-width:700px){}
 .nxvr .vs,.hvs>span{font:900 italic 17px/1 'Barlow Condensed',sans-serif!important;color:transparent!important;background:linear-gradient(180deg,#fff3c0,#ffb02e 50%,#e2401a);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:.6px #3b1404;filter:drop-shadow(0 0 6px rgba(255,140,40,.7));display:inline-block;transform:skewX(-8deg)}
 .hvs>span{font-size:24px!important}
 @keyframes vsin{0%{opacity:0;transform:skewX(-8deg) scale(2.2)}55%{opacity:1;transform:skewX(-8deg) scale(.9) rotate(-3deg)}75%{transform:skewX(-8deg) scale(1.06) rotate(2deg)}100%{transform:skewX(-8deg) scale(1)}}
 @keyframes vsbeat{0%,70%,100%{transform:skewX(-8deg) scale(1)}78%{transform:skewX(-8deg) scale(1.12)}86%{transform:skewX(-8deg) scale(.97)}}
 @keyframes vsbolt{0%,68%,100%{opacity:.35}76%{opacity:1}90%{opacity:.5}}
 @keyframes vsglow{0%,68%,100%{opacity:.55;transform:scale(.9)}78%{opacity:1;transform:scale(1.15)}}
-@media(prefers-reduced-motion:reduce){.svvs,.fmvs b,.svvs::before,.fmvs b::before,.svvs::after,.fmvs b::after{animation:none}}
+@media(prefers-reduced-motion:reduce){}
 .smwrap{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#3c271a,#0f0a06 75%);border:1px solid var(--line)}.smwrap svg{display:block;width:100%;height:auto;aspect-ratio:2520/1380;touch-action:none;cursor:grab;user-select:none}.smwrap svg:active{cursor:grabbing}.smwrap .smpin{cursor:pointer}.smwrap .smpin:hover circle{stroke:#fff;stroke-width:1.5px}
 @media(max-width:700px){.smwrap svg{aspect-ratio:1/1}}
 .smzoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}.smzoom button{width:38px;height:38px;padding:0;font-size:20px;background:rgba(15,10,7,.8)}
@@ -905,14 +891,6 @@ dialog.pldlg{width:min(640px,95vw);max-height:92vh;overflow:auto;padding:0;backg
 /* Adversaire du SvS (svs.js) */
 .svx,.fmatch{--us:#5cb4ff;--them:#ff5a6c}
 .fmatch{margin:0 0 14px;padding:14px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(90deg,rgba(92,180,255,.18),rgba(22,14,9,.7) 40%,rgba(22,14,9,.7) 60%,rgba(255,90,108,.2))}
-.fmhead{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:12px}
-.fmside{display:flex;align-items:center;gap:10px;min-width:0}.fmside.them{flex-direction:row-reverse;text-align:right}
-.fmside img{width:56px;height:56px;flex:none;filter:drop-shadow(0 0 10px rgba(255,170,60,.45))}
-.fmside small{display:block;font-size:12px;color:#d4b596}.fmside b{display:block;font:700 24px/1.05 'Barlow Condensed',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fmside.us b{color:var(--us)}.fmside.them b{color:var(--them)}.fmside span{display:block;font-size:12.5px;color:#e5d2c0}
-.fmemb{font-style:normal;flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a95,#c42838 60%,#6d1018);box-shadow:0 0 0 3px #3a0d12,0 0 0 5px #ffb0b8;font:700 26px 'Barlow Condensed',sans-serif;color:#fff}
-.fmvs{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}.fmvs b{font:800 32px/1 'Barlow Condensed',sans-serif;color:var(--ember);text-shadow:0 0 14px rgba(255,155,74,.6)}.fmvs span{font-size:13px;color:#e5d2c0;white-space:nowrap}.fmvs em{font-style:normal;font:600 15px 'Barlow Condensed',sans-serif;color:#160e09;background:var(--ember);border-radius:99px;padding:1px 10px;white-space:nowrap}
-.fmrow{margin-bottom:12px}.fmgap{text-align:center;font-size:13px;font-weight:600;margin-top:4px}.fmgap.up{color:#7fe0a0}.fmgap.dn{color:#ff8a7a}
-.fmstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.fmstats>div{padding:8px 10px;border-radius:9px;background:rgba(22,14,9,.75);border:1px solid var(--line)}.fmstats small{display:block;font-size:12px;color:#d4b596}.fmstats b{display:block;font:600 21px 'Barlow Condensed',sans-serif}.fmstats b i{font-style:normal}.fmstats .u{color:var(--us)}.fmstats .t{color:var(--them)}.fmstats span{font-size:12px;color:#d4b596}
 .hsum{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:0 0 14px}.hsum>div{padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(15,10,7,.6);min-width:96px}.hsum b{display:block;font:700 28px/1 'Barlow Condensed',sans-serif}.hsum span{font-size:12.5px;color:#d4b596}.hsum .hw{color:#7fe0a0}.hsum .hl{color:#ff5a6c}.hfil{margin-left:auto;min-width:200px}
 .hcard{border:1px solid var(--line);border-left:4px solid #aa8261;border-radius:12px;padding:12px 14px;margin:0 0 12px;background:rgba(15,10,7,.55)}.hcard.w{border-left-color:#5fd08a}.hcard.l{border-left-color:#ff5a6c}.hcard.d{border-left-color:#c9a35b}
 .hcard header{display:flex;gap:12px;align-items:center}.hcard header>div{flex:1;min-width:0}.hcard header b{display:block;font:700 17px/1.2 'Barlow Condensed',sans-serif}.hcard header small{color:#d4b596}
@@ -924,15 +902,7 @@ dialog.pldlg{width:min(640px,95vw);max-height:92vh;overflow:auto;padding:0;backg
 .habsf{border:1px solid var(--line);border-radius:10px;padding:8px 12px}.habsl{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px 10px;max-height:220px;overflow:auto}
 @media(max-width:760px){.hfil{margin-left:0;width:100%}.hvs b{font-size:16px}}
 .fmedit{margin:0 0 14px;padding:10px 14px;border-radius:10px;border:1px dashed var(--line);background:#20150e}.fmedit summary{cursor:pointer;font-weight:600;color:var(--brass)}.fmeg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}.fmeg input{width:100%}
-@media(max-width:760px){.fmside img,.fmemb{width:40px;height:40px}.fmemb{font-size:20px}.fmside b{font-size:18px}.fmside.them span{display:none}.fmvs b{font-size:24px}.fmvs span{font-size:11.5px}.fmhead{gap:6px}.fmside{gap:6px}}
-.svhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:6px 0 14px;padding:14px;border-radius:12px;background:linear-gradient(90deg,rgba(92,180,255,.20),rgba(22,14,9,.6) 42%,rgba(22,14,9,.6) 58%,rgba(255,90,108,.22));border:1px solid var(--line)}
-.sside{display:flex;align-items:center;gap:12px;min-width:0}.sside.them{justify-content:flex-end;text-align:right}
-.sside img{width:64px;height:64px;flex:none;filter:drop-shadow(0 0 10px rgba(255,170,60,.45))}
-.sside small{display:block;font-size:12px;color:#d4b596}.sside b{display:block;font:700 26px/1.05 'Barlow Condensed',sans-serif}.sside.us b{color:var(--us)}.sside.them b{color:var(--them)}
-.sside span{display:block;font-size:12.5px;color:#e5d2c0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.semb{flex:none;display:grid!important;place-items:center;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a95,#c42838 60%,#6d1018);box-shadow:0 0 0 3px #3a0d12,0 0 0 5px #ffb0b8,0 0 14px rgba(255,90,108,.5);font:700 20px 'Barlow Condensed',sans-serif;color:#fff!important}
-.sside .semb{font:700 20px 'Barlow Condensed',sans-serif}.sside b .srl{display:inline;font:inherit;color:inherit}.salr{min-height:34px;line-height:1.25}
-.svvs{font:800 34px/1 'Barlow Condensed',sans-serif;color:var(--ember);text-shadow:0 0 14px rgba(255,155,74,.6);letter-spacing:1px}
+@media(max-width:760px){}.salr{min-height:34px;line-height:1.25}
 .svbars{display:grid;gap:12px;margin-bottom:14px}
 .sbl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}.sbl span{color:#d4b596;text-align:center}.sbl b{font:600 18px 'Barlow Condensed',sans-serif;color:#e5d2c0;white-space:nowrap}.sbl b.w::after{content:" ✓";color:#7fe0a0;font-size:14px}
 .sbl b:first-child.w{color:var(--us)}.sbl b:last-child.w{color:var(--them)}
@@ -952,7 +922,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
 .sdu span,.sdt span{font-size:12.5px;color:#d4b596}.sdr.us .sdu span{color:var(--us);font-weight:600}.sdr.them .sdt span{color:var(--them);font-weight:600}
 .sdk{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#160e09;border:1px solid var(--line);font:700 15px 'Barlow Condensed',sans-serif;color:var(--brass)}
 .sdd{position:absolute;left:50%;bottom:-1px;translate:-50% 0;font-size:10.5px;font-weight:700;padding:0 5px;border-radius:4px 4px 0 0;background:#160e09}.sdr.us .sdd{color:#7fe0a0}.sdr.them .sdd{color:#ff8a7a}
-@media(max-width:760px){.svhead{padding:10px;gap:6px}.sside img,.semb{width:44px!important;height:44px!important}.semb{font-size:15px}.sside b{font-size:19px}.sside span{display:none}.svvs{font-size:24px}.sside{gap:8px}.svals2,.svf{grid-template-columns:1fr}.svals2>div:first-child{display:none}.sside b .srl{display:none}.sside b{font-size:24px}.sside .semb{font-size:15px}.sbl span{font-size:12px}.sbl b{font-size:16px}}
+@media(max-width:760px){.svals2,.svf{grid-template-columns:1fr}.svals2>div:first-child{display:none}.sbl span{font-size:12px}.sbl b{font-size:16px}}
 /* Formations : Ours, Chant guerrier, Crazy Joe (ours.js) */
 .oggen{scroll-margin-top:70px}#ogGo{position:sticky;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 0;background:#2a1b12;z-index:2}#ogGo[hidden]{display:none}#ogAn:disabled{opacity:.45;cursor:default}.ogtt:focus{outline:none}.ogad{margin-bottom:12px}.ogad .r b{font-size:18px;white-space:normal;text-align:right}.ogy{margin:8px 0 0}
 .oggen{margin-top:16px;--i:#ffcf9e;--l:#ffd27a;--t:#ff9b4a}.oggen h4{margin:0 0 10px;font-size:18px}
@@ -1051,7 +1021,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
  .bar{gap:10px;margin-bottom:14px}.bar>.tools{width:100%}.bar>.tools>button{flex:1 1 auto;padding:0 12px;font-size:15px}
  .g2>label{display:flex;flex-direction:column;justify-content:flex-end}
  .irow{grid-template-columns:minmax(0,1fr) 5.6em 4.6em;gap:8px}
- .fmhead{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.fmside,.fmside.them{flex-direction:column;text-align:center;gap:4px}.fmside>*{max-width:100%}.fmside b{white-space:normal;overflow-wrap:anywhere}.fmvs span{white-space:normal;max-width:82px;font-size:12.5px;line-height:1.25}
 }
 /* ---- Menu : une icône peinte par onglet, tout visible d'un coup. L'onglet ouvert est « allumé » comme un brasero.
    Ordinateur : une seule ligne. Téléphone : barre en bas + bouton Menu qui montre tous les onglets. ---- */
@@ -1232,7 +1201,31 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
  .stat .n{font-size:32px}.pcsum .r.hi b{font-size:42px}
  #fMap{border-width:5px}
 }
-@media(max-width:600px){.sside small{font-size:11px;letter-spacing:0}.sside.them small{margin-right:2px}}
+@media(max-width:600px){}
+
+/* Fiche de bataille « champ de bataille » : qgChamp() (Fonderie, Canyon, Château). Chiffres et noms en Grenze. */
+@font-face{font-family:'Grenze';font-weight:500;font-display:swap;src:url(fonts/grenze-500.woff2) format('woff2')}
+@font-face{font-family:'Grenze';font-weight:700;font-display:swap;src:url(fonts/grenze-700.woff2) format('woff2')}
+.fmatch,.card.fmatch{padding:0;border:0;background:none;box-shadow:none;border-radius:0}
+.chp{container-type:inline-size;margin:0 0 14px;font:500 17px/1.3 'Grenze','Barlow',serif;font-variant-numeric:lining-nums;color:#fbeedd;filter:drop-shadow(0 12px 18px rgba(0,0,0,.55))}
+.chp *{font-variant-numeric:lining-nums}
+.chfr{border:40px solid transparent;border-image:url(img/bataille/cadre.webp) 150 fill/40px/0}.chin{margin:-12px}
+.chsc{position:relative;padding:26px 26px 16px;background:linear-gradient(rgba(18,9,5,.15),rgba(18,9,5,.12) 40%,rgba(18,9,5,.9)),var(--s) center 45%/cover;box-shadow:inset 0 0 40px 8px rgba(0,0,0,.75)}
+.chvs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}.chcp{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.chsh{width:190px;height:190px;background:url(img/bataille/bouclier-nous.webp) center/contain no-repeat;display:grid;place-items:center;filter:drop-shadow(0 10px 10px rgba(0,0,0,.7))}.chcp.them .chsh{background-image:url(img/bataille/bouclier-eux.webp)}
+.chsh .crest{width:78px;height:78px;filter:none}.chsh .crest::before{display:none}.chsh .crin{inset:0;clip-path:none;background:none;overflow:visible}.chsh .crin img{width:100%!important;margin:0}.chsh .crin b{font:700 25px/1 'Grenze','Barlow Condensed',serif!important;margin:0!important;text-shadow:0 2px 3px #000,0 0 6px #000!important}.chsh .crin .emb{width:62px;margin:0}.chsh .crin b.embt{font-size:17px!important;margin:-14px 0 0!important}
+.chcp>small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.chcp>b{font:700 38px/1 'Grenze','Barlow Condensed',serif;text-shadow:0 2px 4px #000,0 0 14px #000;overflow-wrap:anywhere}.chcp>b.lg{font-size:30px}.chcp>span{font-size:18px;text-shadow:0 1px 3px #000,0 0 8px #000}.chcp>b .srl{display:inline}
+.chm{text-align:center;min-width:0}.chm img{display:block;width:130px;height:auto;margin:0 auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.7))}.chm b{display:block;font:700 34px/1.05 'Grenze','Barlow Condensed',serif;text-shadow:0 2px 4px #000,0 0 14px #000}.chm b::first-letter{text-transform:uppercase}.chm span{display:block;font-size:18px;text-shadow:0 1px 3px #000,0 0 8px #000}
+.chln{display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;align-items:center;margin-top:16px}.chln>b{font:700 36px/1 'Grenze',serif;text-shadow:0 2px 4px #000;color:#a9d3ff;white-space:nowrap}.chln>b.t{color:#ffb0a8}
+.chbar{height:22px;border:3px solid #6d6058;border-radius:5px;background:linear-gradient(90deg,#1e5fb4 0,#4d97e6 var(--pc),#f0c27a var(--pc),#f0c27a calc(var(--pc) + 4px),#d6414a calc(var(--pc) + 4px),#8f1c23 100%);box-shadow:inset 0 3px 4px rgba(255,255,255,.2),inset 0 -5px 6px rgba(0,0,0,.4),0 2px 6px #000}
+.chgap{text-align:center;text-shadow:0 1px 3px #000;font-size:16px;color:#f3dfc6}.chgap b{display:block;font:700 21px/1.2 'Grenze',serif;color:#ffd58a}
+.chpl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));text-align:center;padding:12px 4px 4px}.chpl>div{padding:4px 8px;min-width:0}.chpl>div+div{border-left:2px solid rgba(0,0,0,.45);box-shadow:inset 1px 0 0 rgba(255,200,140,.12)}
+.chpl small{display:block;font-size:16px;color:#f0d9bb;text-shadow:0 1px 2px #000}.chpl b,.chpl b .plk{font:700 27px/1.1 'Grenze','Barlow Condensed',serif;color:#ffd58a;text-shadow:0 2px 2px #000;overflow-wrap:anywhere}.chpl b i{font-style:normal}.chpl b .u{color:#a9d3ff}.chpl b .t{color:#ffb0a8}.chpl span{display:block;font-size:15px;color:#e6cba8;text-shadow:0 1px 2px #000}
+.chft{padding:10px 10px 4px;text-align:center;text-shadow:0 1px 2px #000}.chft p{margin:0;font-size:16.5px;color:#f3dfc6}.chft .ghost{font:700 18px 'Grenze','Barlow',serif;border:1px solid #8a5a2c;border-radius:6px;background:linear-gradient(#7a4a22,#4b2a12);color:#ffe7c4;padding:11px 18px;min-height:44px;box-shadow:inset 0 1px 0 rgba(255,220,170,.35),0 3px 6px rgba(0,0,0,.5)}
+@container(max-width:640px){.chfr{border-width:26px;border-image-width:26px}.chin{margin:-10px}.chsc{padding:14px 8px 12px}.chvs{gap:2px;align-items:start;grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr)}.chsh{width:104px;height:104px}.chsh .crest{width:44px;height:44px}.chsh .crin b{font-size:15px!important}.chsh .crin .emb{width:36px}.chsh .crin b.embt{font-size:12px!important;margin:-9px 0 0!important}
+.chcp>b{font-size:23px}.chcp>b.lg{font-size:18px}.chcp>span{font-size:14.5px;line-height:1.15}.chm img{width:78px}.chm b{font-size:22px}.chm span{font-size:14.5px;line-height:1.15}
+.chln{grid-template-columns:1fr 1fr;margin-top:12px}.chln>b{font-size:28px}.chln>b.t{text-align:right;grid-row:1;grid-column:2}.chbar{grid-column:1/-1}.chpl{grid-template-columns:1fr 1fr}.chpl>div{padding:6px 4px}.chpl>div:nth-child(odd){border-left:0;box-shadow:none}.chpl>div:nth-child(n+3){border-top:2px solid rgba(0,0,0,.45)}.chpl b,.chpl b .plk{font-size:24px}.chft .ghost{width:100%}}
 </style>
 </head>
 <body>
@@ -1420,7 +1413,7 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
     <div id="hBody" class="hbody" hidden></div>
     <div id="bBody" hidden>
     <div class="card" id="svsEn" hidden style="margin-bottom:16px"></div>
-    <div class="card fmatch" id="bMatch" hidden style="margin-bottom:16px"></div>
+    <div class="card fmatch" id="bMatch" hidden></div>
     <div class="bar">
       <div><h2 id="bTitle"></h2><div class="note" id="bIntro"></div></div>
       <div class="tools" style="align-items:end">
@@ -2353,6 +2346,10 @@ tour:'<path d="M22 44h16l-2-6H24zM21 30h18l-3 8H24zM24 30c-2-6 2-9 6-14 4 5 8 8 
 canon:'<g fill="#fff"><path d="M18 34l20-11 3 5-20 11z"/><circle cx="24" cy="38" r="6"/></g><circle cx="24" cy="38" r="2.2" fill="#0003"/>',
 cerf:'<g stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M26 26c-4-3-6-7-6-11M20 19l-4-2M23 22l-5 1M34 26c4-3 6-7 6-11M40 19l4-2M37 22l5 1"/></g><path d="M24 26h12l-2 10-4 6-4-6z" fill="#fff"/>'};
 const embSvg=k=>{const[c,sy,...o]=k.split('.'),C=EMBC[c]||EMBC.b,f=o.includes('f'),g=o.includes('g'),id='e'+Math.random().toString(36).slice(2,7);const d=f?'M10 6h40v52l-10-7-10 9-10-9-10 7z':'M10 6h40v38L30 60 10 44z';return `<svg class="emb" viewBox="0 0 60 66" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset="1" stop-color="${C[1]}"/></linearGradient></defs><path d="${d}" fill="url(#${id})" stroke="${g?'#e9c46a':'#ffffff55'}" stroke-width="${g?3:1.4}" stroke-linejoin="round"/>${g?'<path d="M10 6h40" stroke="#e9c46a" stroke-width="5"/>':''}${EMBS[sy]||''}</svg>`};
+// Fiche « champ de bataille » commune aux batailles. o : sc (scène), us/them {t,s,cr} (HTML déjà échappé), seal, res, when, bar [nous, eux, libellé, % nous, écart], pl [[libellé, valeur, détail]], ft
+window.qgChamp=o=>{const cp=(c,x)=>`<div class="chcp ${c}"><div class="chsh">${x.cr}</div><small>${c==='us'?'Nous':'Adversaire'}</small><b${x.t.replace(/<[^>]*>/g,'').length>12?' class="lg"':''}>${x.t}</b><span>${x.s||''}</span></div>`;
+ return `<section class="chp" style="--s:url(img/scene/${matchMedia('(max-width:700px)').matches?'m/':''}${o.sc}.webp)"><div class="chfr"><div class="chin"><div class="chsc"><div class="chvs">${cp('us',o.us)}<div class="chm"><img src="img/bataille/${o.seal==='fight'?'epees':'sceau-'+(o.seal||'wait')}.webp" alt="" width="280" height="287">${o.res?`<b>${o.res}</b>`:''}${o.when?`<span>${o.when}</span>`:''}</div>${cp('them',o.them)}</div>${o.bar?`<div class="chln" style="--pc:${o.bar[3]}%"><b>${o.bar[0]}</b><div class="chbar"></div><b class="t">${o.bar[1]}</b></div><div class="chgap"><span>${o.bar[2]}</span>${o.bar[4]?`<b>${o.bar[4]}</b>`:''}</div>`:''}</div>${o.pl&&o.pl.length?`<div class="chpl">${o.pl.map(p=>`<div><small>${p[0]}</small><b>${p[1]}</b>${p[2]?`<span>${p[2]}</span>`:''}</div>`).join('')}</div>`:''}${o.ft?`<div class="chft">${o.ft}</div>`:''}</div></div></section>`};
+const libres=n=>n+' place'+(n>1?'s':'')+' libre'+(n>1?'s':'');
 window.qgCrest=(side,tag,st,sm)=>{const t=String(tag||'').replace(/[\[\]]/g,'').trim();const src=ALOGO[(st?st+':':'')+t]||ALOGO[t];const em=!src&&(AEMB[(st||'')+':'+t]||(!st&&Object.keys(AEMB).find(k=>k.split(':')[1]===t)&&AEMB[Object.keys(AEMB).find(k=>k.split(':')[1]===t)]));return `<span class="crest ${side}${sm?' sm':''}"><span class="crin">${src?`<img src="${src}" alt="">`:em?`${embSvg(em)}<b class="embt">${esc(t)}</b>`:`<b>${esc(t||'?')}</b>`}</span></span>`};
 const CROWN='<svg class="crown" viewBox="-1 -1 40 28" aria-hidden="true"><defs><linearGradient id="crg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c0"/><stop offset=".5" stop-color="#ffc83a"/><stop offset="1" stop-color="#c47a12"/></linearGradient></defs><path d="M3 23 1 6l10 8 8-13 8 13 10-8-2 17z" fill="url(#crg)" stroke="#6a3c06" stroke-width="1.6" stroke-linejoin="round"/><rect x="3" y="21" width="32" height="4" rx="1.5" fill="#e0a12a" stroke="#6a3c06" stroke-width="1.2"/><circle cx="19" cy="15" r="2.8" fill="#e3242b" stroke="#fff3c0" stroke-width=".8"/><circle cx="10" cy="17" r="1.8" fill="#3fa9ff"/><circle cx="28" cy="17" r="1.8" fill="#3fa9ff"/><circle cx="1" cy="6" r="1.8" fill="#fff3c0"/><circle cx="19" cy="1.5" r="1.8" fill="#fff3c0"/><circle cx="37" cy="6" r="1.8" fill="#fff3c0"/></svg>';
 const STAR='<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="stg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#cfd8e3"/><stop offset="1" stop-color="#8794a6"/></linearGradient></defs><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5L7 14l-5.3-5 7.2-.9z" fill="url(#stg)" stroke="#4d5868" stroke-width="1.1" stroke-linejoin="round"/></svg>';
@@ -2441,12 +2438,14 @@ function fWhen(t){const m=/(\d{1,2})\/(\d{1,2})\D+?(\d{1,2})\s*[h:]\s*(\d{2})/.e
 function renderMatch(L,pl,main,sub,maxM,maxS){const G=pl.game||{},nb=v=>(+v).toLocaleString('fr-FR'),t=fWhen(pl.time),now=Date.now();
  let cd='';if(t){const d=t-now;cd=d>0?'dans '+(d>=DAY?Math.floor(d/DAY)+' j '+Math.floor(d%DAY/36e5)+' h':Math.floor(d/36e5)+' h '+String(Math.floor(d%36e5/6e4)).padStart(2,'0')):d>-36e5?'combat en cours':'terminé'}
  const us=+G.us||0,op=+G.op||0,gap=us-op,pc=us+op?Math.round(us/(us+op)*1000)/10:50;
- const side=(cls,img,title,sub2)=>`<div class="fmside ${cls}">${img}<div><small>${cls==='us'?'Nous':'Adversaire'}</small><b>${title}</b>${sub2?`<span>${sub2}</span>`:''}</div></div>`;
- let h=`<div class="fmhead">${side('us',qgCrest('us','GRC'),'SPARTA','[GRC] · Légion '+L)}<div class="fmvs"><b>VS</b>${pl.time?`<span>${esc(pl.time)}</span>`:''}${cd?`<em>${cd}</em>`:''}</div>${side('them',qgCrest('them',pl.oppTag||(/\[([^\]]+)\]/.exec(pl.opp||'')||[])[1]||(pl.opp?String(pl.opp).slice(0,4):'?'),pl.oppSt),pl.opp?esc(String(pl.opp).replace(/^\[[^\]]+\]\s*/,'')):'???',pl.opp?[(pl.oppTag||(/\[([^\]]+)\]/.exec(pl.opp)||[])[1])?'['+esc(pl.oppTag||(/\[([^\]]+)\]/.exec(pl.opp)||[])[1])+']':'',pl.oppSt?'Région #'+esc(pl.oppSt):'',pl.res==='win'?'<b class="fmres w">Victoire</b>':pl.res==='loss'?'<b class="fmres l">Défaite</b>':pl.res==='draw'?'<b class="fmres">Égalité</b>':''].filter(Boolean).join(' · '):'Nom visible au début du combat')}</div>`;
- if(us||op)h+=`<div class="fmrow"><div class="sbl"><b class="${gap>0?'w':''}">${us?nb(us):'—'}</b><span>Chiffre affiché dans le jeu</span><b class="${gap<0?'w':''}">${op?nb(op):'—'}</b></div><div class="sbt"><i style="width:${pc}%"></i></div>${us&&op?`<div class="fmgap ${gap>=0?'up':'dn'}">${gap>=0?'Avance de ':'Retard de '}${nb(Math.abs(gap))} (${(Math.abs(gap)/op*100).toLocaleString('fr-FR',{maximumFractionDigits:1})} %)</div>`:''}</div>`;
- const n1=+G.usN||0,n2=+G.opN||0;
- h+=`<div class="fmstats">${n1||n2?`<div><small>Joueurs dans le jeu</small><b><i class="u">${n1||'—'}</i> contre <i class="t">${n2||'—'}</i></b></div>`:''}<div><small>Titulaires inscrits ici</small><b>${main.length} / ${maxM}</b><span>${Math.max(0,maxM-main.length)} place${maxM-main.length>1?'s':''} libre${maxM-main.length>1?'s':''}</span></div><div><small>Remplaçants</small><b>${sub.length} / ${maxS}</b><span>${Math.max(0,maxS-sub.length)} place${maxS-sub.length>1?'s':''} libre${maxS-sub.length>1?'s':''}</span></div><div><small>Titulaires sans poste</small><b>${main.filter(m=>!fOf(m).post).length}</b></div></div>`;
- if(lvl>=1)h+=`<div class="drow" style="justify-content:flex-end;margin-top:10px"><button type="button" class="ghost" data-harc="${L}">${cd==='terminé'?'Enregistrer le résultat dans l\'historique':'Enregistrer un résultat'}</button></div>`;
+ const tag=pl.oppTag||(/\[([^\]]+)\]/.exec(pl.opp||'')||[])[1]||'',res={win:'Victoire',loss:'Défaite',draw:'Égalité'}[pl.res],n1=+G.usN||0,n2=+G.opN||0,fm=Math.max(0,maxM-main.length),fs=Math.max(0,maxS-sub.length),pl4=[];
+ if(n1||n2)pl4.push(['Joueurs dans le jeu',`<i class="u">${n1||'—'}</i> contre <i class="t">${n2||'—'}</i>`]);
+ pl4.push(['Titulaires inscrits ici',main.length+' / '+maxM,libres(fm)],['Remplaçants',sub.length+' / '+maxS,libres(fs)],['Titulaires sans poste',main.filter(m=>!fOf(m).post).length]);
+ const h=qgChamp({sc:'fonderie',us:{t:'SPARTA',s:'[GRC] · Légion '+L,cr:qgCrest('us','GRC')},
+  them:{t:pl.opp?esc(String(pl.opp).replace(/^\[[^\]]+\]\s*/,'')):'???',s:pl.opp?[tag?'['+esc(tag)+']':'',pl.oppSt?'Région #'+esc(pl.oppSt):''].filter(Boolean).join(' · '):'Nom visible au début du combat',cr:qgCrest('them',tag||(pl.opp?String(pl.opp).slice(0,4):'?'),pl.oppSt)},
+  seal:res?pl.res:cd==='combat en cours'||cd==='terminé'?'fight':'wait',res:res||cd||'À venir',when:pl.time?esc(pl.time):'',
+  bar:us||op?[us?nb(us):'—',op?nb(op):'—','Chiffre affiché dans le jeu',pc,us&&op?`${gap>=0?'Avance de ':'Retard de '}${nb(Math.abs(gap))} (${(Math.abs(gap)/op*100).toLocaleString('fr-FR',{maximumFractionDigits:1})} %)`:'']:null,
+  pl:pl4,ft:lvl>=1?`<button type="button" class="ghost" data-harc="${L}">${cd==='terminé'?'Enregistrer le résultat dans l\'historique':'Enregistrer un résultat'}</button>`:''});
  $('fMatch').innerHTML=h}
 setInterval(()=>{if($('fMatch')&&!$('fBody').hidden&&location.hash==='#batailles')try{renderFond()}catch{}},60000);
 function renderFond(){if(!$('fList'))return;const L=curLeg,pl=fplan['leg'+L]||{},maxM=+(pl.maxM||30),maxS=+(pl.maxS||10);
@@ -2629,9 +2628,12 @@ function renderBMatch(E,L,pl){const box=$('bMatch');if(!box)return;if(curBv==='c
  const nb=v=>v===''||v==null||isNaN(+v)?'':(+v).toLocaleString('fr-FR');
  const res=last?({win:['Victoire','w'],loss:['Défaite','l'],draw:['Égalité','']}[last.res]||(last.rank?[last.rank+(last.rank==1?'er':'e')+' sur '+(last.of||3),last.rank==1?'w':'l']:null)):null;
  const d=last&&last.date?last.date.split('-').reverse().join('/'):'';
- const side=(cls,cr,title,sub)=>`<div class="fmside ${cls}">${cr}<div><small>${cls==='us'?'Nous':'Adversaire'}</small><b>${title}</b>${sub?`<span>${sub}</span>`:''}</div></div>`;
- box.innerHTML=`<div class="fmhead">${side('us',qgCrest('us','GRC'),'SPARTA','[GRC]'+(E.legs.length>1?' · Légion '+L:''))}<div class="fmvs"><b>VS</b>${pl.time?`<span>${esc(pl.time)}</span>`:''}</div>${side('them',qgCrest('them',tag||(name?name.slice(0,4):'?'),o.state),name?esc(name):'???',name?[tag?'['+esc(tag)+']':'',o.state?'Région #'+esc(o.state):'',res&&!pl.opp?`<b class="fmres ${res[1]}">${res[0]}</b>`:''].filter(Boolean).join(' · '):'Adversaire pas encore connu')}</div>`
- +(last&&!pl.opp?`<p class="note" style="margin:10px 0 0;text-align:center">Dernier combat le ${d} : ${nb(last.us&&last.us.score)||'—'} contre ${nb(o.score)||'—'}${o.best?' · leur meilleur joueur : '+esc(o.best):''}</p>`:'')}
+ const inL=members.filter(m=>bOf(m).legion===L),sub=inL.filter(m=>bOf(m).role==='sub').length,act=inL.length-sub,old=res&&!pl.opp;
+ box.innerHTML=qgChamp({sc:SCENE[curBv]||'champ',us:{t:'SPARTA',s:'[GRC]'+(E.legs.length>1?' · Légion '+L:''),cr:qgCrest('us','GRC')},
+  them:{t:name?esc(name):'???',s:name?[tag?'['+esc(tag)+']':'',o.state?'Région #'+esc(o.state):''].filter(Boolean).join(' · '):'Adversaire pas encore connu',cr:qgCrest('them',tag||(name?name.slice(0,4):'?'),o.state)},
+  seal:old?({w:'win',l:'loss'}[res[1]]||'draw'):'wait',res:old?res[0]:'À venir',when:pl.time?esc(pl.time):'',
+  pl:E.maxM?[['Titulaires inscrits ici',act+' / '+E.maxM,libres(Math.max(0,E.maxM-act))],['Remplaçants',sub+' / '+E.maxS,libres(Math.max(0,E.maxS-sub))]]:[],
+  ft:last&&!pl.opp?`<p>Dernier combat le ${d} : ${nb(last.us&&last.us.score)||'—'} contre ${nb(o.score)||'—'}${o.best?' · leur meilleur joueur : '+esc(o.best):''}</p>`:''})}
 function renderBat(){if(!$('bList'))return;document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));$('fBody').hidden=curBv!=='fonderie';$('bBody').hidden=curBv==='fonderie'||curBv==='hist';$('hBody').hidden=curBv!=='hist';$('svsEn').hidden=curBv!=='chateau';if($('rstBar'))$('rstBar').hidden=curBv==='hist'||!(mode!=='db'||lvl>=1);if(curBv==='hist'){if(window.histRender)histRender();return}if(curBv==='fonderie')return;const E=bEv(),L=curBL,pk=curBv+'_leg'+L,pl=bplan[pk]||{};
  document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));
  renderBMatch(E,L,pl);$('bTitle').textContent=E.n;$('bIntro').textContent=E.intro;$('bLegend').textContent=E.legend;$('bsTitle').textContent="Je m'inscris : "+E.n;
@@ -3168,7 +3170,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 })()</script>
 <script src="experts.js?v=2"></script>
 <script src="ours.js?v=9"></script><script src="mine.js?v=1"></script>
-<script src="svs.js?v=10"></script>
+<script src="svs.js?v=11"></script>
 <script src="smap.js?v=13"></script>
 <script src="forts.js?v=1"></script>
 <script src="presence.js?v=5"></script>
