@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=49"></script>
+<script src="i18n.js?v=50"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -758,6 +758,15 @@ nav.tabs a.grp{margin-left:17px;position:relative}nav.tabs a.grp::before{content
 .chtop h3{font-size:clamp(26px,3vw,36px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
 .chtop p{margin:0 0 12px;max-width:60ch;line-height:1.5}
 .chtop .srow{grid-template-columns:auto minmax(0,1fr) auto}
+/* Mine Givrefeu */
+.miclk{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.miclk b{display:block;font:700 clamp(48px,9vw,76px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.miclk span{color:var(--mute)}
+.minow{min-height:112px;padding:14px 16px;border-radius:10px;background:var(--glass2);margin:0 0 10px}.minow strong{font:700 26px/1.1 "Barlow Condensed",sans-serif}.minow p{margin:6px 0 0;line-height:1.45}
+#miChrono.soon #miNext{color:var(--gold)}.mibtn{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mivein{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.mivein span{flex:1 1 180px}#miV.cnt{font:700 26px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}#miV.go{color:var(--gold)}
+.migain{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.migain figure{margin:0;padding:0;overflow:hidden}.migain img{display:block;width:100%;height:auto}.migain figcaption{padding:12px 14px 14px;display:grid;gap:2px}.migain b{font:700 32px/1 "Barlow Condensed",sans-serif;color:var(--gold)}.migain small{color:var(--mute);font-size:14px;line-height:1.35}
+@media(max-width:600px){.migain{grid-template-columns:1fr}.migain figure{display:grid;grid-template-columns:118px 1fr;align-items:center}.migain img{height:100%;object-fit:cover}}
+.mitl{list-style:none;margin:0;padding:0}.mitl li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;padding:12px 10px;border-bottom:1px solid var(--line);line-height:1.45}.mitl li:last-child{border:0}.mitl li.on{background:var(--glass2);border-radius:10px}.mitl b{font-size:17px}.mitl p{margin:2px 0 0;max-width:65ch}.mim{font:700 24px/1.1 "Barlow Condensed",sans-serif;color:var(--sky);font-variant-numeric:tabular-nums}.mim small{display:block;font-size:14px;color:var(--mute)}
+.mitree{display:grid;gap:8px}.mih,.mir{display:grid;grid-template-columns:1fr 64px 1fr;gap:8px;align-items:center;text-align:center}.mih{color:var(--mute)}.mir>span{padding:12px 8px;border-radius:10px;border:1px solid var(--line);color:var(--mute);line-height:1.3;height:100%;display:grid;place-items:center;box-sizing:border-box}.mir>span.on{color:var(--ink);background:var(--glass2);border-color:var(--sky);font-weight:600}.mir i{font:700 28px/1 "Barlow Condensed",sans-serif;font-style:normal}.mir i small{display:block;font:400 12px/1.3 Barlow,sans-serif;color:var(--mute)}
+.mirew{width:100%}.mirew th{text-align:right}.mirew td{white-space:nowrap}#et-mine label{display:block}#miK{width:100%}
 .chl{margin:10px 0 0;padding:0 0 0 18px;display:grid;gap:10px;line-height:1.45}
 #et-chant .pcsum .r{align-items:baseline}#et-chant .pcsum .r b{font-size:19px}
 @media(max-width:760px){.chtop{grid-template-columns:1fr;gap:14px}.chtop img{aspect-ratio:16/10;object-fit:cover;object-position:50% 15%}}
@@ -1314,7 +1323,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 
   <section class="view" id="v-evts" hidden>
     <div class="bar"><div><h2>Préparer les événements</h2><div class="note">Outils partagés avec les officiers. Heures UTC.</div></div></div>
-    <div class="subtabs" id="evTabs"><button type="button" data-et="bear" aria-pressed="true">Piège à Ours</button><button type="button" data-et="joe" aria-pressed="false">Crazy Joe</button><button type="button" data-et="chant" aria-pressed="false">Chant guerrier</button></div>
+    <div class="subtabs" id="evTabs"><button type="button" data-et="bear" aria-pressed="true">Piège à Ours</button><button type="button" data-et="joe" aria-pressed="false">Crazy Joe</button><button type="button" data-et="chant" aria-pressed="false">Chant guerrier</button><button type="button" data-et="mine" aria-pressed="false">Mine Givrefeu</button></div>
     <div id="et-bear">
       <div class="card evnext"><h3>Prochaines chasses</h3><div id="bearNext"></div><p class="note" style="margin:8px 0 0">Deux pièges de 30 minutes chacun. Les horaires de l'alliance sont dans le <a href="#planning">planning</a>.</p></div>
       <!-- Minuteur de rallyes retiré le 28/12 à la demande de l'Admin (enlever hidden pour le remettre) -->
@@ -1430,6 +1439,88 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
         <div class="card"><h3>Ne gaspille rien</h3><p style="margin:8px 0 0;line-height:1.5">Les bonus de ville temporaires, les compétences du président et les titres ne comptent pas. Seules tes stats permanentes comptent : héros, équipement, animaux, charmes, recherche et experts.</p></div>
       </div>
       <p class="note" style="margin:14px 0 0">Répartitions et conseils : <a href="https://wosguru.com/iwl" target="_blank" rel="noopener" translate="no">WoS Guru</a>, <a href="https://heaven-guardian.com/whiteout-survival-icefire-warhymn-league-guide/" target="_blank" rel="noopener" translate="no">Heaven Guardian</a>, <a href="https://www.jerolab.com/labyrinth" target="_blank" rel="noopener" translate="no">JeroLab</a>. Images du jeu.</p>
+    </div>
+    <div id="et-mine" hidden>
+      <div class="chtop"><img src="img/jeu/mine-entete.webp" width="467" height="373" alt="" loading="lazy"><div>
+        <h3>Gagne la Mine Givrefeu</h3>
+        <p>Trente minutes, chacun pour soi : celui qui récolte le plus d'orichalque finit premier. Tes troupes sont illimitées et aucune ne meurt.</p>
+        <p>Tous les 14 jours, à l'heure de ton choix : 02h00, 05h00, 11h00, 14h00, 16h00, 18h00 ou 21h00 UTC. Fourneau 16 ou plus.</p>
+        <button type="button" class="primary" id="miGo1">Ouvrir le chrono de combat</button> <button type="button" class="ghost" id="miGo2">Voir le plan</button></div></div>
+      <div class="calc">
+        <div class="card" id="miChrono"><h3>Chrono de combat</h3>
+          <p class="note" style="margin:6px 0 0">Garde-le ouvert à côté du jeu. Lance-le quand le combat commence.</p>
+          <div class="miclk"><div><b id="miT" translate="no">00:00</b><span>temps écoulé</span></div><div><b id="miL" translate="no">30:00</b><span>temps restant</span></div></div>
+          <div class="minow" aria-live="polite"><strong id="miNow"></strong><p id="miDo"></p></div>
+          <p class="note" id="miNext" style="margin:0 0 12px"></p>
+          <div class="mibtn"><button type="button" class="primary" id="miStart">Lancer le chrono</button><button type="button" class="ghost" data-mi="-10">Reculer de 10 s</button><button type="button" class="ghost" data-mi="10">Avancer de 10 s</button></div>
+          <div class="mibtn mivein"><button type="button" class="ghost" id="miVein">Filon occupé !</button><span id="miV" class="note">Touche ce bouton à chaque filon occupé : il compte les 60 secondes avant le prochain bonus.</span></div>
+        </div>
+        <div class="card"><h3>Le score à viser</h3><div class="pcsum">
+          <div class="r hi"><span>Pour finir premier</span><b>510 000 – 590 000</b></div>
+          <div class="r"><span>Pour le top 5</span><b>420 000 – 470 000</b></div>
+          <div class="r"><span>Bonus de l'experte Kathy</span><b>200 000</b></div></div>
+          <p class="note" style="margin:12px 0 0">Scores gagnants de quatre combats de mai à août 2026, relevés dans le jeu. Le niveau change selon tes adversaires.</p></div>
+      </div>
+      <h3 class="cht">Ce qui rapporte vraiment</h3>
+      <p>Le bonus d'occupation, à prendre chaque minute, rapporte plus que deux filons de niveau 3 qui tournent en continu.</p>
+      <div class="migain">
+        <figure class="card"><img src="img/jeu/mine-patrouille.webp" width="326" height="260" alt="" loading="lazy"><figcaption><span>Patrouille</span><b>+1 500</b><small>par patrouille battue, avec la compétence 1 à droite</small></figcaption></figure>
+        <figure class="card"><img src="img/jeu/mine-filon1.webp" width="326" height="260" alt="" loading="lazy"><figcaption><span>Bonus d'occupation</span><b>+5 000</b><small>une fois par minute, avec la compétence 3 à gauche</small></figcaption></figure>
+        <figure class="card"><img src="img/jeu/mine-filon3.webp" width="326" height="260" alt="" loading="lazy"><figcaption><span>Filon de niveau 3</span><b>1 920</b><small>par minute. Niveau 2 : 960. Niveau 1 : 480.</small></figcaption></figure>
+        <figure class="card"><img src="img/jeu/mine-eruption.webp" width="326" height="260" alt="" loading="lazy"><figcaption><span>Éruption de filon</span><b>4 000</b><small>en 20 secondes, sans aucun garde</small></figcaption></figure>
+        <figure class="card"><img src="img/jeu/mine-fonderie.webp" width="326" height="260" alt="" loading="lazy"><figcaption><span>La Fonderie de la mine</span><b>100 000</b><small>au premier, puis de 80 000 à 20 000 jusqu'au dixième</small></figcaption></figure>
+      </div>
+      <h3 class="cht" id="miPlan">Le plan minute par minute</h3>
+      <p>Les minutes comptent depuis le début du combat.</p>
+      <div class="card"><ol class="mitl" id="miTl"></ol></div>
+      <h3 class="cht">Les compétences à choisir</h3>
+      <p>Droite, droite, gauche, gauche, droite. C'est le choix de la plupart des guides. Tu les débloques en battant des patrouilles.</p>
+      <div class="calc"><div class="card"><div class="mitree">
+        <div class="mih"><span>Gauche</span><span></span><span>Droite</span></div>
+        <div class="mir"><span class="">+1 080 orichalques par minute</span><i translate="no">1<small>200 XP</small></i><span class="on">+1 500 par patrouille battue</span></div>
+        <div class="mir"><span class="">+12 000 troupes par marche</span><i translate="no">2<small>500 XP</small></i><span class="on">Marches 25 % plus rapides</span></div>
+        <div class="mir"><span class="on">+5 000 par filon occupé, une fois par minute</span><i translate="no">3<small>900 XP</small></i><span class="">+5 000 par occupation ratée, une fois par minute</span></div>
+        <div class="mir"><span class="on">Récolte +15 % dans les filons</span><i translate="no">4<small>1 500 XP</small></i><span class="">Héros battus de retour 30 % plus vite</span></div>
+        <div class="mir"><span class="">Dégâts renforcés pendant 60 s</span><i translate="no">5<small>2 300 XP</small></i><span class="on">Récolte accélérée pendant 60 s</span></div>
+        </div></div>
+        <div class="card"><h3>Combien de patrouilles ?</h3>
+          <p class="note" style="margin:6px 0 8px">Une patrouille de niveau 2 donne 150 XP, une de niveau 1 en donne 75. Vise le niveau 2.</p>
+          <label>Chasseuse de la flamme gelée (Kathy)<select id="miK"></select></label>
+          <div class="pcsum" id="miX"></div></div></div>
+      <h3 class="cht">Chasser ou miner ?</h3>
+      <p>Teste un ou deux filons de niveau 3 dès le début : le résultat te donne la réponse.</p>
+      <div class="calc" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
+        <div class="card"><h3>On te déloge : chasse</h3><ul class="chl">
+          <li>Reste au bord de la carte : plus de patrouilles, moins de joueurs.</li>
+          <li>Garde une marche pour prendre un filon chaque minute, puis rappelle-la dès que le bonus est tombé.</li>
+          <li>Toutes les autres marches battent des patrouilles.</li></ul></div>
+        <div class="card"><h3>Tu tiens la place : mine</h3><ul class="chl">
+          <li>Occupe deux à quatre filons de niveau 3 près du centre.</li>
+          <li>Fais chasser les autres marches, et prends quand même un nouveau filon chaque minute.</li>
+          <li>Garde ta meilleure équipe pour la Fonderie de la mine.</li></ul></div></div>
+      <div class="calc" style="margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
+        <div class="card"><h3>Avant d'entrer</h3><ul class="chl">
+          <li>Rappelle toutes tes troupes : aucune ne doit être dehors.</li>
+          <li>Prépare des marches avec tes meilleurs héros de combat, réparties 33 / 33 / 33.</li>
+          <li>Entre à l'heure pile. L'attente avant le combat sert à te placer entre des patrouilles et des filons.</li>
+          <li>La relocalisation avancée est gratuite, puis se recharge en 6 minutes environ.</li></ul></div>
+        <div class="card"><h3>Les erreurs à éviter</h3><ul class="chl">
+          <li>Perdre un combat : les héros envoyés sont bloqués 5 minutes.</li>
+          <li>Laisser une marche au repos.</li>
+          <li>Oublier les tas d'orichalque après les gardes : l'escouade qui les ramasse n'utilise pas de marche.</li>
+          <li>Rester sur un filon ordinaire pendant une éruption.</li>
+          <li>Ne jamais occuper la Fonderie de la mine : plus d'une seconde suffit pour être classé.</li></ul></div></div>
+      <h3 class="cht">Les récompenses du classement</h3>
+      <p>Lues dans le jeu le 29 déc. 2026, région 782. Elles peuvent changer selon l'âge de la région.</p>
+      <div class="card scroll"><table class="mirew"><thead><tr><th>Rang</th><th>Plans de talisman</th><th>Guides de talisman</th><th>Gemmes</th></tr></thead><tbody>
+        <tr><td class="num">1</td><td class="num">120</td><td class="num">72</td><td class="num">4 000</td></tr>
+        <tr><td class="num">2</td><td class="num">85</td><td class="num">58</td><td class="num">3 800</td></tr>
+        <tr><td class="num">3</td><td class="num">65</td><td class="num">43</td><td class="num">3 600</td></tr>
+        <tr><td class="num">4 – 5</td><td class="num">45</td><td class="num">36</td><td class="num">3 400</td></tr>
+        <tr><td class="num">6 – 10</td><td class="num">40</td><td class="num">32</td><td class="num">3 000</td></tr>
+        <tr><td class="num">11 – 20</td><td class="num">35</td><td class="num">28</td><td class="num">2 500</td></tr>
+        </tbody></table></div>
+      <p class="note" style="margin:14px 0 0"><span>Règles et images du jeu. Stratégie :</span> <a href="https://whiteoutsurvival.wiki/event/frostfire-mine" target="_blank" rel="noopener" translate="no">Whiteout Survival Wiki</a>, <a href="https://wosguru.com/frostfire-mine-guide.html" target="_blank" rel="noopener" translate="no">WoS Guru</a>, <a href="https://onechilledgamer.com/whiteout-survival-frostfire-mine-guide-and-winning-strategies/" target="_blank" rel="noopener" translate="no">One Chilled Gamer</a>, <a href="https://heaven-guardian.com/whiteout-survival-frostfire-mine-guide-strategy/" target="_blank" rel="noopener" translate="no">Heaven Guardian</a>, <a href="https://www.ldplayer.net/blog/whiteout-survival-frostfire-mine-guide.html" target="_blank" rel="noopener" translate="no">LDPlayer</a>. <span>Les guides ne s'accordent pas sur la minute exacte des éruptions : fie-toi à la bannière du jeu.</span></p>
     </div>
   </section>
 
@@ -2700,7 +2791,7 @@ for(const[b,t]of[['chMy','chantGen'],['chGo','chTuto'],['joeMy','joeGen'],['joeG
  const go=()=>{clearInterval(tm);if(run&&vis)tm=setInterval(step,3600);$('chPlay').textContent=calm?'Combat suivant':run?'Pause':'Lecture'};
  $('chPlay').addEventListener('click',()=>{if(calm)return step();run=!run;if(run)step();go()});
  new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()}).observe($('chFight'));step();go()}
-$('evTabs').addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(!b)return;document.querySelectorAll('[data-et]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('et-bear').hidden=b.dataset.et!=='bear';$('et-joe').hidden=b.dataset.et!=='joe';$('et-chant').hidden=b.dataset.et!=='chant'});
+$('evTabs').addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(!b)return;document.querySelectorAll('[data-et]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('et-bear').hidden=b.dataset.et!=='bear';$('et-joe').hidden=b.dataset.et!=='joe';$('et-chant').hidden=b.dataset.et!=='chant';$('et-mine').hidden=b.dataset.et!=='mine'});
 try{const lb=JSON.parse(localStorage.getItem('qg-evt-plan')||'null');if(lb)bear=lb;const lj=JSON.parse(localStorage.getItem('qg-evt-joe')||'null');if(lj)joe=lj}catch{}
 renderBear();renderJoe();
 
@@ -2897,7 +2988,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(Object.hasO
 const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>envoi('voeux-lecture','Vidéo des vœux : lancée',1));v.addEventListener('ended',()=>envoi('voeux-fin','Vidéo des vœux : vue en entier',1))}
 })()</script>
 <script src="experts.js?v=2"></script>
-<script src="ours.js?v=6"></script>
+<script src="ours.js?v=6"></script><script src="mine.js?v=1"></script>
 <script src="svs.js?v=10"></script>
 <script src="smap.js?v=13"></script>
 <script src="forts.js?v=1"></script>
