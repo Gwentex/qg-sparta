@@ -2928,7 +2928,7 @@ function wrapDb(d){return {collection:p=>d.collection(p),doc:p=>{const r=d.doc(p
  set:async(v,o)=>{const x=await r.set(v,o);logW(p,'set',v);return x},update:async(v)=>{const x=await r.update(v);logW(p,'set',v);return x},delete:async()=>{const old=p.startsWith('members/')?members.find(m=>'members/'+m.id===p):null;const x=await r.delete();logW(p,'del',old);return x}}}}}
 const ROLEN={chef:'Admin',aide:'Aide admin',ca:"Chef d'alliance",r4:'Officier R4'};
 function lvlName(){const r=window.__FB&&window.__FB.who&&window.__FB.who.role;return r&&ROLEN[r]?ROLEN[r]:lvl>=2?'Admin':lvl===1?'Officier R4':'Joueur'}
-function applyLvl(){document.querySelectorAll('.offonly').forEach(e=>e.style.display=lvl<1?'none':'');if(lvl>=1)setTimeout(()=>{try{purgeGone()}catch{}},15000);if(window.QGDisc)QGDisc.refresh();if($('fTeams'))$('fTeams').hidden=lvl<1;if($('bTeams'))$('bTeams').hidden=lvl<1;if(window.bstratLvl)bstratLvl();if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAdm();if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;$('navEnn').hidden=lvl<1;if(window.qgEnnemis)qgEnnemis();renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&(location.hash==='#admin'||location.hash==='#ennemis'))location.hash='#planning';
+function applyLvl(){if(window.qgEnnemis)setTimeout(()=>{try{qgEnnemis()}catch{}});document.querySelectorAll('.offonly').forEach(e=>e.style.display=lvl<1?'none':'');if(lvl>=1)setTimeout(()=>{try{purgeGone()}catch{}},15000);if(window.QGDisc)QGDisc.refresh();if($('fTeams'))$('fTeams').hidden=lvl<1;if($('bTeams'))$('bTeams').hidden=lvl<1;if(window.bstratLvl)bstratLvl();if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAdm();if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;$('navEnn').hidden=lvl<1;if(window.qgEnnemis)qgEnnemis();renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&(location.hash==='#admin'||location.hash==='#ennemis'))location.hash='#planning';
  $('admLvl').innerHTML=`Ton niveau : <span class="lvbadge">${lvlName()}</span>`;$('bkOwner').hidden=lvl<2;$('logClean').hidden=lvl<2;if($('logPanel'))$('logPanel').hidden=window.__FB?!window.__FB.logr:lvl<1;$('admHow').hidden=lvl<2;renderLog()}
 async function renderLog(){if(!$('logBody'))return;const f=$('logF').value;const L=logs.filter(x=>!f||x.col===f).sort((a,b)=>b.t-a.t).slice(0,300);
  const cols=[...new Set(logs.map(x=>x.col))];const cur=$('logF').value;$('logF').innerHTML='<option value="">Tout</option>'+cols.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(CNAME[c]||c)}</option>`).join('');
@@ -3044,7 +3044,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="bstrat.js?v=4"></script>
 <script src="hist.js?v=6"></script>
 <script src="cadeaux.js?v=4"></script><script src="offreq.js?v=3"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
-<script src="joueur.js?v=21"></script><script src="ennemis.js?v=3"></script>
+<script src="joueur.js?v=21"></script><script src="ennemis.js?v=4"></script>
 <script>try{localStorage.removeItem('qg-gros')}catch{}</script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.

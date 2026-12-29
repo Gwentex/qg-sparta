@@ -5,7 +5,7 @@
 const box=document.getElementById('enBox');
 if(box){
 const D=window.qgFiche,e=D.e,fmt=D.fmt,dt=D.dt,dd=D.dd;
-const lv=()=>{try{return lvl>=1}catch{return false}};
+const lv=()=>{try{return (window.__QG&&window.__QG.lvl)>=1}catch{return false}};
 const SCN='url(img/scene/salle.webp)';
 const css=document.createElement('style');css.textContent=`
 #v-ennemis{--foe:#ff4f42;--us:#3da5ff;--pan:linear-gradient(#24476c,#142c47);--pb:#5f9bd0}
