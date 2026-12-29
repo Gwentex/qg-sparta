@@ -8,8 +8,7 @@
       "README.md",
       "**/.*",
       "**/node_modules/**",
-      "gha-creds-*.json",
-      "index-ouvert.html"
+      "gha-creds-*.json"
     ],
     "headers": [
       {
