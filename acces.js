@@ -18,6 +18,7 @@ const CANDF=`<form id="gCand" class="gform g2"><label>Pseudo<input id="cName" re
 // Page publique de recrutement : https://qg-sparta.web.app/#recrutement (sans pseudo, sans accès au reste du site)
 const isRec=()=>location.hash==='#recrutement';
 function recHtml(){const L=window.QG_LANG||'fr';return `<div class="gbox grec"><p class="grl" translate="no">${['fr','en','de'].map(l=>`<button type="button" class="ghost" data-rl="${l}"${l===L?' aria-pressed="true"':''}>${l.toUpperCase()}</button>`).join('')}</p>
+ <img class="gporte" src="img/salles/porte-1000.webp" alt="" width="1000" height="429">
  <img class="grlogo" src="img/grc-rond-256.webp" alt="">
  <h2>Rejoins [GRC] SPARTA</h2>
  <p class="grlead">Alliance n° 1 de la Région 782 dans Whiteout Survival.</p><p class="grsite" translate="no">QG GRC SPARTA</p>
@@ -26,7 +27,7 @@ function recHtml(){const L=window.QG_LANG||'fr';return `<div class="gbox grec"><
  <p class="gofc">${allowed()?'<button type="button" class="ghost" id="gRecX">Voir le reste du QG</button>':'<button type="button" class="ghost" id="gRecM">Je suis déjà membre de SPARTA</button>'}</p></div>`}
 function gateHtml(closable,ask,rec){
  if(rec)return recHtml();
- if(ask)return `<div class="gbox gask"><h2>Bienvenue au QG GRC SPARTA</h2>
+ if(ask)return `<div class="gbox gask"><img class="gporte" src="img/salles/porte-1000.webp" alt="" width="1000" height="429"><h2>Bienvenue au QG GRC SPARTA</h2>
  <p class="note">Avant d'entrer, dis-nous qui tu es. C'est à faire une seule fois sur cet appareil.</p>
  <form id="gReq" class="gform"><label>Mon pseudo dans le jeu<input id="gName" required maxlength="40" autocomplete="off" list="gMem"></label><datalist id="gMem">${memOpts()}</datalist>
  <label>Mon ID de joueur (facultatif)<input id="gId" inputmode="numeric" maxlength="12" placeholder="Ex. 95424757" pattern="[0-9]{6,12}" title="6 à 12 chiffres"></label><p class="note gidx">🎁 ${IDTXT}</p>
@@ -40,6 +41,7 @@ function gateHtml(closable,ask,rec){
    <form id="gReq" class="gform"><label>Mon pseudo dans le jeu<input id="gName" required maxlength="40" autocomplete="off" list="gMem"></label><datalist id="gMem">${memOpts()}</datalist><label>Mon ID de joueur (facultatif)<input id="gId" inputmode="numeric" maxlength="12"></label><p class="note gidx">🎁 ${IDTXT}</p><button class="primary" type="submit">Demander l'accès</button></form>
    <p class="note">Un officier vérifie dans le jeu que c'est bien toi, puis valide. Ensuite, c'est bon pour toujours sur cet appareil.</p>`;
  return `<div class="gbox">${closable?'<button type="button" class="ghost gx" id="gClose" aria-label="Fermer">✕</button>':''}
+ <img class="gporte" src="img/salles/porte-1000.webp" alt="" width="1000" height="429">
  <h2>QG GRC SPARTA</h2>
  ${closable?'':'<p class="note">Le QG GRC SPARTA est réservé aux membres de l\'alliance.</p>'}
  <section><h3>Je suis membre de SPARTA</h3>${req}</section>

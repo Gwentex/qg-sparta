@@ -72,12 +72,12 @@ async function listPng(){const {E,L,pl,act}=ctx();const notes=pl.bnotes||{};cons
  try{await document.fonts.load('600 30px "Barlow Condensed"');await document.fonts.load('400 22px Barlow')}catch{}
  const W=1200,c=document.createElement('canvas'),g=c.getContext('2d');const wrap=(t,max)=>{g.font='400 22px Barlow,sans-serif';const out=[];let line='';for(const w of t.split(' ')){const s=line?line+' '+w:w;if(g.measureText(s).width>max&&line){out.push(line);line=w}else line=s}if(line)out.push(line);return out};
  const rows=[];let H=120;for(const k of ks){if(k){rows.push({t:'team',k});H+=54}for(const x of grp[k]){const ln=wrap(x.w.map(nm).join(', '),W-140);rows.push({t:'b',x,ln});H+=44+ln.length*30}}H+=70;
- c.width=W;c.height=H;const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#16273a');bg.addColorStop(1,'#0e1a27');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ c.width=W;c.height=H;const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#281a11');bg.addColorStop(1,'#150e09');g.fillStyle=bg;g.fillRect(0,0,W,H);
  g.fillStyle='#ff9b4a';g.font='600 40px "Barlow Condensed",sans-serif';g.textBaseline='alphabetic';g.fillText(E.n+(E.legs.length>1?' · Légion '+L:''),40,62);
- g.fillStyle='#c9d6e2';g.font='400 22px Barlow,sans-serif';g.fillText('Qui va où'+(pl.time?' · '+pl.time:''),40,96);
- let y=130;for(const r of rows){if(r.t==='team'){g.font='600 24px "Barlow Condensed",sans-serif';const w=g.measureText(r.k).width+24;g.fillStyle=tc(r.k);roundRect(g,40,y,w,36,8);g.fill();g.fillStyle='#14202c';g.fillText(r.k,52,y+26);y+=54;continue}
-  const h=34+r.ln.length*30;g.fillStyle='rgba(11,22,34,.75)';roundRect(g,40,y,W-80,h,10);g.fill();g.fillStyle=r.x.b.c;g.fillRect(40,y,6,h);
-  g.fillStyle='#fff';g.font='600 26px "Barlow Condensed",sans-serif';g.fillText(r.x.b.n,62,y+28);g.fillStyle='#e6eef5';g.font='400 22px Barlow,sans-serif';r.ln.forEach((l,i)=>g.fillText(l,62,y+56+i*30));y+=h+10}
+ g.fillStyle='#e7d5c4';g.font='400 22px Barlow,sans-serif';g.fillText('Qui va où'+(pl.time?' · '+pl.time:''),40,96);
+ let y=130;for(const r of rows){if(r.t==='team'){g.font='600 24px "Barlow Condensed",sans-serif';const w=g.measureText(r.k).width+24;g.fillStyle=tc(r.k);roundRect(g,40,y,w,36,8);g.fill();g.fillStyle='#1d130c';g.fillText(r.k,52,y+26);y+=54;continue}
+  const h=34+r.ln.length*30;g.fillStyle='rgba(15,10,7,.75)';roundRect(g,40,y,W-80,h,10);g.fill();g.fillStyle=r.x.b.c;g.fillRect(40,y,6,h);
+  g.fillStyle='#fff';g.font='600 26px "Barlow Condensed",sans-serif';g.fillText(r.x.b.n,62,y+28);g.fillStyle='#faefe1';g.font='400 22px Barlow,sans-serif';r.ln.forEach((l,i)=>g.fillText(l,62,y+56+i*30));y+=h+10}
  g.fillStyle='#c9a35b';g.font='400 20px Barlow,sans-serif';g.textAlign='right';g.fillText('qg-sparta.web.app',W-40,H-28);
  return new Promise(r=>c.toBlob(r,'image/png'))}
 window.bstratPng=listPng;
@@ -92,7 +92,7 @@ function msg(){const {E,L,pl,act}=ctx();const note=$('bNote').value.trim()||pl.n
  const posts=E.B.map(b=>({n:b.n,names:act.filter(m=>Q().atP(Q().bOf(m),b.k)).map(nm).join(', ')}));
  const leg=E.legs.length>1;return {E,L,pl,note,parts:window.QGDisc.build({posts,title:E.n+(leg?' · Légion '+L:''),titleDe:DE[v]+(leg?' · Legion '+L:''),time:pl.time,note,teams:T,de:D.de(),link:'https://qg-sparta.web.app/#batailles'})}}
 window.bstratMsg=()=>msg().parts;
-async function announce(btn,replace){if(lv()<1)return;const url=await hook();if(!url){say("Aucun salon Discord n'est relié : le Chef l'ajoute dans Admin.");return}
+async function announce(btn,replace){if(lv()<1)return;const url=await hook();if(!url){say("Aucun salon Discord n'est relié : l'Admin l'ajoute dans l'onglet Admin.");return}
  const {E,L,pl,note,parts}=msg();if(!note){say('Rien à annoncer : la consigne est vide.');return}
  if(btn.dataset.ask!=='1'){btn.dataset.ask='1';btn.dataset.lab=btn.textContent;btn.textContent='Confirmer';say(replace?"Clique encore pour remplacer l'annonce déjà publiée dans Discord.":"Clique encore pour publier la consigne dans le salon Discord de l'alliance.");setTimeout(()=>{if(btn.dataset.ask==='1'){btn.dataset.ask='';btn.textContent=btn.dataset.lab}},8000);return}
  btn.dataset.ask='';btn.textContent=btn.dataset.lab;
