@@ -5,7 +5,7 @@
 name: Relever les stats
 on:
   schedule:
-    - cron: '17 4 * * *'
+    - cron: '17 8 * * *' # après la remise à zéro du quota Firestore : minuit heure du Pacifique = 08:00 UTC l'hiver, 07:00 UTC l'été
   workflow_dispatch:
 permissions:
   contents: read
