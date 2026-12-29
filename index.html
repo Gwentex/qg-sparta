@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=53"></script>
+<script src="i18n.js?v=54"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#261910;--ink:#ffffff;--mute:#e5d2be;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#ffcf9e;--steel:#b57c45;--amber:#da9b3d}
@@ -986,13 +986,17 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
 .ogtag{display:inline-block;border-radius:6px;padding:2px 9px;background:var(--ember);color:#2a1203;font-size:15px;font-weight:700}.ogcm{display:block;margin:0 0 12px}
 .ogdemo{border:1px solid var(--line);border-radius:10px;background:#20140e;padding:14px 16px;overflow:hidden}.ogdemo .ogbar{margin:0;align-items:center}.oggen .ogdemo h4{margin:0}
 .ogcap{min-height:3em;margin:10px 0;line-height:1.5;font-weight:600;color:#ffd9ad}
-.ogdh{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.ogdt{display:grid;justify-items:center;gap:4px;padding:8px 2px;border:1px solid var(--line);border-radius:8px;background:#160e09;font-size:13px;text-align:center;transition:background .25s,border-color .25s,transform .25s,opacity .35s}
-.ogdt .ogp{filter:saturate(.2) brightness(.65);transition:filter .25s}.ogdt .os{width:13px}.ogdt .ogst{opacity:0;transition:opacity .25s}.ogdt.on{border-color:var(--ember);background:#3e281a;transform:translateY(-2px)}.ogdt.on .ogp{filter:none}.ogdt.on .ogst{opacity:1}.ogdt.gone{opacity:.45;transform:none}.ogdt.out{border-color:var(--line);border-style:dashed;background:none;transform:none;opacity:.6}.ogdt.out .ogp{filter:grayscale(1)}
-.ogdm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 10px}.ogdc{border:1px solid var(--line);border-radius:8px;padding:12px;opacity:.4;transition:opacity .4s,border-color .4s}.ogdc.on{opacity:1;border-color:var(--ember)}
-.ogds{display:flex;gap:10px;margin:10px 0}.ogdo{width:60px;text-align:center;font-size:13px;border-radius:8px}.ogdo .ogp{margin:0 auto 3px;z-index:2}.ogdo>*{visibility:hidden}.ogdo.on>*{visibility:visible}.ogdo{box-shadow:inset 0 0 0 1px transparent;background:linear-gradient(#160e09,#160e09) center top/52px 52px no-repeat}
-.ogdg{height:14px;border-radius:7px;background:#0e0906;overflow:hidden}.ogdg i{display:block;height:100%;background:linear-gradient(90deg,#ff9b4a,#ffd27a);transform:scaleX(0);transform-origin:left}.ogdq{margin:6px 0 0}.ogdq b{font:700 22px/1.2 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-@media(max-width:760px){.ogdh{grid-template-columns:repeat(4,minmax(0,1fr))}.ogdm{grid-template-columns:minmax(0,1fr)}.ogcap{min-height:4.5em}}
-@media(prefers-reduced-motion:reduce){.ogdt,.ogdt *,.ogdc{transition:none}}
+.ogdemo .ogbar{flex-wrap:wrap}.ogdemo .ogbar h4{margin-right:auto!important}
+.ogrem{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:12px 16px;border:2px solid var(--ember);border-radius:10px;background:#2a2119}.ogrem b{font-size:18px;line-height:1.3;color:#ffd9ad}.ogrem p{margin:4px 0 0;line-height:1.45}.ogrem .ogst{flex:none}.ogrem .os{width:26px;height:26px}
+.ogdm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 10px}.ogdc{border:1px solid var(--line);border-radius:8px;padding:12px;opacity:.5;transition:opacity .4s,border-color .4s}.ogdc.on{opacity:1;border-color:var(--ember)}.ogdc.main{grid-column:1/-1}
+.ogdt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px}.ogdq{margin:0}.ogdq b{font:700 20px/1.2 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.ogds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0;max-width:330px}.ogdo{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;padding:7px 1px;border:1px dashed var(--line);border-radius:8px;font-size:13px;text-align:center;transition:border-color .25s,background .25s}
+.ogdo .ogp{filter:saturate(.2) brightness(.65);transition:filter .25s}.ogdo .os{width:15px;height:15px}.ogdo .os.f{animation:ogpop .3s ease-out}.ogdo.ok{border:1px solid var(--ember);background:#3e281a}.ogdo.ok .ogp{filter:none}
+@keyframes ogpop{from{transform:scale(2)}}
+.ogdo small{font-size:14px;line-height:1.15}.ogdo em{font-style:normal;font-weight:700;color:#ffb347;line-height:1.15}
+.ogdg{height:10px;border-radius:5px;background:#0e0906;overflow:hidden}.ogdg i{display:block;height:100%;background:linear-gradient(90deg,#ff9b4a,#ffd27a);transform:scaleX(0);transform-origin:left}
+@media(max-width:760px){.ogdm{grid-template-columns:minmax(0,1fr)}.ogcap{min-height:4.5em}.ogds{max-width:none}.ogrem{align-items:flex-start;flex-direction:column;gap:6px}}
+@media(prefers-reduced-motion:reduce){.ogdo,.ogdo *,.ogdc{transition:none;animation:none!important}}
 /* ---- Stabilité et fluidité (téléphone surtout) ---- */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
 /* Diaporama hors de l'écran : tout s'arrête */
@@ -3164,7 +3168,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(Object.hasO
 const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>envoi('voeux-lecture','Vidéo des vœux : lancée',1));v.addEventListener('ended',()=>envoi('voeux-fin','Vidéo des vœux : vue en entier',1))}
 })()</script>
 <script src="experts.js?v=2"></script>
-<script src="ours.js?v=6"></script><script src="mine.js?v=1"></script>
+<script src="ours.js?v=7"></script><script src="mine.js?v=1"></script>
 <script src="svs.js?v=10"></script>
 <script src="smap.js?v=13"></script>
 <script src="forts.js?v=1"></script>
