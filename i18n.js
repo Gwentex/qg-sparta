@@ -189,7 +189,6 @@ const I18N={
 "Leurs forces et les nôtres":["Their strengths and ours","Ihre Stärken und unsere"],
 "Total des {0} joueurs les plus puissants de chaque région.":["Total of the {0} most powerful players in each state.","Summe der {0} stärksten Spieler jedes Staates."],
 "Touche un pseudo pour voir ses troupes et ses héros.":["Tap a name to see their troops and heroes.","Tippe auf einen Namen, um Truppen und Helden zu sehen."],
-"Gros texte":["Large text","Große Schrift"],
 "Détail de la puissance":["Power breakdown", "Kampfkraft im Detail"],
 "Puissance des troupes":["Troop power", "Truppenkampfkraft"],
 "Puissance des bâtiments":["Building power", "Gebäudekampfkraft"],
