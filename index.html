@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=48"></script>
+<script src="i18n.js?v=49"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#0d2440;--ink:#ffffff;--mute:#b9d2ea;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#5cc3fe;--steel:#5b9cdd;--amber:#da9b3d}
@@ -1024,7 +1024,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 .hmbtn,.accq{display:none}
 .hmenu{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px}
 .hmenu .offbar,.hmenu .langs{margin:0}.hmenu .status{font-size:12.5px}
-.hmenu .vxbtn,.hmenu .offbar button,.hmenu .langs button,.top .gtbtn{margin:0;min-height:34px;padding:4px 10px;font-size:13.5px}
+.hmenu .vxbtn,.hmenu .offbar button,.hmenu .langs button{margin:0;min-height:34px;padding:4px 10px;font-size:13.5px}
 .next{margin-top:14px}
 @media(max-width:1100px){.top{flex-wrap:wrap}}
 @media(min-width:761px){.hero .top{--nw:min(1840px,calc(100vw - 56px));width:var(--nw);margin-left:calc((100% - var(--nw))/2)}}
@@ -1044,7 +1044,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
  .hmenu.on{display:flex}
  .hmenu .status{flex-basis:100%}
  .hmenu .offbar{flex-wrap:wrap;justify-content:flex-start;flex-basis:100%;font-size:15px}
- .hmenu .vxbtn,.hmenu .offbar button,.hmenu .langs button,.top .gtbtn{min-height:44px;padding:6px 14px;font-size:15px}
+ .hmenu .vxbtn,.hmenu .offbar button,.hmenu .langs button{min-height:44px;padding:6px 14px;font-size:15px}
  .next{margin-top:10px}
  /* Moins de vide, boutons plus faciles à toucher */
  section.view{padding:18px 0 24px}.credit{margin-top:20px}
@@ -1911,7 +1911,7 @@ function nxVs(n){const el=$('nxVs');if(!el)return;let h='',bv='';const ty=n&&!n.
 let nxH=0,nxW=0,nxSig='',nxMeas=false,nxVis=null;
 try{const k=JSON.parse(localStorage.getItem('qg-nxh')||'null');if(k&&k.h<900&&$('nextBox').clientWidth===k.w)$('nextBox').style.minHeight=k.h+'px'}catch{}
 function nxLock(force){if(nxMeas)return;const b=$('nextBox');if(!b||!b.offsetParent)return;const w=b.clientWidth,n=$('nxDots').children.length;
- const sig=n+'|'+activeCodes().map(c=>c.code+c.txt).join()+'|'+document.documentElement.classList.contains('gros');
+ const sig=n+'|'+activeCodes().map(c=>c.code+c.txt).join();
  if(force||w!==nxW||sig!==nxSig){nxW=w;nxSig=sig;const hold=b.parentElement,sv=[heroIdx,heroAt,heroPause,lastHero];
   hold.style.minHeight=hold.offsetHeight+'px';b.style.minHeight='';b.style.alignSelf='start';nxH=0;nxMeas=true;
   try{for(let i=0;i<Math.max(n,1);i++){heroIdx=i;heroAt=parisNow();heroPause=Date.now()+1e9;renderHero();nxH=Math.max(nxH,b.offsetHeight)}}
@@ -2908,8 +2908,8 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="bstrat.js?v=4"></script>
 <script src="hist.js?v=6"></script>
 <script src="cadeaux.js?v=4"></script><script src="offreq.js?v=3"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
-<script src="joueur.js?v=20"></script><script src="ennemis.js?v=2"></script>
-<script src="grostexte.js?v=3"></script>
+<script src="joueur.js?v=21"></script><script src="ennemis.js?v=3"></script>
+<script>try{localStorage.removeItem('qg-gros')}catch{}</script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
 (()=>{let downOut=null;const out=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};

@@ -72,7 +72,7 @@ dialog#enDlg{width:min(860px,100vw);max-width:100vw;max-height:94vh;overflow:aut
 .enform{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#142c47;border:1px solid #6d9cc7;border-radius:12px;padding:12px}.enform label{display:grid;gap:4px;font-size:14px;min-width:0}.enform .w{grid-column:1/-1}.enform input,.enform select,.enform textarea{min-width:0;width:100%;font-size:16px;min-height:44px;box-sizing:border-box}
 @media(max-width:760px){.enpod{grid-template-columns:1fr 1fr}.enhs{grid-template-columns:repeat(2,minmax(0,1fr))}.enhc:first-child{grid-column:1/-1;display:grid;grid-template-columns:42% 1fr}.enhc:first-child .im{aspect-ratio:auto;min-height:100%}.enhc:first-child .im img{position:absolute;inset:0}.enf{grid-template-columns:1fr 1fr;position:static}.enf label:first-child{grid-column:1/-1}}
 @media(max-width:520px){dialog#enDlg{width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}.enqp{grid-template-columns:minmax(0,84px) minmax(0,1fr) minmax(0,84px);gap:8px 10px}.enhall{padding:14px 10px 16px}.enp .im{height:126px}.enp .im>img,.enp .im>.no{width:100px;height:100px;margin-left:-50px}.enp dl{font-size:13px}.enp .enq dt{display:none}.enhero{padding:14px}.enpan{padding:12px}.eng .ch span{font-size:13px}.enform{grid-template-columns:1fr}}
-html.gros .en3,html.gros .enform{grid-template-columns:1fr}html.gros .enpod{grid-template-columns:1fr 1fr}@media(max-width:760px){html.gros .enpod,html.gros .enhs,html.gros .entr{grid-template-columns:1fr}}
+
 @media(prefers-reduced-motion:reduce){.enfire{animation:none}}
 `;document.head.appendChild(css);
 
