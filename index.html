@@ -1022,38 +1022,33 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
  .big,.soon,nav.tabs,#v-codes .card,.adm-grid>.panel,#v-admin>.panel{backdrop-filter:none;-webkit-backdrop-filter:none}
  .big,.soon{background-color:rgba(13,24,35,.72)}nav.tabs{background:#0f1b27}
 }
-/* ---- Haut de page : petit bandeau (logo, nom, heure, menu) ---- */
-.hero .wrap{padding-top:12px;padding-bottom:20px}
-.top{gap:8px 18px;flex-wrap:nowrap}
-.homeln{display:flex;align-items:center;gap:10px;flex:none}
-.homeln .grc{width:44px;height:44px;margin:0;filter:none}
-.top h1{font-size:26px;line-height:1.05;letter-spacing:.01em;margin:0}
-.homeln small{display:block;font-size:14px;line-height:1.3;color:#c4d6e4;white-space:nowrap}
-.top .clock{font-size:19px;white-space:nowrap;margin-left:auto;font-variant-numeric:tabular-nums}
+/* ---- Haut de page : titre SPARTA avec le casque ; compact avec menu sur téléphone ---- */
+.homeln small{display:block;font-size:17px;line-height:1.4;margin-top:10px;color:#c4d6e4}
 .hmbtn,.accq{display:none}
-.hmenu{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px}
-.hmenu .offbar,.hmenu .langs{margin:0}.hmenu .status{font-size:12.5px}
-.hmenu .vxbtn,.hmenu .offbar button,.hmenu .langs button{margin:0;min-height:34px;padding:4px 10px;font-size:13.5px}
-.next{margin-top:14px}
-@media(max-width:1100px){.top{flex-wrap:wrap}}
-@media(min-width:761px){.hero .top{--nw:min(1840px,calc(100vw - 56px));width:var(--nw);margin-left:calc((100% - var(--nw))/2)}}
+@media(min-width:761px){
+ .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center}
+ .hmenu{display:contents}
+ .homeln{grid-area:1/1/5/2}.vxbtn{grid-area:5/1;justify-self:start;margin-top:6px}
+ .top .clock{grid-area:1/2;text-align:right}.top .status{grid-area:2/2;text-align:right}
+ .top .offbar{grid-area:3/2;margin:0}.top .langs{grid-area:4/2;margin:0}
+}
 @media(max-width:760px){
  .hero .wrap{padding-top:8px;padding-bottom:8px}
  html[data-v=planning] .hero .wrap,html[data-v=""] .hero .wrap{padding-bottom:14px}
  .top{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:0 8px;align-items:center}
- .homeln{grid-area:1/1/3/2;width:auto;align-items:flex-start;min-height:46px}
+ .homeln{grid-area:1/1;width:fit-content}
  .homeln small{display:none}
- .top h1{font-size:25px;line-height:26px}
- .top .clock{grid-area:2/1;margin:0 0 0 54px;font-size:15px;line-height:18px;font-weight:600;color:#c4d6e4;pointer-events:none}
+ .top h1{font-size:48px;line-height:44px}
+ .top .clock{grid-area:2/1;margin:0;font-size:15px;line-height:18px;font-weight:600;color:#c4d6e4;pointer-events:none}
  .hmbtn{display:grid;place-items:center;grid-area:1/2/3/3;width:46px;min-height:46px;padding:0;background:rgba(34,54,74,.8)}
  .hmbtn[aria-expanded=true]{border-color:var(--ember);color:var(--ember)}
  .accq{grid-column:1/-1;margin-top:8px;min-height:44px}
  html:not([data-acc=ok]) .accq{display:block}body:has(#lockWarn) .accq{display:none!important}
- .hmenu{display:none;grid-column:1/-1;justify-content:flex-start;gap:10px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#14222f}
+ .hmenu{display:none;grid-column:1/-1;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#14222f}
  .hmenu.on{display:flex}
  .hmenu .status{flex-basis:100%}
  .hmenu .offbar{flex-wrap:wrap;justify-content:flex-start;flex-basis:100%;font-size:15px}
- .hmenu .vxbtn,.hmenu .offbar button,.hmenu .langs button{min-height:44px;padding:6px 14px;font-size:15px}
+ .hmenu .offbar,.hmenu .langs,.hmenu .vxbtn{margin:0}.hmenu .vxbtn,.hmenu .offbar button,.hmenu .langs button{min-height:44px;padding:6px 14px;font-size:15px}
  .next{margin-top:10px}
  /* Moins de vide, boutons plus faciles à toucher */
  section.view{padding:18px 0 24px}.credit{margin-top:20px}
@@ -1072,7 +1067,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulati
 <header class="hero">
   <div class="wrap">
     <div class="top">
-      <a class="homeln" href="#planning" title="Accueil" aria-label="Accueil du QG GRC SPARTA"><img class="grc" src="img/grc-128.webp" alt="" width="128" height="128"><span><h1>QG GRC SPARTA</h1><small><span>Région 782 ·</span> <span id="hdrStats">planning des événements et registre des membres</span></small></span></a>
+      <a class="homeln" href="#planning" title="Accueil" aria-label="Accueil du QG GRC SPARTA"><h1 class="gold"><img class="grc" src="img/grc-128.webp" srcset="img/grc-128.webp 1x, img/grc-256.webp 2x" alt="GRC" width="128" height="128"><span class="lt">SP</span><img class="casque" src="img/casque.webp" alt="A" width="296" height="572"><span class="lt">RTA</span></h1><small><span>QG GRC SPARTA · Région 782 ·</span> <span id="hdrStats">planning des événements et registre des membres</span></small></a>
       <div class="clock" id="clock">UTC --:--</div>
       <button type="button" class="hmbtn" id="hmBtn" aria-label="Menu" aria-expanded="false" aria-controls="hmenu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
       <button type="button" class="primary accq" id="accQuick">Mon accès au QG</button>
