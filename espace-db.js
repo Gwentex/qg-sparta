@@ -22,7 +22,7 @@ async function load(){
  if(u&&off()&&!o)try{await wait(F.setDoc(D('espliens/'+off()),{eid,at:Date.now()}));st.offLink=eid}catch{}
  return st}
 // Ce que les officiers voient : prêt ou pas prêt, jamais le contenu
-const PRET=['dep','fc','pw','gen'],ev=d=>({profil:PRET.every(k=>d.prof&&d.prof[k]!==undefined),heros:!!(window.ESPHER&&ESPHER.pret())});
+const PRET=['dep','fc','pw','gen'],ev=d=>({profil:PRET.every(k=>d.prof&&d.prof[k]!==undefined),heros:!!(window.ESPHER&&ESPHER.pret()),equip:!!(window.ESPEQU&&ESPEQU.pret())});
 async function save(prof){
  const at=Date.now(),b=F.writeBatch(fs);let eid=st&&st.eid;
  if(!eid){eid=uid();b.set(D('espliens/'+eid),{eid,at});if(off())b.set(D('espliens/'+off()),{eid,at})}
@@ -32,10 +32,21 @@ async function save(prof){
  b.set(D('esprep/'+eid),{eid,name:name(),at,ev:ev(data)});
  const r=await wait(b.commit());
  st={...st,eid,uidLink:st&&st.uidLink||(st&&st.eid?null:eid),offLink:st&&st.offLink||(off()?eid:null),data};return r}
-// chg = {id du héros: texte} : seuls les héros modifiés partent, un autre appareil peut en modifier d'autres en même temps
-async function saveHer(chg){const at=Date.now(),b=F.writeBatch(fs),eid=st.eid;st.data.at=at;
- b.set(D('espaces/'+eid),{v:V,at,her:chg},{merge:true});b.set(D('esprep/'+eid),{eid,name:name(),at,ev:ev(st.data)});
- return wait(b.commit())}
+// Saisie au fil de l'eau (héros, équipement...) : put() garde le changement, puis un seul envoi part pour plusieurs changements.
+// Seules les clés modifiées partent : un autre appareil peut en modifier d'autres en même temps.
+let att={},timer=0,sending=false,etat='';
+const reste=()=>Object.keys(att).length>0;
+const dit=t=>{etat=t;for(const m of document.querySelectorAll('[data-ehm]'))m.textContent=t};
+const plus=ms=>{clearTimeout(timer);timer=setTimeout(envoi,ms)};
+function put(part,k,v){st.data[part]={...st.data[part],[k]:v};(att[part]||(att[part]={}))[k]=v;dit('Enregistrement…');plus(2500)}
+async function envoi(){clearTimeout(timer);if(sending||!reste()||!st||!st.eid)return;sending=true;const chg=att,eid=st.eid,at=Date.now();att={};
+ try{const b=F.writeBatch(fs);st.data.at=at;b.set(D('espaces/'+eid),{v:V,at,...chg},{merge:true});b.set(D('esprep/'+eid),{eid,name:name(),at,ev:ev(st.data)});
+  dit(await wait(b.commit())==='ok'?'Tout est enregistré.':'Pas de réseau : tes changements sont gardés sur cet appareil et partiront dès le retour du réseau.')}
+ catch(x){console.warn('espace',x);if(st&&st.eid===eid){for(const p in chg)att[p]={...chg[p],...att[p]};dit("L'envoi a échoué. Nouvel essai dans une minute.");plus(6e4)}}
+ finally{sending=false;if(reste()&&etat!=="L'envoi a échoué. Nouvel essai dans une minute."){dit('Enregistrement…');plus(1500)}}}
+const vide=()=>{clearTimeout(timer);att={};etat=''};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)envoi()});
+addEventListener('beforeunload',e=>{if(reste()){envoi();e.preventDefault()}});
 const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 async function newCode(){const code=Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>AB[b%32]).join(''),exp=Date.now()+6e5;
  await F.setDoc(D('espcodes/'+code),{eid:st.eid,exp});return{code,exp}}
@@ -59,4 +70,4 @@ async function rescueList(){const docs=async c=>(await F.getDocs(F.collection(fs
  return{sp:sp.sort((a,b)=>String(a.name).localeCompare(String(b.name))),ac:ac.filter(a=>a.st==='ok').sort((a,b)=>(b.at||0)-(a.at||0))}}
 async function rescue(eid,to,txt){const t=Date.now(),id=t+'_'+Math.random().toString(36).slice(2,7),b=F.writeBatch(fs);
  b.set(D('espliens/'+to),{eid,at:t,by:off(),log:id});b.set(D('log/'+id),{id,t,by:off(),col:'espliens',doc:to,op:'lien',txt:String(txt).slice(0,140)});await b.commit()}
-return{load,save,saveHer,newCode,join,wipe,rescueList,rescue,allowed,name,acc,get st(){return st}}})();
+return{load,save,put,envoi,vide,get etat(){return etat},newCode,join,wipe,rescueList,rescue,allowed,name,acc,get st(){return st}}})();

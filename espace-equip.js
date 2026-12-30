@@ -1,0 +1,53 @@
+// Mon Espace Sparta, onglet « Mon équipement » : équipement du chef, talismans et équipement des héros.
+// Les paliers et les niveaux viennent des calculateurs de « Mon compte » (window.QG_EQ, dans index.html) : une seule liste pour tout le QG.
+// Dans la base, espaces/<eid>.equ : c0 à c5 = « palier,talisman 1,talisman 2,talisman 3 » (palier 0 = aucune pièce, sinon rang dans la liste + 1),
+// h + type + 0 à 3 = « qualité,amélioration,forge ». Une valeur vide = pas renseignée. Ne jamais insérer un palier au milieu de la liste.
+window.ESPEQU=(()=>{
+const DB=window.ESPDB,Q=window.QG_EQ,{GEAR,CHARM,PIECES}=Q,$=id=>document.getElementById(id),box=$('espBox');
+const TY=['l','i','t'],TN={l:'Lanciers',i:'Infanterie',t:'Tireurs'},HP=['Casque','Gants','Ceinture','Bottes'],HQ=['Aucune','Épique ou moins','Mythique','Légendaire'],HMAX=100,FMAX=20;
+const num=s=>s===''||s===undefined?null:+s,nf=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:2});
+const equ=()=>DB.st&&DB.st.data&&DB.st.data.equ||{};
+const chef=i=>{const [g,...t]=String(equ()['c'+i]||',,,').split(',').map(num);return{g,t:[t[0]??null,t[1]??null,t[2]??null]}};
+const hero=(c,j)=>{const [q,a,f]=String(equ()['h'+c+j]||',,').split(',').map(num);return{q,a,f}};
+const putC=(i,d)=>DB.put('equ','c'+i,[d.g??'',...d.t.map(x=>x??'')].join(','));
+const putH=(c,j,d)=>DB.put('equ','h'+c+j,[d.q??'',d.a??'',d.f??''].join(','));
+const SIX=[0,1,2,3,4,5];
+const etat=()=>({chef:SIX.filter(i=>chef(i).g!==null).length,tal:SIX.reduce((n,i)=>n+chef(i).t.filter(x=>x!==null).length,0),her:TY.reduce((n,c)=>n+[0,1,2,3].filter(j=>hero(c,j).q!==null).length,0)});
+const pret=()=>{const x=etat();return x.chef===6&&x.tal===18};
+// Bonus d'un type de troupes : deux pièces et leurs six talismans. null tant qu'il manque une valeur
+const pwG=g=>g?GEAR[g-1][5]:0,boG=g=>pwG(g)/24000,boT=n=>n?CHARM[n-1][3]:0;
+const bonus=k=>{const D=[chef(k*2),chef(k*2+1)],T=D.flatMap(d=>d.t);return{att:D.some(d=>d.g===null)?null:D.reduce((s,d)=>s+boG(d.g),0),let:T.includes(null)?null:T.reduce((s,n)=>s+boT(n),0)}};
+let cur=0,typ='l';
+const opt=(L,v)=>`<option value="">À renseigner</option>`+L.map(([k,l])=>`<option value="${k}"${v===k?' selected':''}>${l}</option>`).join('');
+const inf=i=>{const d=chef(i);if(!d.g)return null;const m=/^(\S+?)(?: P(\d))? ★(\d)$/.exec(GEAR[d.g-1][0]);return{c:Q.EQC[m[1]],p:m[2],s:+m[3],n:d.g-1}};
+const slot=i=>{const q=inf(i),d=chef(i);return `<button type="button" class="eqs${q?'':' no'}" data-ec="${i}" aria-pressed="${i===cur}" aria-label="${PIECES[i]}"${q?` style="--ra:${q.c[0]};--rb:${q.c[1]};--rc:${q.c[2]}"`:''}><span class="f"><img src="img/obj/eq-${Q.EQI[i]}.webp" alt=""></span>${q&&q.p?`<span class="p">P${q.p}</span>`:''}${q&&q.s?`<span class="s">${'★'.repeat(q.s)}</span>`:''}<span class="t eet" translate="no">${d.t.map(x=>`<span><img src="img/obj/mat-tal-${Q.EQT[i>>1][0]}.webp" alt=""><b>${x??'?'}</b></span>`).join('')}</span></button>`};
+function poupee(){const q=inf(cur),d=chef(cur),pw=pwG(d.g);
+ return `<div class="eqc">${[0,2,4].map(slot).join('')}</div><div class="eqm"><img class="g" src="img/obj/eq-${Q.EQI[cur]}.webp" alt=""><b>${pw>=4692000?Q.EQN[cur]:PIECES[cur]}</b><span>${q?GEAR[q.n][0]:d.g===0?'Aucune pièce':'Pas encore renseigné'}</span>${q?`<span class="pw">${nf(pw)}</span>`:''}<span class="st">${Q.EQT[cur>>1][1]}</span>${q?`<span class="st">Attaque et défense +${nf(boG(d.g))} %</span>`:''}</div><div class="eqc">${[1,3,5].map(slot).join('')}</div>`}
+const NIV=Array.from({length:CHARM.length+1},(_,i)=>[i,i||'Aucun']).reverse();
+function piece(){const d=chef(cur),L=GEAR.map((g,i)=>[i+1,g[0]]).reverse();
+ return `<h4>${PIECES[cur]}</h4><label>Niveau de la pièce<select data-ee="g">${opt([...L,[0,'Aucune pièce']],d.g)}</select></label><div class="g3 eeg">${[0,1,2].map(k=>`<label>Talisman ${k+1}<select data-ee="${k}">${opt(NIV,d.t[k])}</select></label>`).join('')}</div>
+ <p class="esq"><button type="button" class="ghost" id="eeM"${d.t[0]===null||d.t.every(x=>x===d.t[0])?' disabled':''}>Même niveau pour les 3</button><button type="button" class="primary" id="eeS">Pièce suivante</button></p>`}
+const bilan=()=>`<div class="pcsum">${TY.map((c,k)=>{const b=bonus(k),v=x=>x===null?'?':'+'+nf(x)+' %';return `<div class="r eer"><span>${TN[c]}</span><div><b translate="no">${v(b.att)}</b><small>Attaque et défense</small></div><div><b translate="no">${v(b.let)}</b><small>Létalité et santé</small></div></div>`}).join('')}</div>`;
+function heros(){return `<div class="subtabs">${TY.map(c=>`<button type="button" data-eqt="${c}" aria-pressed="${c===typ}">${TN[c]}</button>`).join('')}</div>${HP.map((n,j)=>{const d=hero(typ,j),no=d.q===0?' disabled':'';return `<div class="eeh"><h4>${n}</h4><label>Qualité<select data-eh2="${j}q">${opt(HQ.map((l,i)=>[i,l]),d.q)}</select></label><label>Amélioration<input type="number" inputmode="numeric" min="0" max="${HMAX}" step="1" data-eh2="${j}a" value="${d.a??''}"${no}></label><label>Forge<input type="number" inputmode="numeric" min="0" max="${FMAX}" step="1" data-eh2="${j}f" value="${d.f??''}"${no}></label></div>`}).join('')}`}
+// Niveaux actuels déjà choisis dans le calculateur « Équipement du chef » sur cet appareil
+function calc(){let v={};try{v=JSON.parse(localStorage.getItem('qg-pc-gear')||'{}')||{}}catch{}
+ return SIX.map(i=>[i,+(v['gA'+i]??-1)]).filter(([i,n])=>Number.isInteger(n)&&n>=0&&n<GEAR.length&&chef(i).g===null)}
+function html(){const n=calc().length;
+ return `${n?`<div class="ehi"><p>Tu as déjà donné des niveaux dans le calculateur d'équipement sur cet appareil.</p><button type="button" class="primary" id="eeC">Reprendre ces niveaux</button></div>`:''}<div class="calc"><div class="card"><h3>Équipement du chef et talismans</h3><p class="note" style="margin:6px 0 14px">Touche une pièce, puis donne son niveau et celui de ses 3 talismans. Tout s'enregistre tout seul.</p><div class="eq" id="eeP">${poupee()}</div><div id="eeF">${piece()}</div><p class="note" data-ehm role="status"></p></div>
+ <div class="card"><h3>Bonus par type de troupes</h3><p class="note" style="margin:6px 0 10px">Pièces et talismans seulement. Un « ? » veut dire qu'il manque une valeur.</p><div id="eeB">${bilan()}</div>
+ <h3 style="margin-top:24px">Équipement des héros</h3><p class="note" style="margin:6px 0 14px">Donne ton meilleur ensemble pour chaque type de troupes. L'arme exclusive se règle dans la fiche de chaque héros.</p><div id="eeH">${heros()}</div></div></div>
+ <p class="note">Paliers et bonus relevés en décembre 2026 dans des guides, à vérifier dans le jeu.</p>`}
+const maj=()=>{$('eeP').innerHTML=poupee();$('eeB').innerHTML=bilan()};
+const montre=()=>{maj();$('eeF').innerHTML=piece()};
+box.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.ec){cur=+b.dataset.ec;montre();box.querySelector(`[data-ec="${cur}"]`).focus()}
+ else if(b.id==='eeS'){cur=(cur+1)%6;montre();$('eeS').focus()}
+ else if(b.id==='eeM'){const d=chef(cur);d.t=[d.t[0],d.t[0],d.t[0]];putC(cur,d);montre()}
+ else if(b.dataset.eqt){typ=b.dataset.eqt;$('eeH').innerHTML=heros();box.querySelector(`[data-eqt="${typ}"]`).focus()}
+ else if(b.id==='eeC'){for(const [i,n] of calc()){const d=chef(i);d.g=n+1;putC(i,d)}b.closest('.ehi').remove();montre()}});
+box.addEventListener('change',ev=>{const t=ev.target,v=t.value.trim()===''?null:+t.value;
+ if(t.dataset.ee){const d=chef(cur),k=t.dataset.ee;if(k==='g')d.g=v;else d.t[+k]=v;putC(cur,d);maj();const m=$('eeM');m.disabled=d.t[0]===null||d.t.every(x=>x===d.t[0])}
+ else if(t.dataset.eh2){if(t.type==='number'&&!t.checkValidity()){t.reportValidity();return}
+  const j=+t.dataset.eh2[0],k=t.dataset.eh2[1],d=hero(typ,j);d[k]=v;if(k==='q'&&v===0){d.a=d.f=null;putH(typ,j,d);$('eeH').innerHTML=heros();box.querySelector(`[data-eh2="${j}q"]`).focus()}else{putH(typ,j,d);if(k==='q')for(const x of 'af')box.querySelector(`[data-eh2="${j}${x}"]`).disabled=false}}});
+const lisible=()=>({chef:PIECES.map((n,i)=>{const d=chef(i);return{piece:n,niveau:d.g===null?null:d.g?GEAR[d.g-1][0]:'Aucune pièce',talismans:d.t}}),heros:Object.fromEntries(TY.map(c=>[TN[c],HP.map((n,j)=>{const d=hero(c,j);return{piece:n,qualite:d.q===null?null:HQ[d.q],amelioration:d.a,forge:d.f}})]))});
+return{html,etat,pret,bonus,lisible}})();

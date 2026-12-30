@@ -189,19 +189,25 @@ service cloud.firestore {
         && eStr(d, 'pid', 12) && eStr(d, 'dep', 6) && eStr(d, 'fc', 8) && eStr(d, 'trp', 4) && eStr(d, 'obj', 10)
         && eNum(d, 'pw', 100000) && eNum(d, 'gen', 60) && eNum(d, 'mar', 100000000) && eNum(d, 'nbm', 12);
     }
-    // Héros : { id du héros : « possédé,niveau,étape d'étoile,fragments,exploration,expédition » }, voir espace-heros.js
+    // Héros : { id du héros : « possédé,niveau,étape d'étoile,fragments,exploration,expédition,arme exclusive » }, voir espace-heros.js
     function eHer(h) {
       return h is map && h.size() <= 150
         && h.keys().join(';').matches('([a-z]{2,20}(;|$))*')
-        && h.values().join(';').matches('([01],[0-9]{0,2},[0-9]{0,2},[0-9]{0,4},[0-5x]{0,4},[0-5x]{0,4}(;|$))*');
+        && h.values().join(';').matches('([01],[0-9]{0,2},[0-9]{0,2},[0-9]{0,4},[0-5x]{0,4},[0-5x]{0,4}(,[0-9]{0,2})?(;|$))*');
+    }
+    // Équipement : { c0 à c5 : « palier,talisman,talisman,talisman », h + type + 0 à 3 : « qualité,amélioration,forge » }, voir espace-equip.js
+    function eEqu(q) {
+      return q is map && q.size() <= 18
+        && q.keys().join(';').matches('((c[0-5]|h[ilt][0-3])(;|$))*')
+        && q.values().join(';').matches('([0-9]{0,3}(,[0-9]{0,3}){2,3}(;|$))*');
     }
     match /espaces/{eid} {
       allow get: if eMbr() && eMine(eid);
       allow list: if false;
       allow create, update: if eMbr() && eMineW(eid)
-        && request.resource.data.keys().hasOnly(['v','at','prof','her'])
+        && request.resource.data.keys().hasOnly(['v','at','prof','her','equ'])
         && request.resource.data.v is int && request.resource.data.at is int
-        && eProf(request.resource.data.prof) && eHer(request.resource.data.get('her', {}));
+        && eProf(request.resource.data.prof) && eHer(request.resource.data.get('her', {})) && eEqu(request.resource.data.get('equ', {}));
       // Le joueur supprime ses données. L'Admin peut supprimer l'espace d'un joueur parti, sans pouvoir le lire.
       allow delete: if (eMbr() && eMine(eid)) || chef();
     }

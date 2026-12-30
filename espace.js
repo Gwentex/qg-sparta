@@ -1,6 +1,6 @@
 // Mon Espace Sparta (#espace) : tableau de bord, profil du joueur et appareils. Chargé seulement à l'ouverture de la page.
 (async()=>{
-const FB=window.__FB,DB=window.ESPDB,HE=window.ESPHER,box=document.getElementById('espBox');if(!FB||!DB||!HE||!box)return;await FB.ready;
+const FB=window.__FB,DB=window.ESPDB,HE=window.ESPHER,EQ=window.ESPEQU,box=document.getElementById('espBox');if(!FB||!DB||!HE||!EQ||!box)return;await FB.ready;
 const $=id=>document.getElementById(id);
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>(+n).toLocaleString('fr-FR',{maximumFractionDigits:1});
@@ -12,6 +12,7 @@ const fcN=v=>/^FC/.test(v)?v:'Niveau '+v;
 const GMAX=17;
 // Champs du profil : [clé, libellé, vide ?]
 const F=[['dep','Profil de dépense'],['fc','Fourneau'],['pw','Puissance (en millions)'],['gen','Dernière génération de héros de ton État'],['trp','Palier de troupes le plus haut'],['mar','Capacité d\'une marche'],['nbm','Nombre de marches'],['obj','Objectif principal'],['pid','ID de joueur']];
+const razl=()=>{DB.vide();HE.reset()};
 let tab='dash',msg='',busy=false,code=null,resc=null;
 const prof=()=>DB.st&&DB.st.data&&DB.st.data.prof||{};
 const has=(p,k)=>p[k]!==undefined&&p[k]!==''&&p[k]!==null;
@@ -25,15 +26,17 @@ const show=(k,v)=>k==='dep'?DEP[v]:k==='obj'?OBJ[v]:k==='fc'?fcN(v):k==='gen'?'G
 const opt=(o,v)=>'<option value="">À choisir</option>'+o.map(([k,l])=>`<option value="${e(k)}"${String(v??'')===String(k)?' selected':''}>${e(l)}</option>`).join('');
 const say=t=>`<p class="note" id="esMsg" role="status">${e(t)}</p>`;
 
-function dash(){const p=prof(),miss=F.filter(([k])=>!has(p,k)),d=DB.st.data;
+function dash(){const p=prof(),miss=F.filter(([k])=>!has(p,k)),d=DB.st.data,x=EQ.etat();
  return `<div class="stats"><div class="stat"><div class="n">${has(p,'fc')?e(p.fc):'?'}</div><div class="l">Fourneau</div></div><div class="stat"><div class="n">${has(p,'pw')?nf(p.pw)+' M':'?'}</div><div class="l">Puissance</div></div><div class="stat"><div class="n">${has(p,'gen')?p.gen:'?'}</div><div class="l">Génération</div></div><div class="stat"><div class="n">${pct(p)} %</div><div class="l">Profil rempli</div></div></div>
  <div class="calc"><div class="card"><h3 translate="no">${e(DB.name())}</h3><div class="pcsum">
  ${F.filter(([k])=>!['fc','pw','gen'].includes(k)).map(([k,l])=>`<div class="r"><span>${e(l)}</span><b${k==='pid'?' translate="no"':''}>${has(p,k)?e(show(k,p[k])):'?'}</b></div>`).join('')}
  <div class="r"><span>Héros possédés</span><b translate="no">${HE.mes().length} / ${HE.total}</b></div>
+ <div class="r"><span>Pièces du chef renseignées</span><b translate="no">${x.chef} / 6</b></div>
+ <div class="r"><span>Talismans renseignés</span><b translate="no">${x.tal} / 18</b></div>
  <div class="r"><span>Dernière mise à jour</span><b>${e(day(d.at))}</b></div></div></div>
  <div class="card"><h3>${miss.length?'À compléter':'Ton profil est complet'}</h3>
  ${miss.length?`<div class="pcsum">${miss.map(([,l])=>`<div class="r"><span>${e(l)}</span></div>`).join('')}</div><p style="margin:14px 0 0"><button type="button" class="primary" data-et2="prof">Compléter mon profil</button></p>`:'<p class="note">Pense à le mettre à jour quand ton Fourneau ou ta puissance change.</p>'}
- <h3 style="margin-top:20px">Accès rapides</h3><p class="esq"><button type="button" class="ghost" data-et2="her">Mes héros</button><button type="button" class="ghost" data-go="#compte">Mes calculateurs</button><button type="button" class="ghost" data-go="#evts">Événements</button><button type="button" class="ghost" data-go="#batailles">Batailles</button></p></div></div>`}
+ <h3 style="margin-top:20px">Accès rapides</h3><p class="esq"><button type="button" class="ghost" data-et2="her">Mes héros</button><button type="button" class="ghost" data-et2="equ">Mon équipement</button><button type="button" class="ghost" data-go="#compte">Mes calculateurs</button><button type="button" class="ghost" data-go="#evts">Événements</button><button type="button" class="ghost" data-go="#batailles">Batailles</button></p></div></div>`}
 
 function form(){const p=prof(),k=known(),v=x=>has(p,x)?p[x]:k[x]??'',from=Object.keys(k).filter(x=>!has(p,x));
  const lab=(x,h)=>`<label>${e(F.find(f=>f[0]===x)[1])}${h}</label>`;
@@ -41,7 +44,7 @@ function form(){const p=prof(),k=known(),v=x=>has(p,x)?p[x]:k[x]??'',from=Object
  ${from.length?'<p class="note esk">Le QG connaissait déjà certaines valeurs. Vérifie-les avant d\'enregistrer.</p>':''}
  <div class="g2 esg">${lab('dep',`<select name="dep">${opt(Object.entries(DEP),v('dep'))}</select>`)}${lab('obj',`<select name="obj">${opt(Object.entries(OBJ),v('obj'))}</select>`)}
  ${lab('fc',`<select name="fc">${opt(FCS.map(x=>[x,fcN(x)]).reverse(),v('fc'))}</select>`)}${lab('pw',`<input name="pw" type="number" inputmode="decimal" min="0" max="100000" step="0.1" value="${e(v('pw'))}">`)}
- ${lab('gen',`<select name="gen">${opt(Array.from({length:GMAX+1},(_,i)=>[GMAX-i,'Génération '+(GMAX-i)]),v('gen'))}</select>`)}${lab('trp',`<select name="trp">${opt(Array.from({length:11},(_,i)=>['T'+(11-i),'T'+(11-i)]),v('trp'))}</select>`)}
+ ${lab('gen',`<select name="gen">${opt(Array.from({length:GMAX+1},(_,i)=>[GMAX-i,'Génération '+(GMAX-i)]),v('gen'))}</select>`)}${lab('trp',`<select name="trp">${opt(Array.from({length:12},(_,i)=>['T'+(12-i),'T'+(12-i)]),v('trp'))}</select>`)}
  ${lab('mar',`<input name="mar" type="number" inputmode="numeric" min="0" max="100000000" step="1" value="${e(v('mar'))}">`)}${lab('nbm',`<input name="nbm" type="number" inputmode="numeric" min="1" max="12" step="1" value="${e(v('nbm'))}">`)}
  ${lab('pid',`<input name="pid" inputmode="numeric" pattern="[0-9]{6,12}" maxlength="12" title="6 à 12 chiffres" value="${e(v('pid'))}">`)}</div>
  <p style="margin:16px 0 0"><button type="submit" class="primary">Enregistrer</button></p>${say(msg)}
@@ -62,7 +65,7 @@ function render(){
  if(!DB.allowed()){box.innerHTML='<div class="card"><h3>Réservé aux joueurs validés</h3><p class="note" style="margin:6px 0 0">Demande ton accès au QG. Dès qu\'un officier t\'a validé, ton espace s\'ouvre ici.</p></div>';return}
  const st=DB.st,d=st&&st.data;
  if(!d){box.innerHTML=`<div class="calc">${form()}<div class="card"><h3>Déjà un espace ?</h3><p class="note" style="margin:6px 0 14px">Si tu as créé ton espace sur un autre appareil, ne le recrée pas ici. Sur l'autre appareil, ouvre « Mes appareils », crée un code et tape-le ici.</p>${joinF()}<p class="note" id="esMsg2" role="status"></p></div></div>`;return}
- box.innerHTML=`<div class="subtabs">${[['dash','Tableau de bord'],['prof','Mon profil'],['her','Mes héros'],['dev','Mes appareils']].map(([k,l])=>`<button type="button" data-et2="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>`+(tab==='dash'?dash():tab==='prof'?form():tab==='her'?HE.html():devs())}
+ box.innerHTML=`<div class="subtabs">${[['dash','Tableau de bord'],['prof','Mon profil'],['her','Mes héros'],['equ','Mon équipement'],['dev','Mes appareils']].map(([k,l])=>`<button type="button" data-et2="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>`+(tab==='dash'?dash():tab==='prof'?form():tab==='her'?HE.html():tab==='equ'?EQ.html():devs())}
 const fail=x=>/permission/i.test(String(x&&x.code||x))?"Refusé par la base. Recharge la page. Si le problème continue, parle à un officier.":/resource|quota/i.test(String(x&&x.code||x))?'La base du QG a atteint sa limite pour aujourd\'hui. Réessaie plus tard.':"L'envoi a échoué. Réessaie dans un moment.";
 const tell=(t,id)=>{const m=$(id||'esMsg');if(m)m.textContent=t};
 async function run(b,f,id){if(busy)return;busy=true;if(b)b.disabled=true;tell('',id);try{await f()}catch(x){console.warn('espace',x);tell(fail(x),id)}finally{busy=false;if(b&&b.isConnected)b.disabled=false}}
@@ -70,18 +73,18 @@ box.addEventListener('click',ev=>{const t=ev.target.closest('[data-et2]');if(t){
  const b=ev.target.closest('button');if(!b)return;
  if(b.dataset.go){location.hash=b.dataset.go;return}
  if(b.id==='esNew')run(b,async()=>{code=await DB.newCode();render()});
- if(b.id==='esExp'){const u=URL.createObjectURL(new Blob([JSON.stringify({pseudo:DB.name(),maj:day(DB.st.data.at),profil:prof(),heros:HE.lisible()},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='mon-espace-sparta.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1000)}
- if(b.id==='esDel'&&confirm('Supprimer ton espace et toutes ses données ? Tu ne pourras pas revenir en arrière.'))run(b,async()=>{HE.reset();await DB.wipe();tab='dash';msg='';code=null;render()});
+ if(b.id==='esExp'){const u=URL.createObjectURL(new Blob([JSON.stringify({pseudo:DB.name(),maj:day(DB.st.data.at),profil:prof(),heros:HE.lisible(),equipement:EQ.lisible()},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='mon-espace-sparta.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1000)}
+ if(b.id==='esDel'&&confirm('Supprimer ton espace et toutes ses données ? Tu ne pourras pas revenir en arrière.'))run(b,async()=>{razl();await DB.wipe();tab='dash';msg='';code=null;render()});
  if(b.id==='esRes')run(b,async()=>{resc=await DB.rescueList();render()})});
 box.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,b=f.querySelector('button[type=submit]');
  if(f.id==='esForm')run(b,async()=>{const p={};for(const [k,v] of new FormData(f)){const s=String(v).trim();if(s==='')continue;p[k]=['pw','gen','mar','nbm'].includes(k)?+s:s}
   const first=!(DB.st&&DB.st.data),r=await DB.save(p);msg=r==='ok'?'Profil enregistré.':'Pas de réseau : ton profil est gardé sur cet appareil et partira dès le retour du réseau.';if(first)tab='dash';render()});
  if(f.id==='esJoin')run(b,async()=>{const mine=DB.st&&DB.st.data;if(mine&&!confirm('Remplacer l\'espace de cet appareil ? Ses données actuelles ne seront plus visibles ici, et seront supprimées si elles ont été créées sur cet appareil.'))return;
-  await HE.envoi();const r=await DB.join($('esCode').value);if(r==='ok'){HE.reset();tab='dash';msg='';code=null;render()}else tell(r==='deja'?'Cet appareil ouvre déjà cet espace.':'Code inconnu, expiré ou déjà utilisé. Crée un nouveau code.',mine?'':'esMsg2')},$('esMsg2')?'esMsg2':'');
+  await DB.envoi();const r=await DB.join($('esCode').value);if(r==='ok'){razl();tab='dash';msg='';code=null;render()}else tell(r==='deja'?'Cet appareil ouvre déjà cet espace.':'Code inconnu, expiré ou déjà utilisé. Crée un nouveau code.',mine?'':'esMsg2')},$('esMsg2')?'esMsg2':'');
  if(f.id==='esResF')run(b,async()=>{const s=resc.sp.find(x=>x.id===$('esRe').value),a=resc.ac.find(x=>x.id===$('esRu').value);if(!s||!a)return;
   if(!confirm(`Rattacher l'appareil de ${a.name} à l'espace de ${s.name} ?`))return;await DB.rescue(s.id,a.id,`Espace de ${s.name} rattaché à l'appareil de ${a.name}`);resc=null;msg='Appareil rattaché. Le joueur peut recharger la page.';render()})});
 let was=null,key=()=>(DB.allowed()?1:0)+'|'+FB.uid()+'|'+(FB.who?FB.who.oid:'');
-async function open(){const k=key();if(k===was)return;was=k;msg='';HE.reset();if(!DB.allowed()){render();return}
+async function open(){const k=key();if(k===was)return;was=k;msg='';razl();if(!DB.allowed()){render();return}
  box.innerHTML='<p class="note">Ouverture de ton espace…</p>';
  try{await DB.load();render()}catch(x){console.warn('espace',x);was=null;box.innerHTML=`<div class="card"><h3>Ton espace ne s'ouvre pas</h3><p class="note" style="margin:6px 0 14px">${e(fail(x))}</p><button type="button" class="ghost" id="esRetry">Réessayer</button></div>`;$('esRetry').addEventListener('click',open)}}
 window.ESPACE={open};

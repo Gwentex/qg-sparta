@@ -1,5 +1,5 @@
 // Mon Espace Sparta, onglet « Mes héros » : ce que le joueur possède, sur le catalogue commun (wos/heros.js).
-// Dans la base, un héros = un texte court dans espaces/<eid>.her.<id> : « possédé,niveau,étape d'étoile,fragments,exploration,expédition ».
+// Dans la base, un héros = un texte court dans espaces/<eid>.her.<id> : « possédé,niveau,étape d'étoile,fragments,exploration,expédition,arme exclusive ».
 // Étape d'étoile : 0 à 30 (6 par étoile). Compétences : un caractère chacune, 0 = pas débloquée, 1 à 5, x = pas renseignée. Une valeur vide = pas renseignée.
 window.ESPHER=(()=>{
 const DB=window.ESPDB,W=window.WOS_HEROS,L=W.liste,$=id=>document.getElementById(id);
@@ -13,24 +13,16 @@ const pic=h=>`<span class="ogp ${h.c}">${SANS.has(h.id)?ico(h.c):`<img src="img/
 const her=()=>DB.st&&DB.st.data&&DB.st.data.her||{};
 const nf=v=>v===null?'?':v.toLocaleString('fr-FR');
 const num=s=>s===''||s===undefined?null:+s;
-const lire=(h,s)=>{const [o,n,p,f,a='',b='']=String(s||'0,,,,,').split(',');const k=(t,m)=>Array.from({length:m},(_,i)=>/[0-5]/.test(t[i]||'')?+t[i]:null);return{o:o==='1',niv:num(n),pas:num(p),frag:num(f),e:k(a,h.e.length),x:k(b,h.x.length)}};
-const ecrire=d=>[d.o?1:0,d.niv??'',d.pas??'',d.frag??'',d.e.map(v=>v??'x').join(''),d.x.map(v=>v??'x').join('')].join(',');
+const lire=(h,s)=>{const [o,n,p,f,a='',b='',q]=String(s||'0,,,,,').split(',');const k=(t,m)=>Array.from({length:m},(_,i)=>/[0-5]/.test(t[i]||'')?+t[i]:null);return{o:o==='1',niv:num(n),pas:num(p),frag:num(f),e:k(a,h.e.length),x:k(b,h.x.length),arme:num(q)}};
+const ecrire=d=>[d.o?1:0,d.niv??'',d.pas??'',d.frag??'',d.e.map(v=>v??'x').join(''),d.x.map(v=>v??'x').join(''),d.arme??''].join(',');
 const get=h=>lire(h,her()[h.id]);
 const mes=()=>L.map(h=>({h,...get(h)})).filter(x=>x.o);
 const etoiles=p=>p===0?'0 étoile':p%6?`${Math.floor(p/6)}★ et ${p%6}/6`:`${p/6}★`;
 // Prêt pour un événement : au moins un héros de chaque type avec ses étoiles
 const pret=()=>['i','l','t'].every(c=>mes().some(x=>x.h.c===c&&x.pas!==null));
-let flt={g:'',c:'',r:'',o:''},dirty=new Set(),timer=0,cur=null,etat='',sending=false,first=true;
+let flt={g:'',c:'',r:'',o:''},cur=null,first=true;
 
-// ----- enregistrement automatique : un seul envoi pour plusieurs changements -----
-const dit=t=>{etat=t;for(const m of document.querySelectorAll('[data-ehm]'))m.textContent=t};
-function mod(h,d){DB.st.data.her={...her(),[h.id]:ecrire(d)};dirty.add(h.id);dit('Enregistrement…');clearTimeout(timer);timer=setTimeout(envoi,2500);carte(h);compte()}
-async function envoi(){clearTimeout(timer);if(sending||!dirty.size||!DB.st||!DB.st.eid)return;sending=true;const ids=[...dirty],H=her(),chg=Object.fromEntries(ids.map(i=>[i,H[i]]));dirty.clear();let ko=false;
- try{dit(await DB.saveHer(chg)==='ok'?'Tout est enregistré.':'Pas de réseau : tes héros sont gardés sur cet appareil et partiront dès le retour du réseau.')}
- catch(x){console.warn('espace',x);ko=true;ids.forEach(i=>dirty.add(i));dit("L'envoi a échoué. Nouvel essai dans une minute.");timer=setTimeout(envoi,6e4)}
- finally{sending=false;if(!ko&&dirty.size){dit('Enregistrement…');timer=setTimeout(envoi,1500)}}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)envoi()});
-addEventListener('beforeunload',ev=>{if(dirty.size){envoi();ev.preventDefault()}});
+function mod(h,d){DB.put('her',h.id,ecrire(d));carte(h);compte()}
 
 // ----- liste -----
 const gen=()=>DB.st.data.prof&&DB.st.data.prof.gen;
@@ -49,7 +41,7 @@ function html(){if(first){first=false;if(gen()!==undefined)flt.g='moi'}if(flt.g=
  return `<div class="card ehc"><div class="ehh"><h3>Mes héros</h3><b id="ehN" translate="no">${mes().length} / ${L.length}</b></div><p class="note" style="margin:6px 0 14px">Coche les héros que tu possèdes, puis touche un héros pour donner son niveau, ses étoiles et ses compétences. Tout s'enregistre tout seul.</p>
  ${n?`<div class="ehi"><p>Tu as déjà coché des héros pour le Piège à Ours sur cet appareil.</p><button type="button" class="primary" id="ehImp">${n===1?'Ajouter ce héros':`Ajouter ces ${n} héros`}</button></div>`:''}
  <div class="g2 ehf">${sel('g','Génération',[...(gen()!==undefined?[['moi','Jusqu\'à la '+gen()]]:[]),['','Toutes'],...G.map(g=>[String(g),g?'Génération '+g:'Début de jeu'])])}${sel('c','Type',[['','Tous'],...Object.entries(CLS).map(([k,v])=>[k,v[0]])])}${sel('r','Rareté',[['','Toutes'],...Object.entries(RAR)])}${sel('o','Possession',[['','Tous'],['oui','Possédés'],['non','Non possédés']])}</div>
- <p class="note" data-ehm role="status">${e(etat)}</p><div id="ehG">${grille()}</div>
+ <p class="note" data-ehm role="status">${e(DB.etat)}</p><div id="ehG">${grille()}</div>
  <p class="note" style="margin-top:18px">Compétences relevées le 30 décembre 2026 sur une seule source, pas encore vérifiées dans le jeu. Leurs noms sont en anglais.</p><p class="note"><a href="https://heaven-guardian.com" target="_blank" rel="noopener noreferrer" translate="no">heaven-guardian.com</a></p></div>`}
 
 // ----- effets des compétences -----
@@ -65,11 +57,11 @@ const niv=(k,i,v)=>`<select data-ehs="${k}${i}">${[['','À renseigner'],['0','Pa
 const comps=(h,d)=>`<h4>Expédition</h4>${h.x.map((x,i)=>`<div class="ehk"><label><b${x.eff.length?' translate="no"':''}>${e(x.n)}</b>${niv('x',i,d.x[i])}</label>${x.eff.length?`<ul>${x.eff.map(f=>effet(f,d.x[i])).join('')}</ul>`:'<p class="note">Effet absent de la source.</p>'}</div>`).join('')}<h4>Exploration</h4>${h.e.map((n,i)=>`<div class="ehk"><label><b translate="no">${e(n)}</b>${niv('e',i,d.e[i])}</label></div>`).join('')}`;
 let dlg=null;
 function fiche(h){cur=h;const d=get(h);if(!dlg){dlg=document.createElement('dialog');dlg.id='ehDlg';dlg.setAttribute('aria-labelledby','ehT');document.body.appendChild(dlg);
-  dlg.addEventListener('change',lit);dlg.addEventListener('submit',ev=>ev.preventDefault());dlg.addEventListener('close',envoi);
+  dlg.addEventListener('change',lit);dlg.addEventListener('submit',ev=>ev.preventDefault());dlg.addEventListener('close',()=>DB.envoi());
   dlg.addEventListener('click',ev=>{const b=ev.target.closest('button');if(ev.target===dlg||b&&b.id==='ehX')dlg.close();else if(b&&b.id==='ehS'){const v=vus();let i=v.indexOf(cur);fiche(v[(i+1)%v.length]||cur)}})}
  dlg.innerHTML=`<form><div class="ehd">${pic(h)}<div><h3 id="ehT" translate="no">${e(h.n)}</h3><p class="note"><span>${CLS[h.c][0]}</span> · <span>${h.g?'Génération '+h.g:'Début de jeu'}</span> · <span>${RAR[h.r]}</span></p></div></div>
  <label class="ehp"><input type="checkbox" data-ehs="o"${d.o?' checked':''}><span>Je possède ce héros</span></label>
- <div class="g2 ehq"><label>Niveau<input type="number" inputmode="numeric" min="1" max="${W.nMax}" step="1" data-ehs="niv" value="${d.niv??''}"></label><label>Étoiles<select data-ehs="pas"><option value="">À renseigner</option>${Array.from({length:W.pas},(_,i)=>W.pas-1-i).map(p=>`<option value="${p}"${d.pas===p?' selected':''}>${etoiles(p)}</option>`).join('')}</select></label><label>Fragments en réserve<input type="number" inputmode="numeric" min="0" max="9999" step="1" data-ehs="frag" value="${d.frag??''}"></label></div>
+ <div class="g2 ehq"><label>Niveau<input type="number" inputmode="numeric" min="1" max="${W.nMax}" step="1" data-ehs="niv" value="${d.niv??''}"></label><label>Étoiles<select data-ehs="pas"><option value="">À renseigner</option>${Array.from({length:W.pas},(_,i)=>W.pas-1-i).map(p=>`<option value="${p}"${d.pas===p?' selected':''}>${etoiles(p)}</option>`).join('')}</select></label><label>Fragments en réserve<input type="number" inputmode="numeric" min="0" max="9999" step="1" data-ehs="frag" value="${d.frag??''}"></label>${h.r==='m'?`<label>Arme exclusive<select data-ehs="arme"><option value="">À renseigner</option>${Array.from({length:W.eqMax+1},(_,i)=>W.eqMax-i).map(n=>`<option value="${n}"${d.arme===n?' selected':''}>${n?'Niveau '+n:'Pas débloquée'}</option>`).join('')}</select></label>`:''}</div>
  <div id="ehK">${comps(h,d)}</div>${h.av?'<p class="note">Cette fiche a un point à vérifier dans le jeu.</p>':''}
  <p class="note" data-ehm role="status"></p><div class="ehb"><button type="button" class="ghost" id="ehX">Fermer</button><button type="button" class="primary" id="ehS">Héros suivant</button></div></form>`;
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
@@ -86,6 +78,6 @@ document.getElementById('espBox').addEventListener('click',ev=>{const b=ev.targe
  else if(b.dataset.eo){const h=W.par[b.dataset.eo],d=get(h);d.o=!d.o;mod(h,d)}
  else if(b.id==='ehImp'){for(const h of ours()){const d=get(h);d.o=true;mod(h,d)}b.closest('.ehi').remove();$('ehG').innerHTML=grille()}});
 document.getElementById('espBox').addEventListener('change',ev=>{const k=ev.target.dataset.ehf;if(k){flt[k]=ev.target.value;$('ehG').innerHTML=grille()}});
-const reset=()=>{clearTimeout(timer);dirty.clear();etat='';first=true;if(dlg&&dlg.open)dlg.close()};
-const lisible=()=>L.filter(h=>her()[h.id]).map(h=>{const d=get(h);return{heros:h.n,possede:d.o,niveau:d.niv,etoiles:d.pas===null?null:Math.floor(d.pas/6),etape:d.pas===null?null:d.pas%6,fragments:d.frag,exploration:Object.fromEntries(h.e.map((n,i)=>[n,d.e[i]])),expedition:Object.fromEntries(h.x.map((x,i)=>[x.n,d.x[i]]))}});
-return{html,mes,pret,reset,envoi,lisible,total:L.length}})();
+const reset=()=>{first=true;if(dlg&&dlg.open)dlg.close()};
+const lisible=()=>L.filter(h=>her()[h.id]).map(h=>{const d=get(h);return{heros:h.n,possede:d.o,niveau:d.niv,etoiles:d.pas===null?null:Math.floor(d.pas/6),etape:d.pas===null?null:d.pas%6,fragments:d.frag,arme_exclusive:d.arme,exploration:Object.fromEntries(h.e.map((n,i)=>[n,d.e[i]])),expedition:Object.fromEntries(h.x.map((x,i)=>[x.n,d.x[i]]))}});
+return{html,mes,pret,reset,lisible,total:L.length}})();

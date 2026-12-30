@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=58"></script>
+<script src="i18n.js?v=59"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#261910;--ink:#ffffff;--mute:#e5d2be;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#ffcf9e;--steel:#b57c45;--amber:#da9b3d}
@@ -1173,6 +1173,8 @@ nav.tabs{--or:#e9b872}nav.tabs a,.tbar button{color:#ecd5bb}
 #espBox .ehf{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#ehG h4{margin:18px 0 8px;font-size:18px}#ehG .ogg{grid-template-columns:repeat(3,minmax(0,1fr))}[data-ehm]{min-height:1.4em;margin:12px 0 0}
 .eht{display:flex;align-items:center}.eht .ogn{flex:1;min-width:0;width:auto;padding:8px;color:var(--ink)}.eht .ogn>span:last-child{min-width:0;display:grid;gap:3px}.eht small{color:var(--mute);line-height:1.2}.eho{flex:none;width:48px;height:62px;display:grid;place-items:center}.eho svg{width:28px;height:28px;padding:3px;border:2px solid var(--mute);border-radius:6px;fill:none;stroke:transparent;stroke-width:3}.eho[aria-pressed=true] svg{background:var(--feu);border-color:var(--feu);stroke:#2a1203}
 #ehDlg{max-height:92vh;overflow:auto}.ehd{display:flex;align-items:center;gap:14px}.ehd h3{margin:0;font-size:28px;line-height:1.1}.ehd p{margin:4px 0 0}#ehDlg h4{margin:14px 0 4px;font-size:18px}.ehp{display:flex;align-items:center;gap:10px;min-height:44px}.ehp input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--feu)}.ehk{padding:10px 0;border-top:1px solid var(--line)}.ehk>label{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:12px}.ehk>label b{color:#fff}.ehk ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:14px}.ehk li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.ehk small{color:var(--mute);font-size:13px}.ehv i{font-style:normal;color:var(--mute)}.ehv b{color:var(--feu);font-size:16px}.ehb{position:sticky;bottom:-1px;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 0;background:var(--bois2)}
+.calc+.note{margin-top:14px}.eqs .eet{gap:5px}.eet span{position:relative;display:block}.eet b{position:absolute;right:-3px;bottom:-5px;font:700 13px/1 "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000,0 0 3px #000}#eeF h4,.eeh h4{margin:0 0 8px;font-size:18px}#eeF .eeg{margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#eeB .eer{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 16px}.eer>div{text-align:right}.eer small{display:block;color:var(--mute);font-size:13px}.eeh{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:6px 10px;padding:12px 0;border-top:1px solid var(--line)}.eeh h4{grid-column:1/-1;margin:0}
 @media(max-width:760px){#espBox .ehf{grid-template-columns:repeat(2,minmax(0,1fr))}#ehG .ogg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){#espBox .esg{grid-template-columns:minmax(0,1fr)}}
 /* mon compte */
@@ -2853,6 +2855,8 @@ const PIECES=['Chapeau','Montre','Manteau','Pantalon','Bague','Bâton'];
 const EQI=['chapeau','montre','manteau','pantalon','bague','baton'],EQN=['Couronne Polaris','Marque Éternelle','Aube Enneigée','Sentier de Météore','Serment de Lumière','Éclat Majestueux'],EQT=[['lancier','Lanciers'],['inf','Infanterie'],['tireur','Tireurs']];
 const EQC={Vert:['#3f8f45','#6fd077','#a9e0a4'],Bleu:['#2a5ea8','#62aef5','#9ccdf2'],Violet:['#6d2bb8','#b27bff','#cfaef0'],Or:['#a3561f','#ff9a5a','#f2c49b'],'Légendaire':['#a8303a','#ff7f84','#eda9a6']};
 const ICO={'Alliage durci':'alliage','Solution de polissage':'solution','Plans de conception':'plans','Ambre lunaire':'ambre','Guides de talisman':'guide','Plans de talisman':'plan-tal','Secrets de talisman':'secret'};
+// Lus aussi par Mon Espace Sparta (espace-equip.js)
+window.QG_EQ={GEAR,CHARM,PIECES,EQI,EQN,EQT,EQC};
 let curEq=0;
 function eqUI(){const lv=i=>+$('gA'+i).value,inf=i=>{const n=lv(i);if(n<0)return null;const m=/^(\S+?)(?: P(\d))? ★(\d)$/.exec(GEAR[n][0]);return {c:EQC[m[1]],p:m[2],s:+m[3],n}};
  const slot=i=>{const q=inf(i);return `<button type="button" class="eqs${q?'':' no'}" data-eq="${i}" aria-pressed="${i===curEq}" aria-label="${PIECES[i]}"${q?` style="--ra:${q.c[0]};--rb:${q.c[1]};--rc:${q.c[2]}"`:''}><span class="f"><img src="img/obj/eq-${EQI[i]}.webp" alt=""></span>${q&&q.p?`<span class="p">P${q.p}</span>`:''}${q&&q.s?`<span class="s">${'★'.repeat(q.s)}</span>`:''}<span class="t">${`<img src="img/obj/mat-tal-${EQT[i>>1][0]}.webp" alt="">`.repeat(3)}</span></button>`};
@@ -3202,7 +3206,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script>try{localStorage.removeItem('qg-gros')}catch{}</script>
 <script>// Mon Espace Sparta : fichiers chargés seulement quand la page est ouverte
 (()=>{let on=0;const go=()=>{if(location.hash!=='#espace'||on)return;on=1;const add=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.body.appendChild(s)});
-add('espace-db.js?v=2').then(()=>add('wos/heros.js?v=1')).then(()=>add('espace-heros.js?v=1')).then(()=>add('espace.js?v=2')).catch(()=>{on=0;document.getElementById('espBox').innerHTML='<p class="note">Ton espace ne se charge pas. Recharge la page.</p>'})};addEventListener('hashchange',go);go()})()</script>
+add('espace-db.js?v=3').then(()=>add('wos/heros.js?v=1')).then(()=>add('espace-heros.js?v=2')).then(()=>add('espace-equip.js?v=1')).then(()=>add('espace.js?v=3')).catch(()=>{on=0;document.getElementById('espBox').innerHTML='<p class="note">Ton espace ne se charge pas. Recharge la page.</p>'})};addEventListener('hashchange',go);go()})()</script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
 (()=>{let downOut=null;const out=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
