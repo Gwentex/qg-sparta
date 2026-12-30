@@ -50,4 +50,4 @@ box.addEventListener('change',ev=>{const t=ev.target,v=t.value.trim()===''?null:
  else if(t.dataset.eh2){if(t.type==='number'&&!t.checkValidity()){t.reportValidity();return}
   const j=+t.dataset.eh2[0],k=t.dataset.eh2[1],d=hero(typ,j);d[k]=v;if(k==='q'&&v===0){d.a=d.f=null;putH(typ,j,d);$('eeH').innerHTML=heros();box.querySelector(`[data-eh2="${j}q"]`).focus()}else{putH(typ,j,d);if(k==='q')for(const x of 'af')box.querySelector(`[data-eh2="${j}${x}"]`).disabled=false}}});
 const lisible=()=>({chef:PIECES.map((n,i)=>{const d=chef(i);return{piece:n,niveau:d.g===null?null:d.g?GEAR[d.g-1][0]:'Aucune pièce',talismans:d.t}}),heros:Object.fromEntries(TY.map(c=>[TN[c],HP.map((n,j)=>{const d=hero(c,j);return{piece:n,qualite:d.q===null?null:HQ[d.q],amelioration:d.a,forge:d.f}})]))});
-return{html,etat,pret,bonus,lisible}})();
+return{html,etat,pret,bonus,lisible,chef,hero,putC,putH}})();

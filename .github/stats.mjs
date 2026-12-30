@@ -100,4 +100,13 @@ for(const st of regions){Bd[st]={...(avant.b[st]||{})};
 console.log(`classements : ${bok} relevés, ${bko} ignorés · rang identique à la fiche ${id0}/${idn}`);
 const v=Object.values(P);
 console.log(`${v.length} joueurs (dont ${foes.filter(([id])=>P[id]).length} adversaires) · héros ${v.filter(x=>x.h).length} · équipement ${v.filter(x=>x.g).length} · troupes ${v.filter(x=>x.t).length} · puissances ${v.filter(x=>x.s&&Object.keys(x.s).length).length}`);
+// ---------- Mon Espace Sparta : un document par membre (espinfo/<ID de jeu>), que le joueur seul peut lire après confirmation de son ID ----------
+// La génération de l'État est la plus récente parmi les héros vus chez nos membres
+async function espinfo(){globalThis.window={};await import(new URL('../wos/heros.js',import.meta.url));const G=Object.fromEntries(globalThis.window.WOS_HEROS.liste.map(h=>[h.n,h.g]));
+ const N=[...nous].map(id=>P[id]).filter(x=>/^\d{6,12}$/.test(x.gid)),gen=Math.max(0,...N.flatMap(x=>(x.h||[]).map(h=>G[h[0]]||0))),at=String(Date.now());
+ const old=((await fs('/espinfo?pageSize=300&mask.fieldPaths=at')).documents||[]).map(d=>d.name),writes=N.map(x=>({update:{name:`${PROJ}/espinfo/${x.gid}`,fields:{at:{integerValue:at},s:{stringValue:JSON.stringify({p:x.p,hq:x.hq,t:x.t,h:x.h,gh:x.gh,g:x.g,s:x.s,at:x.at,sat:x.sat,...(gen?{gen}:{})})}}}})),garde=new Set(writes.map(w=>w.update.name));
+ // Un membre parti n'a plus de document
+ for(const n of old)if(!garde.has(n))writes.push({delete:n});
+ await fs(':commit',{method:'POST',body:JSON.stringify({writes})});return garde.size}
 console.log('Enregistré dans la base en',await ecrire(JSON.stringify({at:new Date().toISOString(),src:'whiteoutstats',p:P,b:Bd}),avant.noms),'morceaux.');
+try{console.log('Mon Espace Sparta :',await espinfo(),'membres')}catch(e){console.error('Mon Espace Sparta non mis à jour :',e.message);process.exitCode=1}

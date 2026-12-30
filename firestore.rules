@@ -201,13 +201,26 @@ service cloud.firestore {
         && q.keys().join(';').matches('((c[0-5]|h[ilt][0-3])(;|$))*')
         && q.values().join(';').matches('([0-9]{0,3}(,[0-9]{0,3}){2,3}(;|$))*');
     }
+    // Animaux : { id : « niveau,affinage » }, voir espace-animaux.js
+    function eAni(a) {
+      return a is map && a.size() <= 40
+        && a.keys().join(';').matches('([a-z]{2,20}(;|$))*')
+        && a.values().join(';').matches('([0-9]{0,3},[0-9]?(;|$))*');
+    }
+    // Experts : { id : « possédé,relation,compétences 1 à 4 » }, voir espace-experts.js
+    function eExp(x) {
+      return x is map && x.size() <= 40
+        && x.keys().join(';').matches('([a-z]{2,20}(;|$))*')
+        && x.values().join(';').matches('([01]?,[0-9]{0,3}(,[0-9]{0,2}){4}(;|$))*');
+    }
     match /espaces/{eid} {
       allow get: if eMbr() && eMine(eid);
       allow list: if false;
       allow create, update: if eMbr() && eMineW(eid)
-        && request.resource.data.keys().hasOnly(['v','at','prof','her','equ'])
+        && request.resource.data.keys().hasOnly(['v','at','prof','her','equ','ani','exp'])
         && request.resource.data.v is int && request.resource.data.at is int
-        && eProf(request.resource.data.prof) && eHer(request.resource.data.get('her', {})) && eEqu(request.resource.data.get('equ', {}));
+        && eProf(request.resource.data.prof) && eHer(request.resource.data.get('her', {})) && eEqu(request.resource.data.get('equ', {}))
+        && eAni(request.resource.data.get('ani', {})) && eExp(request.resource.data.get('exp', {}));
       // Le joueur supprime ses données. L'Admin peut supprimer l'espace d'un joueur parti, sans pouvoir le lire.
       allow delete: if (eMbr() && eMine(eid)) || chef();
     }
@@ -226,6 +239,23 @@ service cloud.firestore {
           && getAfter(/databases/$(database)/documents/log/$(request.resource.data.log)).data.col == 'espliens'
           && exists(/databases/$(database)/documents/esprep/$(request.resource.data.eid)));
       allow delete: if (request.auth != null && id == request.auth.uid) || (ok() && id == eOff()) || chef();
+    }
+    // ID de jeu d'un appareil, confirmé par un officier. Un joueur ne peut ni le choisir ni le changer.
+    match /espids/{uid} {
+      allow get: if (request.auth != null && request.auth.uid == uid) || ok();
+      allow list: if ok();
+      allow create, update: if ok() && request.resource.data.keys().hasOnly(['gid','at','by'])
+        && request.resource.data.gid is string && request.resource.data.gid.matches('[0-9]{6,12}')
+        && request.resource.data.at is int && request.resource.data.by == 'o_' + sess().oid
+        && get(/databases/$(database)/documents/acces/$(uid)).data.st == 'ok';
+      allow delete: if ok();
+    }
+    // Stats relevées d'un membre (extrait de wstats), écrites chaque jour par .github/stats.mjs, jamais depuis le site.
+    // Les officiers les lisent déjà dans wstats. Un joueur validé ne lit que les siennes, avec un ID confirmé.
+    match /espinfo/{gid} {
+      allow get: if ok() || (member() && exists(/databases/$(database)/documents/espids/$(request.auth.uid))
+        && get(/databases/$(database)/documents/espids/$(request.auth.uid)).data.gid == gid);
+      allow list, write: if false;
     }
     // Code d'association : 10 minutes, une seule utilisation (il doit disparaître dans le même envoi que la création du lien)
     function eCode(d) {

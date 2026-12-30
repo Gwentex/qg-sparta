@@ -80,4 +80,4 @@ document.getElementById('espBox').addEventListener('click',ev=>{const b=ev.targe
 document.getElementById('espBox').addEventListener('change',ev=>{const k=ev.target.dataset.ehf;if(k){flt[k]=ev.target.value;$('ehG').innerHTML=grille()}});
 const reset=()=>{first=true;if(dlg&&dlg.open)dlg.close()};
 const lisible=()=>L.filter(h=>her()[h.id]).map(h=>{const d=get(h);return{heros:h.n,possede:d.o,niveau:d.niv,etoiles:d.pas===null?null:Math.floor(d.pas/6),etape:d.pas===null?null:d.pas%6,fragments:d.frag,arme_exclusive:d.arme,exploration:Object.fromEntries(h.e.map((n,i)=>[n,d.e[i]])),expedition:Object.fromEntries(h.x.map((x,i)=>[x.n,d.x[i]]))}});
-return{html,mes,pret,reset,lisible,total:L.length}})();
+return{html,mes,pret,reset,lisible,get,set:mod,total:L.length}})();
