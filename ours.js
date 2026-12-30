@@ -127,8 +127,8 @@ function result(){
  el('joeRat').innerHTML=`<h3>Les ratios conseillés</h3>
  ${row('Renfort dans les villes',JR.ville,"L'infanterie se bat en premier et fait presque toutes les victimes. Dans un test chiffré à la difficulté 1, elle rapporte plus de points qu'un mélange équilibré.")}
  ${row('Villes, vagues 7, 14 et 17',JR.enligne,'La plupart des guides gardent le ratio des villes. Un autre conseille 50 à 60 % d\'infanterie et le reste en lanciers.',1)}
- ${row('QG, vague 10',JR.q10,'Les guides sont partagés : trois conseillent le premier ratio, deux le second.',1)}
- ${row('QG, vague 20',JR.q20,'Les guides sont partagés : trois conseillent le premier ratio, deux le second.',1)}
+ ${row('QG, vague 10',JR.q10,'Les guides sont partagés : cinq conseillent le premier ratio, deux le second.',1)}
+ ${row('QG, vague 20',JR.q20,'Les guides sont partagés : cinq conseillent le premier ratio, deux le second.',1)}
  <p class="note">Compare tes victimes dans les rapports de bataille : c'est le seul moyen de savoir quel ratio marche le mieux pour toi.</p>
  <p class="note">Dans l'ordre : infanterie, lanciers, tireurs. Si un R4 donne une autre consigne, suis la sienne.</p>`}
 el('joeHer').innerHTML=`<h3>Les meilleurs héros pour renforcer</h3><p class="note">Dans une marche de renfort, seule la première compétence du premier héros compte. Mets donc un héros de dégâts en premier.</p>
