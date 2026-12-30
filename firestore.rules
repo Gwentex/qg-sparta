@@ -166,6 +166,125 @@ service cloud.firestore {
       allow read: if ok();
       allow create, update: if ok() && request.resource.data.get('d', '') is string && request.resource.data.get('d', '').size() < 750000;
     }
+    // ---------- Mon Espace Sparta : données privées d'un joueur ----------
+    // Un espace (espaces/<eid>) est ouvert par les appareils qui y sont liés (espliens/<uid>), ou par un officier avec son code (espliens/o_<oid>).
+    // L'ID de jeu et le pseudo sont tapés par le joueur : ils ne donnent jamais accès à un espace.
+    function eMbr() { return member() || ok(); }
+    function eLien(id) { return /databases/$(database)/documents/espliens/$(id); }
+    function eOff() { return 'o_' + sess().oid; }
+    // Mon appareil (ou mon code officier) est-il lié à cet espace ?
+    function eMine(eid) {
+      return (exists(eLien(request.auth.uid)) && get(eLien(request.auth.uid)).data.eid == eid)
+        || (ok() && exists(eLien(eOff())) && get(eLien(eOff())).data.eid == eid);
+    }
+    // Même question, en comptant le lien créé dans le même envoi (première ouverture)
+    function eMineW(eid) {
+      return (existsAfter(eLien(request.auth.uid)) && getAfter(eLien(request.auth.uid)).data.eid == eid)
+        || (ok() && existsAfter(eLien(eOff())) && getAfter(eLien(eOff())).data.eid == eid);
+    }
+    function eStr(d, k, n) { return d.get(k, '') is string && d.get(k, '').size() <= n; }
+    function eNum(d, k, n) { return d.get(k, 0) is number && d.get(k, 0) >= 0 && d.get(k, 0) <= n; }
+    function eProf(d) {
+      return d is map && d.keys().hasOnly(['pid','dep','fc','pw','gen','mar','trp','nbm','obj'])
+        && eStr(d, 'pid', 12) && eStr(d, 'dep', 6) && eStr(d, 'fc', 8) && eStr(d, 'trp', 4) && eStr(d, 'obj', 10)
+        && eNum(d, 'pw', 100000) && eNum(d, 'gen', 60) && eNum(d, 'mar', 100000000) && eNum(d, 'nbm', 12);
+    }
+    // Héros : { id du héros : « possédé,niveau,étape d'étoile,fragments,exploration,expédition,arme exclusive » }, voir espace-heros.js
+    function eHer(h) {
+      return h is map && h.size() <= 150
+        && h.keys().join(';').matches('([a-z]{2,20}(;|$))*')
+        && h.values().join(';').matches('([01],[0-9]{0,2},[0-9]{0,2},[0-9]{0,4},[0-5x]{0,4},[0-5x]{0,4}(,[0-9]{0,2})?(;|$))*');
+    }
+    // Équipement : { c0 à c5 : « palier,talisman,talisman,talisman », h + type + 0 à 3 : « qualité,amélioration,forge » }, voir espace-equip.js
+    function eEqu(q) {
+      return q is map && q.size() <= 18
+        && q.keys().join(';').matches('((c[0-5]|h[ilt][0-3])(;|$))*')
+        && q.values().join(';').matches('([0-9]{0,3}(,[0-9]{0,3}){2,3}(;|$))*');
+    }
+    // Animaux : { id : « niveau,affinage » }, voir espace-animaux.js
+    function eAni(a) {
+      return a is map && a.size() <= 40
+        && a.keys().join(';').matches('([a-z]{2,20}(;|$))*')
+        && a.values().join(';').matches('([0-9]{0,3},[0-9]?(;|$))*');
+    }
+    // Experts : { id : « possédé,relation,compétences 1 à 4 » }, voir espace-experts.js
+    function eExp(x) {
+      return x is map && x.size() <= 40
+        && x.keys().join(';').matches('([a-z]{2,20}(;|$))*')
+        && x.values().join(';').matches('([01]?,[0-9]{0,3}(,[0-9]{0,2}){4}(;|$))*');
+    }
+    match /espaces/{eid} {
+      allow get: if eMbr() && eMine(eid);
+      allow list: if false;
+      allow create, update: if eMbr() && eMineW(eid)
+        && request.resource.data.keys().hasOnly(['v','at','prof','her','equ','ani','exp'])
+        && request.resource.data.v is int && request.resource.data.at is int
+        && eProf(request.resource.data.prof) && eHer(request.resource.data.get('her', {})) && eEqu(request.resource.data.get('equ', {}))
+        && eAni(request.resource.data.get('ani', {})) && eExp(request.resource.data.get('exp', {}));
+      // Le joueur supprime ses données. L'Admin peut supprimer l'espace d'un joueur parti, sans pouvoir le lire.
+      allow delete: if (eMbr() && eMine(eid)) || chef();
+    }
+    match /espliens/{id} {
+      allow get: if (request.auth != null && id == request.auth.uid) || (ok() && id == eOff());
+      allow list: if chef();
+      allow create, update: if (request.resource.data.keys().hasOnly(['eid','at','code']) && request.resource.data.at is int && eMbr()
+          && ((id == request.auth.uid && (request.resource.data.eid == request.auth.uid || eCode(request.resource.data)))
+            // officier : son code ouvre le même espace que l'appareil sur lequel il l'a créé
+            || (ok() && id == eOff() && (request.resource.data.eid == request.auth.uid || eMine(request.resource.data.eid) || eCode(request.resource.data)))))
+        // Dépannage : l'Admin rattache un appareil validé à un espace. Impossible sans une ligne au journal dans le même envoi.
+        || (chef() && request.resource.data.keys().hasOnly(['eid','at','by','log']) && request.resource.data.at is int
+          && request.resource.data.by == eOff() && request.resource.data.log is string
+          && !exists(/databases/$(database)/documents/log/$(request.resource.data.log))
+          && getAfter(/databases/$(database)/documents/log/$(request.resource.data.log)).data.doc == id
+          && getAfter(/databases/$(database)/documents/log/$(request.resource.data.log)).data.col == 'espliens'
+          && exists(/databases/$(database)/documents/esprep/$(request.resource.data.eid)));
+      allow delete: if (request.auth != null && id == request.auth.uid) || (ok() && id == eOff()) || chef();
+    }
+    // ID de jeu d'un appareil, confirmé par un officier. Un joueur ne peut ni le choisir ni le changer.
+    match /espids/{uid} {
+      allow get: if (request.auth != null && request.auth.uid == uid) || ok();
+      allow list: if ok();
+      allow create, update: if ok() && request.resource.data.keys().hasOnly(['gid','at','by'])
+        && request.resource.data.gid is string && request.resource.data.gid.matches('[0-9]{6,12}')
+        && request.resource.data.at is int && request.resource.data.by == 'o_' + sess().oid
+        && get(/databases/$(database)/documents/acces/$(uid)).data.st == 'ok';
+      allow delete: if ok();
+    }
+    // Stats relevées d'un membre (extrait de wstats), écrites chaque jour par .github/stats.mjs, jamais depuis le site.
+    // Les officiers les lisent déjà dans wstats. Un joueur validé ne lit que les siennes, avec un ID confirmé.
+    match /espinfo/{gid} {
+      allow get: if ok() || (member() && exists(/databases/$(database)/documents/espids/$(request.auth.uid))
+        && get(/databases/$(database)/documents/espids/$(request.auth.uid)).data.gid == gid);
+      allow list, write: if false;
+    }
+    // Code d'association : 10 minutes, une seule utilisation (il doit disparaître dans le même envoi que la création du lien)
+    function eCode(d) {
+      return d.get('code', '') is string && d.get('code', '').size() == 10
+        && get(/databases/$(database)/documents/espcodes/$(d.code)).data.eid == d.eid
+        && get(/databases/$(database)/documents/espcodes/$(d.code)).data.exp > request.time.toMillis()
+        && !existsAfter(/databases/$(database)/documents/espcodes/$(d.code));
+    }
+    match /espcodes/{code} {
+      allow get: if eMbr();
+      allow list: if false;
+      allow create: if eMbr() && code.matches('[A-Z2-9]{10}')
+        && request.resource.data.keys().hasOnly(['eid','exp']) && eMine(request.resource.data.eid)
+        && request.resource.data.exp is int && request.resource.data.exp <= request.time.toMillis() + 660000;
+      allow update: if false;
+      allow delete: if eMbr();
+    }
+    // Résumé visible par les officiers : pseudo, date de mise à jour, prêt ou pas prêt. Jamais le contenu du profil.
+    match /esprep/{eid} {
+      allow get: if ok() || (eMbr() && eMine(eid));
+      allow list: if ok();
+      allow create, update: if eMbr() && eMineW(eid)
+        && request.resource.data.keys().hasOnly(['eid','name','at','ev'])
+        && request.resource.data.eid == eid && request.resource.data.at is int
+        && request.resource.data.ev is map && request.resource.data.ev.size() <= 20
+        && ((member() && request.resource.data.name == myAcc().name)
+          || (ok() && request.resource.data.name == get(/databases/$(database)/documents/officers/$(sess().oid)).data.name));
+      allow delete: if (eMbr() && eMine(eid)) || chef();
+    }
     match /{col}/{id} {
       allow read: if (open() && col in ['events','fplan','bplan','slots','carte','shops','evtplan','fimg']) || (col == 'recrues' && ok());
       allow create, update: if ok() && col in ['events','fplan','bplan','slots','carte','shops','evtplan','fimg','recrues'];
