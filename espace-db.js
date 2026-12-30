@@ -21,14 +21,21 @@ async function load(){
  // Officier : son code ouvre ensuite le même espace sur ses autres appareils
  if(u&&off()&&!o)try{await wait(F.setDoc(D('espliens/'+off()),{eid,at:Date.now()}));st.offLink=eid}catch{}
  return st}
-async function save(prof,full){
+// Ce que les officiers voient : prêt ou pas prêt, jamais le contenu
+const PRET=['dep','fc','pw','gen'],ev=d=>({profil:PRET.every(k=>d.prof&&d.prof[k]!==undefined),heros:!!(window.ESPHER&&ESPHER.pret())});
+async function save(prof){
  const at=Date.now(),b=F.writeBatch(fs);let eid=st&&st.eid;
  if(!eid){eid=uid();b.set(D('espliens/'+eid),{eid,at});if(off())b.set(D('espliens/'+off()),{eid,at})}
- const data={v:V,at,prof};
- b.set(D('espaces/'+eid),data);
- b.set(D('esprep/'+eid),{eid,name:name(),at,ev:{profil:!!full}});
+ const data={...(st&&st.data),v:V,at,prof};
+ // Seul le profil est remplacé : les héros déjà enregistrés restent
+ b.set(D('espaces/'+eid),{v:V,at,prof},{mergeFields:['v','at','prof']});
+ b.set(D('esprep/'+eid),{eid,name:name(),at,ev:ev(data)});
  const r=await wait(b.commit());
  st={...st,eid,uidLink:st&&st.uidLink||(st&&st.eid?null:eid),offLink:st&&st.offLink||(off()?eid:null),data};return r}
+// chg = {id du héros: texte} : seuls les héros modifiés partent, un autre appareil peut en modifier d'autres en même temps
+async function saveHer(chg){const at=Date.now(),b=F.writeBatch(fs),eid=st.eid;st.data.at=at;
+ b.set(D('espaces/'+eid),{v:V,at,her:chg},{merge:true});b.set(D('esprep/'+eid),{eid,name:name(),at,ev:ev(st.data)});
+ return wait(b.commit())}
 const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 async function newCode(){const code=Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>AB[b%32]).join(''),exp=Date.now()+6e5;
  await F.setDoc(D('espcodes/'+code),{eid:st.eid,exp});return{code,exp}}
@@ -52,4 +59,4 @@ async function rescueList(){const docs=async c=>(await F.getDocs(F.collection(fs
  return{sp:sp.sort((a,b)=>String(a.name).localeCompare(String(b.name))),ac:ac.filter(a=>a.st==='ok').sort((a,b)=>(b.at||0)-(a.at||0))}}
 async function rescue(eid,to,txt){const t=Date.now(),id=t+'_'+Math.random().toString(36).slice(2,7),b=F.writeBatch(fs);
  b.set(D('espliens/'+to),{eid,at:t,by:off(),log:id});b.set(D('log/'+id),{id,t,by:off(),col:'espliens',doc:to,op:'lien',txt:String(txt).slice(0,140)});await b.commit()}
-return{load,save,newCode,join,wipe,rescueList,rescue,allowed,name,acc,get st(){return st}}})();
+return{load,save,saveHer,newCode,join,wipe,rescueList,rescue,allowed,name,acc,get st(){return st}}})();

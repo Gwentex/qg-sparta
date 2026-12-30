@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=57"></script>
+<script src="i18n.js?v=58"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#261910;--ink:#ffffff;--mute:#e5d2be;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#ffcf9e;--steel:#b57c45;--amber:#da9b3d}
@@ -1169,6 +1169,11 @@ nav.tabs{--or:#e9b872}nav.tabs a,.tbar button{color:#ecd5bb}
 /* mon espace */
 .esin{display:flex;align-items:center;gap:14px;margin-bottom:22px;color:var(--creme);text-decoration:none}.esin:hover{border-color:var(--feu)}.esin img{width:54px;height:54px;flex:none}.esin>span:nth-child(2){flex:1;display:grid;gap:3px}.esin b{font:700 24px/1.1 "Barlow Condensed",sans-serif;color:#fff}.esin .esgo{color:var(--feu);font-weight:700}
 #espBox .card>h3{font-size:28px}#espBox .card>h3:first-child{margin-top:0}#espBox .esg{gap:14px}#espBox .esk{color:var(--feu)}.esq{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0}.esol{margin:8px 0 12px;padding-left:22px;display:grid;gap:8px;line-height:1.45}#esMsg:empty,#esMsg2:empty{display:none}#espBox .pcsum .r b{font-size:20px;overflow-wrap:anywhere;text-align:right}#espBox .total{letter-spacing:.06em;margin:14px 0 4px}
+#espBox,#ehDlg{--i:#ffcf9e;--l:#ffd27a;--t:#ff9b4a}.ehh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ehh b{font:700 26px/1 "Barlow Condensed",sans-serif;color:var(--feu)}.ehi{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px;margin:0 0 16px;border-left:3px solid var(--feu);border-radius:6px;background:#2a2018}.ehi p{margin:0;flex:1 1 220px}
+#espBox .ehf{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#ehG h4{margin:18px 0 8px;font-size:18px}#ehG .ogg{grid-template-columns:repeat(3,minmax(0,1fr))}[data-ehm]{min-height:1.4em;margin:12px 0 0}
+.eht{display:flex;align-items:center}.eht .ogn{flex:1;min-width:0;width:auto;padding:8px;color:var(--ink)}.eht .ogn>span:last-child{min-width:0;display:grid;gap:3px}.eht small{color:var(--mute);line-height:1.2}.eho{flex:none;width:48px;height:62px;display:grid;place-items:center}.eho svg{width:28px;height:28px;padding:3px;border:2px solid var(--mute);border-radius:6px;fill:none;stroke:transparent;stroke-width:3}.eho[aria-pressed=true] svg{background:var(--feu);border-color:var(--feu);stroke:#2a1203}
+#ehDlg{max-height:92vh;overflow:auto}.ehd{display:flex;align-items:center;gap:14px}.ehd h3{margin:0;font-size:28px;line-height:1.1}.ehd p{margin:4px 0 0}#ehDlg h4{margin:14px 0 4px;font-size:18px}.ehp{display:flex;align-items:center;gap:10px;min-height:44px}.ehp input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--feu)}.ehk{padding:10px 0;border-top:1px solid var(--line)}.ehk>label{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:12px}.ehk>label b{color:#fff}.ehk ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:14px}.ehk li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.ehk small{color:var(--mute);font-size:13px}.ehv i{font-style:normal;color:var(--mute)}.ehv b{color:var(--feu);font-size:16px}.ehb{position:sticky;bottom:-1px;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 0;background:var(--bois2)}
+@media(max-width:760px){#espBox .ehf{grid-template-columns:repeat(2,minmax(0,1fr))}#ehG .ogg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){#espBox .esg{grid-template-columns:minmax(0,1fr)}}
 /* mon compte */
 #v-compte .card>h3{font-size:28px}
@@ -3197,7 +3202,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script>try{localStorage.removeItem('qg-gros')}catch{}</script>
 <script>// Mon Espace Sparta : fichiers chargés seulement quand la page est ouverte
 (()=>{let on=0;const go=()=>{if(location.hash!=='#espace'||on)return;on=1;const add=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.body.appendChild(s)});
-add('espace-db.js?v=1').then(()=>add('espace.js?v=1')).catch(()=>{on=0;document.getElementById('espBox').innerHTML='<p class="note">Ton espace ne se charge pas. Recharge la page.</p>'})};addEventListener('hashchange',go);go()})()</script>
+add('espace-db.js?v=2').then(()=>add('wos/heros.js?v=1')).then(()=>add('espace-heros.js?v=1')).then(()=>add('espace.js?v=2')).catch(()=>{on=0;document.getElementById('espBox').innerHTML='<p class="note">Ton espace ne se charge pas. Recharge la page.</p>'})};addEventListener('hashchange',go);go()})()</script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
 (()=>{let downOut=null;const out=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
