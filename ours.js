@@ -17,8 +17,8 @@ const MAIN={i:'Jeronimo Hector Natalia Flint Magnus',l:'Mia Dominic Karol Sonya 
 const LEAD=['Jessie Jasser Jeronimo Seo-yoon Hervor Rufus','Blanchette Bradley Gwen Magnus Sonya Dominic','Reina Philly Norah Gregory'].map(s=>s.split(' '));
 // Crazy Joe : héros à mettre en premier d'une marche de renfort. A = cités par les guides de l'événement, B = autres bonus de dégâts, C = défensifs (les guides ne sont pas d'accord).
 const JOE=['Jessie Jasser Jeronimo Seo-yoon','Hervor Blanchette Hank Bertha Viveca Bradley Magnus Rufus Gwen Natalia Reina Dominic Sonya Flint Mia Alonso Greg Flora','Patrick Sergey'].map(s=>s.split(' '));
-// Crazy Joe, répartitions selon la difficulté : [villes, QG vague 10, QG vague 20]
-const JR=[[[90,10,0],[90,10,0],[90,10,0]],[[90,10,0],[50,50,0],[30,60,10]],[[90,10,0],[0,0,100],[0,0,100]]];
+// Crazy Joe : ratios des guides, revus le 30/12/2026. Seul test chiffré trouvé : villes, difficulté 1 (altema.jp). Au QG, les guides sont partagés.
+const JR={ville:[[90,10,0]],enligne:[[90,10,0],[60,40,0]],q10:[[90,10,0],[30,70,0]],q20:[[90,10,0],[60,40,0]]};
 // Ours : les deux répartitions choisies par l'alliance le 29/12/2026, valables pour toutes les marches
 const RATIOS=[[10,10,80],[1,1,98]];
 const PICS=new Set('ahmose alonso bahiti blanchette bradley cara charlie cloris dominic edith eleonora elif eugene flint flora fred freya gatot gina gisela gordon greg gregory gwen hector hendrik hervor jasser jeronimo jessie karol ligeia ling-xue lloyd logan lumak-bokan lynn magnus mia molly natalia norah patrick philly reina renee rufus seo-yoon sergey smith sonya vulcanus wayne wu-ming xura zinman'.split(' '));
@@ -28,10 +28,10 @@ const box=document.getElementById('oursGen');
 if(box){
 // capM = capacité de la marche principale de l'Ours, co = troupes des autres marches de l'Ours (règle de l'alliance : 150 000 pour l'Ours 1, marches pleines pour l'Ours 2)
 // b = Ours choisi, 1 ou 2
-// q = ratios affichés pour l'Ours (0 = les deux, 1 ou 2 = un seul de RATIOS, 3 = celui du joueur, r), d = difficulté de Crazy Joe (indice de JR)
+// q = ratios affichés pour l'Ours (0 = les deux, 1 ou 2 = un seul de RATIOS, 3 = celui du joueur, r)
 const OURS1=150000;
-let S={h:{},m:{},r:null,n:6,capM:0,co:OURS1,b:1,q:0,d:0};
-try{const v=JSON.parse(localStorage.getItem('qg-ours')||'null');if(v&&v.h){S={...S,...v,m:v.m||{}};delete S.jr;if(v.q===undefined&&v.r)S.q=3;const OLD={'Walis Bokan':'Lumak Bokan','Ling Shuang':'Ling Xue'};for(const o in OLD)if(o in S.h){S.h[OLD[o]]=S.h[o];delete S.h[o]}for(const n in S.h)if(!BY[n])delete S.h[n]}}catch{}
+let S={h:{},m:{},r:null,n:6,capM:0,co:OURS1,b:1,q:0};
+try{const v=JSON.parse(localStorage.getItem('qg-ours')||'null');if(v&&v.h){S={...S,...v,m:v.m||{}};delete S.jr;delete S.d;if(v.q===undefined&&v.r)S.q=3;const OLD={'Walis Bokan':'Lumak Bokan','Ling Shuang':'Ling Xue'};for(const o in OLD)if(o in S.h){S.h[OLD[o]]=S.h[o];delete S.h[o]}for(const n in S.h)if(!BY[n])delete S.h[n]}}catch{}
 const keep=()=>{try{localStorage.setItem('qg-ours',JSON.stringify(S))}catch{}};
 const el=id=>document.getElementById(id);
 const ico=c=>`<svg class="ogi ${c}" viewBox="0 0 24 24" role="img" aria-label="${CLS[c][0]}"><path d="${CLS[c][1]}"/></svg>`;
@@ -112,7 +112,7 @@ function advice(){const up=[],get=[];LEAD[0].concat('Mia').forEach(n=>{const s=S
 const why=f=>f.ok===2?['Moins de 4 étoiles : son bonus est encore faible.',1]:!f.ok?['Bonus de rallye faible : garde cette formation pour la fin.',1]:[["Parmi les meilleurs bonus pour l'Ours.","Bon bonus pour l'Ours.","Bonus correct pour l'Ours."][LEAD.findIndex(L=>L.includes(f.lead.n))],0];
 function result(){
  const n=own().length;el('ogGo').hidden=!!S.done;el('ogAn').disabled=!n;el('ogGoT').textContent=n?'As-tu bien mis tous tes héros ?':"Ajoute d'abord tes héros.";
- joeInfo();if(!S.done||!n){el('ogR').innerHTML='';return}
+ if(!S.done||!n){el('ogR').innerHTML='';return}
  const B=build(),miss=[...'ilt'].filter(c=>!B.main[c]);
  el('ogR').innerHTML=`<div class="ogbar j"><h4 id="ogT" tabindex="-1" class="ogtt">2. Mes meilleures formations</h4><button type="button" class="ghost" data-ed>Modifier mes héros</button></div><div class="ogbear" role="group" aria-label="Quel Ours ?">${[[1,'Ours 1','150 000 par marche, sauf la principale'],[2,'Ours 2','Toutes les marches pleines']].map(([k,t,n])=>`<button type="button" data-bear="${k}" aria-pressed="${S.b===k}"><b>${t}</b> <small>${n}</small></button>`).join('')}</div>${ETOILES?`<p class="ogtip"><b>À savoir :</b> <span>tes héros à 4 étoiles et plus sont choisis en premier. En dessous, le bonus de rallye reste faible.</span></p>`:''}<section class="ogf ogad"><h4>Résultat de l'analyse</h4><div class="pcsum">${advice()}</div></section><div class="ogtop"><section class="ogf main"><h4><span>Marche principale</span> <span class="ogtag">Pleine</span></h4><p class="note">C'est le rallye que tu lances : envoie le maximum de troupes.</p><div class="ogm">${[...'ilt'].map(c=>{const L=ranked(c);return `<label><span class="ogc">${ico(c)}<span>${CLS[c][0]}</span></span>${L.length?`<span class="ogms">${B.main[c]?pic(B.main[c]):''}<select data-om="${c}" id="ogM${c}">${L.map((h,i)=>`<option value="${h.n}"${h===B.main[c]?' selected':''}>${h.n}${ETOILES?` · ${S.h[h.n]}★`:''}${i?'':' · conseillé'}</option>`).join('')}</select></span>`:'<span class="note">Aucun héros de ce type</span>'}</label>`}).join('')}</div>${miss.length?'<p class="note">Il faut un héros de chaque type pour un rallye complet.</p>':''}</section>
  <section class="ogf"><h4>Répartition des troupes</h4><label class="ogcm">${S.b===2?'Capacité de tes marches':'Capacité de ta marche principale'}<input type="number" id="capM" data-cap="capM" min="0" step="1000" inputmode="numeric" placeholder="Ton maximum" value="${S.capM||''}"></label><label class="ogcm">Ratio pour toutes tes marches<select id="ogQ">${[[0,'Les deux'],[1,'10 / 10 / 80'],[2,'1 / 1 / 98'],[3,'Le mien']].map(([v,t])=>`<option value="${v}"${S.q===v?' selected':''}>${t}</option>`).join('')}</select></label>
@@ -123,11 +123,13 @@ function result(){
  ${B.r.map(r=>total([S.capM,...B.join.map(joinCap)],r,B.r.length>1)).join('')}${copyB('o')}
  <p class="note">Conseils tirés de guides de la communauté, décembre 2026. Les générations 14 et plus sont encore peu testées.</p>`}
 // Ratios et héros de Crazy Joe : visibles sans avoir saisi ses héros
-function joeInfo(){const R=JR[S.d],row=(t,r,n)=>`<div class="ogjr"><b>${t}</b>${ratio(r)}${n?`<p class="note">${n}</p>`:''}</div>`;
- el('joeRat').innerHTML=`<h3>Les meilleurs ratios</h3><div class="ogbar"><label>Difficulté choisie par l'alliance<select id="jD">${['Moins de 22','22','Plus de 22'].map((t,i)=>`<option value="${i}"${i===S.d?' selected':''}>${t}</option>`).join('')}</select></label></div>
- ${row('Renfort dans les villes',R[0],S.d?"À cette difficulté, l'infanterie seule peut laisser passer des bandits. Regarde tes rapports et ajoute des lanciers si besoin.":"L'infanterie fait presque toutes les victimes, donc presque tous les points. Un autre guide conseille 50 à 60 % d'infanterie et le reste en lanciers pour les vagues 7, 14 et 17.")}
- ${row('QG, vague 10',R[1],S.d?'':'Un autre guide conseille 30 / 70 / 0.')}
- ${row('QG, vague 20',R[2],S.d?'Un seul guide donne ces ratios du QG pour la difficulté 22 et plus : à confirmer avec tes rapports.':'Un autre guide conseille 60 / 40 / 0.')}
+{const row=(t,L,n,no)=>`<div class="ogjr"><b>${t}</b>${no?' <span class="ognt">Non testé</span>':''}${ratios(L,0)}<p class="note">${n}</p></div>`;
+ el('joeRat').innerHTML=`<h3>Les ratios conseillés</h3>
+ ${row('Renfort dans les villes',JR.ville,"L'infanterie se bat en premier et fait presque toutes les victimes. Dans un test chiffré à la difficulté 1, elle rapporte plus de points qu'un mélange équilibré.")}
+ ${row('Villes, vagues 7, 14 et 17',JR.enligne,'La plupart des guides gardent le ratio des villes. Un autre conseille 50 à 60 % d\'infanterie et le reste en lanciers.',1)}
+ ${row('QG, vague 10',JR.q10,'Les guides sont partagés : cinq conseillent le premier ratio, deux le second.',1)}
+ ${row('QG, vague 20',JR.q20,'Les guides sont partagés : cinq conseillent le premier ratio, deux le second.',1)}
+ <p class="note">Compare tes victimes dans les rapports de bataille : c'est le seul moyen de savoir quel ratio marche le mieux pour toi.</p>
  <p class="note">Dans l'ordre : infanterie, lanciers, tireurs. Si un R4 donne une autre consigne, suis la sienne.</p>`}
 el('joeHer').innerHTML=`<h3>Les meilleurs héros pour renforcer</h3><p class="note">Dans une marche de renfort, seule la première compétence du premier héros compte. Mets donc un héros de dégâts en premier.</p>
  ${[['Les meilleurs','Plus de dégâts pour toutes les troupes.'],['Ensuite','Autres bonus de dégâts. Flint ne renforce que l\'infanterie.'],['Défensifs','Patrick donne de la vie, Sergey réduit les dégâts subis. Certains guides les conseillent pour tenir, mais Crazy Joe se gagne surtout avec les dégâts.']].map(([t,n],i)=>`<h4>${t}</h4><div class="oghl">${JOE[i].map(x=>`<figure>${pic(BY[x])}<figcaption translate="no">${x}</figcaption></figure>`).join('')}</div><p class="note">${n}</p>`).join('')}`;
@@ -155,11 +157,10 @@ const onChange=e=>{const t=e.target;
  else if(t.id==='ogN')S.n=+t.value;
  else if('cap' in t.dataset)S[t.dataset.cap]=Math.min(5e6,Math.max(0,Math.floor(+t.value)||0));
  else if(t.id==='ogQ')S.q=+t.value;
- else if(t.id==='jD')S.d=+t.value;
  else if(t.id==='ogRi'||t.id==='ogRl'){const q=v=>Math.min(100,Math.max(0,Math.round(+v)||0));let a=q(el('ogRi').value),b=q(el('ogRl').value);if(a+b>100){if(t.id==='ogRi')b=100-a;else a=100-b}S.r=[a,b]}
  else return;
  keep();result();refocus('#'+t.id)};
-for(const b of [box,el('joeRat')]){b.addEventListener('click',onClick);b.addEventListener('change',onChange)}
+box.addEventListener('click',onClick);box.addEventListener('change',onChange);
 el('ogD').open=!S.done;draw();
 // Exemple animé : dans chaque marche, les étoiles se remplissent jusqu'à 4, puis les troupes. Joué une fois quand il devient visible.
 {const D=el('ogDemo'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let run=0;
