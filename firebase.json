@@ -6,6 +6,7 @@
       "firebase.json",
       "firestore.rules",
       "README.md",
+      "tests/**",
       "**/.*",
       "**/node_modules/**",
       "gha-creds-*.json"

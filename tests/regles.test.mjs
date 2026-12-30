@@ -1,0 +1,47 @@
+// Tests des règles de sécurité, sur l'émulateur Firestore (jamais sur la vraie base). Voir tests/README.md
+import {initializeTestEnvironment,assertFails,assertSucceeds} from '@firebase/rules-unit-testing';
+import {doc,getDoc,getDocs,setDoc,deleteDoc,collection,writeBatch,query,where} from 'firebase/firestore';
+import {readFileSync} from 'node:fs';import {test,before,beforeEach,after} from 'node:test';
+const env=await initializeTestEnvironment({projectId:'demo-regles',firestore:{host:'127.0.0.1',port:8080,rules:readFileSync(new URL('../firestore.rules',import.meta.url),'utf8')}});
+const db=u=>(u?env.authenticatedContext(u):env.unauthenticatedContext()).firestore();
+const yes=assertSucceeds,no=assertFails,now=()=>Date.now();
+const acc=(uid,name,st='ok',mid='')=>({uid,name,mid,st,at:1});
+const PROF={dep:'f2p',fc:'FC5',gen:8,pw:320.5},ESP=()=>({v:1,at:now(),prof:PROF}),REP=(eid,name)=>({eid,name,at:now(),ev:{}});
+const CODE='ABCDEFGH23';
+beforeEach(async()=>{await env.clearFirestore();await env.withSecurityRulesDisabled(async c=>{const d=c.firestore(),S=(p,v)=>setDoc(doc(d,p),v);
+ await Promise.all([S('meta/init',{at:1}),S('meta/lock',{on:true}),
+ S('acces/a1',acc('a1','Alice')),S('acces/a2',acc('a2','Alice')),S('acces/b1',acc('b1','Bob')),S('acces/w1',acc('w1','Attente','attente')),S('acces/n1',acc('n1','Refus','non')),
+ S('keys/C1',{oid:'oA',role:'chef'}),S('keys/C2',{oid:'oR',role:'r4'}),
+ S('officers/oA',{id:'oA',name:'Admin',role:'chef',active:true}),S('officers/oR',{id:'oR',name:'Ruth',role:'r4',active:true}),
+ S('sessions/adm',{code:'C1',oid:'oA',role:'chef'}),S('sessions/r1',{code:'C2',oid:'oR',role:'r4'}),S('sessions/r2',{code:'C2',oid:'oR',role:'r4'}),
+ S('members/m1',{id:'m1',name:'Alice'}),S('events/e1',{id:'e1'}),
+ S('espliens/a1',{eid:'a1',at:1}),S('espaces/a1',{v:1,at:1,prof:PROF}),S('esprep/a1',{eid:'a1',name:'Alice',at:1,ev:{}})])})});
+after(()=>env.cleanup());
+const open=(u,name)=>{const b=writeBatch(db(u));b.set(doc(db(u),'espliens/'+u),{eid:u,at:now()});return b};
+// ----- l'existant ne change pas -----
+test('existant : membre validé lit le QG, visiteur et refusé non',async()=>{await yes(getDoc(doc(db('a1'),'members/m1')));await yes(getDocs(collection(db('a1'),'events')));for(const u of [null,'x','w1','n1'])await no(getDoc(doc(db(u),'members/m1')))});
+test("existant : demande d'accès et session par code",async()=>{await yes(setDoc(doc(db('new'),'acces/new'),acc('new','Nouveau','attente')));await no(setDoc(doc(db('new2'),'acces/new2'),acc('new2','Triche','ok')));await yes(setDoc(doc(db('z'),'sessions/z'),{code:'C2',oid:'oR',role:'r4',at:1}));await no(setDoc(doc(db('z'),'sessions/z'),{code:'C2',oid:'oR',role:'chef',at:1}));await yes(setDoc(doc(db('r1'),'acces/w1'),{st:'ok',by:'o_oR',dt:1},{merge:true}))});
+test('existant : membre ne modifie ni les membres ni le planning',async()=>{await no(setDoc(doc(db('a1'),'members/m1'),{id:'m1',name:'x'}));await no(setDoc(doc(db('a1'),'events/e1'),{id:'e1'}));await yes(setDoc(doc(db('r1'),'events/e1'),{id:'e1'}))});
+// ----- espaces -----
+test('espace : le joueur lit et modifie le sien',async()=>{await yes(getDoc(doc(db('a1'),'espaces/a1')));await yes(setDoc(doc(db('a1'),'espaces/a1'),ESP()))});
+test("espace : personne d'autre ne le lit ni ne le modifie",async()=>{for(const u of [null,'x','b1','a2','w1','n1','r1','adm']){await no(getDoc(doc(db(u),'espaces/a1')));await no(setDoc(doc(db(u),'espaces/a1'),ESP()));await no(getDocs(collection(db(u),'espaces')))}});
+test("espace : suppression par le joueur ou l'Admin seulement",async()=>{for(const u of [null,'b1','a2','r1'])await no(deleteDoc(doc(db(u),'espaces/a1')));await yes(deleteDoc(doc(db('a1'),'espaces/a1')))});
+test('espace : première ouverture en un envoi',async()=>{const d=db('b1'),b=writeBatch(d);b.set(doc(d,'espliens/b1'),{eid:'b1',at:now()});b.set(doc(d,'espaces/b1'),ESP());b.set(doc(d,'esprep/b1'),REP('b1','Bob'));await yes(b.commit());await yes(getDoc(doc(d,'espaces/b1')))});
+test('espace : refusé sans accès validé',async()=>{for(const u of ['w1','n1','x']){const d=db(u),b=writeBatch(d);b.set(doc(d,'espliens/'+u),{eid:u,at:now()});b.set(doc(d,'espaces/'+u),ESP());await no(b.commit())}});
+test("espace : accès retiré, l'espace se ferme",async()=>{await env.withSecurityRulesDisabled(c=>setDoc(doc(c.firestore(),'acces/a1'),acc('a1','Alice','non')));await no(getDoc(doc(db('a1'),'espaces/a1')));await no(setDoc(doc(db('a1'),'espaces/a1'),ESP()))});
+test('espace : forme des données contrôlée',async()=>{const d=db('a1'),r=doc(d,'espaces/a1');await no(setDoc(r,{...ESP(),x:1}));await no(setDoc(r,{...ESP(),prof:{...PROF,x:1}}));await no(setDoc(r,{...ESP(),prof:{...PROF,pw:'1'}}));await no(setDoc(r,{...ESP(),prof:{...PROF,fc:'x'.repeat(9)}}));await no(setDoc(r,{...ESP(),prof:'x'}))});
+// ----- liens -----
+test("lien : impossible de se lier à l'espace d'un autre",async()=>{for(const u of ['b1','a2','r1'])await no(setDoc(doc(db(u),'espliens/'+u),{eid:'a1',at:now()}));await no(setDoc(doc(db('r1'),'espliens/o_oR'),{eid:'a1',at:now()}));await no(setDoc(doc(db('b1'),'espliens/a1'),{eid:'b1',at:now()}));await no(getDoc(doc(db('b1'),'espliens/a1')));await no(getDocs(collection(db('r1'),'espliens')))});
+test('officier : son code retrouve son espace sur un autre appareil, pas un collègue',async()=>{const d=db('r1'),b=writeBatch(d);b.set(doc(d,'espliens/r1'),{eid:'r1',at:now()});b.set(doc(d,'espliens/o_oR'),{eid:'r1',at:now()});b.set(doc(d,'espaces/r1'),ESP());b.set(doc(d,'esprep/r1'),REP('r1','Ruth'));await yes(b.commit());await yes(getDoc(doc(db('r2'),'espaces/r1')));await yes(setDoc(doc(db('r2'),'espaces/r1'),ESP()));await no(getDoc(doc(db('adm'),'espaces/r1')));await no(getDoc(doc(db('a1'),'espaces/r1')))});
+// ----- code d'association -----
+const mk=(exp=now()+6e5)=>setDoc(doc(db('a1'),'espcodes/'+CODE),{eid:'a1',exp});
+const use=(u,code=CODE,eid='a1',del=true)=>{const d=db(u),b=writeBatch(d);b.set(doc(d,'espliens/'+u),{eid,at:now(),code});if(del)b.delete(doc(d,'espcodes/'+code));return b.commit()};
+test('code : ouvre le même espace, une seule fois',async()=>{await yes(mk());await yes(use('a2'));await yes(getDoc(doc(db('a2'),'espaces/a1')));await no(use('b1'))});
+test('code : doit être consommé, exact, et pour un joueur validé',async()=>{await yes(mk());await no(use('a2',CODE,'a1',false));await no(use('a2','ZZZZZZZZ22'));await no(use('a2',CODE,'b1'));await no(use('w1'));await no(use('x'))});
+test('code : expiré refusé, durée limitée',async()=>{await yes(mk(now()-1000));await no(use("a2"))});
+test("code : durée trop longue, espace d'un autre, liste",async()=>{await no(mk(now()+36e5));await no(setDoc(doc(db('b1'),'espcodes/'+CODE),{eid:'a1',exp:now()+6e5}));await yes(mk());for(const u of ['a1','b1','r1','adm'])await no(getDocs(collection(db(u),'espcodes')));await no(getDoc(doc(db('w1'),'espcodes/'+CODE)));await no(setDoc(doc(db('a1'),'espcodes/'+CODE),{eid:'a1',exp:now()+5e5}))});
+// ----- dépannage -----
+const fix=(u,uid,log,extra={})=>{const d=db(u),b=writeBatch(d),id='L'+Math.random().toString(36).slice(2);b.set(doc(d,'espliens/'+uid),{eid:'a1',at:now(),by:u==='adm'?'o_oA':'o_oR',log:id,...extra});if(log)b.set(doc(d,'log/'+id),{id,t:now(),by:u==='adm'?'o_oA':'o_oR',col:'espliens',doc:uid,op:'lien',txt:'x'});return b.commit()};
+test('dépannage : Admin seulement, avec une ligne au journal',async()=>{await no(fix('adm','a2',false));await no(fix('r1','a2',true));await no(fix('adm','a2',true,{eid:'zz'}));await yes(fix('adm','a2',true));await yes(getDoc(doc(db('a2'),'espaces/a1')))});
+// ----- résumé -----
+test('résumé : officiers et joueur seulement, pseudo non falsifiable',async()=>{await yes(getDocs(collection(db('r1'),'esprep')));for(const u of [null,'b1','w1']){await no(getDoc(doc(db(u),'esprep/a1')));await no(getDocs(collection(db(u),'esprep')))}await yes(setDoc(doc(db('a1'),'esprep/a1'),REP('a1','Alice')));await no(setDoc(doc(db('a1'),'esprep/a1'),REP('a1','Bob')));await no(setDoc(doc(db('b1'),'esprep/a1'),REP('a1','Bob')));await no(setDoc(doc(db('a1'),'esprep/a1'),{...REP('a1','Alice'),prof:PROF}))});
