@@ -2,7 +2,7 @@
 // id, nom, rareté (clé de PETR dans index.html), niveau maximum, compétence, durée, recharge, effets [libellé, signe, valeurs, unité].
 // Valeurs de la compétence : une par avancement, donc une tous les 10 niveaux de l'animal.
 // Sources lues le 30/12/2026 : wostools.net/fr/wiki/pets (noms français, niveaux, recharges), wosguru.com/pets et gacha-data.com/whiteout-survival/pets (valeurs).
-// Les valeurs maximales sont les mêmes dans les trois. Rien n'est encore vérifié dans le jeu. L'animal suivant (niveau 150) n'est pas sorti : il n'est pas dans la liste.
+// Noms, raretés, niveaux, compétences, valeurs, durées et recharges vérifiés dans le jeu le 30/12/2026. Affinage : six stats par animal, qualité maximale commun au niveau 10, puis peu commun, rare, épique et mythique à 20, 30, 40 et 50. L'animal suivant (niveau 150) n'est pas sorti : il n'est pas dans la liste.
 window.WOS_ANIMAUX=(()=>{const C=[2.5,3,3.5,4,5,6,7,8,9,10],s=(a,p,n)=>Array.from({length:n},(_,i)=>a+p*i);
 return[
 ['hyene','Hyène des Cavernes','c',50,'Aide constructeur','5 min','23 h',[['Vitesse de construction','+',[5,7,9,12,15],' %']]],

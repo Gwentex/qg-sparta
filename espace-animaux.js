@@ -1,8 +1,8 @@
 // Mon Espace Sparta, onglet « Mes animaux ». Le catalogue est dans wos/animaux.js, les coûts viennent du calculateur « Animaux » (window.QG_PET, dans index.html).
-// Dans la base, espaces/<eid>.ani.<id> = « niveau,affinage » : niveau 0 = pas débloqué, affinage 0 à 4. Une valeur vide = pas renseignée.
+// Dans la base, espaces/<eid>.ani.<id> = « niveau,affinage » : niveau 0 = pas débloqué, affinage 0 à 4 (qualité la plus basse des stats affinées, de commun à mythique). Une valeur vide = pas renseignée.
 window.ESPANI=(()=>{
 const DB=window.ESPDB,L=window.WOS_ANIMAUX,COUT=window.QG_PET,$=id=>document.getElementById(id),box=$('espBox');
-const RAR={c:'Commun',n:'Peu commun',r:'Rare',sr:'Épique',ssr:'Mythique'},AFF=['Aucun','Vert','Bleu','Violet','Or'];
+const RAR={c:'Commun',n:'Peu commun',r:'Rare',sr:'Épique',ssr:'Mythique'},AFF=['Commun','Peu commun','Rare','Épique','Mythique'];
 const num=s=>s===''||s===undefined?null:+s,nf=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:2});
 const ani=()=>DB.st&&DB.st.data&&DB.st.data.ani||{};
 const get=a=>{const [n,f]=String(ani()[a.id]||',').split(',').map(num);return{n,f:f??null}};
@@ -21,8 +21,8 @@ function bilan(){const x=etat(),t=reste(),C=L.filter(a=>a.d==='2 h');
  return `<div class="pcsum">${r('Animaux débloqués',x.deb+' / '+x.total)}${r('Animaux au niveau maximum',x.max+' / '+x.total)}</div>
  <h3 style="margin-top:24px">Bonus au combat</h3><p class="note" style="margin:6px 0 10px">Compétences à lancer avant un combat : elles durent 2 heures. Un « ? » veut dire que le niveau manque.</p><div class="pcsum">${C.map(a=>{const d=get(a);return a.eff.map(([l],i)=>r(l,d.n===null?'?':d.n<10?'0':effets(a,d.n)[i].t)).join('')}).join('')}</div>
  <h3 style="margin-top:24px">Reste à dépenser</h3>${t?`<p class="note" style="margin:6px 0 10px">Pour monter au maximum les animaux que tu as débloqués. Une dizaine commencée est comptée en entier.</p><div class="pcsum">${['Nourriture','Manuels de dressage','Potions énergisantes','Sérums de renforcement'].map((l,i)=>r(l,nf(t[i]))).join('')}</div>`:'<p class="note">Donne le niveau de tes animaux pour voir ce qu\'il reste.</p>'}`}
-const html=()=>`<div class="calc"><div class="card"><h3>Mes animaux</h3><p class="note" style="margin:6px 0 14px">Choisis le niveau de chaque animal. Si un animal n'est pas débloqué, les suivants sont remplis pour toi. Tout s'enregistre tout seul.</p><p class="esq"><button type="button" class="ghost" id="eaM">Tous au maximum</button></p><p class="note" data-ehm role="status"></p><div id="eaL">${L.map(ligne).join('')}</div></div><div class="card" id="eaB">${bilan()}</div></div>
-<p class="note">Niveaux et compétences relevés le 30 décembre 2026 dans des guides, à vérifier dans le jeu.</p>`;
+const html=()=>`<div class="calc"><div class="card"><h3>Mes animaux</h3><p class="note" style="margin:6px 0 14px">Choisis le niveau de chaque animal. Si un animal n'est pas débloqué, les suivants sont remplis pour toi. Pour l'affinage, prends la qualité la plus basse de ses stats affinées. Tout s'enregistre tout seul.</p><p class="esq"><button type="button" class="ghost" id="eaM">Tous au maximum</button></p><p class="note" data-ehm role="status"></p><div id="eaL">${L.map(ligne).join('')}</div></div><div class="card" id="eaB">${bilan()}</div></div>
+<p class="note">Niveaux et compétences vérifiés dans le jeu le 30 décembre 2026.</p>`;
 const maj=()=>{$('eaL').innerHTML=L.map(ligne).join('');$('eaB').innerHTML=bilan()};
 box.addEventListener('click',ev=>{const b=ev.target.closest('#eaM');if(!b||L.some(a=>get(a).n)&&!confirm('Mettre tous tes animaux au niveau maximum ?'))return;for(const a of L)put(a,{...get(a),n:a.max});maj()});
 box.addEventListener('change',ev=>{const t=ev.target,k=t.dataset.ea;if(!k)return;const i=L.findIndex(a=>a.id===k.slice(0,-1)),a=L[i],d=get(a),v=num(t.value);
