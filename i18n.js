@@ -1535,7 +1535,7 @@ const I18N={
 "Villes, vagues 7, 14 et 17":["Cities, waves 7, 14 and 17","Städte, Wellen 7, 14 und 17"],
 "La plupart des guides gardent le ratio des villes.":["Most guides keep the city ratio.","Die meisten Guides bleiben beim Städte-Verhältnis."],
 "Un autre conseille 50 à 60 % d'infanterie et le reste en lanciers.":["Another recommends 50 to 60% infantry and the rest lancers.","Ein anderer empfiehlt 50 bis 60 % Infanterie, der Rest Lanzenträger."],
-"Les guides sont partagés : trois conseillent le premier ratio, deux le second.":["Guides are split: three recommend the first ratio, two the second.","Die Guides sind geteilt: Drei empfehlen das erste Verhältnis, zwei das zweite."],
+"Les guides sont partagés : cinq conseillent le premier ratio, deux le second.":["Guides are split: five recommend the first ratio, two the second.","Die Guides sind geteilt: Fünf empfehlen das erste Verhältnis, zwei das zweite."],
 "Compare tes victimes dans les rapports de bataille : c'est le seul moyen de savoir quel ratio marche le mieux pour toi.":["Compare your kills in the battle reports: it's the only way to know which ratio works best for you.","Vergleiche deine Kills in den Kampfberichten: Nur so weißt du, welches Verhältnis für dich am besten ist."],
 "Relevés le 30 déc. 2026.":["Checked on 30 Dec 2026.","Stand: 30. Dez. 2026."],
 "Héros jusqu'à":["Heroes up to","Helden bis"],
