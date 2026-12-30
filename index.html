@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=57"></script>
+<script src="i18n.js?v=58"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#261910;--ink:#ffffff;--mute:#e5d2be;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#ffcf9e;--steel:#b57c45;--amber:#da9b3d}
@@ -1511,7 +1511,7 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
       <div class="card oggen" id="oursGen"></div>
     </div>
     <div id="et-joe" hidden>
-      <div class="card evnext"><h3>Prochains passages</h3><div id="joeNext"></div><p class="note" style="margin:8px 0 0">Le jeu ouvre Crazy Joe du mardi 01h00 au vendredi 01h00. Un R4 ou un R5 choisit l'heure. Aussi dans le <a href="#planning">planning</a>.</p><button type="button" class="primary" id="joeGo" style="margin-top:12px">Voir le tuto</button></div>
+      <div class="card evnext"><h3>Prochains passages</h3><div id="joeNext"></div><p class="note" style="margin:8px 0 0">Le jeu ouvre Crazy Joe du mardi 00h00 au vendredi 00h00 UTC. Un R4 ou un R5 choisit l'heure. Aussi dans le <a href="#planning">planning</a>.</p><button type="button" class="primary" id="joeGo" style="margin-top:12px">Voir le tuto</button></div>
       <div class="calc">
         <div class="card"><h3>Les 20 vagues de Crazy Joe</h3><p class="note" style="margin:6px 0 12px">Environ 40 minutes au total. Les boucliers de paix ne protègent pas, et les ressources ne sont pas perdues.</p><div id="joeWaves"></div></div>
         <div class="card" style="position:sticky;top:64px"><h3>À retenir</h3><div class="pcsum" style="margin-top:8px">
@@ -1553,13 +1553,13 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
         <button type="button" class="primary" id="chGo" style="margin-top:12px">Voir le tuto</button></div></div>
       <div class="calc">
         <div class="card"><h3>Déroulement de la semaine</h3><div class="pcsum" style="margin-top:8px">
-          <div class="r"><span>Lundi et mardi : inscription et formation</span><b>dès lun. 01h00</b></div>
-          <div class="r"><span>Mercredi : qualifications, 10 matchs au plus</span><b>13h00 à 22h00</b></div>
-          <div class="r"><span>Jeudi : top 64, top 32, puis top 16</span><b>11h00, 17h00, 23h00</b></div>
-          <div class="r"><span>Vendredi : matchs du top 8</span><b>12h00</b></div>
-          <div class="r"><span>Nuit de vendredi à samedi : matchs du top 4</span><b>00h00</b></div>
-          <div class="r"><span>Samedi : finale</span><b>12h00</b></div></div>
-          <p class="note" style="margin:12px 0 0">Jours et règles lus dans le jeu le 27 déc. 2026. Heures des matchs relevées dans deux guides : vérifie-les dans le jeu.</p></div>
+          <div class="r"><span>Lundi et mardi : inscription et formation</span><b>dès lun. 00h00</b></div>
+          <div class="r"><span>Mercredi : qualifications, 10 matchs au plus</span><b>12h00 à 21h00</b></div>
+          <div class="r"><span>Jeudi : top 64, top 32, puis top 16</span><b>10h00, 16h00, 22h00</b></div>
+          <div class="r"><span>Vendredi : matchs du top 8</span><b>11h00</b></div>
+          <div class="r"><span>Vendredi soir : matchs du top 4</span><b>23h00</b></div>
+          <div class="r"><span>Samedi : finale</span><b>11h00</b></div></div>
+          <p class="note" style="margin:12px 0 0">Toutes les heures sont en UTC. Jours et règles lus dans le jeu le 27 déc. 2026. Heures des matchs relevées dans un guide : vérifie-les dans le jeu.</p></div>
         <div class="card"><h3>À ne pas oublier</h3><ul class="chl">
           <li><b>Règle tes trois équipes dès l'inscription.</b> Sans formation, tu perds automatiquement.</li>
           <li><b>Sauvegarde à nouveau ta formation</b> après chaque amélioration, sinon les nouvelles stats ne comptent pas.</li>
