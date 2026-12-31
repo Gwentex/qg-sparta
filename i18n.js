@@ -4,6 +4,11 @@
 const I18N={
 "Voir avec le son":["Watch with sound","Mit Ton ansehen"],
 "Joyeux anniversaire Spouki !":["Happy birthday Spouki!","Alles Gute zum Geburtstag, Spouki!"],
+"Garder dans le diaporama après sa date, jusqu'au (facultatif)":["Keep in the slideshow after its date, until (optional)","Nach dem Termin in der Diashow behalten, bis (optional)"],
+"Hier":["Yesterday","Gestern"],
+"À la une":["In the spotlight","Im Rampenlicht"],
+"Il y a {0} jours":["{0} days ago","Vor {0} Tagen"],
+"à la une jusqu'au {0}":["in the spotlight until {0}","im Rampenlicht bis {0}"],
 "Revenir en haut de la page":["Back to top of page","Zurück zum Seitenanfang"],
 "Prochaines dates":["Next dates","Nächste Termine"],
 "Gagne la préparation du SvS":["Win the SvS preparation", "Gewinne die SvS-Vorbereitung"],
