@@ -1508,7 +1508,7 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
   </section>
 
   <section class="view" id="v-evts" hidden>
-    <header class="xhero room" style="--py:38%"><img loading="lazy" decoding="async" src="img/salles/depart.webp" srcset="img/salles/depart-1000.webp 1000w, img/salles/depart.webp 2000w" sizes="(max-width:760px) 330px, 1200px" alt="" width="2000" height="858"><div><h2>On part toujours bien préparés</h2><p>Choisis l'événement : tes formations, tes horaires et les bons conseils sont ici.</p></div></header>
+    <header class="xhero room" id="evBan" style="--py:18%"><img loading="lazy" decoding="async" src="img/scene/ours.webp" srcset="img/scene/m/ours.webp 960w, img/scene/ours.webp 1600w" sizes="(max-width:760px) 480px, 1200px" alt="" width="1600" height="900"><div><h2>On part toujours bien préparés</h2><p>Choisis l'événement : tes formations, tes horaires et les bons conseils sont ici.</p></div></header>
     <div class="subtabs" id="evTabs"><button type="button" data-et="bear" aria-pressed="true">Piège à Ours</button><button type="button" data-et="joe" aria-pressed="false">Crazy Joe</button><button type="button" data-et="chant" aria-pressed="false">Chant guerrier</button><button type="button" data-et="mine" aria-pressed="false">Mine Givrefeu</button></div>
     <div id="et-bear">
       <p style="margin:0 0 14px"><button type="button" class="primary" id="ogVoir">Voir l'exemple</button></p>
@@ -2669,7 +2669,10 @@ function renderBMatch(E,L,pl){const box=$('bMatch');if(!box)return;if(curBv==='c
   ft:last&&!pl.opp?`<p>Dernier combat le ${d} : ${nb(last.us&&last.us.score)||'—'} contre ${nb(o.score)||'—'}${o.best?' · leur meilleur joueur : '+esc(o.best):''}</p>`:''})}
 // Bannière de Batailles : la même image que le bouton choisi
 const BBAN={fonderie:['fonderie',42],canyon:['forteresse',38],chateau:['svs',26],tyran:['ours2',40],hist:['champ',30]};
-function batBan(){const[s,y]=BBAN[curBv]||BBAN.fonderie,i=$('bBan').firstElementChild,u=`img/scene/${s}.webp`;if(i.getAttribute('src')===u)return;$('bBan').style.setProperty('--py',y+'%');i.srcset=`img/scene/m/${s}.webp 960w, ${u} 1600w`;i.src=u}
+function banScene(id,[s,y]){const i=$(id).firstElementChild,u=`img/scene/${s}.webp`;if(i.getAttribute('src')===u)return;$(id).style.setProperty('--py',y+'%');i.srcset=`img/scene/m/${s}.webp 960w, ${u} 1600w`;i.src=u}
+function batBan(){banScene('bBan',BBAN[curBv]||BBAN.fonderie)}
+// Image du haut de la page Événements : [scène, cadrage vertical]
+const EBAN={bear:['ours',18],joe:['joe2',45],chant:['chant2',40],mine:['mine',8]};
 function renderBat(){if(!$('bList'))return;batBan();document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));$('fBody').hidden=curBv!=='fonderie';$('bBody').hidden=curBv==='fonderie'||curBv==='hist';$('hBody').hidden=curBv!=='hist';$('svsEn').hidden=curBv!=='chateau';if($('rstBar'))$('rstBar').hidden=curBv==='hist'||!(mode!=='db'||lvl>=1);if(curBv==='hist'){if(window.histRender)histRender();return}if(curBv==='fonderie')return;const E=bEv(),L=curBL,pk=curBv+'_leg'+L,pl=bplan[pk]||{};
  document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));
  renderBMatch(E,L,pl);$('bTitle').textContent=E.n;$('bIntro').textContent=E.intro;$('bLegend').textContent=E.legend;$('bsTitle').textContent="Je m'inscris : "+E.n;
@@ -2874,7 +2877,7 @@ for(const[b,t]of[['chGo','chTuto'],['joeGo','joeTuto']])$(b).addEventListener('c
  const go=()=>{clearInterval(tm);if(run&&vis)tm=setInterval(step,3600);$('chPlay').textContent=calm?'Combat suivant':run?'Pause':'Lecture'};
  $('chPlay').addEventListener('click',()=>{if(calm)return step();run=!run;if(run)step();go()});
  new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()}).observe($('chFight'));step();go()}
-$('evTabs').addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(!b)return;document.querySelectorAll('[data-et]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('et-bear').hidden=b.dataset.et!=='bear';$('et-joe').hidden=b.dataset.et!=='joe';$('et-chant').hidden=b.dataset.et!=='chant';$('et-mine').hidden=b.dataset.et!=='mine'});
+$('evTabs').addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(!b)return;document.querySelectorAll('[data-et]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('et-bear').hidden=b.dataset.et!=='bear';$('et-joe').hidden=b.dataset.et!=='joe';$('et-chant').hidden=b.dataset.et!=='chant';$('et-mine').hidden=b.dataset.et!=='mine';banScene('evBan',EBAN[b.dataset.et])});
 try{const lb=JSON.parse(localStorage.getItem('qg-evt-plan')||'null');if(lb)bear=lb;const lj=JSON.parse(localStorage.getItem('qg-evt-joe')||'null');if(lj)joe=lj}catch{}
 renderBear();renderJoe();
 
