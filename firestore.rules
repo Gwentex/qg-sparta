@@ -141,9 +141,9 @@ service cloud.firestore {
     match /histp/{id} {
       allow read, create, update: if ok();
     }
-    // Présence en direct : chaque appareil écrit sa ligne, seul le chef lit
+    // Présence en direct : chaque appareil écrit sa ligne, seul l'Admin lit (pas l'Aide admin)
     match /presence/{id} {
-      allow read, delete: if chef();
+      allow read, delete: if owner();
       allow create, update: if request.resource.data.keys().hasOnly(['id','n','o','r','p','m','at'])
         && request.resource.data.id == id && id.size() <= 30
         && request.resource.data.n is string && request.resource.data.n.size() <= 40
