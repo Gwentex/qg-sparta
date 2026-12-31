@@ -13,8 +13,8 @@ const CPX='590:328:4 818:718:4 389:718:4 389:487:4 818:487:4 590:868:4 488:868:3
 const B=[...CPX,
  ...[[237,828],[237,606],[237,348],[366,237],[588,237],[846,237],[957,348],[957,606],[957,828],[846,957],[606,957],[366,957]].map(([x,y],i)=>({x,y,kind:'fort',n:'Fort n° '+(i+1)})),
  ...[[597,800],[400,597],[597,400],[800,597]].map(([x,y],i)=>({x,y,kind:'bast',n:'Bastion n° '+(i+1)})),
- ...[[560,560],[640,560],[640,640],[560,640]].map(([x,y],i)=>({x,y,kind:'tour',n:'Tourelle '+(i+1)})),
- {x:600,y:600,kind:'cast',n:'Château du Feu solaire'}];
+ ...[[560,560,594,594,'Aile Sud'],[640,560,604,594,'Cour Est'],[640,640,604,604,'Terre du Nord'],[560,640,594,604,'Plaine Ouest']].map(([x,y,gx,gy,n])=>({x,y,gx,gy,kind:'tour',n:'Tourelle '+n})),
+ {x:600,y:600,gx:597,gy:597,kind:'cast',n:'Château du Feu solaire'}];
 const IMG={cpx:'img/complexe.webp',fort:'img/forteresse.webp',bast:'img/bastion.webp',tour:'img/tourelle.webp',cast:'img/chateau.webp'};
 const SZ={cpx:l=>46+l*12,fort:()=>92,bast:()=>116,tour:()=>52,cast:()=>230};
 
@@ -22,7 +22,7 @@ function ground(I){
  // fond dessiné une fois en coordonnées écran isométriques : x de -1200 à 1200, y de 0 à 1200
  const zones=[150,300,450].map((d,i)=>`<rect x="${600-d}" y="${600-d}" width="${2*d}" height="${2*d}" fill="rgba(255,236,190,${.05-i*.012})" stroke="rgba(255,236,190,.16)" stroke-width="2"/>`).join('');
  let grid='';for(let g=100;g<1200;g+=100)grid+=`<line x1="${g}" y1="0" x2="${g}" y2="1200"/><line x1="0" y1="${g}" x2="1200" y2="${g}"/>`;
- const bl=B.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y)).map(b=>{const [cx,cy]=ISO(b.x,b.y),w=SZ[b.kind](b.l||0)*.34;return `<image href="${IMG[b.kind]}" x="${cx+1200-w/2}" y="${cy-w*.72}" width="${w}" height="${w}" opacity=".92"><title>${e(b.n)} · X ${b.x} Y ${b.y}</title></image>`}).join('');
+ const bl=B.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y)).map(b=>{const [cx,cy]=ISO(b.x,b.y),w=SZ[b.kind](b.l||0)*.34;return `<image href="${IMG[b.kind]}" x="${cx+1200-w/2}" y="${cy-w*.72}" width="${w}" height="${w}" opacity=".92"><title>${e(b.n)} · X ${b.gx||b.x} Y ${b.gy||b.y}</title></image>`}).join('');
  const tk=[0,200,400,600,800,1000,1200].map(g=>{const [ax,ay]=ISO(g,0),[bx,by]=ISO(0,g);return `<text x="${ax+1200+12}" y="${ay-6}">${g}</text><text x="${bx+1200-12}" y="${by-6}" text-anchor="end">${g}</text>`}).join('');
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -40 2400 1280"><defs><pattern id="${I}LTer" patternUnits="userSpaceOnUse" width="400" height="400"><image href="img/terrain.webp" width="400" height="400"/></pattern><radialGradient id="${I}LGl"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient></defs>
  <g transform="translate(1200 0) matrix(1 ${K} -1 ${K} 0 0)"><rect x="0" y="0" width="1200" height="1200" fill="url(#${I}LTer)"/><rect x="0" y="0" width="1200" height="1200" fill="rgba(10,26,44,.3)" stroke="rgba(220,240,255,.6)" stroke-width="3"/>${zones}<g stroke="rgba(220,240,255,.08)" stroke-width="1.2">${grid}</g><circle cx="600" cy="600" r="260" fill="url(#${I}LGl)"/></g>

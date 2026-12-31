@@ -9,8 +9,9 @@ function SMAP(box,cfg){cfg=cfg||{};const I=cfg.id||'sm',RO=!!cfg.ro;
 const CPX='590:328:4 818:718:4 389:718:4 389:487:4 818:487:4 590:868:4 488:868:3 329:568:3 770:328:3 869:667:3 329:868:3 329:328:3 869:328:3 869:868:3 329:667:3 488:328:3 869:568:3 770:868:3 770:1039:2 488:958:2 140:748:2 239:487:2 488:139:2 770:238:2 1070:487:2 959:748:2 740:958:2 539:1039:2 239:769:2 140:538:2 440:268:2 668:139:2 959:439:2 1070:667:2 869:1069:2 440:1069:2 140:868:2 140:439:2 368:139:2 869:139:2 1070:328:2 1070:868:2 668:1069:1 140:1039:1 140:667:1 140:139:1 539:139:1 1070:139:1 1070:568:1 1070:1069:1 539:937:1 239:958:1 269:538:1 239:238:1 668:268:1 959:238:1 938:538:1 959:958:1 269:1069:1 89:667:1 140:238:1 539:88:1 959:139:1 1139:568:1 1070:937:1 638:1138:1 329:1039:1 140:958:1 140:328:1 239:139:1 770:139:1 1070:238:1 1070:748:1 959:1069:1'.split(' ').map((t,i)=>{const [x,y,l]=t.split(':').map(Number);return {k:'X'+i,x,y,l,kind:'cpx'}});
 const FORTS=[[237,828],[237,606],[237,348],[366,237],[588,237],[846,237],[957,348],[957,606],[957,828],[846,957],[606,957],[366,957]].map(([x,y],i)=>({k:'F'+(i+1),x,y,kind:'fort',n:'Fort n° '+(i+1)}));
 const BAST=[[597,800],[400,597],[597,400],[800,597]].map(([x,y],i)=>({k:'B'+(i+1),x,y,kind:'bast',n:'Bastion n° '+(i+1)}));
-const TOUR=[[560,560],[640,560],[640,640],[560,640]].map(([x,y],i)=>({k:'T'+(i+1),x,y,kind:'tour',n:'Tourelle '+(i+1)}));
-const CAST={k:'C',x:600,y:600,kind:'cast',n:'Château du Feu solaire'};
+// Tourelles : vraies coordonnées lues dans le jeu le 31/12/2026 (gx, gy). Elles touchent le château ; on les dessine un peu écartées (x, y) pour les voir sur la carte de la région.
+const TOUR=[[560,560,594,594,'Aile Sud'],[640,560,604,594,'Cour Est'],[640,640,604,604,'Terre du Nord'],[560,640,594,604,'Plaine Ouest']].map(([x,y,gx,gy,n],i)=>({k:'T'+(i+1),x,y,gx,gy,kind:'tour',n:'Tourelle '+n}));
+const CAST={k:'C',x:600,y:600,gx:597,gy:597,kind:'cast',n:'Château du Feu solaire'};
 const ALLB=[...CPX,...FORTS,...BAST,...TOUR,CAST];
 const IMG={cpx:'img/complexe.webp',fort:'img/forteresse.webp',bast:'img/bastion.webp',tour:'img/tourelle.webp',cast:'img/chateau.webp'};
 const SZ={cpx:l=>46+l*12,fort:()=>92,bast:()=>116,tour:()=>52,cast:()=>230};
@@ -42,7 +43,7 @@ function bldSvg(){if(!showB)return '';
  // dessin du fond vers l'avant (tri par profondeur isométrique)
  return ALLB.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y)).map(b=>{const [cx,cy]=ISO(b.x,b.y),w=SZ[b.kind](b.l||0),o=occ(b.k),on=pick===b.k;
   const nm=b.kind==='cpx'?`Complexe niv. ${b.l}${o.t?' ('+o.t+')':''}`:b.n;
-  return `<g class="smbd${on?' on':''}${o.now==='GRC'?' ours':''}" data-bk="${b.k}" tabindex="0" role="button" aria-label="${e(nm)}"><title>${e(nm)} · X ${b.x} Y ${b.y}${o.now?' · tenu par '+o.now:''}${o.next?' · à prendre par '+o.next:''}</title>${on?`<ellipse cx="${cx}" cy="${cy}" rx="${w*.62}" ry="${w*.31}" class="smsel"/>`:''}<image href="${IMG[b.kind]}" x="${cx-w/2}" y="${cy-w*.72}" width="${w}" height="${w}"/>${pill(cx,cy+w*.2,o.now,o.next,b.k)}</g>`}).join('')}
+  return `<g class="smbd${on?' on':''}${o.now==='GRC'?' ours':''}" data-bk="${b.k}" tabindex="0" role="button" aria-label="${e(nm)}"><title>${e(nm)} · X ${b.gx||b.x} Y ${b.gy||b.y}${o.now?' · tenu par '+o.now:''}${o.next?' · à prendre par '+o.next:''}</title>${on?`<ellipse cx="${cx}" cy="${cy}" rx="${w*.62}" ry="${w*.31}" class="smsel"/>`:''}<image href="${IMG[b.kind]}" x="${cx-w/2}" y="${cy-w*.72}" width="${w}" height="${w}"/>${pill(cx,cy+w*.2,o.now,o.next,b.k)}</g>`}).join('')}
 function render(){
  if(!D||D.rows==null){box.innerHTML='<p class="note">La carte de la région sera disponible après la prochaine mise à jour du QG.</p>';return}
  const R=rows(),A=al(),ql=q.trim().toLowerCase();
@@ -83,10 +84,10 @@ const gain=(b,o)=>{const t=window.QG_FORTS&&window.QG_FORTS.gain(b.k,o.t,b.l);re
 const full=t=>{const n=window.QG_FORTS&&window.QG_FORTS.name(t);return n?` <span translate="no">${e(n)}</span>`:''};
 function info(){if(!pick)return '';const b=ALLB.find(x=>x.k===pick);if(!b)return '';const o=occ(b.k),A=al();
  const nm=b.kind==='cpx'?`Complexe niveau ${b.l}`:b.n;
- if(RO)return `<div class="smcard"><p class="smi"><b>${e(nm)}</b> · X ${b.x} Y ${b.y}</p></div>`;
+ if(RO)return `<div class="smcard"><p class="smi"><b>${e(nm)}</b> · X ${b.gx||b.x} Y ${b.gy||b.y}</p></div>`;
  const tags=[...new Set(['GRC',...A.map(a=>a.t),o.now,o.next].filter(Boolean))];
  const opt=v=>`<option value="">—</option>${tags.map(t=>`<option${t===v?' selected':''}>${e(t)}</option>`).join('')}`;
- const view=`<p class="smi"><b>${e(nm)}</b>${o.t?' · '+e(o.t):''} · X ${b.x} Y ${b.y}<br>${gain(b,o)}Tenu par : ${o.now?`<span class="tg" translate="no" style="background:${tagCol(o.now)}">${e(o.now)}</span>${full(o.now)}`:'<span class="note">inconnu</span>'} · À prendre par : ${o.next?`<span class="tg" style="background:${tagCol(o.next)}">${e(o.next)}</span>`:'<span class="note">personne</span>'}${o.note?`<br><span class="note">${e(o.note)}</span>`:''}</p>`;
+ const view=`<p class="smi"><b>${e(nm)}</b>${o.t?' · '+e(o.t):''} · X ${b.gx||b.x} Y ${b.gy||b.y}<br>${gain(b,o)}Tenu par : ${o.now?`<span class="tg" translate="no" style="background:${tagCol(o.now)}">${e(o.now)}</span>${full(o.now)}`:'<span class="note">inconnu</span>'} · À prendre par : ${o.next?`<span class="tg" style="background:${tagCol(o.next)}">${e(o.next)}</span>`:'<span class="note">personne</span>'}${o.note?`<br><span class="note">${e(o.note)}</span>`:''}</p>`;
  if(RO||lev()<1)return `<div class="smcard">${view}</div>`;
  return `<form class="smcard" id="${I}F">${view}<div class="g3"><label>Tenu par<select id="${I}Now">${opt(o.now)}</select></label><label>À prendre par<select id="${I}Next">${opt(o.next)}</select></label>${b.kind==='cpx'?`<label>Type<select id="${I}T"><option value="">—</option>${CT.map(t=>`<option${t===o.t?' selected':''}>${t}</option>`).join('')}</select></label>`:''}</div><label>Remarque<input id="${I}N" maxlength="120" value="${e(o.note||'')}"></label><div class="tools" style="margin-top:8px"><button type="submit" class="primary">Enregistrer</button><button type="button" class="ghost" id="${I}X">Fermer</button><span class="note" id="${I}S"></span></div></form>`}
 function setVb(n){const mw=45;n.w=Math.max(mw,Math.min(FU().w*1.2,n.w));n.h=n.w*FU().h/FU().w;vb=n;const s=box.querySelector('#'+I+'Svg');if(s)s.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)}
