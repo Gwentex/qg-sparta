@@ -11,7 +11,7 @@ const QL={r:'ql2',e:'ql3',m:'ql4'};// couleur du texte selon la rareté, dans in
 const SANS=new Set(['hank','estrella','viveca','seigel','ursar','aisling','aiden','bertha','eleanor']);
 const ico=c=>`<svg class="ogi ${c}" viewBox="0 0 24 24" role="img" aria-label="${CLS[c][0]}"><path d="${CLS[c][1]}"/></svg>`;
 // Héros animés dans leur fiche (img/heros/anim/<nom>.mp4, sans son, chargé seulement à l'ouverture de la fiche)
-const ANIM=new Set(['elif','dominic','vulcanus']);
+const ANIM=new Set('gregory freya blanchette eleonora lloyd rufus hervor karol ligeia gisela flora vulcanus elif dominic cara'.split(' '));
 const anim=h=>{const f='img/heros/anim/'+h.id;return matchMedia('(prefers-reduced-motion:reduce)').matches?`<img class="eha" src="${f}.webp" alt="">`:`<video class="eha" src="${f}.mp4" poster="${f}.webp" autoplay muted loop playsinline aria-hidden="true"></video>`};
 const pic=h=>`<span class="ogp ${h.c}">${SANS.has(h.id)?ico(h.c):`<img src="img/heros/${h.n.toLowerCase().replace(' ','-')}.webp" alt="" width="160" height="160" loading="lazy">${ico(h.c)}`}</span>`;
 const her=()=>DB.st&&DB.st.data&&DB.st.data.her||{};

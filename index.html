@@ -3217,7 +3217,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script>try{localStorage.removeItem('qg-gros')}catch{}</script>
 <script>// Mon Espace Sparta : fichiers chargés seulement quand la page est ouverte, ou quand une page a besoin des héros du joueur
 (()=>{let on=0,base=null;const add=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.body.appendChild(s)});
-window.ESP_BASE=()=>base||(base=add('espace-db.js?v=6').then(()=>add('wos/heros.js?v=2')).then(()=>add('espace-heros.js?v=7')).catch(x=>{base=null;throw x}));
+window.ESP_BASE=()=>base||(base=add('espace-db.js?v=6').then(()=>add('wos/heros.js?v=2')).then(()=>add('espace-heros.js?v=8')).catch(x=>{base=null;throw x}));
 let lien=null;window.ESP_LIEN=()=>lien||(lien=window.ESP_BASE().then(()=>add('espace-lien.js?v=1')).catch(x=>{lien=null;throw x}));
 // Ce que le joueur a enregistré, pour les événements : {prof, heros}, ou null s'il n'est pas validé ou n'a pas d'espace. Lu une fois, puis gardé en mémoire avec ses changements.
 let lu=null;window.ESP_LIRE=async()=>{const FB=window.__FB;if(!FB)return null;await FB.ready;const ok=()=>FB.who||window.__ACC&&__ACC.my&&__ACC.my.st==='ok';for(let i=0;i<40&&!ok();i++)await new Promise(r=>setTimeout(r,150));if(!ok())return null;
