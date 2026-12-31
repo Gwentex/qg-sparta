@@ -394,7 +394,7 @@ service cloud.firestore {
     }
     // ---------- Invités du SvS : joueurs de la région hors de SPARTA (invites.js) ----------
     // Un code par invité (invites/<code>), lié à son pseudo, valable de deb à fin (ms), coupé quand actif = false, 2 appareils au plus (app).
-    // Un invité ne passe jamais par open() ni member() : il ne lit que ce qui est écrit ici, et n'écrit rien d'autre que le lien de son appareil.
+    // Un invité ne passe jamais par open() ni member() : il ne lit que ce qui est écrit ici, et n'écrit que le lien de son appareil et les points de la carte du château (evtplan/chpts).
     function iCode(c) { return /databases/$(database)/documents/invites/$(c); }
     function iVal(v) { return v.actif == true && request.time.toMillis() < v.fin; }
     function guest() {
@@ -437,8 +437,23 @@ service cloud.firestore {
       allow write: if false;
     }
     // Onglets SvS et État 782 : adversaire, âge de la région, carte, occupation des bâtiments
+    // Carte du château (chmap.js) : un invité pose, nomme, déplace ou supprime (d: 1) un point à la fois, celui désigné par « last », signé de son pseudo
+    function gName() { return get(iCode(get(/databases/$(database)/documents/invsess/$(request.auth.uid)).data.code)).data.n; }
+    function cPt(p) {
+      return p.keys().hasOnly(['k','x','y','n','ro','note','at','by','d']) && p.keys().hasAll(['k','x','y','n','ro','note','at','by'])
+        && p.k in ['j','r'] && p.x is int && p.x >= 578 && p.x <= 621 && p.y is int && p.y >= 578 && p.y <= 621
+        && p.n is string && p.n.size() <= 40 && p.ro in ['','lead','join','garn','sub']
+        && p.note is string && p.note.size() <= 120 && p.at is int && p.get('d', 0) in [0, 1] && p.by == gName();
+    }
+    function cDoc(v) {
+      return v.keys().hasOnly(['id','p','upd','last']) && v.id == 'chpts' && v.upd is int && v.p is map && v.p.size() <= 500
+        && v.last is string && v.last.matches('p[a-z0-9]{4,20}') && v.last in v.p && cPt(v.p[v.last]);
+    }
     match /evtplan/{id} {
-      allow get: if id in ['svs','state','smap','occ'] && guest();
+      allow get: if id in ['svs','state','smap','occ','chpts'] && guest();
+      allow create: if id == 'chpts' && guest() && cDoc(request.resource.data) && request.resource.data.p.size() == 1;
+      allow update: if id == 'chpts' && guest() && cDoc(request.resource.data)
+        && request.resource.data.p.diff(resource.data.p).affectedKeys().hasOnly([request.resource.data.last]);
     }
     match /{col}/{id} {
       allow read: if (open() && col in ['events','fplan','bplan','carte','shops','evtplan','fimg']) || (col == 'recrues' && ok());
