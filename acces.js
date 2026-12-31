@@ -25,20 +25,22 @@ function recHtml(){const L=window.QG_LANG||'fr';return `<div class="gbox grec"><
  <ul class="grpts"><li>Une alliance active et internationale, qui parle français, anglais et allemand.</li><li>Des stratégies préparées pour chaque bataille : Fonderie, Canyon et SvS.</li><li>Notre propre QG en ligne pour s'organiser, avec les codes cadeaux envoyés automatiquement dans ta boîte aux lettres du jeu.</li></ul>
  <section><h3>Ma candidature</h3><p class="note">Remplis ce formulaire. Un officier te contactera dans le jeu.</p>${CANDF}</section>
  <p class="gofc">${allowed()?'<button type="button" class="ghost" id="gRecX">Voir le reste du QG</button>':'<button type="button" class="ghost" id="gRecM">Je suis déjà membre de SPARTA</button>'}</p></div>`}
+const DEJA='<p class="gdeja"><button type="button" class="ghost" id="gDeja">J\'ai déjà un espace sur un autre appareil</button></p>';
+const lien=c=>window.ESP_LIEN().then(()=>ESPLIEN.arrive(c)).catch(x=>console.warn('lien',x));
 function gateHtml(closable,ask,rec){
  if(rec)return recHtml();
  if(ask)return `<div class="gbox gask"><img class="gporte" src="img/salles/porte-1000.webp" alt="" width="1000" height="429"><h2>Bienvenue au QG GRC SPARTA</h2>
  <p class="note">Avant d'entrer, dis-nous qui tu es. C'est à faire une seule fois sur cet appareil.</p>
  <form id="gReq" class="gform"><label>Mon pseudo dans le jeu<input id="gName" required maxlength="40" autocomplete="off" list="gMem"></label><datalist id="gMem">${memOpts()}</datalist>
  <label>Mon ID de joueur (facultatif)<input id="gId" inputmode="numeric" maxlength="12" placeholder="Ex. 95424757" pattern="[0-9]{6,12}" title="6 à 12 chiffres"></label><p class="note gidx">🎁 ${IDTXT}</p>
- <button class="primary" type="submit">Entrer dans le QG</button></form>
+ <button class="primary" type="submit">Entrer dans le QG</button></form>${DEJA}
  <section><h3>Tu veux rejoindre SPARTA ?</h3><p class="note">Pas besoin d'entrer dans le QG : laisse ta candidature sur notre page de recrutement.</p><button type="button" class="ghost" id="gToRec">Poser ma candidature</button></section>
  <p class="gofc"><button type="button" class="ghost" id="gOff">Connexion officier</button></p></div>`;
  const st=my&&my.st;
- const req=st==='attente'?`<p class="gst wait">Ta demande est envoyée (pseudo : <b>${e(my.name)}</b>). Un officier va la valider. Cette page s'ouvrira toute seule.</p>`
+ const req=st==='attente'?`<p class="gst wait">Ta demande est envoyée (pseudo : <b>${e(my.name)}</b>). Un officier va la valider. Cette page s'ouvrira toute seule.</p>${DEJA}`
   :st==='ok'?`<p class="gst ok">Ton accès est validé. Bienvenue !</p>`
   :`${st==='non'?'<p class="gst no">Ta demande a été refusée. Vérifie ton pseudo et redemande, ou parle à un officier dans le jeu.</p>':''}
-   <form id="gReq" class="gform"><label>Mon pseudo dans le jeu<input id="gName" required maxlength="40" autocomplete="off" list="gMem"></label><datalist id="gMem">${memOpts()}</datalist><label>Mon ID de joueur (facultatif)<input id="gId" inputmode="numeric" maxlength="12"></label><p class="note gidx">🎁 ${IDTXT}</p><button class="primary" type="submit">Demander l'accès</button></form>
+   <form id="gReq" class="gform"><label>Mon pseudo dans le jeu<input id="gName" required maxlength="40" autocomplete="off" list="gMem"></label><datalist id="gMem">${memOpts()}</datalist><label>Mon ID de joueur (facultatif)<input id="gId" inputmode="numeric" maxlength="12"></label><p class="note gidx">🎁 ${IDTXT}</p><button class="primary" type="submit">Demander l'accès</button></form>${DEJA}
    <p class="note">Un officier vérifie dans le jeu que c'est bien toi, puis valide. Ensuite, c'est bon pour toujours sur cet appareil.</p>`;
  return `<div class="gbox">${closable?'<button type="button" class="ghost gx" id="gClose" aria-label="Fermer">✕</button>':''}
  <img class="gporte" src="img/salles/porte-1000.webp" alt="" width="1000" height="429">
@@ -60,6 +62,7 @@ function bindGate(){
   if(localStorage.getItem('qg-cand')){$('cOk').textContent='Ta candidature est déjà envoyée. Un officier te contactera dans le jeu.';return}
   try{await F.setDoc(F.doc(fs,'recrues/'+id),{id,name:$('cName').value.trim().slice(0,40),pid:$('cId').value.replace(/\D/g,'').slice(0,12),state:$('cSt').value.replace(/\D/g,'').slice(0,4),power:String($('cPow').value||'').slice(0,10),fc:$('cFc').value.trim().toUpperCase().slice(0,8),lang:$('cLang').value.trim().slice(0,20),note:$('cMsg').value.trim().slice(0,200),status:'Candidature',src:'web',at:Date.now()});c.reset();localStorage.setItem('qg-cand','1');$('cOk').textContent='Candidature envoyée. Merci !'}catch{$('cOk').textContent=localStorage.getItem('qg-cand')?'Ta candidature est déjà envoyée. Un officier te contactera dans le jeu.':"L'envoi a échoué. Réessaie dans un moment."}});
  const o=$('gOff');if(o)o.addEventListener('click',()=>{$('loMsg').textContent='';$('loCode').value='';$('loDlg').showModal()});
+ const dj=$('gDeja');if(dj)dj.addEventListener('click',()=>lien());
  const x=$('gClose');if(x)x.addEventListener('click',hideGate);
  const tr=$('gToRec');if(tr)tr.addEventListener('click',()=>{location.hash='#recrutement'});
  const rm=$('gRecM');if(rm)rm.addEventListener('click',()=>{history.replaceState(null,'',location.pathname+location.search+'#planning');hideGate();refresh();dispatchEvent(new HashChangeEvent('hashchange'))});
@@ -82,7 +85,9 @@ function refresh(keep){
 function watchMy(){if(unMy||!FB.uid())return;unMy=F.onSnapshot(F.doc(fs,'acces/'+FB.uid()),s=>{const was=my&&my.st;my=s.exists()?s.data():null;if(my&&my.name)try{localStorage.setItem('qg-pseudo',String(my.name).slice(0,40))}catch{};if(my&&my.st==='ok'&&was!=='ok'&&locked)location.reload();refresh(gateOpen)},()=>{})}
 if(FB.uid())watchMy();
 {const en=entry();if(en&&!my&&!isOff())FB.reqAccess(en.n,en.id).then(async()=>{my=await FB.myAccess();watchMy();badge()}).catch(()=>{})}
-addEventListener('hashchange',()=>refresh());
+// QR code ou lien d'un autre appareil (#lien=CODE) : le code disparaît tout de suite de l'adresse
+const parLien=()=>{const m=/^#lien=([A-Z2-9]{10})$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);lien(m[1])};
+addEventListener('hashchange',()=>{refresh();parLien()});parLien();
 // Fermeture programmée (meta/lock.from) : le site se ferme tout seul à l'heure dite ; un bandeau prévient avant
 let lockFrom=0,lockT=null;
 function lockCalc(){const was=locked;locked=lockOn||(lockFrom>0&&Date.now()>=lockFrom);if(was!==locked){refresh();renderAdm()}warn()}
@@ -124,7 +129,7 @@ function renderAdm(){if(!adm)return;adm.hidden=!isOff();if(!isOff())return;
  const L=Object.values(reqs),P=L.filter(r=>r.st==='attente').sort((a,b)=>a.at-b.at),OK=L.filter(r=>r.st==='ok').sort((a,b)=>a.name.localeCompare(b.name)),NO=L.filter(r=>r.st==='non');
  const chef=!!FB.adm,fmt=t=>t?new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' UTC':'';
  const known=n=>{try{return window.__QG.members.some(m=>m.name.toLowerCase()===String(n).toLowerCase())}catch{return false}};
- const row=(r,btns)=>`<tr><td><b>${e(r.name)}</b>${known(r.name)?' <span class="note">· dans la liste des membres</span>':' <span class="gwarn">· pseudo absent de la liste</span>'}${r.mid?` <span class="note">ID ${e(r.mid)}</span>`:''}</td><td class="note">${fmt(r.at)}</td><td style="text-align:right;white-space:nowrap">${btns}</td></tr>`;
+ const row=(r,btns)=>`<tr><td><b>${e(r.name)}</b>${known(r.name)?' <span class="note">· dans la liste des membres</span>':' <span class="gwarn">· pseudo absent de la liste</span>'}${r.mid?` <span class="note">ID ${e(r.mid)}</span>`:''}${r.by==='appareil'?' <span class="note">· appareil ajouté par QR code</span>':''}</td><td class="note">${fmt(r.at)}</td><td style="text-align:right;white-space:nowrap">${btns}</td></tr>`;
  adm.innerHTML=`<h3>Accès des membres</h3>
  <p class="note" style="margin-top:0">Chaque joueur demande l'accès depuis le site avec son pseudo. Vérifie dans le jeu que c'est bien lui avant de valider.</p>
  ${chef?`<label class="chk lockchk"><input type="checkbox" id="accLock"${locked?' checked':''}> <b>Site réservé aux membres validés</b> <span class="note">(sinon, ouvert à tous)</span></label> <button type="button" class="ghost" id="accPrev">Voir ce que voit un visiteur</button><p class="note" id="accLockN">${locked?'Le site est fermé : sans validation, on ne voit que la demande d\'accès et la candidature.':`Le site est encore ouvert.${lockFrom>Date.now()?` <b>Fermeture programmée à ${hm(lockFrom)} ${dayTxt(lockFrom)}.</b> <button type="button" class="ghost" id="accUnsch">Annuler la fermeture programmée</button>`:''} ${OK.length} membre${OK.length>1?'s':''} validé${OK.length>1?'s':''} pour l'instant : attends que la plupart aient demandé l'accès avant de fermer.`}</p>`:`<p class="note">${locked?'Site réservé aux membres validés.':'Site encore ouvert à tous.'}</p>`}

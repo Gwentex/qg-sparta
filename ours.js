@@ -74,7 +74,7 @@ function build(){const main={};
  return {main,join:out,r:ratiosOf()}}
 const force=h=>h.g+st(h.n)*1.5;
 const best=(c,used,skip=[])=>own().filter(h=>h.c===c&&!used.has(h.n)&&!skip.includes(h.n)).sort((a,b)=>prio(a,b)||force(b)-force(a))[0]||null;
-const stars=n=>E?(E.s[n]?`<small translate="no">${E.s[n]}</small>`:''):!ETOILES?'':`<span class="ogst" role="img" aria-label="${S.h[n]} ★">${[1,2,3,4,5].map(i=>`<i class="os${i<=S.h[n]?' f':''}"></i>`).join('')}</span>`;
+const stars=n=>E?(E.s[n]!==undefined?`<span class="eto" role="img" aria-label="${Math.floor(E.s[n]/6)}★${E.s[n]%6?' '+E.s[n]%6+'/6':''}" translate="no"><i style="--p:${+E.s[n]}"></i></span>`:''):!ETOILES?'':`<span class="ogst" role="img" aria-label="${S.h[n]} ★">${[1,2,3,4,5].map(i=>`<i class="os${i<=S.h[n]?' f':''}"></i>`).join('')}</span>`;
 const chip=(h,first)=>`<div class="ogh${first?' first':''}">${pic(h)}<div><b translate="no">${h.n}</b>${stars(h.n)}</div>${first?'<em>En premier</em>':''}</div>`;
 const tile=h=>{const s=S.h[h.n]||0;return `<div class="ogt${s?' on':''}"><button type="button" class="ogn" data-oh="${h.n}" aria-pressed="${!!s}">${pic(h)}<span translate="no">${h.n}</span></button>${!ETOILES?'':`<div class="ogs" role="group" aria-label="Étoiles">${[1,2,3,4,5].map(i=>`<button type="button" data-os="${h.n}|${i}" aria-label="${i} ★" aria-pressed="${s===i}" ><i class="os${i<=s?' f':''}"></i></button>`).join('')}</div>`}</div>`};
 // Exemple animé : calculé par build() comme si le joueur avait tous les héros jusqu'à la génération choisie, à 4 étoiles, avec six marches
@@ -170,7 +170,7 @@ box.addEventListener('click',onClick);box.addEventListener('change',onChange);
 el('ogD').open=!S.done;draw();
 // Reprise de Mon Espace Sparta, relu à chaque ouverture de la page
 const reprendre=async()=>{if(location.hash!=='#evts'||!window.ESP_LIRE)return;const D=await ESP_LIRE().catch(()=>null),M=D?D.heros:[];
- const n=M.length?{h:Object.fromEntries(M.filter(x=>BY[x.h.n]).map(x=>[x.h.n,x.pas===null?4:x.pas/6])),s:Object.fromEntries(M.filter(x=>x.pas!==null).map(x=>[x.h.n,Math.floor(x.pas/6)+'★'+(x.pas%6?' '+x.pas%6+'/6':'')])),cap:+D.prof.mar||0,nb:D.prof.nbm?Math.min(6,Math.max(1,D.prof.nbm-1)):0,vide:M.filter(x=>x.pas===null).length}:null;
+ const n=M.length?{h:Object.fromEntries(M.filter(x=>BY[x.h.n]).map(x=>[x.h.n,x.pas===null?4:x.pas/6])),s:Object.fromEntries(M.filter(x=>x.pas!==null).map(x=>[x.h.n,x.pas])),cap:+D.prof.mar||0,nb:D.prof.nbm?Math.min(6,Math.max(1,D.prof.nbm-1)):0,vide:M.filter(x=>x.pas===null).length}:null;
  if(JSON.stringify(n)===JSON.stringify(E))return;E=n;S.m={};
  for(const i of ['ogD','ogY','ogYn'])el(i).hidden=!!E;el('ogE').hidden=!E;
  if(E)el('ogE').innerHTML=`<div><p>Tes héros, leurs étoiles et tes marches viennent de Mon Espace Sparta.</p>${E.vide?`<p class="note">${E.vide===1?'Un héros n\'a pas ses étoiles : il compte comme s\'il en avait 4.':`${E.vide} héros n'ont pas leurs étoiles : ils comptent comme s'ils en avaient 4.`}</p>`:''}</div>`;

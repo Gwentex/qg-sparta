@@ -32,4 +32,4 @@ box.addEventListener('change',ev=>{const t=ev.target,k=t.dataset.ea;if(!k)return
  if(k.slice(-1)==='n'&&v===0)for(const x of L.slice(i+1))if(get(x).n===null)put(x,{n:0,f:null});
  maj();box.querySelector(`[data-ea="${k}"]`).focus()});
 const lisible=()=>L.map(a=>{const d=get(a);return{animal:a.n,niveau:d.n,affinage:d.f===null?null:AFF[d.f]}});
-return{html,etat,pret,effets,lisible}})();
+return{html,etat,pret,effets,lisible,get,put,AFF}})();

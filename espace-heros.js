@@ -10,6 +10,9 @@ const QL={r:'ql2',e:'ql3',m:'ql4'};// couleur du texte selon la rareté, dans in
 // Héros sans portrait dans img/heros : emblème du type
 const SANS=new Set(['hank','estrella','viveca','seigel','ursar','aisling','aiden','bertha','eleanor']);
 const ico=c=>`<svg class="ogi ${c}" viewBox="0 0 24 24" role="img" aria-label="${CLS[c][0]}"><path d="${CLS[c][1]}"/></svg>`;
+// Héros animés dans leur fiche (img/heros/anim/<nom>.mp4, sans son, chargé seulement à l'ouverture de la fiche)
+const ANIM=new Set(['elif','dominic','vulcanus']);
+const anim=h=>{const f='img/heros/anim/'+h.id;return matchMedia('(prefers-reduced-motion:reduce)').matches?`<img class="eha" src="${f}.webp" alt="">`:`<video class="eha" src="${f}.mp4" poster="${f}.webp" autoplay muted loop playsinline aria-hidden="true"></video>`};
 const pic=h=>`<span class="ogp ${h.c}">${SANS.has(h.id)?ico(h.c):`<img src="img/heros/${h.n.toLowerCase().replace(' ','-')}.webp" alt="" width="160" height="160" loading="lazy">${ico(h.c)}`}</span>`;
 const her=()=>DB.st&&DB.st.data&&DB.st.data.her||{};
 const nf=v=>v===null?'?':v.toLocaleString('fr-FR');
@@ -23,6 +26,8 @@ const dft=d=>d.pas!==null&&d.pas>=12?Math.min(5,Math.floor(d.pas/6)+1):null;
 const plein=d=>({...d,e:d.e.map(v=>v??dft(d)),x:d.x.map(v=>v??dft(d))});
 const mes=()=>L.map(h=>({h,...plein(get(h))})).filter(x=>x.o);
 const etoiles=p=>p===0?'0 étoile':p%6?`${Math.floor(p/6)}★ et ${p%6}/6`:`${p/6}★`;
+// Étoiles dorées à la suite, comme dans le jeu. Une étoile commencée est remplie en partie
+const rang=(p,g)=>`<span class="eto${g?' g':''}" role="img" aria-label="${etoiles(p)}"><i style="--p:${p}"></i></span>`;
 // Prêt pour un événement : au moins un héros de chaque type avec ses étoiles
 const pret=()=>['i','l','t'].every(c=>mes().some(x=>x.h.c===c&&x.pas!==null));
 let flt={g:'',c:'',r:'',o:''},cur=null,first=true;
@@ -32,7 +37,7 @@ function mod(h,d){DB.put('her',h.id,ecrire(d));carte(h);compte()}
 // ----- liste -----
 const gen=()=>DB.st.data.prof&&DB.st.data.prof.gen;
 const vus=()=>L.filter(h=>(!flt.g||(flt.g==='moi'?h.g<=gen():h.g===+flt.g))&&(!flt.c||h.c===flt.c)&&(!flt.r||h.r===flt.r)&&(!flt.o||(flt.o==='oui')===get(h).o));
-const tuile=h=>{const d=get(h),t=[d.niv!==null?`<span>Niveau ${d.niv}</span>`:'',d.pas!==null?`<span>${etoiles(d.pas)}</span>`:''].filter(Boolean).join(' · ');
+const tuile=h=>{const d=get(h),t=[d.niv!==null?`<span>Niveau ${d.niv}</span>`:'',d.pas!==null?rang(d.pas):''].filter(Boolean).join(' ');
  return `<div class="ogt eht${d.o?' on':''}" data-eht="${h.id}"><button type="button" class="ogn" data-eh="${h.id}">${pic(h)}<span><b translate="no">${e(h.n)}</b><small>${d.o?t||'<span>À compléter</span>':`<span class="${QL[h.r]}">${RAR[h.r]}</span>`}</small></span></button><button type="button" class="eho" data-eo="${h.id}" aria-pressed="${d.o}" aria-label="Je possède ce héros"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7"/></svg></button></div>`};
 function carte(h){const o=document.querySelector(`[data-eht="${h.id}"]`);if(!o)return;const f=document.activeElement,k=o.contains(f)?(f.dataset.eo?'data-eo':'data-eh'):'';o.outerHTML=tuile(h);if(k){const n=document.querySelector(`[${k}="${h.id}"]`);if(n)n.focus()}}
 const compte=()=>{const n=$('ehN');if(n)n.textContent=mes().length+' / '+L.length;const l=$('ehL');if(l&&!l.contains(document.activeElement))l.innerHTML=lot()};
@@ -65,9 +70,9 @@ const niv=(k,i,v,m)=>`<select data-ehs="${k}${i}">${[['',m?`Niveau ${m} ★`:'À
 const comps=(h,d)=>{const m=dft(d),p=plein(d);return `${m&&[...d.e,...d.x].includes(null)?'<p class="note">Les niveaux notés ★ sont le maximum permis par ses étoiles. Change ceux qui sont plus bas dans le jeu.</p>':''}<h4>Expédition</h4>${h.x.map((x,i)=>`<div class="ehk"><label><b${h.av?' translate="no"':''}>${e(x.n)}</b>${niv('x',i,d.x[i],m)}</label>${x.eff.length?`<ul>${x.eff.map(f=>effet(f,p.x[i])).join('')}</ul>`:'<p class="note">Effet absent de la source.</p>'}</div>`).join('')}<h4>Exploration</h4>${h.e.map((n,i)=>`<div class="ehk"><label><b${h.av?' translate="no"':''}>${e(n)}</b>${niv('e',i,d.e[i],m)}</label></div>`).join('')}`};
 let dlg=null;
 function fiche(h){cur=h;const d=get(h);if(!dlg){dlg=document.createElement('dialog');dlg.id='ehDlg';dlg.setAttribute('aria-labelledby','ehT');document.body.appendChild(dlg);
-  dlg.addEventListener('change',lit);dlg.addEventListener('submit',ev=>ev.preventDefault());dlg.addEventListener('close',()=>DB.envoi());
+  dlg.addEventListener('change',lit);dlg.addEventListener('submit',ev=>ev.preventDefault());dlg.addEventListener('close',()=>{const v=dlg.querySelector('video');if(v)v.pause();DB.envoi()});
   dlg.addEventListener('click',ev=>{const b=ev.target.closest('button');if(ev.target===dlg||b&&b.id==='ehX')dlg.close();else if(b&&b.id==='ehS'){const v=vus();let i=v.indexOf(cur);fiche(v[(i+1)%v.length]||cur)}})}
- dlg.innerHTML=`<form><div class="ehd">${pic(h)}<div><h3 id="ehT" translate="no">${e(h.n)}</h3><p class="note"><span>${CLS[h.c][0]}</span> · <span>${h.g?'Génération '+h.g:'Début de jeu'}</span> · <span class="${QL[h.r]}">${RAR[h.r]}</span></p></div></div>
+ dlg.innerHTML=`<form><div class="ehd">${ANIM.has(h.id)?anim(h):pic(h)}<div><h3 id="ehT" translate="no">${e(h.n)}</h3><p class="note"><span>${CLS[h.c][0]}</span> · <span>${h.g?'Génération '+h.g:'Début de jeu'}</span> · <span class="${QL[h.r]}">${RAR[h.r]}</span></p><div id="ehE">${d.pas!==null?rang(d.pas,1):''}</div></div></div>
  <label class="ehp"><input type="checkbox" data-ehs="o"${d.o?' checked':''}><span>Je possède ce héros</span></label>
  <div class="g2 ehq"><label>Niveau<input type="number" inputmode="numeric" min="1" max="${W.nMax}" step="1" data-ehs="niv" value="${d.niv??''}"></label><label>Étoiles<select data-ehs="pas"><option value="">À renseigner</option>${Array.from({length:W.pas},(_,i)=>W.pas-1-i).map(p=>`<option value="${p}"${d.pas===p?' selected':''}>${etoiles(p)}</option>`).join('')}</select></label><label>Fragments en réserve<input type="number" inputmode="numeric" min="0" max="9999" step="1" data-ehs="frag" value="${d.frag??''}"></label>${h.r==='m'?`<label>Arme exclusive<select data-ehs="arme"><option value="">À renseigner</option>${Array.from({length:W.eqMax+1},(_,i)=>W.eqMax-i).map(n=>`<option value="${n}"${d.arme===n?' selected':''}>${n?'Niveau '+n:'Pas débloquée'}</option>`).join('')}</select></label>`:''}</div>
  <div id="ehK">${comps(h,d)}</div>${h.av?'<p class="note">Cette fiche vient d\'une seule source, pas encore vérifiée dans le jeu. Les noms des compétences sont en anglais.</p>':''}
@@ -80,7 +85,7 @@ function lit(ev){const t=ev.target,k=t.dataset.ehs;if(!k)return;const d=get(cur)
   // Donner un niveau, des étoiles ou une compétence veut dire que le héros est possédé. Des fragments seuls, non.
   if(k!=='frag'&&v!==null&&!d.o){d.o=true;dlg.querySelector('[data-ehs=o]').checked=true}}
  mod(cur,d);
- if(k==='pas')dlg.querySelector('#ehK').innerHTML=comps(cur,d);
+ if(k==='pas'){dlg.querySelector('#ehK').innerHTML=comps(cur,d);dlg.querySelector('#ehE').innerHTML=d.pas===null?'':rang(d.pas,1)}
  if(k[0]==='x'){const u=dlg.querySelectorAll('#ehK .ehk')[+k[1]].querySelector('ul'),f=cur.x[+k[1]].eff;if(u)u.innerHTML=f.map(y=>effet(y,plein(d).x[+k[1]])).join('')}}
 document.getElementById('espBox').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
  if(b.dataset.eh)fiche(W.par[b.dataset.eh]);
