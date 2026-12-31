@@ -193,6 +193,19 @@ function resume(){if(!D())return[];const o=[];
  const F=forges();if(F.length){const a=Math.min(...F);if(a>=20)o.push(['forge','Forge des héros','Au maximum',null]);else{const t=coutM([a],a+1);o.push(['forge','Forge des héros',`Niveau ${a} → ${a+1}`,[manq("pierres d'essence",t[0],'ess'),...(t[1]?[manq('mythiques',t[1],'myt')]:[])]])}}
  const B=betes();if(B.length){const r=B.filter(x=>x.n<x.x.max).sort((a,b)=>b.n-a.n)[0];if(!r)o.push(['pet','Animaux','Au maximum',null]);else{const a=Math.floor(r.n/10)*10,t=PETR[r.x.r].t[a/10];o.push(['pet',r.x.n,`Niveau ${r.n} → ${a+10}`,[manq('nourriture',t[0],'nou',big),manq('manuels',t[1],'mdr')]])}}
  return o}
-const html=()=>{const L=resume();return L.length?`<div class="card pcd"><h3>Tes prochains niveaux</h3><div class="pcg">${L.map(([k,t,n,c])=>`<button type="button" data-pcv="${k}"><span class="pci" data-pc="${k}" aria-hidden="true"></span><b>${t}</b><span class="pcn">${n}</span>${c?c.map(x=>`<small${x.m===null?'':x.m?' class="miss"':' class="ok"'}><span>${x.t}</span>${x.m?` <span>(il manque ${x.f(x.m)})</span>`:x.m===0?' <span aria-hidden="true">✓</span>':''}</small>`).join(''):'<small>Rien à dépenser</small>'}</button>`).join('')}</div></div>`:''};
+const cout=x=>`<small${x.m===null?'':x.m?' class="miss"':' class="ok"'}><span>${x.t}</span>${x.m?` <span>(il manque ${x.f(x.m)})</span>`:x.m===0?' <span aria-hidden="true">✓</span>':''}</small>`;
+// q = héros ou animal précis à ouvrir dans le calculateur, im = son image
+const tuile=([k,t,n,c,q,im])=>`<button type="button" data-pcv="${k}"${q?` data-pcq="${q}"`:''}>${im||`<span class="pci" data-pc="${k}" aria-hidden="true"></span>`}<b${k==='hero'?' translate="no"':''}>${t}</b><span class="pcn">${n}</span>${c?c.map(cout).join(''):'<small>Rien à dépenser</small>'}</button>`;
+const carte=(t,L)=>L.length?`<div class="card pcd"><h3>${t}</h3><div class="pcg">${L.map(tuile).join('')}</div></div>`:'';
+const html=()=>carte('Tes prochains niveaux',resume());
+// En haut de Mes héros, Mon équipement et Mes animaux : la réponse directe, ou rien si tout est au maximum ou pas encore renseigné
+function pour(tab){if(!D())return'';
+ if(tab==='her'){const L=siens().filter(s=>s.d.pas!==null&&s.d.pas<30).map(s=>{const b=(Math.floor(s.d.pas/6)+1)*6;let n=0;for(let i=s.d.pas+1;i<=b;i++)n+=HSTEPS[i].c;return{...s,b,n,r:Math.max(0,n-(s.d.frag||0))}}).sort((x,y)=>x.r-y.r||y.x.g-x.x.g).slice(0,4);
+  return carte('Les plus proches de leur prochaine étoile',L.map(o=>['hero',o.x.n,`<span>${HSTEPS[o.d.pas].n}</span> → <span>${HSTEPS[o.b].n}</span>`,[{t:`${FR(o.n)} fragment${o.n>1?'s':''}`,m:o.d.frag===null?null:o.r,f:FR}],o.x.id,HE().pic(o.x)]))}
+ if(tab==='equ')return carte('Tes prochains niveaux',resume().filter(([k,,,c])=>c&&/^(gear|charm|forge)$/.test(k)));
+ if(tab==='ani')return carte('Tes prochains niveaux',betes().filter(o=>o.n<o.x.max).sort((x,y)=>y.n-x.n).slice(0,4).map(o=>{const a=Math.floor(o.n/10)*10,t=PETR[o.x.r].t[a/10];return['pet',o.x.n,`Niveau ${o.n} → ${a+10}`,[manq('nourriture',t[0],'nou',big),manq('manuels',t[1],'mdr')],o.x.id]}));
+ return''}
+// Ouvre le calculateur sur ce héros ou cet animal
+const vise=(k,q)=>{if(q){const v=pv(k);if(k==='hero'){v.hH=q;delete v.hA;delete v.hB}else{v.pP=q;delete v.pM}LSs('qg-pc-'+k,v)}ouvre(k)};
 const lisible=()=>Object.fromEntries(Object.entries(RES).filter(([k])=>res(k)!==null).map(([k,r])=>[r.l,res(k)]));
-return{ouvre,html,resume,RES,res,setRes,lisible}})();
+return{ouvre,vise,pour,html,resume,RES,res,setRes,lisible}})();

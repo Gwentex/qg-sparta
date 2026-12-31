@@ -38,7 +38,7 @@ function dash(){const p=prof(),miss=F.filter(([k])=>!has(p,k)),d=DB.st.data,x=EQ
  <div class="r"><span>Dernière mise à jour</span><b>${e(day(d.at))}</b></div></div></div>
  <div class="card"><h3>${miss.length?'À compléter':'Ton profil est complet'}</h3>
  ${miss.length?`<div class="pcsum">${miss.map(([,l])=>`<div class="r"><span>${e(l)}</span></div>`).join('')}</div><p style="margin:14px 0 0"><button type="button" class="primary" data-et2="prof">Compléter mon profil</button></p>`:'<p class="note">Pense à le mettre à jour quand ton Fourneau ou ta puissance change.</p>'}
- <h3 style="margin-top:20px">Accès rapides</h3><p class="esq"><button type="button" class="ghost" data-et2="her">Mes héros</button><button type="button" class="ghost" data-et2="equ">Mon équipement</button><button type="button" class="ghost" data-et2="ani">Mes animaux</button><button type="button" class="ghost" data-et2="exp">Mes experts</button><button type="button" class="ghost" data-et2="imp">Importer du jeu</button><button type="button" class="ghost" data-et2="cal">Mes calculateurs</button><button type="button" class="ghost" data-et2="cad">Mes cadeaux</button><button type="button" class="ghost" data-go="#evts">Événements</button><button type="button" class="ghost" data-go="#batailles">Batailles</button></p></div></div>`}
+ <h3 style="margin-top:20px">Accès rapides</h3><p class="esq"><button type="button" class="ghost" data-et2="her">Mes héros</button><button type="button" class="ghost" data-et2="equ">Mon équipement</button><button type="button" class="ghost" data-et2="ani">Mes animaux</button><button type="button" class="ghost" data-et2="exp">Mes experts</button><button type="button" class="ghost" data-et2="imp">Mise à jour via le jeu</button><button type="button" class="ghost" data-et2="cal">Mes calculateurs</button><button type="button" class="ghost" data-et2="cad">Mes cadeaux</button><button type="button" class="ghost" data-go="#evts">Événements</button><button type="button" class="ghost" data-go="#batailles">Batailles</button></p></div></div>`}
 
 function form(){const p=prof(),k=known(),v=x=>has(p,x)?p[x]:k[x]??'',from=Object.keys(k).filter(x=>!has(p,x));
  const lab=(x,h)=>`<label>${e(F.find(f=>f[0]===x)[1])}${h}</label>`;
@@ -67,11 +67,14 @@ function rescF(){if(!resc)return `<h3 style="margin-top:22px">Dépannage d'un jo
  return `<h3 style="margin-top:22px">Dépannage d'un joueur</h3><form id="esResF"><label>Espace à retrouver<select id="esRe" required>${o(resc.sp,x=>x.name+' · '+day(x.at))}</select></label><label style="margin-top:10px">Nouvel appareil validé<select id="esRu" required>${o(resc.ac,x=>x.name+' · '+day(x.at||0))}</select></label><p style="margin:12px 0 0"><button type="submit" class="ghost">Rattacher cet appareil</button></p></form>`}
 
 // Onglets. Sans espace, les calculateurs et les cadeaux restent ouverts à côté de la création
-const T=[['dash','Tableau de bord'],['prof','Mon profil'],['her','Mes héros'],['equ','Mon équipement'],['ani','Mes animaux'],['exp','Mes experts'],['cal','Mes calculateurs'],['cad','Mes cadeaux'],['imp','Importer du jeu'],['dev','Mes appareils']];
+const T=[['dash','Tableau de bord'],['prof','Mon profil'],['her','Mes héros'],['equ','Mon équipement'],['ani','Mes animaux'],['exp','Mes experts'],['cal','Mes calculateurs'],['cad','Mes cadeaux'],['imp','Mise à jour via le jeu'],['dev','Mes appareils']];
 const barre=l=>`<div class="subtabs">${l.map(([k,n])=>`<button type="button" data-et2="${k}"${k==='cad'?' id="pcGiftB"':''} aria-pressed="${k===tab}">${k==='cad'&&window.QG_GIFT?QG_GIFT.ico+'<span>'+n+'</span>':n}</button>`).join('')}</div>`;
-// D'un onglet au calcul qui va avec
-const CAL={her:[['hero','Étoiles']],equ:[['gear','Équipement du chef'],['charm','Talismans'],['forge','Forge des héros']],ani:[['pet','Animaux']],exp:[['exp','Experts']]};
-const vers=()=>CAL[tab]?`<div class="ehi pcz2"><p>Combien pour le prochain niveau ?</p><p class="esq">${CAL[tab].map(([k,l])=>`<button type="button" class="ghost" data-pcv="${k}">${l}</button>`).join('')}</p></div>`:'';
+// Bouton toujours visible vers la page qui explique la mise à jour (demande du 31/12/2026)
+const maj=()=>`<button type="button" class="esmaj" data-et2="imp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 1 7.500 4V4H22v7.500h-7.500V9h3.400A6.500 6.500 0 0 0 5.700 10.500H3.100A9 9 0 0 1 12 3zM2 12.500h7.500V15H6.100a6.500 6.500 0 0 0 12.200-1.500h2.600A9 9 0 0 1 4.500 17v3H2z"/></svg><span><b>Mettre à jour mon compte via le jeu</b><small>Ton IA lit le jeu et remplit ton espace. Touche ici pour voir comment faire.</small></span></button>`;
+// Prochains niveaux en haut des onglets, refaits quand le joueur change une valeur
+const vers=()=>`<div id="esPro">${CA.pour(tab)}</div>`;
+const suite=()=>setTimeout(()=>{const z=$('esPro');if(!z)return;const h=CA.pour(tab);if(z._h!==h){z._h=h;z.innerHTML=h}},0);
+document.addEventListener('change',suite);document.addEventListener('click',suite);
 function zones(){const c=tab==='cal',g=tab==='cad';$('pcZone').hidden=!c;if(c)CA.ouvre();if(window.QG_GIFT)QG_GIFT.show(g)}
 function render(){dessin();zones()}
 function dessin(){
@@ -79,13 +82,13 @@ function dessin(){
  if(!DB.allowed()){box.innerHTML=vide('Mon espace')+(tab!=='prof'?'':'<div class="card"><h3>Réservé aux joueurs validés</h3><p class="note" style="margin:6px 0 0">Demande ton accès au QG. Dès qu\'un officier t\'a validé, ton espace s\'ouvre ici.</p></div>');return}
  const st=DB.st,d=st&&st.data;
  if(!d){box.innerHTML=vide('Créer mon espace')+(tab!=='prof'?'':`<div class="calc">${form()}<div class="card"><h3>Déjà un espace ?</h3><p class="note" style="margin:6px 0 14px">Si tu as créé ton espace sur un autre appareil, ne le recrée pas ici. Sur l'autre appareil, ouvre « Mes appareils », crée un code et tape-le ici.</p>${joinF()}<p class="note" id="esMsg2" role="status"></p></div></div>`);return}
- box.innerHTML=barre(T)+vers()+(tab==='dash'?dash():tab==='prof'?form():tab==='her'?HE.html():tab==='equ'?EQ.html():tab==='ani'?AN.html():tab==='exp'?EX.html():tab==='imp'?IM.html():tab==='dev'?devs():'')}
+ box.innerHTML=(tab==='imp'?'':maj())+barre(T)+(tab==='imp'?'<div class="esmt"><h3>Mettre à jour mon compte via le jeu</h3><p>Trois étapes : copie le texte, donne-le à ton IA, colle sa réponse. Tu vérifies tout avant d\'enregistrer.</p></div>':'')+vers()+(tab==='dash'?dash():tab==='prof'?form():tab==='her'?HE.html():tab==='equ'?EQ.html():tab==='ani'?AN.html():tab==='exp'?EX.html():tab==='imp'?IM.html():tab==='dev'?devs():'')}
 const fail=x=>/permission/i.test(String(x&&x.code||x))?"Refusé par la base. Recharge la page. Si le problème continue, parle à un officier.":/resource|quota/i.test(String(x&&x.code||x))?'La base du QG a atteint sa limite pour aujourd\'hui. Réessaie plus tard.':"L'envoi a échoué. Réessaie dans un moment.";
 const tell=(t,id)=>{const m=$(id||'esMsg');if(m)m.textContent=t};
 async function run(b,f,id){if(busy)return;busy=true;if(b)b.disabled=true;tell('',id);try{await f()}catch(x){console.warn('espace',x);tell(fail(x),id)}finally{busy=false;if(b&&b.isConnected)b.disabled=false}}
 // Google : la fenêtre doit s'ouvrir dans le clic, donc sans rien attendre avant
 async function goog(b,f){if(busy)return;busy=true;b.disabled=true;tell('');try{await f()}catch(x){console.warn('google',x);tell(LI.dit(x))}finally{busy=false;if(b.isConnected)b.disabled=false}}
-box.addEventListener('click',ev=>{const c=ev.target.closest('[data-pcv]');if(c){if(busy)return;tab='cal';CA.ouvre(c.dataset.pcv);render();box.scrollIntoView({block:'start'});return}
+box.addEventListener('click',ev=>{const c=ev.target.closest('[data-pcv]');if(c){if(busy)return;tab='cal';CA.vise(c.dataset.pcv,c.dataset.pcq);render();box.scrollIntoView({block:'start'});return}
  const t=ev.target.closest('[data-et2]');if(t){if(busy)return;tab=t.dataset.et2;msg='';resc=null;ids=null;render();return}
  const b=ev.target.closest('button');if(!b)return;
  if(b.dataset.go){location.hash=b.dataset.go;return}

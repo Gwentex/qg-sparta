@@ -128,16 +128,54 @@ function result(){
  ${B.r.map(r=>total([capM(),...B.join.map(joinCap)],r,B.r.length>1)).join('')}${copyB('o')}
  <p class="note">Conseils tirés de guides de la communauté, décembre 2026. Les générations 14 et plus sont encore peu testées.</p>`}
 // Ratios et héros de Crazy Joe : visibles sans avoir saisi ses héros
-{const row=(t,L,n,no)=>`<div class="ogjr"><b>${t}</b>${no?' <span class="ognt">Non testé</span>':''}${ratios(L,0)}<p class="note">${n}</p></div>`;
- el('joeRat').innerHTML=`<h3>Les ratios conseillés</h3>
+const joeRef=()=>{const cap=E&&E.cap||0,row=(t,L,n,no)=>`<div class="ogjr"><b>${t}</b>${no?' <span class="ognt">Non testé</span>':''}${ratios(L,cap)}<p class="note">${n}</p></div>`;
+ el('joeRat').innerHTML=`<h3>Les ratios conseillés</h3>${cap?`<p class="note">Nombres de troupes pour une marche de ${fmt(cap)}, la capacité donnée dans ton espace.</p>`:''}
  ${row('Renfort dans les villes',JR.ville,"L'infanterie se bat en premier et fait presque toutes les victimes. Dans un test chiffré à la difficulté 1, elle rapporte plus de points qu'un mélange équilibré.")}
  ${row('Villes, vagues 7, 14 et 17',JR.enligne,'La plupart des guides gardent le ratio des villes. Un autre conseille 50 à 60 % d\'infanterie et le reste en lanciers.',1)}
  ${row('QG, vague 10',JR.q10,'Les guides sont partagés : cinq conseillent le premier ratio, deux le second.',1)}
  ${row('QG, vague 20',JR.q20,'Les guides sont partagés : cinq conseillent le premier ratio, deux le second.',1)}
  <p class="note">Compare tes victimes dans les rapports de bataille : c'est le seul moyen de savoir quel ratio marche le mieux pour toi.</p>
- <p class="note">Dans l'ordre : infanterie, lanciers, tireurs. Si un R4 donne une autre consigne, suis la sienne.</p>`}
-el('joeHer').innerHTML=`<h3>Les meilleurs héros pour renforcer</h3><p class="note">Dans une marche de renfort, seule la première compétence du premier héros compte. Mets donc un héros de dégâts en premier.</p>
- ${[['Les meilleurs','Plus de dégâts pour toutes les troupes.'],['Ensuite','Autres bonus de dégâts. Flint ne renforce que l\'infanterie.'],['Défensifs','Patrick donne de la vie, Sergey réduit les dégâts subis. Certains guides les conseillent pour tenir, mais Crazy Joe se gagne surtout avec les dégâts.']].map(([t,n],i)=>`<h4>${t}</h4><div class="oghl">${JOE[i].map(x=>`<figure>${pic(BY[x])}<figcaption translate="no">${x}</figcaption></figure>`).join('')}</div><p class="note">${n}</p>`).join('')}`;
+ <p class="note">Dans l'ordre : infanterie, lanciers, tireurs. Si un R4 donne une autre consigne, suis la sienne.</p>`;
+el('joeHer').innerHTML=`<h3>Les meilleurs héros pour renforcer</h3><p class="note">Dans une marche de renfort, seule la première compétence du premier héros compte. Mets donc un héros de dégâts en premier.</p>${E?'<p class="note">En gris : les héros que tu n\'as pas.</p>':''}
+ ${[['Les meilleurs','Plus de dégâts pour toutes les troupes.'],['Ensuite','Autres bonus de dégâts. Flint ne renforce que l\'infanterie.'],['Défensifs','Patrick donne de la vie, Sergey réduit les dégâts subis. Certains guides les conseillent pour tenir, mais Crazy Joe se gagne surtout avec les dégâts.']].map(([t,n],i)=>`<h4>${t}</h4><div class="oghl">${JOE[i].map(x=>`<figure${E&&!has(x)?' class="no"':''}>${pic(BY[x])}<figcaption translate="no">${x}</figcaption></figure>`).join('')}</div><p class="note">${n}</p>`).join('')}`};
+joeRef();
+// ----- Pages Crazy Joe, Chant guerrier et Mine Givrefeu remplies avec Mon Espace Sparta (demande du 31/12/2026) -----
+// Aucun choix de héros ici : tout vient de l'espace. L'ordre par génération et étoiles est notre estimation, écrite comme telle.
+const EST='<p class="note">Choix du QG d\'après les guides, puis la génération et les étoiles de tes héros. C\'est une estimation : ajuste après tes combats.</p>';
+const manque=(cap,nb)=>{const L=[cap&&!E.cap&&'Donne la capacité d\'une marche dans ton profil pour voir le nombre de troupes.',nb&&!E.nbm&&'Donne ton nombre de marches dans ton profil : le QG en compte 5 pour l\'instant.'].filter(Boolean);return L.length?`<div class="ehi"><div>${L.map(t=>`<p>${t}</p>`).join('')}</div><button type="button" class="ghost" data-evp="prof">Compléter mon profil</button></div>`:''};
+const tete=t=>`<div class="ogbar j"><h3>${t}</h3><button type="button" class="ghost" data-evp="her">Modifier mes héros</button></div>`;
+const trio=u=>[...'ilt'].map(c=>{const h=best(c,u);if(h)u.add(h.n);return h}).filter(Boolean);
+// Renforts : un héros de dégâts en tête de chaque marche, dans l'ordre des guides, 4 étoiles et plus d'abord. Puis les trois plus forts qui restent, pour la ville.
+function joeMoi(){const N=E.nbm||5,u=new Set(),rang=h=>JOE.findIndex(L=>L.includes(h.n));
+ const L=JOE.flat().map(n=>BY[n]).filter(h=>has(h.n)).sort(prio).concat(own().filter(h=>rang(h)<0).sort((a,b)=>prio(a,b)||force(b)-force(a))).slice(0,N);L.forEach(h=>u.add(h.n));
+ const T=trio(u),r=JR.ville[0];
+ return `${tete('Tes marches pour Crazy Joe')}<p class="note">Remplies avec Mon Espace Sparta. Mets le héros orange en premier : seule sa première compétence compte.</p>${manque(1,1)}
+ <div class="ogj">${L.map((h,i)=>`<section class="ogf"><h4>Renfort ${i+1}</h4>${chip(h,true)}${ratio(r,E.cap)}<p class="note">${['Parmi les meilleurs selon les guides.','Autre bonus de dégâts cité par les guides.','Héros défensif : les guides ne sont pas d\'accord sur lui.'][rang(h)]||'Pas cité par les guides : garde cette marche pour la fin.'}</p>${four(h)?'':'<p class="ogw">Moins de 4 étoiles : son bonus est encore faible.</p>'}${i?'':'<p class="note">C\'est la marche à rappeler pour le QG aux vagues 10 et 20.</p>'}</section>`).join('')}
+ ${T.length?`<section class="ogf"><h4>À garder dans ta ville</h4>${T.map(h=>chip(h)).join('')}<p class="note">Tes héros les plus forts qui ne mènent pas de marche.</p></section>`:''}</div>${E.cap?total(L.map(()=>E.cap),r):''}${EST}`}
+// Ligue : les héros cités par les guides aident toutes les troupes (tireur de l'équipe 1, lancier de l'équipe 2). Un héros ne sert qu'une fois.
+function chantMoi(){const u=new Set(),pr=n=>{const h=n&&BY[n];if(h)u.add(h.n);return h||null},aide=l=>l.filter(has).map(n=>BY[n]).sort(prio)[0],b=c=>{const h=best(c,u);return h?pr(h.n):null};
+ const t1=aide(['Bradley','Greg']),l2=aide(['Karol','Mia']);[t1,l2].forEach(h=>h&&u.add(h.n));
+ const A={i:b('i'),l:b('l')},B={t:b('t'),i:b('i')};A.t=t1||b('t');B.l=l2||b('l');return [A,B,{i:b('i'),l:b('l'),t:b('t')}]}
+// Mine : une équipe complète par marche, la plus forte pour la Fonderie de la mine
+function mineMoi(k){const N=E.nbm||5,u=new Set(),L=[];while(L.length<N){const T=trio(u);if(T.length<3)break;L.push(T)}
+ return `${tete('Tes marches pour la Mine Givrefeu')}<p class="note">Remplies avec Mon Espace Sparta. Répartis les troupes de chaque marche 33 / 33 / 33.</p>${manque(0,1)}${k?`<div class="pcsum"><div class="r"><span>EXP des patrouilles grâce à Kathy</span><b translate="no">+${k[0]*5} %</b></div><div class="r"><span>Orichalques par minute grâce à Kathy</span><b translate="no">+${fmt(k[3]*500)}</b></div></div>`:''}
+ ${L.length?`<div class="ogj">${L.map((T,i)=>`<section class="ogf"><h4>${i?`Marche ${i+1}`:'Marche 1 : ta meilleure équipe'}</h4>${T.map(h=>chip(h)).join('')}<p class="note">${i?'Pour les patrouilles et les filons.':'Garde-la intacte pour la Fonderie de la mine.'}</p></section>`).join('')}</div>`:'<p class="empty">Il faut au moins un héros de chaque type.</p>'}<p class="note">Équipes classées par génération et étoiles. C'est une estimation : ajuste après tes combats.</p>`}
+let capAuto=1,katAuto=1;
+el('chCap').addEventListener('input',e=>{if(e.isTrusted)capAuto=0});el('miK').addEventListener('change',e=>{if(e.isTrusted){katAuto=0;el('miKn').hidden=true}});
+function pages(X){joeRef();const on=!!E,put=(id,h)=>{el(id).hidden=!h;el(id).innerHTML=h||''};
+ // Kathy : « possédée,relation,compétences 1 à 4 »
+ const K=String(X&&X.kathy||'').split(','),k=K[0]==='1'&&K[2]!==undefined&&K[2]!==''?[2,3,4,5].map(i=>+K[i]||0):null,kv=K[0]==='0'?0:k?k[0]:null;
+ if(kv!==null&&katAuto){el('miK').value=kv;el('miK').dispatchEvent(new Event('change'))}el('miKn').hidden=kv===null||!katAuto;
+ put('joeMoi',on&&joeMoi());put('miMoi',on&&mineMoi(k));
+ put('chMoi',on&&'<p>Tes trois équipes sont déjà prêtes, avec les héros de Mon Espace Sparta.</p><button type="button" class="primary" data-evc>Voir mes équipes</button>');
+ el('chEq').textContent=on?'Tes trois équipes':'Trois équipes types';
+ if(on&&E.cap&&capAuto){el('chCap').value=E.cap;el('chCap').dispatchEvent(new Event('input'))}
+ put('chMn',on&&`${E.cap?'<span>La taille des équipes vient de la capacité de marche de ton espace. Si la Ligue affiche un autre nombre, corrige-le.</span> ':''}<span>Choix du QG d'après les guides, puis la génération et les étoiles de tes héros. C'est une estimation : ajuste après tes combats.</span>`);
+ const C=on?chantMoi():[];document.querySelectorAll('[data-cht]').forEach((d,i)=>{const L=on?[...'ilt'].map(c=>C[i][c]):[];d.hidden=!on;d.innerHTML=on?L.map((h,j)=>h?chip(h):`<p class="ogw">${['Il te manque un héros d\'infanterie.','Il te manque un lancier.','Il te manque un tireur.'][j]}</p>`).join('')+(L.some(h=>h&&!four(h))?'<p class="ogw">Cette équipe contient un héros sous 4 étoiles : monte-le en priorité.</p>':''):'';
+  const f=d.parentNode.querySelector('.chh');if(f)f.hidden=on})}
+document.getElementById('v-evts').addEventListener('click',e=>{const b=e.target.closest('[data-evp],[data-evc]');if(!b)return;
+ if('evc' in b.dataset)return el('chEq').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+ window.ESP_TAB=b.dataset.evp;if(window.ESPACE)ESPACE.onglet(b.dataset.evp);location.hash='#espace'});
 const draw=()=>{list();result();keep()};
 const refocus=sel=>{const e=document.querySelector(sel);if(e)e.focus({preventScroll:true})};
 // Texte à coller dans le chat de l'alliance
@@ -169,9 +207,10 @@ const onChange=e=>{const t=e.target;
 box.addEventListener('click',onClick);box.addEventListener('change',onChange);
 el('ogD').open=!S.done;draw();
 // Reprise de Mon Espace Sparta, relu à chaque ouverture de la page
+let vu=JSON.stringify([null,null]);
 const reprendre=async()=>{if(location.hash!=='#evts'||!window.ESP_LIRE)return;const D=await ESP_LIRE().catch(()=>null),M=D?D.heros:[];
- const n=M.length?{h:Object.fromEntries(M.filter(x=>BY[x.h.n]).map(x=>[x.h.n,x.pas===null?4:x.pas/6])),s:Object.fromEntries(M.filter(x=>x.pas!==null).map(x=>[x.h.n,x.pas])),cap:+D.prof.mar||0,nb:D.prof.nbm?Math.min(6,Math.max(1,D.prof.nbm-1)):0,vide:M.filter(x=>x.pas===null).length}:null;
- if(JSON.stringify(n)===JSON.stringify(E))return;E=n;S.m={};
+ const n=M.length?{h:Object.fromEntries(M.filter(x=>BY[x.h.n]).map(x=>[x.h.n,x.pas===null?4:x.pas/6])),s:Object.fromEntries(M.filter(x=>x.pas!==null).map(x=>[x.h.n,x.pas])),cap:+D.prof.mar||0,nbm:Math.min(8,+D.prof.nbm||0),nb:D.prof.nbm?Math.min(6,Math.max(1,D.prof.nbm-1)):0,vide:M.filter(x=>x.pas===null).length}:null;
+ const c=JSON.stringify([n,D&&D.exp.kathy]);if(c===vu)return;vu=c;E=n;S.m={};pages(D&&D.exp);
  for(const i of ['ogD','ogY','ogYn'])el(i).hidden=!!E;el('ogE').hidden=!E;
  if(E)el('ogE').innerHTML=`<div><p>Tes héros, leurs étoiles et tes marches viennent de Mon Espace Sparta.</p>${E.vide?`<p class="note">${E.vide===1?'Un héros n\'a pas ses étoiles : il compte comme s\'il en avait 4.':`${E.vide} héros n'ont pas leurs étoiles : ils comptent comme s'ils en avaient 4.`}</p>`:''}</div>`;
  result()};
