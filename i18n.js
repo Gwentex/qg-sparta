@@ -2,6 +2,8 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"En ligne maintenant":["Online now","Jetzt online"],
+"Personne en ce moment.":["Nobody right now.","Gerade niemand."],
 "Mes cadeaux":["My gifts","Meine Geschenke"],
 "Mes guides de talisman":["My Charm Guides","Meine Talisman-Leitfäden"],
 "Tes niveaux, tes réserves et ce qu'il te manque pour la suite. Visible par toi seul.":["Your levels, your stocks and what you still need. Only you can see it.", "Deine Stufen, deine Vorräte und was dir noch fehlt. Nur du siehst es."],
