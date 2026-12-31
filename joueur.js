@@ -179,7 +179,7 @@ window.qgStatsCmp=async(us,them)=>{await Promise.all([loadJ(),loadW()]);const P=
  const L=st=>Object.keys(P).filter(k=>String(P[k].st)===String(st)&&P[k].p&&w[k]&&w[k].s).sort((x,y)=>P[y].p-P[x].p);
  const A=L(us),B=L(them),n=Math.min(100,A.length,B.length);if(n<20)return null;
  const S=(l,k)=>l.slice(0,n).reduce((t,i)=>t+((w[i].s[k]||[0])[0]||0),0);
- return {n,rows:SP.filter(([k])=>k!=='building_power').map(([k,l])=>[l,S(A,k)/1e6,S(B,k)/1e6])}};
+ return {n,rows:SP.filter(([k])=>k!=='building_power').map(([k,l])=>[l,S(A,k)/1e6,S(B,k)/1e6,k.replace('_power','')])}};
 // Pour la page Ennemis (ennemis.js)
 window.qgFiche={e,fmt,dt,dd,fc,LB,facts,rankH,load:async()=>{const r=await Promise.all([loadJ(),loadW(),loadR()]);return r}};
 window.qgPlayer=openP;window.qgCityMap=openM;window.qgAllyMap=openA;
