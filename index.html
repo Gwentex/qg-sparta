@@ -2908,6 +2908,7 @@ const C={
  mobil:{n:"Mobilisation d'alliance",bonus:['Niveau de Baldur, Aurore flamboyante (+2 % par niveau)',10,2],mobil:true,days:[
   {n:'Missions',tip:"Missions publiques au taux de base, missions exclusives à 120 % (arrondi à la dizaine supérieure), une exclusive à 200 % par jour. 9 tentatives pour tout l'évènement, jusqu'à 10 de plus par jour (la 1re gratuite, puis 50, 50, 50, 200, 200, 200, 1 000, 1 000, 1 000 gemmes).",it:[['Recharge 50 000 pts',1050],['Recharge 25 000 pts',750],['Recharge 12 500 pts',500],['Dépenser 50 000 gemmes',670],['Dépenser 30 000 gemmes',400],['Dépenser 15 000 gemmes',270],['Vitesses construction 7 200 min',450],['Vitesses construction 3 600 min',300],['Puissance troupes +120 000',430],['Puissance troupes +30 000',120],['Toutes vitesses 7 200 min',400],['Toutes vitesses 3 600 min',270],['10 Marques sauvages (coupon)',610]]}]}};
 const TP=[3,4,5,8,12,18,25,35,45,60,75,94];
+window.SPARTA_SCORES={C,TP};
 let curCalc='svs',curDay=0;
 $('calcTabs').innerHTML=Object.entries(C).map(([k,c])=>`<button type="button" data-calc="${k}">${c.n}</button>`).join('');
 const ckey=()=>'qg-calc-'+curCalc+'-'+curDay;
@@ -3218,7 +3219,7 @@ let lu=null;window.ESP_LIRE=async()=>{const FB=window.__FB;if(!FB)return null;aw
  await window.ESP_BASE();if(!ESPDB.st)await(lu||(lu=ESPDB.load().finally(()=>{lu=null})));const d=ESPDB.st&&ESPDB.st.data;return d?{prof:d.prof||{},heros:ESPHER.mes(),exp:d.exp||{}}:null};
 const zone=()=>{document.getElementById('pcZone').hidden=false;if(window.ESPCAL)ESPCAL.ouvre()};window.ESP_SEUL=zone;
 const go=()=>{if(!/^#(espace|compte)$/.test(location.hash)||on)return;on=1;
-add('espace-calcul.js?v=3').then(()=>window.ESP_BASE()).then(()=>add('espace-equip.js?v=7')).then(()=>Promise.all([add('wos/animaux.js?v=2'),add('wos/experts.js?v=1')])).then(()=>Promise.all([add('espace-animaux.js?v=5'),add('espace-experts.js?v=2'),add('espace-releve.js?v=3')])).then(()=>add('espace-import.js?v=3')).then(()=>window.ESP_LIEN()).then(()=>add('coach.js?v=1')).then(()=>add('espace.js?v=12')).catch(()=>{on=0;document.getElementById('espBox').innerHTML='<p class="note">Ton espace ne se charge pas. Recharge la page. Les calculateurs marchent quand même.</p>';zone()})};addEventListener('hashchange',go);go()})()</script>
+add('espace-calcul.js?v=5').then(()=>window.ESP_BASE()).then(()=>add('espace-equip.js?v=7')).then(()=>Promise.all([add('wos/animaux.js?v=2'),add('wos/experts.js?v=1')])).then(()=>Promise.all([add('espace-animaux.js?v=5'),add('espace-experts.js?v=2'),add('espace-releve.js?v=3')])).then(()=>add('espace-import.js?v=3')).then(()=>window.ESP_LIEN()).then(()=>add('coach.js?v=1')).then(()=>add('espace.js?v=15')).catch(()=>{on=0;document.getElementById('espBox').innerHTML='<p class="note">Ton espace ne se charge pas. Recharge la page. Les calculateurs marchent quand même.</p>';zone()})};addEventListener('hashchange',go);go()})()</script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
 (()=>{let downOut=null;const out=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};

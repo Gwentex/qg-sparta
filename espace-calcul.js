@@ -227,10 +227,10 @@ function coachData(){
    PIECES.forEach((name,i)=>{
      const {g,t}=EQ().chef(i),unit=['l','i','t'][i>>1];
      if(valid(g,GEAR.length))add('gear',name,[g?GEAR[g-1][0]:'—',GEAR[g][0]],
-       ['all','sol','pla','amb'],coutG(g-1,g),{unit});
+       ['all','sol','pla','amb'],coutG(g-1,g),{unit,before:g?GEAR[g-1][5]/24000:0,after:GEAR[g][5]/24000});
      t.forEach((a,j)=>{
        if(valid(a,CHARM.length))add('charm',name,[a,a+1],
-         ['gui','pta','sec'],coutT([a],a+1),{unit,slot:j+1});
+         ['gui','pta','sec'],coutT([a],a+1),{unit,slot:j+1,before:a?CHARM[a-1][3]:0,after:CHARM[a][3]});
      });
    });
    for(const unit of Object.keys(TYF))['Casque','Gants','Ceinture','Bottes'].forEach((name,j)=>{
