@@ -208,4 +208,49 @@ function pour(tab){if(!D())return'';
 // Ouvre le calculateur sur ce héros ou cet animal
 const vise=(k,q)=>{if(q){const v=pv(k);if(k==='hero'){v.hH=q;delete v.hA;delete v.hB}else{v.pP=q;delete v.pM}LSs('qg-pc-'+k,v)}ouvre(k)};
 const lisible=()=>Object.fromEntries(Object.entries(RES).filter(([k])=>res(k)!==null).map(([k,r])=>[r.l,res(k)]));
-return{ouvre,vise,pour,html,resume,RES,res,setRes,lisible}})();
+// Lecture seule : aucun repli sur le stock local d'un autre profil.
+function coachData(){
+ const data=D(), rows=[];
+ if(!data)return rows;
+ const valid=(x,max)=>Number.isInteger(x)&&x>=0&&x<max;
+ const add=(kind,title,level,keys,amounts,extra={})=>{
+   const costs=keys.map((key,i)=>({key,need:amounts[i],stock:data.res?.[key]})).filter(c=>c.need>0);
+   if(costs.length)rows.push({kind,title,level,costs,...extra});
+ };
+ const fc=data.prof?.fc;
+ if(fc==='30'||/^FC[1-9]$/.test(fc)){
+   const a=fcEsp();
+   add('four','Fourneau',[FSTEPS[a].n,FSTEPS[a+5].n],
+     ['cri','raf','via','boi','cha','fer'],coutF(a,a+5),{estimate:true});
+ }
+ if(EQ()){
+   PIECES.forEach((name,i)=>{
+     const {g,t}=EQ().chef(i),unit=['l','i','t'][i>>1];
+     if(valid(g,GEAR.length))add('gear',name,[g?GEAR[g-1][0]:'—',GEAR[g][0]],
+       ['all','sol','pla','amb'],coutG(g-1,g),{unit});
+     t.forEach((a,j)=>{
+       if(valid(a,CHARM.length))add('charm',name,[a,a+1],
+         ['gui','pta','sec'],coutT([a],a+1),{unit,slot:j+1});
+     });
+   });
+   for(const unit of Object.keys(TYF))['Casque','Gants','Ceinture','Bottes'].forEach((name,j)=>{
+     const {q,f}=EQ().hero(unit,j);
+     if(q>=2&&valid(f,FORGE.length))add('forge',name,[f,f+1],
+       ['ess','myt'],coutM([f],f+1),{unit});
+   });
+ }
+ for(const {x,d} of siens()){
+   if(!valid(d.pas,30))continue;
+   const b=Math.ceil((d.pas+1)/6)*6;
+   const need=HSTEPS.slice(d.pas+1,b+1).reduce((sum,s)=>sum+s.c,0);
+   rows.push({kind:'hero',title:x.n,level:[HSTEPS[d.pas].n,HSTEPS[b].n],
+     costs:[{key:'frag',need,stock:d.frag}],id:x.id});
+ }
+ for(const {x,n} of betes()){
+   const i=Math.floor(n/10),price=PETR[x.r]?.t[i];
+   if(n<x.max&&price)add('pet',x.n,[n,(i+1)*10],['nou','mdr','pot','ser'],price,
+     {id:x.id,estimate:true});
+ }
+ return rows;
+}
+return{coachData,ouvre,vise,pour,html,resume,RES,res,setRes,lisible}})();

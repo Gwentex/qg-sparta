@@ -69,7 +69,8 @@ function rescF(){if(!resc)return `<h3 style="margin-top:22px">Dépannage d'un jo
 // Onglets. Sans espace, les calculateurs et les cadeaux restent ouverts à côté de la création
 // « imp » en premier, en orange : le joueur doit le repérer tout de suite (demande du 31/12/2026)
 const MAJ='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 1 7.500 4V4H22v7.500h-7.500V9h3.400A6.500 6.500 0 0 0 5.700 10.500H3.100A9 9 0 0 1 12 3zM2 12.500h7.500V15H6.100a6.500 6.500 0 0 0 12.200-1.500h2.600A9 9 0 0 1 4.500 17v3H2z"/></svg>';
-const T=[['imp','Mettre à jour mon compte via le jeu'],['dash','Tableau de bord'],['prof','Mon profil'],['her','Mes héros'],['equ','Mon équipement'],['ani','Mes animaux'],['exp','Mes experts'],['cal','Mes calculateurs'],['cad','Mes cadeaux'],['dev','Mes appareils']];
+let coachGoal=null;
+const T=[['imp','Mettre à jour mon compte via le jeu'],['dash','Tableau de bord'],['coach','Coach SPARTA'],['prof','Mon profil'],['her','Mes héros'],['equ','Mon équipement'],['ani','Mes animaux'],['exp','Mes experts'],['cal','Mes calculateurs'],['cad','Mes cadeaux'],['dev','Mes appareils']];
 const barre=l=>`<div class="subtabs">${l.map(([k,n])=>`<button type="button" data-et2="${k}"${k==='cad'?' id="pcGiftB"':k==='imp'?' class="esmaj"':''} aria-pressed="${k===tab}">${k==='imp'?MAJ+'<span>'+n+'</span>':k==='cad'&&window.QG_GIFT?QG_GIFT.ico+'<span>'+n+'</span>':n}</button>`).join('')}</div>`;
 // Prochains niveaux en haut des onglets, refaits quand le joueur change une valeur
 const vers=()=>`<div id="esPro">${CA.pour(tab)}</div>`;
@@ -82,13 +83,20 @@ function dessin(){
  if(!DB.allowed()){box.innerHTML=vide('Mon espace')+(tab!=='prof'?'':'<div class="card"><h3>Réservé aux joueurs validés</h3><p class="note" style="margin:6px 0 0">Demande ton accès au QG. Dès qu\'un officier t\'a validé, ton espace s\'ouvre ici.</p></div>');return}
  const st=DB.st,d=st&&st.data;
  if(!d){box.innerHTML=vide('Créer mon espace')+(tab!=='prof'?'':`<div class="calc">${form()}<div class="card"><h3>Déjà un espace ?</h3><p class="note" style="margin:6px 0 14px">Si tu as créé ton espace sur un autre appareil, ne le recrée pas ici. Sur l'autre appareil, ouvre « Mes appareils », crée un code et tape-le ici.</p>${joinF()}<p class="note" id="esMsg2" role="status"></p></div></div>`);return}
- box.innerHTML=barre(T)+(tab==='imp'?'<div class="esmt"><h3>Mettre à jour mon compte via le jeu</h3><p>Le QG reprend d\'abord tes infos publiques. Ton IA lit ensuite le reste dans le jeu.</p></div>':'')+vers()+(tab==='dash'?dash():tab==='prof'?form():tab==='her'?HE.html():tab==='equ'?EQ.html():tab==='ani'?AN.html():tab==='exp'?EX.html():tab==='imp'?RE.maj(day,fait)+'<div class="esmt"><h3>Le reste, avec ton IA</h3><p>Trois étapes : copie le texte, donne-le à ton IA, colle sa réponse. Tu vérifies tout avant d\'enregistrer.</p></div>'+IM.html():tab==='dev'?devs():'')}
+ box.innerHTML=barre(T)+(tab==='imp'?'<div class="esmt"><h3>Mettre à jour mon compte via le jeu</h3><p>Le QG reprend d\'abord tes infos publiques. Ton IA lit ensuite le reste dans le jeu.</p></div>':'')+vers()+(tab==='coach'?window.SpartaCoach.html(CA.coachData(),prof(),coachGoal):tab==='dash'?dash():tab==='prof'?form():tab==='her'?HE.html():tab==='equ'?EQ.html():tab==='ani'?AN.html():tab==='exp'?EX.html():tab==='imp'?RE.maj(day,fait)+'<div class="esmt"><h3>Le reste, avec ton IA</h3><p>Trois étapes : copie le texte, donne-le à ton IA, colle sa réponse. Tu vérifies tout avant d\'enregistrer.</p></div>'+IM.html():tab==='dev'?devs():'')}
 const fail=x=>/permission/i.test(String(x&&x.code||x))?"Refusé par la base. Recharge la page. Si le problème continue, parle à un officier.":/resource|quota/i.test(String(x&&x.code||x))?'La base du QG a atteint sa limite pour aujourd\'hui. Réessaie plus tard.':"L'envoi a échoué. Réessaie dans un moment.";
 const tell=(t,id)=>{const m=$(id||'esMsg');if(m)m.textContent=t};
 async function run(b,f,id){if(busy)return;busy=true;if(b)b.disabled=true;tell('',id);try{await f()}catch(x){console.warn('espace',x);tell(fail(x),id)}finally{busy=false;if(b&&b.isConnected)b.disabled=false}}
 // Google : la fenêtre doit s'ouvrir dans le clic, donc sans rien attendre avant
 async function goog(b,f){if(busy)return;busy=true;b.disabled=true;tell('');try{await f()}catch(x){console.warn('google',x);tell(LI.dit(x))}finally{busy=false;if(b.isConnected)b.disabled=false}}
 box.addEventListener('click',ev=>{const c=ev.target.closest('[data-pcv]');if(c){if(busy)return;tab='cal';CA.vise(c.dataset.pcv,c.dataset.pcq);render();box.scrollIntoView({block:'start'});return}
+ const pick=ev.target.closest('[data-coach]');
+ if(pick&&!busy){
+   coachGoal=pick.dataset.coach;
+   render();
+   box.querySelector('[data-coach][aria-pressed=true]')?.focus({preventScroll:true});
+   return;
+ }
  const t=ev.target.closest('[data-et2]');if(t){if(busy)return;tab=t.dataset.et2;msg='';fait=null;resc=null;ids=null;render();return}
  const b=ev.target.closest('button');if(!b)return;
  if(b.dataset.go){location.hash=b.dataset.go;return}
@@ -112,7 +120,7 @@ box.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,b=f.que
  if(f.id==='esResF')run(b,async()=>{const s=resc.sp.find(x=>x.id===$('esRe').value),a=resc.ac.find(x=>x.id===$('esRu').value);if(!s||!a)return;
   if(!confirm(`Rattacher l'appareil de ${a.name} à l'espace de ${s.name} ?`))return;await DB.rescue(s.id,a.id,`Espace de ${s.name} rattaché à l'appareil de ${a.name}`);resc=null;msg='Appareil rattaché. Le joueur peut recharger la page.';render()})});
 let was=null,key=()=>(DB.allowed()?1:0)+'|'+FB.uid()+'|'+(FB.who?FB.who.oid:'');
-async function open(){const k=key();if(k===was)return;was=k;msg='';razl();if(!DB.allowed()){render();return}
+async function open(){const k=key();if(k===was)return;was=k;coachGoal=null;msg='';razl();if(!DB.allowed()){render();return}
  box.innerHTML='<p class="note">Ouverture de ton espace…</p>';
  try{await DB.load();render()}catch(x){console.warn('espace',x);was=null;box.innerHTML=`<div class="card"><h3>Ton espace ne s'ouvre pas</h3><p class="note" style="margin:6px 0 14px">${e(fail(x))}</p><button type="button" class="ghost" id="esRetry">Réessayer</button></div>`;$('esRetry').addEventListener('click',open);window.ESP_SEUL()}}
 window.ESPACE={open,onglet(t){tab=t;msg='';if(DB.st)render()}};
