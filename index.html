@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=70"></script>
+<script src="i18n.js?v=71"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#261910;--ink:#ffffff;--mute:#e5d2be;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#ffcf9e;--steel:#b57c45;--amber:#da9b3d}
@@ -903,10 +903,6 @@ dialog.pldlg{width:min(640px,95vw);max-height:92vh;overflow:auto;padding:0;backg
 @media(max-width:760px){.hfil{margin-left:0;width:100%}.hvs b{font-size:16px}}
 .fmedit{margin:0 0 14px;padding:10px 14px;border-radius:10px;border:1px dashed var(--line);background:#20150e}.fmedit summary{cursor:pointer;font-weight:600;color:var(--brass)}.fmeg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}.fmeg input{width:100%}
 @media(max-width:760px){}.salr{min-height:34px;line-height:1.25}
-.svbars{display:grid;gap:12px;margin-bottom:14px}
-.sbl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}.sbl span{color:#d4b596;text-align:center}.sbl b{font:600 18px 'Barlow Condensed',sans-serif;color:#e5d2c0;white-space:nowrap}.sbl b.w::after{content:" ✓";color:#7fe0a0;font-size:14px}
-.sbl b:first-child.w{color:var(--us)}.sbl b:last-child.w{color:var(--them)}
-.sbt{height:10px;border-radius:99px;background:var(--them);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.sbt i{display:block;height:100%;background:var(--us);border-right:2px solid #160e09}
 .svtops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}.stop{padding:10px 12px;border-radius:10px;background:#20150e;border:1px solid var(--line);min-width:0}.stop.us{border-left:3px solid var(--us)}.stop.them{border-right:3px solid var(--them);text-align:right}
 .stop small{display:block;font-size:12px;color:#d4b596}.stop b{display:block;font:600 19px 'Barlow Condensed',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stop span{font-size:13px;color:#e5d2c0}
 .svh{margin:16px 0 8px;font:600 18px 'Barlow Condensed',sans-serif;color:var(--brass)}
@@ -922,7 +918,7 @@ button.salr{cursor:pointer}.salr i{position:absolute;left:0;top:0;bottom:0;z-ind
 .sdu span,.sdt span{font-size:12.5px;color:#d4b596}.sdr.us .sdu span{color:var(--us);font-weight:600}.sdr.them .sdt span{color:var(--them);font-weight:600}
 .sdk{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#160e09;border:1px solid var(--line);font:700 15px 'Barlow Condensed',sans-serif;color:var(--brass)}
 .sdd{position:absolute;left:50%;bottom:-1px;translate:-50% 0;font-size:10.5px;font-weight:700;padding:0 5px;border-radius:4px 4px 0 0;background:#160e09}.sdr.us .sdd{color:#7fe0a0}.sdr.them .sdd{color:#ff8a7a}
-@media(max-width:760px){.svals2,.svf{grid-template-columns:1fr}.svals2>div:first-child{display:none}.sbl span{font-size:12px}.sbl b{font-size:16px}}
+@media(max-width:760px){.svals2,.svf{grid-template-columns:1fr}.svals2>div:first-child{display:none}}
 /* Formations : Ours, Chant guerrier, Crazy Joe (ours.js) */
 .oggen{scroll-margin-top:70px}#ogGo{position:sticky;bottom:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 0;background:#2a1b12;z-index:2}#ogGo[hidden]{display:none}#ogAn:disabled{opacity:.45;cursor:default}.ogtt:focus{outline:none}.ogad{margin-bottom:12px}.ogad .r b{font-size:18px;white-space:normal;text-align:right}.ogy{margin:8px 0 0}
 .oggen{margin-top:16px;--i:#ffcf9e;--l:#ffd27a;--t:#ff9b4a}.oggen h4{margin:0 0 10px;font-size:18px}
@@ -1232,7 +1228,7 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
 .chsh .crest{width:78px;height:78px;filter:none}.chsh .crest::before{display:none}.chsh .crin{inset:0;clip-path:none;background:none;overflow:visible}.chsh .crin img{width:100%!important;margin:0}.chsh .crin b{font:700 25px/1 'Grenze','Barlow Condensed',serif!important;margin:0!important;text-shadow:0 2px 3px #000,0 0 6px #000!important}.chsh .crin .emb{width:62px;margin:0}.chsh .crin b.embt{font-size:17px!important;margin:-14px 0 0!important}
 .chcp>small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .chcp>b{font:700 38px/1 'Grenze','Barlow Condensed',serif;text-shadow:0 2px 4px #000,0 0 14px #000;overflow-wrap:anywhere}.chcp>b.lg{font-size:30px}.chcp>span{font-size:18px;text-shadow:0 1px 3px #000,0 0 8px #000}.chcp>b .srl{display:inline}
-.chm{text-align:center;min-width:0}.chm img{display:block;width:130px;height:auto;margin:0 auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.7))}.chm b{display:block;font:700 34px/1.05 'Grenze','Barlow Condensed',serif;text-shadow:0 2px 4px #000,0 0 14px #000}.chm b::first-letter{text-transform:uppercase}.chm span{display:block;font-size:18px;text-shadow:0 1px 3px #000,0 0 8px #000}
+.chm{text-align:center;min-width:0}.chm b{display:block;font:700 34px/1.05 'Grenze','Barlow Condensed',serif;text-shadow:0 2px 4px #000,0 0 14px #000}.chm b::first-letter{text-transform:uppercase}.chm span{display:block;font-size:18px;text-shadow:0 1px 3px #000,0 0 8px #000}
 .chln{display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;align-items:center;margin-top:16px}.chln>b{font:700 36px/1 'Grenze',serif;text-shadow:0 2px 4px #000;color:#a9d3ff;white-space:nowrap}.chln>b.t{color:#ffb0a8}
 .chbar{height:22px;border:3px solid #6d6058;border-radius:5px;background:linear-gradient(90deg,#1e5fb4 0,#4d97e6 var(--pc),#f0c27a var(--pc),#f0c27a calc(var(--pc) + 4px),#d6414a calc(var(--pc) + 4px),#8f1c23 100%);box-shadow:inset 0 3px 4px rgba(255,255,255,.2),inset 0 -5px 6px rgba(0,0,0,.4),0 2px 6px #000}
 .chgap{text-align:center;text-shadow:0 1px 3px #000;font-size:16px;color:#f3dfc6}.chgap b{display:block;font:700 21px/1.2 'Grenze',serif;color:#ffd58a}
@@ -1241,8 +1237,42 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
 .chft{padding:10px 10px 4px;text-align:center;text-shadow:0 1px 2px #000}.chft p{margin:0;font-size:16.5px;color:#f3dfc6}.chft .ghost{font:700 18px 'Grenze','Barlow',serif;border:1px solid #8a5a2c;border-radius:6px;background:linear-gradient(#7a4a22,#4b2a12);color:#ffe7c4;padding:11px 18px;min-height:44px;box-shadow:inset 0 1px 0 rgba(255,220,170,.35),0 3px 6px rgba(0,0,0,.5)}
 @media(max-width:700px){.chsc{background-image:linear-gradient(rgba(18,9,5,.15),rgba(18,9,5,.12) 40%,rgba(18,9,5,.9)),url(img/bataille/champ-960.webp)}}
 @container(max-width:640px){.chfr{border-width:26px;border-image-width:26px}.chin{margin:-10px}.chsc{padding:14px 8px 12px}.chvs{gap:2px;align-items:start;grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr)}.chsh{width:104px;height:104px}.chsh .crest{width:44px;height:44px}.chsh .crin b{font-size:15px!important}.chsh .crin .emb{width:36px}.chsh .crin b.embt{font-size:12px!important;margin:-9px 0 0!important}
-.chcp>b{font-size:23px}.chcp>b.lg{font-size:18px}.chcp>span{font-size:14.5px;line-height:1.15}.chm img{width:78px}.chm b{font-size:22px}.chm span{font-size:14.5px;line-height:1.15}
+.chcp>b{font-size:23px}.chcp>b.lg{font-size:18px}.chcp>span{font-size:14.5px;line-height:1.15}.chm b{font-size:21px;text-wrap:balance}.chm span{font-size:14.5px;line-height:1.15}
 .chln{grid-template-columns:1fr 1fr;margin-top:12px}.chln>b{font-size:28px}.chln>b.t{text-align:right;grid-row:1;grid-column:2}.chbar{grid-column:1/-1}.chpl{grid-template-columns:1fr 1fr}.chpl>div{padding:6px 4px}.chpl>div:nth-child(odd){border-left:0;box-shadow:none}.chpl>div:nth-child(n+3){border-top:2px solid rgba(0,0,0,.45)}.chpl b,.chpl b .plk{font-size:24px}.chft .ghost{width:100%;font-size:16.5px;padding:11px 6px}}
+
+/* SvS, « ligne de front » : frHtml() dans svs.js */
+.sfr{container-type:inline-size;max-width:880px;margin:0 auto 16px;font:500 17px/1.2 'Grenze','Barlow',serif;font-variant-numeric:lining-nums;color:#fbeedd;text-shadow:0 1px 3px #000}.sfr *{font-variant-numeric:lining-nums}
+.sfc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:2px 12px 6px}.sfc>div{display:flex;align-items:center;gap:10px}.sfc>div:last-child{justify-content:flex-end}.sfc img{width:44px;height:44px;filter:drop-shadow(0 4px 5px #000a)}.sfc b{font-weight:700;font-size:22px;color:#a9d3ff}.sfc>div:last-child b{color:#ffb0a8}
+.sfc .sfs{display:block;text-align:center;color:#f3dfc6}.sfc .sfs b{display:block;font-size:28px;line-height:1;color:#ffd58a}
+.sff{position:relative;overflow:hidden;background:#1a100a url(img/bataille/champ.webp) center/cover}.sff::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 50px 14px #000c}.sff>svg{position:absolute;inset:0;width:100%;height:100%}.sff .l{fill:none}
+.sfl{position:relative;z-index:2;height:54px;display:grid;grid-template-columns:1fr 1fr;padding:0 18px}.sfl>b{font-weight:700;font-size:24px;line-height:54px;white-space:nowrap;color:#e6d3bb;text-shadow:0 2px 4px #000,0 0 12px #000}.sfl>b+b{text-align:right}.sfl>b.w{color:#a9d3ff}.sfl>b+b.w{color:#ffb0a8}
+.sfm{position:absolute;top:5px;left:50%;width:44px;height:44px;margin-left:-22px;border-radius:50%;border:3px solid #c9a35b;background:#24170f center/cover;box-shadow:0 0 0 3px #2a1a10,0 5px 12px #000,inset 0 0 8px #000}.sfm.us{border-color:#6db8ff}.sfm.them{border-color:#ff6d62}
+.sfl p{position:absolute;right:calc(50% + 32px);top:14px;margin:0;display:flex;font-size:17px;white-space:nowrap}.sfl .them+p{right:auto;left:calc(50% + 32px)}.sfl p>*{background:#170d07b8;padding:1px 0 2px 10px;border-radius:5px 0 0 5px}.sfl p em{font-style:normal;font-weight:700;padding:1px 10px 2px 7px;border-radius:0 5px 5px 0;color:#e6d3bb}.sfl p em.us{color:#a9d3ff}.sfl p em.them{color:#ffb0a8}
+.sfk{margin:0;padding:7px 14px 0;text-align:center;font-size:15px;color:#f0d9bb}
+.sff .run{stroke-dasharray:26 150;animation:sfrun 5s linear infinite}@keyframes sfrun{to{stroke-dashoffset:-352}}
+.sfp{position:absolute;z-index:1;border-radius:50%;pointer-events:none}.sfp.n{top:0;width:6px;height:6px;background:#eaf6ff;animation:sfnei linear infinite}.sfp.b{bottom:0;width:5px;height:5px;background:#ffc165;box-shadow:0 0 8px 2px #ff7a2e;animation:sfbra linear infinite}
+@keyframes sfnei{from{transform:translate(0,-20px);opacity:.9}to{transform:translate(46px,580px);opacity:.25}}@keyframes sfbra{from{transform:translate(0,20px);opacity:0}12%{opacity:1}to{transform:translate(-50px,-560px);opacity:0}}
+.sff.off *{animation-play-state:paused!important}
+@container(max-width:640px){.sfc{padding:4px 2px 6px;gap:4px}.sfc>div{gap:6px}.sfc img{width:34px;height:34px}.sfc b{font-size:15.5px;line-height:1;white-space:nowrap}.sfc .sfs{font-size:14px}.sfc .sfs b{font-size:26px}
+.sff{background-image:url(img/bataille/champ-960.webp)}.sfl{height:62px;padding:0 8px}.sfl>b{font-size:19px;line-height:40px}.sfm{top:3px;width:36px;height:36px;margin-left:-18px;border-width:2px}.sfl p,.sfl .them+p{left:0;right:0;top:41px;justify-content:center;font-size:14.5px;line-height:1.1}.sfp:nth-of-type(n+13){display:none}}
+
+/* Emblèmes animés des batailles : qgEmb() */
+.emb0{--z:.78;width:calc(170px*var(--z));height:calc(170px*var(--z));margin:0 auto 4px}.emb0>div{position:relative;width:170px;height:170px;transform:scale(var(--z));transform-origin:0 0}.emb0>div>*{position:absolute}.emb0 img{display:block;height:100%;width:auto}
+.emo{left:50%;top:4px;height:162px;filter:drop-shadow(0 6px 7px #000b)}.emo>img{position:relative}
+.emg{left:10px;top:10px;width:150px;height:150px;border-radius:50%;background:radial-gradient(var(--g),transparent 65%);animation:emg 2.2s ease-in-out infinite alternate}@container(max-width:640px){.emb0{--z:.48}}@keyframes emg{from{transform:scale(.72);opacity:.65}to{transform:scale(1.08);opacity:1}}
+.emo.sab{width:90.6px;margin-left:-45.3px;animation:emflip 14s var(--d,0s) linear infinite}.sab svg{position:absolute;inset:0;width:100%;height:100%}.sab .s1{transform:translateY(50px);animation:ems1 14s var(--d,0s) linear infinite}.sab .s2{transform:translateY(60px);animation:ems2 14s var(--d,0s) linear infinite}.sab .gr{stroke-dasharray:3 4;animation:emgr .35s linear infinite,ems3 14s var(--d,0s) linear infinite}
+@keyframes emflip{0%,90%{transform:rotate(0);animation-timing-function:cubic-bezier(.6,0,.3,1.25)}98%,100%{transform:rotate(180deg)}}@keyframes ems1{0%{transform:translateY(0)}84%,100%{transform:translateY(105px)}}@keyframes ems2{0%{transform:translateY(118px)}84%,100%{transform:translateY(0)}}@keyframes ems3{0%,83%{opacity:1}84.5%,100%{opacity:0}}@keyframes emgr{to{stroke-dashoffset:-7}}
+.emo.cho{height:150px;top:10px;width:149px;margin-left:-74.5px;animation:emcho 1.7s infinite}@keyframes emcho{0%,100%{transform:scale(1.1) rotate(-3deg)}22%{transform:scale(.95)}28%{transform:scale(1.05) rotate(2deg)}}
+.ems{left:50%;top:44%;width:5px;height:5px;background:#ffc165;border-radius:50%;box-shadow:0 0 7px 2px #ff6a2e;opacity:0;animation:emsp 6s infinite}@keyframes emsp{0%,10%{transform:none;opacity:0}11%{opacity:1}24%,100%{transform:translate(var(--x),var(--y));opacity:0}}.cho~.ems{animation:emsq 1.7s infinite}@keyframes emsq{0%,20%{transform:none;opacity:0}22%{opacity:1}70%,100%{transform:translate(var(--x),var(--y));opacity:0}}
+.emr{inset:-22px;background:repeating-conic-gradient(#ffd97a66 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(#000 20%,transparent 68%);mask:radial-gradient(#000 20%,transparent 68%);animation:emr 26s linear infinite}@keyframes emr{to{transform:rotate(360deg)}}
+.emo.cou{width:171.6px;margin-left:-85.8px;animation:emlev 3.2s ease-in-out infinite alternate}@keyframes emlev{from{transform:translateY(3px)}to{transform:translateY(-4px)}}
+.emo.cou::after,.emo.med::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,#fffbe6d9 50%,transparent 58%) 130% 0/300% 100% no-repeat;-webkit-mask:var(--m) center/100% 100%;mask:var(--m) center/100% 100%;animation:emshi 4.2s ease-in-out infinite}@keyframes emshi{0%,45%{background-position:130% 0}80%,100%{background-position:-30% 0}}
+.eme{width:16px;height:16px;background:#fff6cf;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);transform:scale(0);animation:eme 2.6s infinite}@keyframes eme{0%,60%,100%{transform:scale(0)}30%{transform:scale(1.25) rotate(45deg)}}
+.emo.epe{width:61.3px;margin-left:-30.6px;transform:rotate(14deg)}.epe img,.bou img{position:absolute;inset:0}.epe .hb{transform-origin:50% 45%;transform:translate(13px,-2px) rotate(27deg);animation:emcas 6s infinite}.epe .bs{animation:emsec 6s infinite}
+@keyframes emcas{0%,9%{transform:translate(0,8px)}12%{transform:translate(3px,-9px) rotate(6deg)}20%{transform:translate(12px,-4px) rotate(24deg)}70%{transform:translate(13px,-2px) rotate(27deg)}92%,100%{transform:translate(0,8px)}}@keyframes emsec{0%,9%,18%,100%{transform:none}11%{transform:translate(-3px,2px)}13%{transform:translate(3px,0)}15%{transform:translate(-2px,1px)}}
+.emo.bou{width:162px;margin-left:-81px}.bou .g,.bou .d{transform-origin:50% 100%;clip-path:polygon(0 0,51.5% 0,51% 12%,51.5% 20%,52.6% 29%,50% 33%,52.4% 40%,51% 48%,49.3% 54%,50% 67%,48.8% 79%,49.3% 100%,0 100%);animation:embg 4.4s ease-in-out infinite}.bou .d{clip-path:polygon(100% 0,51.5% 0,51% 12%,51.5% 20%,52.6% 29%,50% 33%,52.4% 40%,51% 48%,49.3% 54%,50% 67%,48.8% 79%,49.3% 100%,100% 100%);animation-name:embd}
+@keyframes embg{0%,100%{transform:translateX(-1px) rotate(-1deg)}45%{transform:translateX(-7px) rotate(-6deg)}56%{transform:translateX(3px)}62%{transform:translateX(-3px) rotate(-2deg)}}@keyframes embd{0%,100%{transform:translateX(1px) rotate(1deg)}45%{transform:translateX(7px) rotate(6deg)}56%{transform:translateX(-3px)}62%{transform:translateX(3px) rotate(2deg)}}
+.emo.med{width:115.3px;margin-left:-57.6px;transform-origin:50% 0;animation:embal 3.6s ease-in-out infinite alternate}@keyframes embal{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}.med em{position:absolute;left:0;right:0;top:61.5%;translate:0 -50%;font:700 46px/1 'Grenze',serif;font-style:normal;color:#2f3640;text-shadow:0 1px 0 #fff9}
 </style>
 </head>
 <body>
@@ -2379,9 +2409,23 @@ tour:'<path d="M22 44h16l-2-6H24zM21 30h18l-3 8H24zM24 30c-2-6 2-9 6-14 4 5 8 8 
 canon:'<g fill="#fff"><path d="M18 34l20-11 3 5-20 11z"/><circle cx="24" cy="38" r="6"/></g><circle cx="24" cy="38" r="2.2" fill="#0003"/>',
 cerf:'<g stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M26 26c-4-3-6-7-6-11M20 19l-4-2M23 22l-5 1M34 26c4-3 6-7 6-11M40 19l4-2M37 22l5 1"/></g><path d="M24 26h12l-2 10-4 6-4-6z" fill="#fff"/>'};
 const embSvg=k=>{const[c,sy,...o]=k.split('.'),C=EMBC[c]||EMBC.b,f=o.includes('f'),g=o.includes('g'),id='e'+Math.random().toString(36).slice(2,7);const d=f?'M10 6h40v52l-10-7-10 9-10-9-10 7z':'M10 6h40v38L30 60 10 44z';return `<svg class="emb" viewBox="0 0 60 66" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset="1" stop-color="${C[1]}"/></linearGradient></defs><path d="${d}" fill="url(#${id})" stroke="${g?'#e9c46a':'#ffffff55'}" stroke-width="${g?3:1.4}" stroke-linejoin="round"/>${g?'<path d="M10 6h40" stroke="#e9c46a" stroke-width="5"/>':''}${EMBS[sy]||''}</svg>`};
+// Emblème animé au centre de la fiche : wait (sablier qui coule), fight, win, loss, draw, ou r1/r2/r3 et plus (médaille avec le rang).
+// Le sablier se cale sur l'horloge : redessiner la fiche ne le remet pas à zéro.
+let embN=0;
+window.qgEmb=s=>{s=s||'wait';const I=(n,c='')=>`<img src="img/bataille/${n}.webp" alt="" class="${c}">`,O=(c,x,m)=>`<div class="emo ${c}"${m?` style="--m:url(img/bataille/${m}.webp)"`:''}>${x}</div>`,G=c=>`<i class="emg" style="--g:${c}"></i>`;
+ const sp=[[-60,-30],[-44,34],[-20,-58],[22,-60],[52,-36],[64,18],[30,46],[-66,4]].map(([x,y])=>`<i class="ems" style="--x:${x}px;--y:${y}px"></i>`).join('');
+ const r=/^r(\d+)$/.exec(s);let x,v='';
+ if(r)x=O('med',I(({1:'or',2:'argent'})[r[1]]||'bronze')+`<em>${r[1]}</em>`,({1:'or',2:'argent'})[r[1]]||'bronze');
+ else if(s==='fight')x=G('#ff8a3a99')+O('cho',I('epees'))+sp;
+ else if(s==='win')x='<i class="emr"></i>'+O('cou',I('coupe'),'coupe')+[[18,30,0],[140,24,.7],[126,112,1.3],[26,104,1.9]].map(([x,y,d])=>`<i class="eme" style="left:${x}px;top:${y}px;animation-delay:${d}s"></i>`).join('');
+ else if(s==='loss')x=G('#e0312b80')+O('epe',I('epee-bas','bs')+I('epee-haut','hb'))+sp;
+ else if(s==='draw')x=O('bou',I('bouclier','g')+I('bouclier','d'));
+ else{const k='emb'+(++embN),T='M57 78Q117 88 178 78Q190 112 168 142Q142 172 124 204V212H111V204Q93 172 67 142Q45 112 57 78Z',B='M111 206H124V212Q142 246 168 276Q190 306 176 340Q117 350 59 340Q45 306 67 276Q93 246 111 212Z';v=` style="--d:-${Date.now()%14000}ms"`;
+  x=G('#ffb45a88')+O('sab',`<svg viewBox="0 0 235 420"><defs><clipPath id="${k}t"><path d="${T}"/></clipPath><clipPath id="${k}b"><path d="${B}"/></clipPath></defs><path d="${T}${B}" fill="#1a0f08" fill-opacity=".55"/><g clip-path="url(#${k}t)"><g class="s1"><path d="M40 104Q117 122 196 104V330H40Z" fill="#eda648"/><path d="M40 104Q117 122 196 104" fill="none" stroke="#fff0bd" stroke-width="4"/></g></g><g clip-path="url(#${k}b)"><path class="gr" d="M117.5 200V342" stroke="#ffd98c" stroke-width="5"/><g class="s2"><path d="M30 268Q80 262 117 236Q155 262 206 268V460H30Z" fill="#eda648"/><path d="M30 268Q80 262 117 236Q155 262 206 268" fill="none" stroke="#fff0bd" stroke-width="4"/></g></g></svg>`+I('sablier'))}
+ return `<div class="emb0" aria-hidden="true" translate="no"${v}><div>${x}</div></div>`};
 // Fiche « champ de bataille » commune aux batailles. o : us/them {t,s,cr} (HTML déjà échappé), seal, res, when, bar [nous, eux, libellé, % nous, écart], pl [[libellé, valeur, détail]], ft
 window.qgChamp=o=>{const cp=(c,x)=>`<div class="chcp ${c}"><div class="chsh">${x.cr}</div><small>${c==='us'?'Nous':'Adversaire'}</small><b${x.t.replace(/<[^>]*>/g,'').length>10?' class="lg"':''}>${x.t}</b><span>${x.s||''}</span></div>`;
- return `<section class="chp"><div class="chfr"><div class="chin"><div class="chsc"><div class="chvs">${cp('us',o.us)}<div class="chm"><img src="img/bataille/${o.seal==='fight'?'epees':'sceau-'+(o.seal||'wait')}.webp" alt="" width="280" height="287">${o.res?`<b>${o.res}</b>`:''}${o.when?`<span>${o.when}</span>`:''}</div>${cp('them',o.them)}</div>${o.bar?`<div class="chln" style="--pc:${o.bar[3]}%"><b>${o.bar[0]}</b><div class="chbar"></div><b class="t">${o.bar[1]}</b></div><div class="chgap"><span>${o.bar[2]}</span>${o.bar[4]?`<b>${o.bar[4]}</b>`:''}</div>`:''}</div>${o.pl&&o.pl.length?`<div class="chpl">${o.pl.map(p=>`<div><small>${p[0]}</small><b>${p[1]}</b>${p[2]?`<span>${p[2]}</span>`:''}</div>`).join('')}</div>`:''}${o.ft?`<div class="chft">${o.ft}</div>`:''}</div></div></section>`};
+ return `<section class="chp"><div class="chfr"><div class="chin"><div class="chsc"><div class="chvs">${cp('us',o.us)}<div class="chm">${qgEmb(o.seal)}${o.res?`<b>${o.res}</b>`:''}${o.when?`<span>${o.when}</span>`:''}</div>${cp('them',o.them)}</div>${o.bar?`<div class="chln" style="--pc:${o.bar[3]}%"><b>${o.bar[0]}</b><div class="chbar"></div><b class="t">${o.bar[1]}</b></div><div class="chgap"><span>${o.bar[2]}</span>${o.bar[4]?`<b>${o.bar[4]}</b>`:''}</div>`:''}</div>${o.pl&&o.pl.length?`<div class="chpl">${o.pl.map(p=>`<div><small>${p[0]}</small><b>${p[1]}</b>${p[2]?`<span>${p[2]}</span>`:''}</div>`).join('')}</div>`:''}${o.ft?`<div class="chft">${o.ft}</div>`:''}</div></div></section>`};
 const libres=n=>n+' place'+(n>1?'s':'')+' libre'+(n>1?'s':'');
 window.qgCrest=(side,tag,st,sm)=>{const t=String(tag||'').replace(/[\[\]]/g,'').trim();const src=ALOGO[(st?st+':':'')+t]||ALOGO[t];const em=!src&&(AEMB[(st||'')+':'+t]||(!st&&Object.keys(AEMB).find(k=>k.split(':')[1]===t)&&AEMB[Object.keys(AEMB).find(k=>k.split(':')[1]===t)]));return `<span class="crest ${side}${sm?' sm':''}"><span class="crin">${src?`<img src="${src}" alt="">`:em?`${embSvg(em)}<b class="embt">${esc(t)}</b>`:`<b>${esc(t||'?')}</b>`}</span></span>`};
 const CROWN='<svg class="crown" viewBox="-1 -1 40 28" aria-hidden="true"><defs><linearGradient id="crg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c0"/><stop offset=".5" stop-color="#ffc83a"/><stop offset="1" stop-color="#c47a12"/></linearGradient></defs><path d="M3 23 1 6l10 8 8-13 8 13 10-8-2 17z" fill="url(#crg)" stroke="#6a3c06" stroke-width="1.6" stroke-linejoin="round"/><rect x="3" y="21" width="32" height="4" rx="1.5" fill="#e0a12a" stroke="#6a3c06" stroke-width="1.2"/><circle cx="19" cy="15" r="2.8" fill="#e3242b" stroke="#fff3c0" stroke-width=".8"/><circle cx="10" cy="17" r="1.8" fill="#3fa9ff"/><circle cx="28" cy="17" r="1.8" fill="#3fa9ff"/><circle cx="1" cy="6" r="1.8" fill="#fff3c0"/><circle cx="19" cy="1.5" r="1.8" fill="#fff3c0"/><circle cx="37" cy="6" r="1.8" fill="#fff3c0"/></svg>';
@@ -2664,7 +2708,7 @@ function renderBMatch(E,L,pl){const box=$('bMatch');if(!box)return;if(curBv==='c
  const inL=members.filter(m=>bOf(m).legion===L),sub=inL.filter(m=>bOf(m).role==='sub').length,act=inL.length-sub,old=res&&!pl.opp;
  box.innerHTML=qgChamp({us:{t:'SPARTA',s:'[GRC]'+(E.legs.length>1?' · Légion '+L:''),cr:qgCrest('us','GRC')},
   them:{t:name?esc(name):'???',s:name?[tag?'['+esc(tag)+']':'',o.state?'Région #'+esc(o.state):''].filter(Boolean).join(' · '):'Adversaire pas encore connu',cr:qgCrest('them',tag||(name?name.slice(0,4):'?'),o.state)},
-  seal:old?({w:'win',l:'loss'}[res[1]]||'draw'):'wait',res:old?res[0]:'À venir',when:pl.time?esc(pl.time):'',
+  seal:old?(last.res?({w:'win',l:'loss'}[res[1]]||'draw'):'r'+last.rank):'wait',res:old?res[0]:'À venir',when:pl.time?esc(pl.time):'',
   pl:E.maxM?[['Titulaires inscrits ici',act+' / '+E.maxM,libres(Math.max(0,E.maxM-act))],['Remplaçants',sub+' / '+E.maxS,libres(Math.max(0,E.maxS-sub))]]:[],
   ft:last&&!pl.opp?`<p>Dernier combat le ${d} : ${nb(last.us&&last.us.score)||'—'} contre ${nb(o.score)||'—'}${o.best?' · leur meilleur joueur : '+esc(o.best):''}</p>`:''})}
 // Bannière de Batailles : la même image que le bouton choisi
@@ -3075,7 +3119,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 })()</script>
 <script src="experts.js?v=2"></script>
 <script src="ours.js?v=16"></script><script src="mine.js?v=1"></script>
-<script src="svs.js?v=11"></script>
+<script src="svs.js?v=12"></script>
 <script src="smap.js?v=13"></script>
 <script src="forts.js?v=1"></script>
 <script src="presence.js?v=6"></script>
@@ -3086,7 +3130,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="bstrat.js?v=6"></script>
 <script src="hist.js?v=6"></script>
 <script src="cadeaux.js?v=5"></script><script src="offreq.js?v=3"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
-<script src="joueur.js?v=22"></script><script src="ennemis.js?v=5"></script>
+<script src="joueur.js?v=23"></script><script src="ennemis.js?v=5"></script>
 <script>try{localStorage.removeItem('qg-gros')}catch{}</script>
 <script>// Mon Espace Sparta : fichiers chargés seulement quand la page est ouverte, ou quand une page a besoin des héros du joueur
 (()=>{let on=0,base=null;const add=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.body.appendChild(s)});
