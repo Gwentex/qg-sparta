@@ -18,8 +18,9 @@ const MAIN={i:'Jeronimo Hector Natalia Flint Magnus',l:'Mia Dominic Karol Sonya 
 const LEAD=['Jessie Jasser Jeronimo Seo-yoon Hervor Rufus','Blanchette Bradley Gwen Magnus Sonya Dominic','Reina Philly Norah Gregory'].map(s=>s.split(' '));
 // Crazy Joe : héros à mettre en premier d'une marche de renfort. A = cités par les guides de l'événement, B = autres bonus de dégâts, C = défensifs (les guides ne sont pas d'accord).
 const JOE=['Jessie Jasser Jeronimo Seo-yoon','Hervor Blanchette Hank Bertha Viveca Bradley Magnus Rufus Gwen Natalia Reina Dominic Sonya Flint Mia Alonso Greg Flora','Patrick Sergey'].map(s=>s.split(' '));
-// Crazy Joe : ratios des guides, revus le 30/12/2026. Seul test chiffré trouvé : villes, difficulté 1 (altema.jp). Au QG, les guides sont partagés.
-const JR={ville:[[90,10,0]],enligne:[[90,10,0],[60,40,0]],q10:[[90,10,0],[30,70,0]],q20:[[90,10,0],[60,40,0]]};
+// Crazy Joe : un seul ratio conseillé par vague, revu le 31/12/2026 sur les sites donnés par le Chef. Seul test chiffré trouvé : villes, difficulté 1 (altema.jp).
+// QG : wostools, woscalc et whiteoutsurvival-community (lanciers à la vague 10, infanterie à la vague 20) contre whiteoutsurvival.wiki, Heaven Guardian et BlueStacks (90/10/0).
+const JR={ville:[[90,10,0]],fin:[[80,20,0]],q10:[[30,70,0]],q20:[[60,40,0]]};
 // Ours : les deux répartitions choisies par l'alliance le 29/12/2026, valables pour toutes les marches
 const RATIOS=[[10,10,80],[1,1,98]];
 const PICS=new Set('ahmose alonso bahiti blanchette bradley cara charlie cloris dominic edith eleonora elif eugene flint flora fred freya gatot gina gisela gordon greg gregory gwen hector hendrik hervor jasser jeronimo jessie karol ligeia ling-xue lloyd logan lumak-bokan lynn magnus mia molly natalia norah patrick philly reina renee rufus seo-yoon sergey smith sonya vulcanus wayne wu-ming xura zinman'.split(' '));
@@ -104,9 +105,9 @@ box.innerHTML=`<h3>Mes formations pour l'Ours</h3>
 <p class="note" id="ogYn"><span>${ETOILES?"Ajoute tous tes héros, mets leurs vraies étoiles, puis lance l'analyse.":"Ajoute tous tes héros, puis lance l'analyse."}</span> ${ETOILES?'':"<span>Le QG ne connaît pas leurs étoiles : ajoute d'abord ceux qui ont au moins 4 étoiles.</span> "}${PRIV}</p>
 <div id="ogE" class="ehi" hidden></div><div data-hslot></div><div id="ogR"></div><div id="ogEx1"></div>
 <details class="ogrt"><summary><span>Ratios conseillés pour l'Ours</span></summary><p><b>Ces deux ratios valent pour toutes tes marches, la principale comme les autres.</b></p><div class="ogrg">${RATIOS.map(r=>`<div>${ratio(r,0)}</div>`).join('')}</div>
-<p class="note">Avec 1 / 1 / 98, presque toutes tes troupes sont des tireurs. Si tu en manques pour toutes tes marches, prends 10 / 10 / 80.</p>
+<p class="note">Avec 1 / 1 / 98, presque toutes tes troupes sont des tireurs. Si tu en manques pour toutes tes marches, prends 10 / 10 / 80. C'est le ratio le plus conseillé ; 1 / 1 / 98 est surtout cité en fin de jeu.</p>
 <p class="note">Dans l'ordre : infanterie, lanciers, tireurs. Les tireurs font le plus de dégâts à l'Ours.</p>
-<p class="note">Les guides ne sont pas tous d'accord. La plupart donnent 10 / 10 / 80 au chef du rallye. Pour rejoindre, deux guides conseillent 100 % tireurs, un autre 10 / 30 / 60 ou 10 / 10 / 80.</p></details>`;
+<p class="note">Les guides ne sont pas tous d'accord. La plupart donnent 10 / 10 / 80 au chef du rallye. Pour rejoindre, deux guides conseillent 100 % tireurs, un autre 10 / 30 / 60 ou 10 / 10 / 80. Un site d'analyse trouve 100 % tireurs environ 20 % moins fort. Garde toujours un peu d'infanterie et de lanciers.</p></details>`;
 box.querySelector('[data-hslot]').append(H);
 el('ogG').value='5';
 function list(){el('ogC').textContent=own().length+' / '+HEROES.length;
@@ -132,10 +133,11 @@ function result(){
 // Ratios et héros de Crazy Joe : visibles sans avoir saisi ses héros
 const joeRef=()=>{const cap=E&&E.cap||0,row=(t,L,n,no)=>`<div class="ogjr"><b>${t}</b>${no?' <span class="ognt">Non testé</span>':''}${ratios(L,cap)}<p class="note">${n}</p></div>`;
  el('joeRat').innerHTML=`<h3>Les ratios conseillés</h3>${cap?`<p class="note">Nombres de troupes pour une marche de ${fmt(cap)}, la capacité donnée dans ton espace.</p>`:''}
- ${row('Renfort dans les villes',JR.ville,"L'infanterie se bat en premier et fait presque toutes les victimes. Dans un test chiffré à la difficulté 1, elle rapporte plus de points qu'un mélange équilibré.")}
- ${row('Villes, vagues 7, 14 et 17',JR.enligne,'La plupart des guides gardent le ratio des villes. Un autre conseille 50 à 60 % d\'infanterie et le reste en lanciers.',1)}
- ${row('QG, vague 10',JR.q10,'Les guides sont partagés : cinq conseillent le premier ratio, deux le second.',1)}
- ${row('QG, vague 20',JR.q20,'Les guides sont partagés : cinq conseillent le premier ratio, deux le second.',1)}
+ ${row('Villes, vagues 1 à 9',JR.ville,"L'infanterie se bat en premier et fait presque toutes les victimes. Dans un test chiffré à la difficulté 1, elle rapporte plus de points qu'un mélange équilibré.")}
+ ${row('Villes, à partir de la vague 11',JR.fin,"Les vagues deviennent plus dures : quelques lanciers de plus finissent le travail. Si tes villes tiennent sans mal, reste à 90 / 10 / 0.",1)}
+ ${row('QG, vague 10',JR.q10,"Cette vague est encore faible : les lanciers y marquent le plus. D'autres guides conseillent 90 / 10 / 0.",1)}
+ ${row('QG, vague 20',JR.q20,"L'ennemi frappe beaucoup plus fort : il faut de l'infanterie pour encaisser. D'autres guides conseillent 90 / 10 / 0.",1)}
+ <p class="note">Garde le ratio des villes aux vagues 7, 14 et 17. N'envoie pas de tireurs.</p>
  <p class="note">Compare tes victimes dans les rapports de bataille : c'est le seul moyen de savoir quel ratio marche le mieux pour toi.</p>
  <p class="note">Dans l'ordre : infanterie, lanciers, tireurs. Si un R4 donne une autre consigne, suis la sienne.</p>`;
 el('joeHer').innerHTML=`<h3>Les meilleurs héros pour renforcer</h3><p class="note">Dans une marche de renfort, seule la première compétence du premier héros compte. Mets donc un héros de dégâts en premier.</p>${E?'<p class="note">En gris : les héros que tu n\'as pas.</p>':''}
@@ -173,7 +175,10 @@ function pages(X){joeRef();const on=!!E,put=(id,h)=>{el(id).hidden=!h;el(id).inn
  el('chEq').textContent=on?'Tes trois équipes':'Trois équipes types';
  if(on&&E.cap&&capAuto){el('chCap').value=E.cap;el('chCap').dispatchEvent(new Event('input'))}
  put('chMn',on&&`${E.cap?'<span>La taille des équipes vient de la capacité de marche de ton espace. Si la Ligue affiche un autre nombre, corrige-le.</span> ':''}<span>Choix du QG d'après les guides, puis la génération et les étoiles de tes héros. C'est une estimation : ajuste après tes combats.</span>`);
- const C=on?chantMoi():[];document.querySelectorAll('[data-cht]').forEach((d,i)=>{const L=on?[...'ilt'].map(c=>C[i][c]):[];d.hidden=!on;d.innerHTML=on?L.map((h,j)=>h?chip(h):`<p class="ogw">${['Il te manque un héros d\'infanterie.','Il te manque un lancier.','Il te manque un tireur.'][j]}</p>`).join('')+(L.some(h=>h&&!four(h))?'<p class="ogw">Cette équipe contient un héros sous 4 étoiles : monte-le en priorité.</p>':''):'';
+ const C=on?chantMoi():[];
+ // Équipe 2 : 50/0/50 avec Karol, 54/3/43 avec Mia (JeroLab)
+ document.querySelectorAll('[data-ch]')[1].dataset.ch=on&&C[1].l&&C[1].l.n==='Karol'?'50,0,50':'54,3,43';el('chCap').dispatchEvent(new Event('input'));
+ document.querySelectorAll('[data-cht]').forEach((d,i)=>{const L=on?[...'ilt'].map(c=>C[i][c]):[];d.hidden=!on;d.innerHTML=on?L.map((h,j)=>h?chip(h):`<p class="ogw">${['Il te manque un héros d\'infanterie.','Il te manque un lancier.','Il te manque un tireur.'][j]}</p>`).join('')+(L.some(h=>h&&!four(h))?'<p class="ogw">Cette équipe contient un héros sous 4 étoiles : monte-le en priorité.</p>':''):'';
   const f=d.parentNode.querySelector('.chh');if(f)f.hidden=on})}
 document.getElementById('v-evts').addEventListener('click',e=>{const b=e.target.closest('[data-evp],[data-evc]');if(!b)return;
  if('evc' in b.dataset)return el('chEq').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
