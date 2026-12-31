@@ -3,7 +3,7 @@
 window.ESPANI=(()=>{
 const DB=window.ESPDB,L=window.WOS_ANIMAUX,COUT=window.QG_PET,$=id=>document.getElementById(id),box=$('espBox');
 const RAR={c:'Commun',n:'Peu commun',r:'Rare',sr:'Épique',ssr:'Mythique'},AFF=['Commun','Peu commun','Rare','Épique','Mythique'];
-const QL={c:0,n:1,r:2,sr:3,ssr:4};// couleur du texte selon la qualité : ql0 à ql4, dans index.html
+const QL={c:0,n:1,r:2,sr:3,ssr:4};// couleur du texte selon la qualité : ql0 à ql5, dans index.html
 const num=s=>s===''||s===undefined?null:+s,nf=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:2});
 const ani=()=>DB.st&&DB.st.data&&DB.st.data.ani||{};
 const get=a=>{const [n,f]=String(ani()[a.id]||',').split(',').map(num);return{n,f:f??null}};

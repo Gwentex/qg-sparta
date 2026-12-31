@@ -19,8 +19,8 @@ const pret=()=>{const x=etat();return x.chef===6&&x.tal===18};
 const pwG=g=>g?GEAR[g-1][5]:0,boG=g=>pwG(g)/24000,boT=n=>n?CHARM[n-1][3]:0;
 const bonus=k=>{const D=[chef(k*2),chef(k*2+1)],T=D.flatMap(d=>d.t);return{att:D.some(d=>d.g===null)?null:D.reduce((s,d)=>s+boG(d.g),0),let:T.includes(null)?null:T.reduce((s,n)=>s+boT(n),0)}};
 let cur=0,typ='l';
-// Couleur du texte selon la qualité (ql0 à ql4, dans index.html). Au-dessus de mythique, légendaire reste en rouge, comme dans le jeu
-const QH=['','ql3','ql4','ql4'],QG={Vert:'ql0',Bleu:'ql1',Violet:'ql2',Or:'ql3'},qg=g=>g?QG[GEAR[g-1][0].split(' ')[0]]||'ql4':'';
+// Couleur du texte selon la qualité (ql0 à ql5, dans index.html), avec les couleurs du jeu : gris, vert, bleu, violet, orange, rouge
+const QH=['','ql3','ql4','ql5'],QG={Vert:'ql1',Bleu:'ql2',Violet:'ql3',Or:'ql4'},qg=g=>g?QG[GEAR[g-1][0].split(' ')[0]]||'ql5':'';
 const opt=(L,v)=>`<option value="">À renseigner</option>`+L.map(([k,l,c])=>`<option value="${k}"${v===k?' selected':''}${c?` class="${c}"`:''}>${l}</option>`).join('');
 const inf=i=>{const d=chef(i);if(!d.g)return null;const m=/^(\S+?)(?: P(\d))? ★(\d)$/.exec(GEAR[d.g-1][0]);return{c:Q.EQC[m[1]],p:m[2],s:+m[3],n:d.g-1}};
 const slot=i=>{const q=inf(i),d=chef(i);return `<button type="button" class="eqs${q?'':' no'}" data-ec="${i}" aria-pressed="${i===cur}" aria-label="${PIECES[i]}"${q?` style="--ra:${q.c[0]};--rb:${q.c[1]};--rc:${q.c[2]}"`:''}><span class="f"><img src="img/obj/eq-${Q.EQI[i]}.webp" alt=""></span>${q&&q.p?`<span class="p">P${q.p}</span>`:''}${q&&q.s?`<span class="s">${'★'.repeat(q.s)}</span>`:''}<span class="t eet" translate="no">${d.t.map(x=>`<span><img src="img/obj/mat-tal-${Q.EQT[i>>1][0]}.webp" alt=""><b>${x??'?'}</b></span>`).join('')}</span></button>`};
