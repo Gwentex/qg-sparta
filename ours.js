@@ -206,6 +206,8 @@ const onChange=e=>{const t=e.target;
  else if(t.id==='ogRi'||t.id==='ogRl'){const q=v=>Math.min(100,Math.max(0,Math.round(+v)||0));let a=q(el('ogRi').value),b=q(el('ogRl').value);if(a+b>100){if(t.id==='ogRi')b=100-a;else a=100-b}S.r=[a,b]}
  else return;
  keep();result();refocus('#'+t.id)};
+// Accès direct à l'exemple, même quand il est replié
+el('ogVoir').addEventListener('click',()=>{el('ogEx').open=true;el('ogDemo').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
 box.addEventListener('click',onClick);box.addEventListener('change',onChange);
 el('ogD').open=!S.done;draw();
 // Reprise de Mon Espace Sparta, relu à chaque ouverture de la page
