@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=81"></script>
+<script src="i18n.js?v=82"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#261910;--ink:#ffffff;--mute:#e5d2be;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#ffcf9e;--steel:#b57c45;--amber:#da9b3d}
@@ -1302,6 +1302,15 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
 .emo.bou{width:162px;margin-left:-81px}.bou .g,.bou .d{transform-origin:50% 100%;clip-path:polygon(0 0,51.5% 0,51% 12%,51.5% 20%,52.6% 29%,50% 33%,52.4% 40%,51% 48%,49.3% 54%,50% 67%,48.8% 79%,49.3% 100%,0 100%);animation:embg 4.4s ease-in-out infinite}.bou .d{clip-path:polygon(100% 0,51.5% 0,51% 12%,51.5% 20%,52.6% 29%,50% 33%,52.4% 40%,51% 48%,49.3% 54%,50% 67%,48.8% 79%,49.3% 100%,100% 100%);animation-name:embd}
 @keyframes embg{0%,100%{transform:translateX(-1px) rotate(-1deg)}45%{transform:translateX(-7px) rotate(-6deg)}56%{transform:translateX(3px)}62%{transform:translateX(-3px) rotate(-2deg)}}@keyframes embd{0%,100%{transform:translateX(1px) rotate(1deg)}45%{transform:translateX(7px) rotate(6deg)}56%{transform:translateX(-3px)}62%{transform:translateX(3px) rotate(2deg)}}
 .emo.med{width:115.3px;margin-left:-57.6px;transform-origin:50% 0;animation:embal 3.6s ease-in-out infinite alternate}@keyframes embal{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}.med em{position:absolute;left:0;right:0;top:61.5%;translate:0 -50%;font:700 46px/1 'Grenze',serif;font-style:normal;color:#2f3640;text-shadow:0 1px 0 #fff9}
+/* flèche « retour en haut » : médaillon de bois cerclé d'or, flèche de feu. Au-dessus de la barre du bas sur téléphone, sous les fenêtres et le menu. */
+#hautB{--hb:0px;position:fixed;z-index:700;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(var(--tb,0px) + 18px + var(--hb));width:54px;height:54px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid #e9b872;background:radial-gradient(circle at 50% 78%,rgba(255,138,50,.5),transparent 62%),linear-gradient(#4a3120,#1d130d);box-shadow:0 0 0 3px rgba(18,11,7,.75),0 6px 18px rgba(0,0,0,.55),0 0 18px rgba(255,150,60,.3);opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .22s,transform .22s,visibility .22s,box-shadow .22s}
+#hautB.on{opacity:1;visibility:visible;transform:none}
+#hautB svg{width:30px;height:30px;filter:drop-shadow(0 0 5px rgba(255,150,60,.75));transition:transform .22s}
+#hautB:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(hover:hover){#hautB:hover{box-shadow:0 0 0 3px rgba(18,11,7,.75),0 6px 18px rgba(0,0,0,.55),0 0 28px rgba(255,160,70,.7)}#hautB:hover svg{transform:translateY(-3px)}}
+@media(max-width:760px){#hautB{right:12px;bottom:calc(var(--tb,0px) + 12px + var(--hb));width:48px;height:48px}#hautB svg{width:27px;height:27px}}
+@media(prefers-reduced-motion:reduce){#hautB,#hautB svg{transition:none}}
+@media print{#hautB{display:none}}
 </style>
 </head>
 <body>
@@ -3235,5 +3244,17 @@ add('espace-calcul.js?v=2').then(()=>window.ESP_BASE()).then(()=>add('espace-equ
 <script>(()=>{const b=document.getElementById('gcAutoB');if(!b)return;
 const st=()=>{const my=window.__ACC&&window.__ACC.my;const has=!!(my&&my.mid);b.textContent=has?'Voir mes cadeaux reçus':my?'Ajouter mon ID':"M'inscrire";b.classList.toggle('done',has)};st();setInterval(st,3000);
 b.addEventListener('click',()=>{const my=window.__ACC&&window.__ACC.my;if(!my){const a=document.getElementById('accBtn');if(a){a.click();setTimeout(()=>{const f=document.getElementById('gName');if(f)f.focus()},300)}return}window.ESP_TAB='cad';if(window.ESPACE)ESPACE.onglet('cad');location.hash='#compte'})})()</script>
+<button type="button" id="hautB" aria-label="Revenir en haut de la page" title="Revenir en haut de la page"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="hautG" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0c4"/><stop offset=".5" stop-color="#ffb066"/><stop offset="1" stop-color="#f0702a"/></linearGradient></defs><path d="M16 3 28 16.5 21 15v13l-5-3.5L11 28V15l-7 1.5Z" fill="url(#hautG)" stroke="#5a2408" stroke-width="1.2" stroke-linejoin="round"/></svg></button>
+<script>// Flèche « retour en haut » : visible dès qu'on est descendu d'un peu plus d'un demi-écran
+(()=>{const b=document.getElementById('hautB');let t=0;
+const maj=()=>{t=0;const on=scrollY>innerHeight*.6;b.classList.toggle('on',on);if(!on)return;
+ // un bandeau posé en bas (nouvelle version, base injoignable, « Analyser mes héros ») : la flèche se place au-dessus
+ let h=0;const pied=innerHeight-(document.querySelector('.tbar')?.offsetHeight||0);
+ for(const e of document.querySelectorAll('.newver,.fbdown,#ogGo')){const r=e.getBoundingClientRect();if(r.height&&r.bottom>pied-90&&r.top<pied&&r.right>innerWidth-80)h=Math.max(h,pied-r.top)}
+ b.style.setProperty('--hb',Math.round(h)+'px')};
+const dem=()=>{if(!t)t=requestAnimationFrame(maj)};
+addEventListener('scroll',dem,{passive:true});addEventListener('resize',dem);addEventListener('hashchange',dem);new MutationObserver(dem).observe(document.body,{childList:true});
+b.addEventListener('click',()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));maj()})();
+</script>
 </body>
 </html>
