@@ -11,6 +11,7 @@ for(const k of [null,0,9,47,51,54]){
  a.ESPEQU={chef:()=>({g:k,t:[0,1,2].map(()=>k==null?k:Math.min(18,Math.floor(k/3)))}),hero:()=>({q:2,f:k==null?k:Math.floor(k/3)})};
  a.ESPHER={mes:()=>k?[{h:{n:'Test',id:'ok'}}]:[],get:()=>({pas:4,frag:0})};
  a.ESPEXP={get:()=>({o:1,s:[4,3,2,1]})};a.ESPANI={get:()=>({n:k?30:null}),effets:()=>[]};
+ a.eval(read('experts.js')+';window.meta=EXPERTS;window.labels=Object.fromEntries(EXP_EV)');a.eval(read('wos/experts.js'));a.ESPEXP.catalog=a.meta;a.ESPEXP.labels=a.labels;
  a.eval(scores);a.eval(read('espace-calcul.js'));a.eval(read('wos/animaux.js'));
  f.HTMLElement.prototype.scrollIntoView=()=>{};
  f.addEventListener('error',e=>{console.error(e.message);process.exitCode=1});
@@ -19,6 +20,9 @@ for(const k of [null,0,9,47,51,54]){
  const ok=()=>assert(!/NaN|undefined|El cafard|Infinity/.test(d.body.textContent),d.body.textContent.match(/.{0,30}(?:NaN|undefined|El cafard|Infinity).{0,30}/)?.[0]);
  const choose=v=>{let e=d.querySelector('#chooseGoal');e.value=v;e.dispatchEvent(new f.Event('input',{bubbles:true}));ok()};
  for(const stat of ['atk','hp','let','def'])for(const u of ['t','l','i']){click('[data-stat="'+stat+'"]');click('[data-unit="'+u+'"]');ok()}
+ click('[data-lens=pets]');assert.equal(d.querySelectorAll('#insights details').length,14);ok();
+ click('[data-lens=experts]');assert.equal(d.querySelectorAll('#insights details').length,11);ok();
+ click('[data-lens=overview]');
  for(const opt of Array.from(d.querySelector('#chooseGoal').options))choose(opt.value);
  for(const tab of ['svs','duel','mobil','coach']){click('[data-tab="'+tab+'"]');ok()}
  assert.equal(JSON.stringify(data),before);

@@ -38,4 +38,4 @@ box.addEventListener('change',ev=>{const k=ev.target.dataset.ex;if(!k)return;con
  put(x,d);maj(`[data-ex="${k}"]`)});
 const reset=()=>{};
 const lisible=()=>L.map(x=>{const d=get(x);return{expert:x.n,debloque:d.o===null?null:!!d.o,relation:d.r,competences:Object.fromEntries(x.s.map(([n],i)=>[n,d.s[i]]))}});
-return{html,etat,pret,reset,lisible,get,put,max:x=>V[x.k].s.map(s=>s[0])}})();
+return{catalog:L,labels:LAB,html,etat,pret,reset,lisible,get,put,max:x=>V[x.k].s.map(s=>s[0])}})();

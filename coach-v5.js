@@ -168,7 +168,7 @@ function missionScore(){
  C.mobil.days[0].it.forEach(([,p],i)=>{let q=missions[i]||0;count+=q;if(multi[i]===2)x2+=q;v+=q*(multi[i]===1?Math.ceil(p*1.2/10)*10:multi[i]===2?2*p:p)});
  $('mt').innerHTML='<div class="stats">'+sc(fmt(v*(1+.02*(multi.level||0))),'Points de missions','Avec bonus')+sc(count,'Tentatives',Math.max(0,count-9)+' au-delà des 9 initiales')+sc(x2,'Exclusives ×2','Une par jour au maximum')+'</div><p>Vérifie les missions proposées et tes tentatives. Ces quantités sont indépendantes des autres simulations.</p>';
 }
-const materials={all:'Alliage',sol:'Solution',pla:'Plans',amb:'Ambre',gui:'Guides',pta:'Plans de talisman',sec:'Secrets',ess:'Pierres d’essence',myt:'Doublons mythiques',frag:'Fragments du héros proposé',nou:'Nourriture',mdr:'Manuels',pot:'Potions',ser:'Sérums',cri:'Cristaux de feu',via:'Viande (M)',boi:'Bois (M)',cha:'Charbon (M)',fer:'Fer (M)',liv:'Livres de savoir',raf:'Cristaux raffinés',steel:'Acier',shard:'Éclats de cristal'};
+const materials={sce:'Sceaux',all:'Alliage',sol:'Solution',pla:'Plans',amb:'Ambre',gui:'Guides',pta:'Plans de talisman',sec:'Secrets',ess:'Pierres d’essence',myt:'Doublons mythiques',frag:'Fragments du héros proposé',nou:'Nourriture',mdr:'Manuels',pot:'Potions',ser:'Sérums',cri:'Cristaux de feu',via:'Viande (M)',boi:'Bois (M)',cha:'Charbon (M)',fer:'Fer (M)',liv:'Livres de savoir',raf:'Cristaux raffinés',steel:'Acier',shard:'Éclats de cristal'};
 let simulated4=null;let stat='atk',unit='l',scope='step',pin='',steps={};
 const statNames={let:'Létalité',hp:'Santé',atk:'Attaque',def:'Défense'},units4={i:'Infanterie',l:'Lanciers',t:'Tireurs'};
 const pieces4={'Montre':'watch','Bâton':'staff','Chapeau':'hat','Bague':'ring','Manteau':'coat','Pantalon':'pants','Casque':'head','Gants':'glove','Ceinture':'belt','Bottes':'boot'};
@@ -229,7 +229,62 @@ function picker4(){
  return '<div class="ey group">Statistique</div><div class="choices">'+buttons(statNames,stat,'stat')+'</div><div class="ey group">Troupes</div><div class="choices troop">'+buttons(units4,unit,'unit')+'</div>'+
  (['atk','def'].includes(stat)?'<div class="ey group">Progression</div><div class="choices scope">'+buttons({step:'Une étape',full:'Palier entier'},scope,'scope')+'</div><details><summary>Étapes déjà faites</summary><small>À confirmer dans le jeu.</small><div class="grid">'+source.filter(x=>x.kind==='gear'&&x.unit===unit&&stepsOK(x)).map(x=>'<label>'+x.title+'<select data-piece="'+x.title+'">'+opts(['0/5','1/5','2/5','3/5','4/5'],steps[x.title]||0)+'</select></label>').join('')+'</div></details>':'');
 }
+let lens='overview',quotes={}
+function insights(ranked){
+ const target=statNames[stat], rows=[], pets=[], experts=[]
+ const cost=(k,n)=>{
+ const v=k==='liv'?stock[keys[4]]:gear[k]??extra[k]??''
+ return line(materials[k]||'Sceaux',(v===''?'?':fmt(v))+' / '+fmt(n)+(v===''?' · stock inconnu':v<n?' · manque '+fmt(n-v):' ✓'))
+ }
+ const effect=([l,g,v,u],i,j,add)=>{
+ const at=n=>n===0?0:Array.isArray(v)?v[n-1]:v*n
+ const a=at(i),b=at(j),view=x=>x==null?'?':g+fr4(x)+u
+ if(j>i&&l.toLowerCase().includes(target.toLowerCase())&&g==='+'&&u.trim()==='%')add(a==null||b==null?null:b-a)
+ return line(l,view(a)+(i===j?'':' → '+view(b)))
+ }
+ for(const a of app.WOS_ANIMAUX){
+ const n=app.ESPANI.get(a).n,i=Math.floor(n/10),j=Math.min(i+1,a.max/10),match=a.id===petNames[stat]
+ let body=n?a.eff.map(f=>effect(f,i,j,d=>rows.push([a.n,d,'Activation · '+a.d+' · niveau '+j*10,true]))).join(''):''
+ const price=app.QG_PET[a.r]?.t[i]
+ if(n&&j>i&&price)body+='<p>Tranche '+i*10+' → '+j*10+(n%10?' · coût complet, déduis les dépenses déjà faites en jeu':' · stock / coût')+'</p>'+price.map((v,k)=>v?cost(['nou','mdr','pot','ser'][k],v):'').join('')
+ pets.push([match,'<details '+(match?'open':'')+'><summary>'+a.n+' · '+(!n?n===0?'Verrouillé':'À renseigner':n===a.max?'Maximum · '+n:n+' → '+j*10)+'</summary><p>'+a.c+(a.d?' · durée '+a.d:'')+(a.re?' · recharge '+a.re:'')+'</p>'+body+'</details>'])
+ }
+ for(const x of app.ESPEXP.catalog||[]){
+ const w=app.WOS_EXPERTS[x.k],p=app.ESPEXP.get(x),context=x.ev.map(e=>app.ESPEXP.labels[e]).join(' · ')
+ let match=false
+ const block=(title,n,max,fx,key,rel=false)=>{
+ if(n==null)return line(title,'À renseigner')
+ const i=rel?1+Math.floor(n/10):n,j=Math.min(i+1,rel?11:max),end=rel?(j-1)*10:j
+ const special=!['romulus','gareth'].includes(x.k)
+ const label=title+' · '+n+(n===max?' (max)':' → '+end)
+ const effects=fx.map(f=>effect(f,i,j,d=>{
+ match=true
+ rows.push([x.n+' · '+label,d,(special?context:'Troupes')+' · '+(!n&&!rel?'déblocage requis':'prérequis à vérifier'),special])
+ })).join('')
+ const k=rel?'sce':'liv',amount=quotes[key]??(key==='valerie0'&&n===6?3000:'')
+ return '<div class="skill6"><b>'+label+'</b>'+effects+(n===max?'':'<label>'+ (rel?'Sceaux':'Livres')+' requis en jeu <input type="number" min="0" data-quote="'+key+'" value="'+amount+'" placeholder="?"></label><div class="balance">'+(amount===''?'':cost(k,amount))+'</div>')+'</div>'
+ }
+ const body=p.o===1?block('Relation',p.r,100,w.t,x.k+'r',true)+w.s.map(([m,fx],i)=>block(x.s[i][0],p.s[i],m,fx,x.k+i)).join(''):'Renseigne ton profil dans Mes experts.'
+ experts.push([match,'<details><summary><img src="img/experts/'+x.k+'-640.webp" alt="">'+x.n+' · '+(p.o===0?'Verrouillé':p.o!==1?'À renseigner':context)+(match?' · '+target:'')+'</summary>'+body+'</details>'])
+ }
+ for(const x of ranked)rows.push([x.title,x.delta,x.ready?'Stock suffisant':x.unknown.length?'Stock à préciser':fmt(x.wall.gap)+' '+materials[x.wall.k]+' à réunir',false])
+ if(unit==='t'&&stat==='let'&&extra.tech!=='5'){
+ const t=proposals().tech
+ rows.push(['Exalted Cadence',extra.tech===''?null:3,t.status,false])
+ }
+ const group=(title,list)=>list.length?'<h3>'+title+'</h3>'+list.map(([name,d,note])=>line(name+'<br><small>'+note+'</small>',d==null?'À vérifier':'+'+fr4(d)+' pt'+(d>1?'s':''))).join(''):''
+ rows.sort((a,b)=>(b[1]??-1)-(a[1]??-1))
+ const cards=list=>list.sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join('')
+ const out=$('insights')
+ out.innerHTML='<div class="ey">'+target+' · '+units4[unit]+'</div><div class="row">'+Object.entries({overview:'Comparer les gains',pets:'Animaux',experts:'Experts'}).map(([k,v])=>'<button data-lens="'+k+'" aria-pressed="'+(lens===k)+'">'+v+'</button>').join('')+'</div>'+
+ (lens==='pets'?'<p>Compétences activables · priorité au bonus choisi. Affinage exclu.</p>'+cards(pets):lens==='experts'?'<p>Vérifie les conditions de relation et de déblocage en jeu. Saisis les coûts du prochain palier pour simuler chaque dépense séparément. Stock de livres · '+(stock[keys[4]]===''?'?':fmt(stock[keys[4]]))+'</p>'+cards(experts):
+ '<p>Gain brut par palier en points de pourcentage. Les coûts et conditions diffèrent.</p>'+group('Bonus de troupes',rows.filter(r=>!r[3]&&r[1]>0))+group('Activations et événements',rows.filter(r=>r[3]&&r[1]>0))+group('Gain à confirmer',rows.filter(r=>r[1]==null))+(rows.length?'':'Aucun gain connu pour cette sélection.')+'<small>Recherche couverte · Exalted Cadence pour la létalité des tireurs. Les niveaux inconnus et les paliers terminés sont exclus.</small>')+
+ '<p><small>Tables du QG · <a target="_blank" href="wos/animaux.js">Animaux</a> · <a target="_blank" href="wos/experts.js">Experts</a> · ? = valeur inconnue</small></p>'
+ out.onclick=e=>{if(e.target.dataset.lens){lens=e.target.dataset.lens;insights(ranked)}}
+ out.oninput=e=>{const el=e.target,k=el.dataset.quote;if(!k)return;quotes[k]=read(el.value);el.parentNode.nextElementSibling.innerHTML=quotes[k]===''?'':cost(k.endsWith('r')?'sce':'liv',quotes[k])}
+}
 function draw4(){
+ insights(candidates4())
  const ranked=candidates4(),p=ranked.find(x=>x.id===pin)||ranked[0];
  if(!p){
   $('priorities').innerHTML='<div class="box"><h2>'+statNames[stat]+' · '+units4[unit]+'</h2><p>Aucun palier calculable. Vérifie les niveaux dans Mon équipement. Les pièces au maximum sont exclues.</p><button data-tab="svs">Calculer mes points</button></div>';
@@ -278,7 +333,7 @@ const goals={
  arena:['Arène','Vérifie que le héros fait partie de ton équipe avant de lui attribuer des fragments.','hero boot glove']
 };
 let extra,tracking,versus,goal='stats';
-function startCoach(){simulated4=null;stat='atk';unit='l';pin='';steps={};scope='step';
+function startCoach(){quotes={};lens='overview';simulated4=null;stat='atk';unit='l';pin='';steps={};scope='step';
  extra={steel:'',shard:'',frag:'',tech:'',academy:'',garb:'',rom:''};tracking='';versus='';goal='stats'
 }
 function proposals(){
@@ -359,7 +414,7 @@ function coachUI(){
  const stockNames=Object.keys(materials).concat('rom');
  const choice=(key,label,options)=>'<label>'+label+'<select id="ex_'+key+'">'+options.map(([k,t])=>'<option value="'+k+'" '+(String(extra[key])===String(k)?'selected':'')+'>'+t+'</option>').join('')+'</select></label>';
  const yn=[['','À préciser'],['oui','Oui'],['non','Non']];
- $('coach').innerHTML='<div class="box" id="filters"><label class="ey">Mon objectif<select id="chooseGoal">'+Object.entries(goals).map(([k,g])=>'<option value="'+k+'" '+(goal===k?'selected':'')+'>'+g[0]+'</option>').join('')+'</select></label>'+(goal==='stats'?'':'<p>'+goals[goal][1]+'</p>')+(goal==='stats'?picker4():'')+'<div class="row" '+(goal==='stats'?'hidden':'')+'><button id="editMat">Mes stocks et recherches ↓</button><button id="compare">Comparer deux paliers ↓</button></div></div><div id="priorities"></div><details id="materials"><summary>Stocks, niveaux de recherche et coûts à confirmer</summary><div class="grid">'+
+ $('coach').innerHTML='<div class="box" id="filters"><label class="ey">Mon objectif<select id="chooseGoal">'+Object.entries(goals).map(([k,g])=>'<option value="'+k+'" '+(goal===k?'selected':'')+'>'+g[0]+'</option>').join('')+'</select></label>'+(goal==='stats'?'':'<p>'+goals[goal][1]+'</p>')+(goal==='stats'?picker4():'')+'<div class="row" '+(goal==='stats'?'hidden':'')+'><button id="editMat">Mes stocks et recherches ↓</button><button id="compare">Comparer deux paliers ↓</button></div></div>'+(goal==='stats'?'<section id="insights" class="box"></section>':'')+'<div id="priorities"></div><details id="materials"><summary>Stocks, niveaux de recherche et coûts à confirmer</summary><div class="grid">'+
  choice('tech','Exalted Cadence',[['','Inconnu'],...Array.from({length:6},(_,i)=>[i,'Niveau '+i])])+choice('academy','Académie de guerre FC9 ou +',yn)+choice('garb','Exalted War Garb 5',yn)+stockNames.map(k=>input('ex_'+k,k==='liv'?stock[keys[4]]:k==='raf'?stock[keys[1]]:gear[k]??extra[k]??'',materials[k]||'Livres requis · Romulus')).join('')+'</div><p>Une case vide signifie « inconnu ». Les stocks sont simulés localement. Les options comparent des dépenses alternatives, jamais cumulées.</p><button id="returnCoach">Voir les priorités ↑</button></details><div id="comparison"></div><div id="diag"></div>';
  draw();
  $('editMat').onclick=()=>{$('materials').open=true;$('materials').scrollIntoView()};
