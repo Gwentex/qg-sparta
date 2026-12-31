@@ -69,7 +69,6 @@ const I18N={
 "Ton espace ne se charge pas. Recharge la page. Les calculateurs marchent quand même.":["Your space does not load. Reload the page. The calculators still work.", "Dein Bereich lädt nicht. Lade die Seite neu. Die Rechner funktionieren trotzdem."],
 "Mise à jour via le jeu":["Update from the game", "Aus dem Spiel aktualisieren"],
 "Mettre à jour mon compte via le jeu":["Update my account from the game", "Mein Konto aus dem Spiel aktualisieren"],
-"Ton IA lit le jeu et remplit ton espace. Touche ici pour voir comment faire.":["Your AI reads the game and fills in your space. Tap here to see how.", "Deine KI liest das Spiel und füllt deinen Bereich aus. Tippe hier, um zu sehen, wie es geht."],
 "Trois étapes : copie le texte, donne-le à ton IA, colle sa réponse. Tu vérifies tout avant d'enregistrer.":["Three steps: copy the text, give it to your AI, paste its answer. You check everything before saving.", "Drei Schritte: Text kopieren, deiner KI geben, Antwort einfügen. Du prüfst alles vor dem Speichern."],
 "Mettre tous tes experts au niveau maximum ?":["Set all your experts to max level?", "Alle deine Experten auf die Höchststufe setzen?"],
 "Choisis le niveau de relation et les 4 compétences de chaque expert. Tout s'enregistre tout seul.":["Choose the relationship level and the 4 skills of each expert. Everything saves automatically.", "Wähle für jeden Experten die Beziehungsstufe und die 4 Fähigkeiten. Alles wird automatisch gespeichert."],
