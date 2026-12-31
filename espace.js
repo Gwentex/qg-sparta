@@ -1,6 +1,6 @@
 // Mon Espace Sparta (#espace) : tableau de bord, profil du joueur et appareils. Chargé seulement à l'ouverture de la page.
 (async()=>{
-const FB=window.__FB,DB=window.ESPDB,HE=window.ESPHER,EQ=window.ESPEQU,AN=window.ESPANI,EX=window.ESPEXP,RE=window.ESPREL,box=document.getElementById('espBox');if(!FB||!DB||!HE||!EQ||!AN||!EX||!RE||!box)return;await FB.ready;
+const FB=window.__FB,DB=window.ESPDB,HE=window.ESPHER,EQ=window.ESPEQU,AN=window.ESPANI,EX=window.ESPEXP,RE=window.ESPREL,IM=window.ESPIMP,LI=window.ESPLIEN,box=document.getElementById('espBox');if(!FB||!DB||!HE||!EQ||!AN||!EX||!RE||!IM||!LI||!box)return;await FB.ready;
 const $=id=>document.getElementById(id);
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>(+n).toLocaleString('fr-FR',{maximumFractionDigits:1});
@@ -12,7 +12,7 @@ const fcN=v=>/^FC/.test(v)?v:'Niveau '+v;
 const GMAX=17;
 // Champs du profil : [clé, libellé, vide ?]
 const F=[['dep','Profil de dépense'],['fc','Fourneau'],['pw','Puissance (en millions)'],['gen','Dernière génération de héros de ton État'],['trp','Palier de troupes le plus haut'],['mar','Capacité d\'une marche'],['nbm','Nombre de marches'],['obj','Objectif principal'],['pid','ID de joueur']];
-const razl=()=>{DB.vide();HE.reset();EX.reset()};
+const razl=()=>{DB.vide();HE.reset();EX.reset();IM.reset()};
 let tab=window.ESP_TAB||'dash',msg='',busy=false,code=null,resc=null,ids=null;
 const prof=()=>DB.st&&DB.st.data&&DB.st.data.prof||{};
 const has=(p,k)=>p[k]!==undefined&&p[k]!==''&&p[k]!==null;
@@ -38,7 +38,7 @@ function dash(){const p=prof(),miss=F.filter(([k])=>!has(p,k)),d=DB.st.data,x=EQ
  <div class="r"><span>Dernière mise à jour</span><b>${e(day(d.at))}</b></div></div></div>
  <div class="card"><h3>${miss.length?'À compléter':'Ton profil est complet'}</h3>
  ${miss.length?`<div class="pcsum">${miss.map(([,l])=>`<div class="r"><span>${e(l)}</span></div>`).join('')}</div><p style="margin:14px 0 0"><button type="button" class="primary" data-et2="prof">Compléter mon profil</button></p>`:'<p class="note">Pense à le mettre à jour quand ton Fourneau ou ta puissance change.</p>'}
- <h3 style="margin-top:20px">Accès rapides</h3><p class="esq"><button type="button" class="ghost" data-et2="her">Mes héros</button><button type="button" class="ghost" data-et2="equ">Mon équipement</button><button type="button" class="ghost" data-et2="ani">Mes animaux</button><button type="button" class="ghost" data-et2="exp">Mes experts</button><button type="button" class="ghost" data-go="#compte">Mes calculateurs</button><button type="button" class="ghost" data-go="#evts">Événements</button><button type="button" class="ghost" data-go="#batailles">Batailles</button></p></div></div>`}
+ <h3 style="margin-top:20px">Accès rapides</h3><p class="esq"><button type="button" class="ghost" data-et2="her">Mes héros</button><button type="button" class="ghost" data-et2="equ">Mon équipement</button><button type="button" class="ghost" data-et2="ani">Mes animaux</button><button type="button" class="ghost" data-et2="exp">Mes experts</button><button type="button" class="ghost" data-et2="imp">Importer du jeu</button><button type="button" class="ghost" data-go="#compte">Mes calculateurs</button><button type="button" class="ghost" data-go="#evts">Événements</button><button type="button" class="ghost" data-go="#batailles">Batailles</button></p></div></div>`}
 
 function form(){const p=prof(),k=known(),v=x=>has(p,x)?p[x]:k[x]??'',from=Object.keys(k).filter(x=>!has(p,x));
  const lab=(x,h)=>`<label>${e(F.find(f=>f[0]===x)[1])}${h}</label>`;
@@ -51,12 +51,9 @@ function form(){const p=prof(),k=known(),v=x=>has(p,x)?p[x]:k[x]??'',from=Object
  ${lab('pid',`<input name="pid" inputmode="numeric" pattern="[0-9]{6,12}" maxlength="12" title="6 à 12 chiffres" value="${e(v('pid'))}">`)}</div>
  <p style="margin:16px 0 0"><button type="submit" class="primary">Enregistrer</button></p>${say(msg)}
  <p class="note">Ton profil est enregistré en ligne. Les autres joueurs ne peuvent pas le lire. Les officiers voient seulement ton pseudo, la date de mise à jour et si ton profil est prêt.</p></form>`}
-const joinF=()=>`<form id="esJoin" class="pgf"><label>Code d'association<input id="esCode" autocomplete="off" autocapitalize="characters" maxlength="14" placeholder="ABCDE-FGHJK" required translate="no"></label><button type="submit" class="ghost">Ouvrir mon espace</button></form>`;
-function devs(){const live=code&&code.exp>Date.now();
- return `<div class="calc"><div class="card"><h3>Ajouter un autre appareil</h3><ol class="esol"><li>Sur le nouvel appareil, demande l'accès au QG et attends qu'un officier te valide.</li><li>Ici, crée un code. Il marche une seule fois, pendant 10 minutes.</li><li>Sur le nouvel appareil, ouvre Mon Espace Sparta et tape le code.</li></ol>
- ${live?`<p class="total" id="esShow" translate="no">${code.code.slice(0,5)}-${code.code.slice(5)}</p><p class="note">Valable jusqu'à ${e(new Date(code.exp).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}))} UTC. Ne le donne à personne : il ouvre ton espace.</p>`:''}
- <p style="margin:14px 0 0"><button type="button" class="${live?'ghost':'primary'}" id="esNew">${live?'Créer un autre code':'Créer un code'}</button></p>
- <h3 style="margin-top:22px">J'ai un code</h3>${joinF()}${say(msg)}</div>
+const joinF=()=>`<form id="esJoin" class="pgf"><label>Code d'association<input id="esCode" name="code" autocomplete="off" autocapitalize="characters" maxlength="14" placeholder="ABCDE-FGHJK" required translate="no"></label><button type="submit" class="ghost">Ouvrir mon espace</button></form>`;
+function devs(){
+ return `<div class="calc"><div class="card">${LI.html(code)}${say(msg)}</div>
  <div class="card"><h3>Mes données</h3><p class="note" style="margin:6px 0 14px">Tu peux garder une copie de tes données ou les supprimer. La suppression est définitive, sur tous tes appareils.</p><p class="esq"><button type="button" class="ghost" id="esExp">Télécharger mes données</button><button type="button" class="ghost" id="esDel">Supprimer mon espace</button></p>
  ${FB.who?idsF():''}${FB.adm?rescF():''}</div></div>`}
 // Officiers : relier un appareil validé à sa fiche de membre. La fiche est proposée si le pseudo correspond et que l'ID tapé ne dit pas le contraire
@@ -73,14 +70,20 @@ function render(){
  if(!DB.allowed()){box.innerHTML='<div class="card"><h3>Réservé aux joueurs validés</h3><p class="note" style="margin:6px 0 0">Demande ton accès au QG. Dès qu\'un officier t\'a validé, ton espace s\'ouvre ici.</p></div>';return}
  const st=DB.st,d=st&&st.data;
  if(!d){box.innerHTML=`<div class="calc">${form()}<div class="card"><h3>Déjà un espace ?</h3><p class="note" style="margin:6px 0 14px">Si tu as créé ton espace sur un autre appareil, ne le recrée pas ici. Sur l'autre appareil, ouvre « Mes appareils », crée un code et tape-le ici.</p>${joinF()}<p class="note" id="esMsg2" role="status"></p></div></div>`;return}
- box.innerHTML=`<div class="subtabs">${[['dash','Tableau de bord'],['prof','Mon profil'],['her','Mes héros'],['equ','Mon équipement'],['ani','Mes animaux'],['exp','Mes experts'],['dev','Mes appareils']].map(([k,l])=>`<button type="button" data-et2="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>`+(tab==='dash'?dash():tab==='prof'?form():tab==='her'?HE.html():tab==='equ'?EQ.html():tab==='ani'?AN.html():tab==='exp'?EX.html():devs())}
+ box.innerHTML=`<div class="subtabs">${[['dash','Tableau de bord'],['prof','Mon profil'],['her','Mes héros'],['equ','Mon équipement'],['ani','Mes animaux'],['exp','Mes experts'],['imp','Importer du jeu'],['dev','Mes appareils']].map(([k,l])=>`<button type="button" data-et2="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>`+(tab==='dash'?dash():tab==='prof'?form():tab==='her'?HE.html():tab==='equ'?EQ.html():tab==='ani'?AN.html():tab==='exp'?EX.html():tab==='imp'?IM.html():devs())}
 const fail=x=>/permission/i.test(String(x&&x.code||x))?"Refusé par la base. Recharge la page. Si le problème continue, parle à un officier.":/resource|quota/i.test(String(x&&x.code||x))?'La base du QG a atteint sa limite pour aujourd\'hui. Réessaie plus tard.':"L'envoi a échoué. Réessaie dans un moment.";
 const tell=(t,id)=>{const m=$(id||'esMsg');if(m)m.textContent=t};
 async function run(b,f,id){if(busy)return;busy=true;if(b)b.disabled=true;tell('',id);try{await f()}catch(x){console.warn('espace',x);tell(fail(x),id)}finally{busy=false;if(b&&b.isConnected)b.disabled=false}}
+// Google : la fenêtre doit s'ouvrir dans le clic, donc sans rien attendre avant
+async function goog(b,f){if(busy)return;busy=true;b.disabled=true;tell('');try{await f()}catch(x){console.warn('google',x);tell(LI.dit(x))}finally{busy=false;if(b.isConnected)b.disabled=false}}
 box.addEventListener('click',ev=>{const t=ev.target.closest('[data-et2]');if(t){if(busy)return;tab=t.dataset.et2;msg='';resc=null;ids=null;render();return}
  const b=ev.target.closest('button');if(!b)return;
  if(b.dataset.go){location.hash=b.dataset.go;return}
- if(b.id==='esNew')run(b,async()=>{code=await DB.newCode();render()});
+ if(b.id==='esNew')run(b,async()=>{await LI.qrLib().catch(()=>{});code=await DB.newCode();msg='';render()});
+ if(b.id==='elCop')run(b,async()=>{try{await navigator.clipboard.writeText(LI.url(code.code));tell('Lien copié.')}catch{prompt('Copie ce lien :',LI.url(code.code))}});
+ if(b.id==='elGo')goog(b,async()=>{const x=await LI.relier();if(x.r==='ok'){msg='Compte Google relié. Tu peux maintenant retrouver ton espace partout.';render();return}
+  if(!confirm("Ce compte Google ouvre déjà un autre espace. Ouvrir cet autre espace ici ? Celui de cet appareil ne s'ouvrira plus. Si tu n'en veux plus, annule et supprime-le d'abord."))return;await LI.passer(x.cred);location.reload()});
+ if(b.id==='elOub'&&confirm('Ne plus relier ce compte Google ? Tes données restent, mais tu ne pourras plus les retrouver avec Google.'))goog(b,async()=>{await LI.oublier();msg='Compte Google retiré.';render()});
  if(b.id==='esExp'){const u=URL.createObjectURL(new Blob([JSON.stringify({pseudo:DB.name(),maj:day(DB.st.data.at),profil:prof(),heros:HE.lisible(),equipement:EQ.lisible(),animaux:AN.lisible(),experts:EX.lisible()},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='mon-espace-sparta.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1000)}
  if(b.id==='esDel'&&confirm('Supprimer ton espace et toutes ses données ? Tu ne pourras pas revenir en arrière.'))run(b,async()=>{razl();await DB.wipe();tab='dash';msg='';code=null;render()});
  if(b.id==='esIds')run(b,async()=>{ids=await DB.idList();render()});
@@ -90,7 +93,7 @@ box.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,b=f.que
  if(f.id==='esForm')run(b,async()=>{const p={};for(const [k,v] of new FormData(f)){const s=String(v).trim();if(s==='')continue;p[k]=['pw','gen','mar','nbm'].includes(k)?+s:s}
   const first=!(DB.st&&DB.st.data),r=await DB.save(p);msg=r==='ok'?'Profil enregistré.':'Pas de réseau : ton profil est gardé sur cet appareil et partira dès le retour du réseau.';if(first)tab='dash';render()});
  if(f.id==='esJoin')run(b,async()=>{const mine=DB.st&&DB.st.data;if(mine&&!confirm('Remplacer l\'espace de cet appareil ? Ses données actuelles ne seront plus visibles ici, et seront supprimées si elles ont été créées sur cet appareil.'))return;
-  await DB.envoi();const r=await DB.join($('esCode').value);if(r==='ok'){razl();tab='dash';msg='';code=null;render()}else tell(r==='deja'?'Cet appareil ouvre déjà cet espace.':'Code inconnu, expiré ou déjà utilisé. Crée un nouveau code.',mine?'':'esMsg2')},$('esMsg2')?'esMsg2':'');
+  await DB.envoi();const r=await DB.join(f.elements.code.value);if(r==='ok'){razl();tab='dash';msg='';code=null;render()}else tell(LI.TXT[r],mine?'':'esMsg2')},$('esMsg2')?'esMsg2':'');
  if(f.dataset.esi)run(b,async()=>{const s=f.querySelector('select'),a=ids.find(x=>x.id===f.dataset.esi);if(!a||!s.value)return;await DB.idOk(a.id,s.value,`ID de ${a.name} confirmé : ${s.value}`);ids=ids.filter(x=>x!==a);msg='ID confirmé. Le joueur verra ses stats à la prochaine ouverture de son espace.';render()});
  if(f.id==='esResF')run(b,async()=>{const s=resc.sp.find(x=>x.id===$('esRe').value),a=resc.ac.find(x=>x.id===$('esRu').value);if(!s||!a)return;
   if(!confirm(`Rattacher l'appareil de ${a.name} à l'espace de ${s.name} ?`))return;await DB.rescue(s.id,a.id,`Espace de ${s.name} rattaché à l'appareil de ${a.name}`);resc=null;msg='Appareil rattaché. Le joueur peut recharger la page.';render()})});

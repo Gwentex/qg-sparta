@@ -52,20 +52,27 @@ const vide=()=>{clearTimeout(timer);att={};etat=''};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)envoi()});
 addEventListener('beforeunload',e=>{if(reste()){envoi();e.preventDefault()}});
 const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-async function newCode(){const code=Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>AB[b%32]).join(''),exp=Date.now()+6e5;
- await F.setDoc(D('espcodes/'+code),{eid:st.eid,exp});return{code,exp}}
+// Le code porte le pseudo de l'appareil qui le crée : le nouvel appareil n'attend pas une nouvelle validation (voir espcodes dans firestore.rules)
+async function newCode(){const code=Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>AB[b%32]).join(''),exp=Date.now()+6e5,m=okAcc()?acc().mid||'':'',d={eid:st.eid,exp,n:name(),m};
+ try{const i=await F.getDoc(D('espids/'+uid()));if(i.exists())d.g=i.data().gid}catch{}
+ await F.setDoc(D('espcodes/'+code),d);return{code,exp}}
 const clean=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-// Renvoie 'ok', 'faux' (code inconnu, expiré ou déjà utilisé) ou 'deja' (cet appareil ouvre déjà cet espace)
+// Ce que dit un code encore valable, ou null. Un appareil inconnu reçoit d'abord son identifiant anonyme, comme pour une demande d'accès
+async function voir(raw){const code=clean(raw);if(code.length!==10)return null;if(!uid())await F.signInAnonymously(FB.auth);
+ const s=await F.getDoc(D('espcodes/'+code));return s.exists()&&s.data().exp>Date.now()?{...s.data(),code}:null}
+// Renvoie 'ok', 'faux' (code inconnu, expiré ou déjà utilisé), 'deja' (cet appareil ouvre déjà cet espace), 'refus' (accès refusé par un officier) ou 'valide' (code sans pseudo : il faut d'abord l'accès)
 async function join(raw){
- const code=clean(raw);if(code.length!==10)return'faux';
- const s=await F.getDoc(D('espcodes/'+code));if(!s.exists()||s.data().exp<Date.now())return'faux';
- const eid=s.data().eid;if(st&&st.eid===eid)return'deja';
- const at=Date.now(),b=F.writeBatch(fs);
+ const c=await voir(raw);if(!c)return'faux';
+ const {eid,code}=c;if(st&&st.eid===eid)return'deja';
+ const at=Date.now(),b=F.writeBatch(fs),a=await F.getDoc(D('acces/'+uid())),ouvert=a.exists()&&a.data().st==='ok';
+ if(!ouvert&&!FB.who){if(a.exists()&&a.data().st==='non')return'refus';if(!c.n)return'valide'}
+ if(!ouvert&&c.n&&!(a.exists()&&a.data().st==='non'))b.set(D('acces/'+uid()),{uid:uid(),name:c.n,mid:c.m,st:'ok',at,by:'appareil',code});
+ if(c.g&&!(await F.getDoc(D('espids/'+uid()))).exists())b.set(D('espids/'+uid()),{gid:c.g,at,by:'appareil',code});
  b.set(D('espliens/'+uid()),{eid,at,code});if(off())b.set(D('espliens/'+off()),{eid,at,code});
  b.delete(D('espcodes/'+code));
  // L'ancien espace créé sur cet appareil est remplacé (le joueur l'a confirmé)
  if(st&&st.eid===uid()){b.delete(D('espaces/'+uid()));b.delete(D('esprep/'+uid()))}
- await b.commit();await load();return'ok'}
+ await b.commit();if(allowed())await load();return'ok'}
 async function wipe(){const b=F.writeBatch(fs),e=st.eid;b.delete(D('espaces/'+e));b.delete(D('esprep/'+e));
  if(st.uidLink)b.delete(D('espliens/'+uid()));if(st.offLink===e&&off())b.delete(D('espliens/'+off()));await b.commit();st={...st,eid:null,uidLink:null,offLink:null,data:null}}
 // Dépannage (Admin et Aide admin) : rattacher un appareil validé à un espace, avec une ligne au journal
@@ -79,4 +86,4 @@ async function idList(){const docs=async c=>(await F.getDocs(F.collection(fs,c))
  return ac.filter(a=>a.st==='ok'&&!deja.has(a.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name)))}
 async function idOk(to,gid,txt){const t=Date.now(),id=t+'_'+Math.random().toString(36).slice(2,7),b=F.writeBatch(fs);
  b.set(D('espids/'+to),{gid,at:t,by:off()});b.set(D('log/'+id),{id,t,by:off(),col:'espids',doc:to,op:'lien',txt:String(txt).slice(0,140)});await b.commit()}
-return{load,idList,idOk,save,put,envoi,vide,get etat(){return etat},newCode,join,wipe,rescueList,rescue,allowed,name,acc,get st(){return st}}})();
+return{load,idList,idOk,save,put,envoi,vide,get etat(){return etat},newCode,voir,join,wipe,rescueList,rescue,allowed,name,acc,get st(){return st}}})();
