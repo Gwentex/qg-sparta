@@ -1312,7 +1312,26 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
 @media(prefers-reduced-motion:reduce){#hautB,#hautB svg{transition:none}}
 @media print{#hautB{display:none}}
 </style>
-</head>
+<style>
+#spParty{display:none;pointer-events:none;position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 79% 50%,#b14b62,transparent 42%),radial-gradient(ellipse at 25% 120%,#802851,transparent 68%),linear-gradient(132deg,#150f26,#381637 65%,#140e29);z-index:2}
+#nextBox.spDay #spParty{display:block}
+#nextBox.spDay :is(#nxK,#nxC,#nxT,#nxW,#nxDots){z-index:3;max-width:60%;text-shadow:none}
+#nextBox.spDay #nxK{color:#ffdc91;letter-spacing:2px;font-size:12px}
+#nextBox.spDay #nxT{font-size:clamp(23px,3vw,40px);color:#fff2df!important;animation:spIn .65s both}
+#nextBox.spDay #nxC{font:italic 900 clamp(42px,6.1vw,80px)/1.17 Georgia,serif;letter-spacing:-.05em;background:linear-gradient(110deg,#ffbf5b 20%,#fffac9 36%,#ffb747 45%,#fff5b9 65%,#ffb84a 80%) 0 0/250% 100%;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #892a31);animation:spShine 4s infinite linear,spIn .75s .2s both;padding-right:.15em}
+#nextBox.spDay #nxW{color:#ffe7dc;font-size:clamp(14px,1.45vw,18px);line-height:1.28;animation:spIn .7s .75s both}
+#spParty svg{position:absolute;right:0;top:3%;height:94%;width:41%;filter:drop-shadow(0 6px 9px #390c29);animation:spIn .9s both}
+#spParty i{position:absolute;width:4px;height:7px;top:-10px;animation:spRain 5s infinite linear;opacity:.72}
+#spParty i:nth-child(odd){width:3px;height:3px;border-radius:50%;box-shadow:0 0 6px white;animation-duration:3.6s}
+.spFloat{animation:spBob 3s ease-in-out infinite}.spEyes,.spFire{transform-box:fill-box;transform-origin:center;animation:spBlink 4s infinite}.spFire{transform-origin:bottom;animation:spFlick .4s infinite alternate;filter:drop-shadow(0 0 6px orange)}
+@keyframes spRain{to{transform:translate(31px,480px) rotate(680deg)}}
+@keyframes spBlink{0%,44%,49%,100%{transform:scaleY(1)}46%{transform:scaleY(.04)}}
+@keyframes spBob{50%{transform:translateY(-7px)}}
+@keyframes spFlick{to{transform:scaleY(.75) rotate(10deg)}}
+@keyframes spShine{to{background-position:100% 0}}
+@keyframes spIn{from{opacity:0;transform:translateY(12px) scale(.93)}}
+@media(prefers-reduced-motion:reduce){#nextBox.spDay *{animation:none!important}}
+</style></head>
 <body>
 <header class="hero">
   <div class="wrap">
@@ -1357,6 +1376,36 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
   <section class="view" id="v-planning">
     <div class="next">
       <div class="big" id="nextBox">
+<div id="spParty" aria-hidden="true">
+<svg viewBox="0 0 260 290" fill="none">
+<defs>
+<linearGradient id="spHoney" x2="0" y2="1"><stop stop-color="#fff5aa"/><stop offset=".5" stop-color="#ffbf48"/><stop offset="1" stop-color="#b44b20"/></linearGradient>
+<radialGradient id="spFur" cx=".42" cy=".35" r=".7"><stop stop-color="white"/><stop offset=".65" stop-color="#ffe8da"/><stop offset="1" stop-color="#c18199"/></radialGradient>
+<linearGradient id="spBerry" x2=".8" y2="1"><stop stop-color="#ff9790"/><stop offset=".45" stop-color="#ec284e"/><stop offset="1" stop-color="#830e44"/></linearGradient>
+</defs>
+<ellipse cx="134" cy="266" rx="110" ry="13" fill="#260927" opacity=".6"/>
+<g class="spFloat">
+<g transform="rotate(-12 135 80)" stroke="#ffda83" stroke-width="3">
+<path d="M133 10V188"/><path fill="url(#spHoney)" d="M12 82Q38 27 133 20Q228 27 251 82Q219 64 192 82Q132 60 74 82Q44 64 12 82Z"/>
+<path d="M74 81Q85 32 133 20Q178 36 192 81M133 20V72" stroke="#b65c24"/><path d="M13 82v20m236-20v20"/><circle cx="13" cy="102" r="5" fill="#ff5177"/><circle cx="249" cy="102" r="5" fill="#ff5177"/></g>
+<g fill="url(#spFur)" stroke="#692744" stroke-width="3">
+<circle cx="78" cy="123" r="35"/><circle cx="187" cy="123" r="35"/>
+<g fill="#fa9da2" stroke="none"><circle cx="78" cy="123" r="24"/><circle cx="187" cy="123" r="24"/></g>
+<path d="M67 162Q77 94 132 94T197 162C215 220 54 220 67 162Z"/>
+<path fill="url(#spBerry)" d="M76 124Q98 35 191 85L206 103L166 96L176 123Z"/>
+<path d="M75 132Q54 122 77 110Q125 91 175 108Q197 119 177 131Q126 116 75 132Z"/><circle cx="205" cy="99" r="14"/></g>
+<g fill="#2c142b" class="spEyes"><ellipse cx="103" cy="152" rx="8" ry="11"/><ellipse cx="159" cy="152" rx="8" ry="11"/><g fill="white"><circle cx="100" cy="148" r="3"/><circle cx="156" cy="148" r="3"/></g></g>
+<path d="M120 173q12 18 24 0" fill="#8f2745"/><ellipse cx="132" cy="166" rx="10" ry="7" fill="#d94b6e"/><g fill="#ff94a0"><ellipse cx="87" cy="169" rx="10" ry="5"/><ellipse cx="177" cy="169" rx="10" ry="5"/></g>
+<path d="M72 196Q127 221 190 194" stroke="#c91742" stroke-width="21" stroke-linecap="round"/>
+</g>
+<ellipse cx="131" cy="259" rx="94" ry="14" fill="url(#spHoney)"/>
+<rect x="54" y="215" width="154" height="43" rx="10" fill="url(#spBerry)"/>
+<path d="M54 213Q130 194 208 213V229Q196 247 186 228T162 230T139 228T114 232T90 228T70 232Q51 245 54 213" fill="#fff6da"/>
+<path d="M65 249H197" stroke="#ffbf61" stroke-width="4"/>
+<g transform="translate(85 210)"><path d="M0 0V-22" stroke="#ffc548" stroke-width="8"/><path class="spFire" d="M0-23Q-13-28 1-46Q13-26 0-23" fill="#fff59a"/></g><g transform="translate(131 210)"><path d="M0 0V-22" stroke="#ffc548" stroke-width="8"/><path class="spFire" d="M0-23Q-13-28 1-46Q13-26 0-23" fill="#fff59a"/></g><g transform="translate(177 210)"><path d="M0 0V-22" stroke="#ffc548" stroke-width="8"/><path class="spFire" d="M0-23Q-13-28 1-46Q13-26 0-23" fill="#fff59a"/></g>
+</svg>
+<i style="left:0%;animation-delay:-0.00s;background:#fff2a1"></i><i style="left:37%;animation-delay:-0.63s;background:#ff799e"></i><i style="left:74%;animation-delay:-1.26s;background:#96fbff"></i><i style="left:11%;animation-delay:-1.89s;background:#fff"></i><i style="left:48%;animation-delay:-2.52s;background:#fff2a1"></i><i style="left:85%;animation-delay:-3.15s;background:#ff799e"></i><i style="left:22%;animation-delay:-3.78s;background:#96fbff"></i><i style="left:59%;animation-delay:-4.41s;background:#fff"></i><i style="left:96%;animation-delay:-0.04s;background:#fff2a1"></i><i style="left:33%;animation-delay:-0.67s;background:#ff799e"></i><i style="left:70%;animation-delay:-1.30s;background:#96fbff"></i><i style="left:7%;animation-delay:-1.93s;background:#fff"></i><i style="left:44%;animation-delay:-2.56s;background:#fff2a1"></i><i style="left:81%;animation-delay:-3.19s;background:#ff799e"></i><i style="left:18%;animation-delay:-3.82s;background:#96fbff"></i><i style="left:55%;animation-delay:-4.45s;background:#fff"></i><i style="left:92%;animation-delay:-0.08s;background:#fff2a1"></i><i style="left:29%;animation-delay:-0.71s;background:#ff799e"></i><i style="left:66%;animation-delay:-1.34s;background:#96fbff"></i><i style="left:3%;animation-delay:-1.97s;background:#fff"></i><i style="left:40%;animation-delay:-2.60s;background:#fff2a1"></i><i style="left:77%;animation-delay:-3.23s;background:#ff799e"></i><i style="left:14%;animation-delay:-3.86s;background:#96fbff"></i><i style="left:51%;animation-delay:-4.49s;background:#fff"></i><i style="left:88%;animation-delay:-0.12s;background:#fff2a1"></i><i style="left:25%;animation-delay:-0.75s;background:#ff799e"></i><i style="left:62%;animation-delay:-1.38s;background:#96fbff"></i><i style="left:99%;animation-delay:-2.01s;background:#fff"></i><i style="left:36%;animation-delay:-2.64s;background:#fff2a1"></i><i style="left:73%;animation-delay:-3.27s;background:#ff799e"></i><i style="left:10%;animation-delay:-3.90s;background:#96fbff"></i><i style="left:47%;animation-delay:-4.53s;background:#fff"></i><i style="left:84%;animation-delay:-0.16s;background:#fff2a1"></i><i style="left:21%;animation-delay:-0.79s;background:#ff799e"></i><i style="left:58%;animation-delay:-1.42s;background:#96fbff"></i><i style="left:95%;animation-delay:-2.05s;background:#fff"></i><i style="left:32%;animation-delay:-2.68s;background:#fff2a1"></i><i style="left:69%;animation-delay:-3.31s;background:#ff799e"></i><i style="left:6%;animation-delay:-3.94s;background:#96fbff"></i><i style="left:43%;animation-delay:-4.57s;background:#fff"></i><i style="left:80%;animation-delay:-0.20s;background:#fff2a1"></i><i style="left:17%;animation-delay:-0.83s;background:#ff799e"></i><i style="left:54%;animation-delay:-1.46s;background:#96fbff"></i><i style="left:91%;animation-delay:-2.09s;background:#fff"></i>
+</div>
         <svg class="flake" viewBox="0 0 100 100" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"><path d="M50 5v90M11 27.5l78 45M11 72.5l78-45M50 18l-9-9M50 18l9-9M50 82l-9 9M50 82l9 9M22 34l-12 3M22 34l-3-12M78 66l12-3M78 66l3 12M22 66l-12-3M22 66l-3 12M78 34l12 3M78 34l3-12"/></svg>
         <div class="nxscene" id="nxScene" aria-hidden="true"><i></i><i></i></div>
         <div class="nxart" aria-hidden="true"><span class="nxglow" id="nxGlow"></span><img id="nxImg" alt="" hidden><div class="chest" id="nxChest"><span class="rays"></span><span class="flash"></span><img class="c0" alt="" src="img/coffre.webp"><img class="c1" alt="" src="img/coffre-ouvert.webp"><span class="leak"></span><span class="ring"></span><span class="pz"><i style="--x:15;--h:67;--t:0.07s;--z:0.73"></i><i style="--x:124;--h:63;--t:0.07s;--z:0.73"></i><i class=g style="--x:109;--h:72;--t:0.01s;--z:0.94"></i><i style="--x:-115;--h:74;--t:0.02s;--z:0.93"></i><i class=r style="--x:139;--h:65;--t:0.17s;--z:1.05"></i><i style="--x:148;--h:60;--t:0.1s;--z:0.92"></i><i style="--x:-37;--h:58;--t:0.1s;--z:0.77"></i><i style="--x:64;--h:66;--t:0.1s;--z:1.01"></i><i class=g style="--x:136;--h:70;--t:0.02s;--z:1.01"></i><i style="--x:-54;--h:84;--t:0.02s;--z:1.09"></i><i class=r style="--x:138;--h:60;--t:0.11s;--z:0.97"></i><i style="--x:122;--h:89;--t:0.14s;--z:0.96"></i><i style="--x:82;--h:84;--t:0.05s;--z:1.14"></i><i style="--x:-26;--h:62;--t:0.1s;--z:0.99"></i><i class=g style="--x:25;--h:91;--t:0.05s;--z:1.24"></i><i style="--x:-90;--h:96;--t:0.08s;--z:1.12"></i><i class=r style="--x:-73;--h:94;--t:0.08s;--z:1.23"></i><i style="--x:-111;--h:99;--t:0.1s;--z:1.18"></i></span><span class="sp" style="left:18%;top:30%;--t:0s"></span><span class="sp" style="left:78%;top:22%;--t:0.5s"></span><span class="sp" style="left:70%;top:62%;--t:0.9s"></span><span class="sp" style="left:24%;top:66%;--t:1.3s"></span><span class="sp" style="left:52%;top:12%;--t:0.7s"></span></div></div>
@@ -2291,14 +2340,35 @@ new IntersectionObserver(e=>{const v=e[e.length-1].isIntersecting;if(v===nxVis)r
 const setT=(el,t)=>{if(el._t!==t){el._t=t;el.textContent=t}},setH=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 // Un événement = une seule diapositive (les autres dates de la semaine sont écrites dessous)
 const famKey=e=>['ours','joe','chant','fonderie','svs'].includes(e.type)?'t:'+e.type:(e.same||e.id);
+const spPreview=new URLSearchParams(location.search).get('fete')==='spouki';
+function spSlides(list,now){
+ const isSp=o=>/^birthday\s+spouki$/i.test(o.e.name.trim());
+ const party=list.find(o=>isSp(o)&&o.t<=now&&now<o.t+Number(o.e.dur)*60000);
+ if(!party&&!spPreview)return list;
+ const card=party||{e:{id:'sp-preview',name:'Birthday Spouki',type:'autre'},t:now-now%DAY};
+ const rest=list.filter(o=>!isSp(o)),out=[];
+ for(let i=0;i<Math.max(1,rest.length);i+=5){
+   if(i&&rest.length-i<3){out.push(...rest.slice(i));break}
+   out.push({...card,sp:true},...rest.slice(i,i+5))
+ }
+ return out
+}
 function renderHero(){const now=parisNow();if(nxVis===null)nxVis=!!$('nextBox').offsetParent;setT($('clock'),'UTC · '+dayLabel(now)+' · '+hm0(now));
  const up=upcoming(now,now+60*DAY);const vu=new Map(),wk=[];for(const o of upcoming(now,now+7*DAY)){const f=famKey(o.e),g=vu.get(f);if(g){if(!g.more.some(x=>x.e.id===o.e.id&&x.t===o.t))g.more.push(o);continue}const x={...o,more:[]};vu.set(f,x);wk.push(x)}if(!heroAt)heroAt=now;const first=up.find(o=>!o.e.auto||o.e.dur)||up[0];
- const AC=activeCodes(),gs=AC.length?[{gift:AC,e:{id:'gc_'+AC.map(c=>c.code).join('_'),name:'Codes cadeaux'},t:0}]:[];const sl=wk.length+gs.length>1?[...wk.slice(0,1),...gs,...wk.slice(1)]:[];if(sl.length){if(nxVis&&heroPause<Date.now()&&now-heroAt>=5000){heroIdx=(heroIdx+1)%sl.length;heroAt=now}heroIdx%=sl.length}
- const n=sl.length?sl[heroIdx]:first;setT($('nxK'),n&&n.gift?'Codes cadeaux · '+(heroIdx+1)+' sur '+sl.length:sl.length?'Cette semaine · '+(heroIdx+1)+' sur '+sl.length+(heroIdx===0?' · le prochain':''):'Prochain événement');
+ const AC=activeCodes(),gs=AC.length?[{gift:AC,e:{id:'gc_'+AC.map(c=>c.code).join('_'),name:'Codes cadeaux'},t:0}]:[];const deck=spSlides([...wk.slice(0,1),...gs,...wk.slice(1)],now),sl=deck.length>1||deck[0]?.sp?deck:[];if(sl.length){if(nxVis&&heroPause<Date.now()&&now-heroAt>=(sl[heroIdx]?.sp?8000:5000)){heroIdx=(heroIdx+1)%sl.length;heroAt=now}heroIdx%=sl.length}
+ const n=sl.length?sl[heroIdx]:first;$('nextBox').classList.toggle('spDay',!!n?.sp);setT($('nxK'),n&&n.gift?'Codes cadeaux · '+(heroIdx+1)+' sur '+sl.length:sl.length?'Cette semaine · '+(heroIdx+1)+' sur '+sl.length+(heroIdx===0?' · le prochain':''):'Prochain événement');
  setH($('nxDots'),sl.map((o,i)=>`<button type="button" data-nx="${i}"${o.gift?' class="gc"':''} aria-label="${esc(o.gift?'Codes cadeaux':evName(o.e))}"${i===heroIdx?' aria-current="true"':''}></button>`).join(''));
  const SK=sl.length?sceneKeys(sl):[],sk=sl.length?SK[heroIdx]:'';if(!nxMeas&&nxVis){nxScene(n,sk);if(sl.length>1){const nk=SK[(heroIdx+1)%sl.length];if(nk&&nk[0]!=='g'&&nk!==sceneNxt){sceneNxt=nk;new Image().src=sceneSrc(nk)}}}nxVs(n);nxGift(n&&n.gift?sk:'');{const ART={ours:'ours',joe:'joe',svs:'capitale',chateau:'chateau',fonderie:'fonderie',canyon:'citadelle',mobil:'mobile',forteresse:'forteresse',tyran:'dragonite'};const k=n?(n.gift?'cadeau':ART[n.e.type]||''):'';const src=k?'img/'+k+'.webp':'';if(($('nxImg').getAttribute('src')||'')!==src){if(src)$('nxImg').setAttribute('src',src);else $('nxImg').removeAttribute('src')}$('nxImg').hidden=!src;$('nextBox').classList.toggle('gift',!!(n&&n.gift));$('nxGlow').style.setProperty('--gc',n&&n.gift?'#ffcf9e':(T[n?.e?.type]||T.autre).c)}
  const hk=n?n.e.id+'@'+n.t:'';if(hk!==lastHero&&!nxMeas){lastHero=hk;$('nextBox').classList.remove('swap');void $('nextBox').offsetWidth;$('nextBox').classList.add('swap')}
  $('nxC').classList.toggle('gcode',!!(n&&n.gift));if(n&&n.gift){const G=n.gift;setT($('nxT'),G.length>1?'Codes cadeaux à échanger':'Code cadeau à échanger');$('nxT').title='';$('nxT').style.color='#ffcf9e';const key=G.map(c=>c.code).join('|');if($('nxC').dataset.gc!==key){$('nxC').dataset.gc=key;let i=0;$('nxC').innerHTML=G.map(g=>`<button type="button" class="gcx" data-gc="${esc(g.code)}" title="Cliquer pour copier"><b>${[...g.code].map(ch=>`<span style="--i:${i++}">${esc(ch)}</span>`).join('')}</b>${g.txt?`<small>${esc(g.txt)}</small>`:''}${g.until?`<em>jusqu'au ${esc(dayLabel(wall(g.until,'12:00')))}</em>`:''}</button>`).join('')}$('nxC').title='';setT($('nxW'),'Clique sur un code pour le copier · inscrit au QG avec ton ID : '+(G.length>1?'ils arrivent tout seuls':'il arrive tout seul')+' dans ta boîte aux lettres du jeu')}
+ else if(n?.sp){
+ delete $('nxC').dataset.gc;
+ $('nxC').title=$('nxT').title='';
+ setT($('nxK'),'GRC SPARTA  ✦  782');
+ setT($('nxT'),'Joyeux anniversaire,');
+ setT($('nxC'),'Spouki !');
+ setT($('nxW'),'Aujourd’hui, on se rallie autour de ton gâteau. Toute l’alliance t’embrasse !')
+ }
  else if(n){$('nxC').title='';delete $('nxC').dataset.gc;const ty=T[n.e.type]||T.autre;const nm=evName(n.e),mm=/^(.*?)\s*\((.*)\)$/.exec(nm);const title=(mm?mm[1]:nm).replace(/\s*:\s*/,' : ');setT($('nxT'),title);$('nxT').title=nm;$('nxT').style.color=ty.c;$('nxC').textContent=cdTxt(n.t-now);setT($('nxW'),dayLabel(n.t)+' à '+hm(n.t)+(mm?' · '+mm[2]:'')+(n.e.note?' · '+n.e.note:'')+(n.more&&n.more.length?' · ensuite '+n.more.slice(0,2).map(o=>{const a=evName(o.e).replace(/\s*\(.*\)$/,''),d=a!==(mm?mm[1]:nm)?' ('+(a.split(/\s*:\s*/)[1]||a)+')':'';return dayLabel(o.t)+(o.e.dur?' à '+hm(o.t):'')+d}).join(', ')+(n.more.length>2?'…':''):''))}
  else{setT($('nxT'),'Aucun événement prévu');$('nxT').style.color='';$('nxC').textContent='—';setT($('nxW'),"Ajoute un événement dans l'onglet Planning.")}
  const soon=upcoming(now,now+7*DAY).slice(0,4);
