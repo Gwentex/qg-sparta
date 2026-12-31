@@ -2,6 +2,7 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"Revenir en haut de la page":["Back to top of page","Zurück zum Seitenanfang"],
 "Prochaines dates":["Next dates","Nächste Termine"],
 "Gagne la préparation du SvS":["Win the SvS preparation", "Gewinne die SvS-Vorbereitung"],
 "Cinq jours pour marquer des points. La région qui gagne attaque le château chez l'autre, et sa propre région reste à l'abri de cette bataille.":["Five days to score points. The state that wins attacks the castle in the other state, and its own state stays safe from that battle.", "Fünf Tage, um Punkte zu sammeln. Die Region, die gewinnt, greift das Schloss der anderen an, und ihre eigene Region bleibt von dieser Schlacht verschont."],
