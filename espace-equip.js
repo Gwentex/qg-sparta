@@ -1,5 +1,5 @@
 // Mon Espace Sparta, onglet « Mon équipement » : équipement du chef, talismans et équipement des héros.
-// Les paliers et les niveaux viennent des calculateurs de « Mon compte » (window.QG_EQ, dans index.html) : une seule liste pour tout le QG.
+// Les paliers et les niveaux viennent des calculateurs de « Mon compte » (window.QG_EQ, dans espace-calcul.js) : une seule liste pour tout le QG.
 // Dans la base, espaces/<eid>.equ : c0 à c5 = « palier,talisman 1,talisman 2,talisman 3 » (palier 0 = aucune pièce, sinon rang dans la liste + 1),
 // h + type + 0 à 3 = « qualité,amélioration,forge ». Une valeur vide = pas renseignée. Ne jamais insérer un palier au milieu de la liste.
 window.ESPEQU=(()=>{

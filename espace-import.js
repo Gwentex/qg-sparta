@@ -2,13 +2,15 @@
 // Le QG n'appelle aucune IA et n'envoie rien ailleurs. La réponse est contrôlée valeur par valeur, montrée au joueur, puis enregistrée dans son seul espace.
 // Le texte collé n'est pas sûr : il n'est jamais mis dans la page sans e(), et seules les valeurs connues du QG sont gardées.
 window.ESPIMP=(()=>{
-const DB=window.ESPDB,HE=window.ESPHER,EQ=window.ESPEQU,AN=window.ESPANI,EX=window.ESPEXP,Q=window.QG_EQ,W=window.WOS_HEROS,P=window.WOS_ANIMAUX,X=EXPERTS,$=id=>document.getElementById(id),box=$('espBox');
+const DB=window.ESPDB,HE=window.ESPHER,EQ=window.ESPEQU,AN=window.ESPANI,EX=window.ESPEXP,CA=window.ESPCAL,Q=window.QG_EQ,W=window.WOS_HEROS,P=window.WOS_ANIMAUX,X=EXPERTS,$=id=>document.getElementById(id),box=$('espBox');
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SEC=[['heros','Mes héros'],['equ','Mon équipement'],['ani','Mes animaux'],['exp','Mes experts']],MAX=300000;
+const SEC=[['heros','Mes héros'],['equ','Mon équipement'],['ani','Mes animaux'],['exp','Mes experts'],['res','Mes réserves']],MAX=300000;
 let sec='',mode='pc',brut='',lu=null,dit='';
 
 // ----- le texte à donner à l'IA -----
 const noms=l=>l.join(', ');
+// Réserves : clé du QG (espace-calcul.js) et nom donné à l'IA
+const RN={cri:'cristaux_de_feu',raf:'cristaux_de_feu_raffines',via:'viande_millions',boi:'bois_millions',cha:'charbon_millions',fer:'fer_millions',vco:'vitesse_construction_pourcent',aco:'accelerateurs_construction_jours',ven:'vitesse_entrainement_pourcent',aen:'accelerateurs_entrainement_jours',all:'alliage_trempe',sol:'solution_de_polissage',pla:'plans_de_conception',amb:'ambre_lunaire',gui:'guides_de_talisman',pta:'plans_de_talisman',sec:'secrets_de_talisman',ess:'pierres_d_essence',nou:'nourriture_animaux',mdr:'manuels_de_dressage',pot:'potions_energisantes',ser:'serums_de_renforcement',liv:'livres_de_savoir',vip:'niveau_vip'};
 const FORME={
 heros:()=>`"heros": [{"nom": "Jessie", "niveau": 80, "etoiles": 4, "sixiemes": 3, "arme": 5}]
   Écran : Héros, puis chaque héros. « etoiles » = étoiles pleines (0 à 5). « sixiemes » = parts remplies de l'étoile suivante (0 à 5). « arme » = niveau de l'arme exclusive (0 à ${W.eqMax}, 0 si elle n'est pas obtenue, null si le héros n'en a pas). Mets seulement les héros possédés.
@@ -22,7 +24,10 @@ ani:()=>`"animaux": [{"nom": "Loup Arctique", "niveau": 60, "affinage": "Rare"}]
   Noms possibles : ${noms(P.map(a=>a.n))}.`,
 exp:()=>`"experts": [{"nom": "Cyrille", "debloque": true, "relation": 70, "competences": [10, 5, 5, 8]}]
   Écran : le bâtiment des experts, puis chaque expert, onglets Stats et Compétences. « relation » = le niveau de relation (0 à 100). « competences » = les 4 niveaux de gauche à droite, 0 pour une compétence avec un cadenas.
-  Noms possibles : ${noms(X.map(x=>x.n))}.`};
+  Noms possibles : ${noms(X.map(x=>x.n))}.`,
+res:()=>`"reserves": {${Object.values(RN).map(n=>`"${n}": null`).join(', ')}}
+  Écrans : Sac, puis le bouton avec un graphique en haut à droite, onglets Ressource et Accélérateur (prends « Ressources Totales », et le total des accélérateurs en jours, arrondi). Sac, onglets Ressource et Autre pour les objets. Profil du chef, puis la loupe à côté de la puissance, rubriques Militaire et Expansion pour les bonus de vitesse.
+  Écris les nombres sans unité ni espace. Viande, bois, charbon et fer sont en millions : 4,16B dans le jeu s'écrit 4160, et 688,55M s'écrit 688.55. Les cristaux de feu s'appellent aussi Cristaux Ardents.`};
 const PC=`Tu peux contrôler cet ordinateur. Le jeu Whiteout Survival est ouvert dessus, sur mon propre compte. Parcours ses écrans et lis les informations demandées plus bas.
 
 Règles, sans exception :
@@ -88,6 +93,9 @@ function analyse(o){const ch=[],ko=[],L=k=>Array.isArray(o[k])?o[k].filter(x=>x&
   else{val(d,x.n,'Relation',g.r,r.relation,0,100,v=>g.r=v);if(Array.isArray(r.competences))r.competences.slice(0,4).forEach((v,i)=>val(d,x.n,x.s[i][0],g.s[i],v,0,m[i],z=>g.s[i]=z));
    if(r.debloque===true&&g.o!==1||d.length){if(g.o!==1)d.unshift(['Situation',null,'Débloqué',false]);g.o=1}}
   add('exp',x.n,d,()=>EX.put(x,g))}
+ const R=o.reserves;if(R&&typeof R==='object'&&!Array.isArray(R)){const d=[],F=[];for(const [k,n] of Object.entries(RN)){let v=R[n];if(vide(v))continue;const r=CA.RES[k];if(typeof v==='string'&&/^\s*\d+([.,]\d+)?\s*%?\s*$/.test(v))v=parseFloat(v.replace(',','.'));
+  if(typeof v!=='number'||!(v>=0&&v<=r.m)){bad(r.l,'Réserve',v);continue}v=Math.round(v*100)/100;const av=CA.res(k);if(av===v)continue;d.push([r.l,av===null?null:av.toLocaleString('fr-FR'),v.toLocaleString('fr-FR'),false]);F.push([k,v])}
+  add('res','Mes réserves',d,()=>F.forEach(([k,v])=>CA.setRes(k,v)))}
  return{ch,ko}}
 
 // ----- écran -----

@@ -1,6 +1,6 @@
 // Mon Espace Sparta (#espace) : tableau de bord, profil du joueur et appareils. Chargé seulement à l'ouverture de la page.
 (async()=>{
-const FB=window.__FB,DB=window.ESPDB,HE=window.ESPHER,EQ=window.ESPEQU,AN=window.ESPANI,EX=window.ESPEXP,RE=window.ESPREL,IM=window.ESPIMP,LI=window.ESPLIEN,box=document.getElementById('espBox');if(!FB||!DB||!HE||!EQ||!AN||!EX||!RE||!IM||!LI||!box)return;await FB.ready;
+const FB=window.__FB,DB=window.ESPDB,HE=window.ESPHER,EQ=window.ESPEQU,AN=window.ESPANI,EX=window.ESPEXP,RE=window.ESPREL,IM=window.ESPIMP,LI=window.ESPLIEN,CA=window.ESPCAL,box=document.getElementById('espBox');if(!box)return;if(!FB||!DB||!HE||!EQ||!AN||!EX||!RE||!IM||!LI||!CA){box.innerHTML='';window.ESP_SEUL();return}await FB.ready;
 const $=id=>document.getElementById(id);
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>(+n).toLocaleString('fr-FR',{maximumFractionDigits:1});
@@ -28,7 +28,7 @@ const say=t=>`<p class="note" id="esMsg" role="status">${e(t)}</p>`;
 
 function dash(){const p=prof(),miss=F.filter(([k])=>!has(p,k)),d=DB.st.data,x=EQ.etat(),a=AN.etat(),z=EX.etat();
  return RE.html(day)+`<div class="stats"><div class="stat"><div class="n">${has(p,'fc')?e(p.fc):'?'}</div><div class="l">Fourneau</div></div><div class="stat"><div class="n">${has(p,'pw')?nf(p.pw)+' M':'?'}</div><div class="l">Puissance</div></div><div class="stat"><div class="n">${has(p,'gen')?p.gen:'?'}</div><div class="l">Génération</div></div><div class="stat"><div class="n">${pct(p)} %</div><div class="l">Profil rempli</div></div></div>
- <div class="calc"><div class="card"><h3 translate="no">${e(DB.name())}</h3><div class="pcsum">
+ ${CA.html()}<div class="calc"><div class="card"><h3 translate="no">${e(DB.name())}</h3><div class="pcsum">
  ${F.filter(([k])=>!['fc','pw','gen'].includes(k)).map(([k,l])=>`<div class="r"><span>${e(l)}</span><b${k==='pid'?' translate="no"':''}>${has(p,k)?e(show(k,p[k])):'?'}</b></div>`).join('')}
  <div class="r"><span>Héros possédés</span><b translate="no">${HE.mes().length} / ${HE.total}</b></div>
  <div class="r"><span>Pièces du chef renseignées</span><b translate="no">${x.chef} / 6</b></div>
@@ -38,7 +38,7 @@ function dash(){const p=prof(),miss=F.filter(([k])=>!has(p,k)),d=DB.st.data,x=EQ
  <div class="r"><span>Dernière mise à jour</span><b>${e(day(d.at))}</b></div></div></div>
  <div class="card"><h3>${miss.length?'À compléter':'Ton profil est complet'}</h3>
  ${miss.length?`<div class="pcsum">${miss.map(([,l])=>`<div class="r"><span>${e(l)}</span></div>`).join('')}</div><p style="margin:14px 0 0"><button type="button" class="primary" data-et2="prof">Compléter mon profil</button></p>`:'<p class="note">Pense à le mettre à jour quand ton Fourneau ou ta puissance change.</p>'}
- <h3 style="margin-top:20px">Accès rapides</h3><p class="esq"><button type="button" class="ghost" data-et2="her">Mes héros</button><button type="button" class="ghost" data-et2="equ">Mon équipement</button><button type="button" class="ghost" data-et2="ani">Mes animaux</button><button type="button" class="ghost" data-et2="exp">Mes experts</button><button type="button" class="ghost" data-et2="imp">Importer du jeu</button><button type="button" class="ghost" data-go="#compte">Mes calculateurs</button><button type="button" class="ghost" data-go="#evts">Événements</button><button type="button" class="ghost" data-go="#batailles">Batailles</button></p></div></div>`}
+ <h3 style="margin-top:20px">Accès rapides</h3><p class="esq"><button type="button" class="ghost" data-et2="her">Mes héros</button><button type="button" class="ghost" data-et2="equ">Mon équipement</button><button type="button" class="ghost" data-et2="ani">Mes animaux</button><button type="button" class="ghost" data-et2="exp">Mes experts</button><button type="button" class="ghost" data-et2="imp">Importer du jeu</button><button type="button" class="ghost" data-et2="cal">Mes calculateurs</button><button type="button" class="ghost" data-et2="cad">Mes cadeaux</button><button type="button" class="ghost" data-go="#evts">Événements</button><button type="button" class="ghost" data-go="#batailles">Batailles</button></p></div></div>`}
 
 function form(){const p=prof(),k=known(),v=x=>has(p,x)?p[x]:k[x]??'',from=Object.keys(k).filter(x=>!has(p,x));
  const lab=(x,h)=>`<label>${e(F.find(f=>f[0]===x)[1])}${h}</label>`;
@@ -66,17 +66,27 @@ function rescF(){if(!resc)return `<h3 style="margin-top:22px">Dépannage d'un jo
  const o=(l,f)=>'<option value="">À choisir</option>'+l.map(x=>`<option value="${e(x.id)}" translate="no">${e(f(x))}</option>`).join('');
  return `<h3 style="margin-top:22px">Dépannage d'un joueur</h3><form id="esResF"><label>Espace à retrouver<select id="esRe" required>${o(resc.sp,x=>x.name+' · '+day(x.at))}</select></label><label style="margin-top:10px">Nouvel appareil validé<select id="esRu" required>${o(resc.ac,x=>x.name+' · '+day(x.at||0))}</select></label><p style="margin:12px 0 0"><button type="submit" class="ghost">Rattacher cet appareil</button></p></form>`}
 
-function render(){
- if(!DB.allowed()){box.innerHTML='<div class="card"><h3>Réservé aux joueurs validés</h3><p class="note" style="margin:6px 0 0">Demande ton accès au QG. Dès qu\'un officier t\'a validé, ton espace s\'ouvre ici.</p></div>';return}
+// Onglets. Sans espace, les calculateurs et les cadeaux restent ouverts à côté de la création
+const T=[['dash','Tableau de bord'],['prof','Mon profil'],['her','Mes héros'],['equ','Mon équipement'],['ani','Mes animaux'],['exp','Mes experts'],['cal','Mes calculateurs'],['cad','Mes cadeaux'],['imp','Importer du jeu'],['dev','Mes appareils']];
+const barre=l=>`<div class="subtabs">${l.map(([k,n])=>`<button type="button" data-et2="${k}"${k==='cad'?' id="pcGiftB"':''} aria-pressed="${k===tab}">${k==='cad'&&window.QG_GIFT?QG_GIFT.ico+'<span>'+n+'</span>':n}</button>`).join('')}</div>`;
+// D'un onglet au calcul qui va avec
+const CAL={her:[['hero','Étoiles']],equ:[['gear','Équipement du chef'],['charm','Talismans'],['forge','Forge des héros']],ani:[['pet','Animaux']],exp:[['exp','Experts']]};
+const vers=()=>CAL[tab]?`<div class="ehi pcz2"><p>Combien pour le prochain niveau ?</p><p class="esq">${CAL[tab].map(([k,l])=>`<button type="button" class="ghost" data-pcv="${k}">${l}</button>`).join('')}</p></div>`:'';
+function zones(){const c=tab==='cal',g=tab==='cad';$('pcZone').hidden=!c;if(c)CA.ouvre();if(window.QG_GIFT)QG_GIFT.show(g)}
+function render(){dessin();zones()}
+function dessin(){
+ const vide=n=>{if(tab!=='cal'&&tab!=='cad')tab='prof';return barre([['prof',n],...T.filter(([k])=>k==='cal'||k==='cad')])};
+ if(!DB.allowed()){box.innerHTML=vide('Mon espace')+(tab!=='prof'?'':'<div class="card"><h3>Réservé aux joueurs validés</h3><p class="note" style="margin:6px 0 0">Demande ton accès au QG. Dès qu\'un officier t\'a validé, ton espace s\'ouvre ici.</p></div>');return}
  const st=DB.st,d=st&&st.data;
- if(!d){box.innerHTML=`<div class="calc">${form()}<div class="card"><h3>Déjà un espace ?</h3><p class="note" style="margin:6px 0 14px">Si tu as créé ton espace sur un autre appareil, ne le recrée pas ici. Sur l'autre appareil, ouvre « Mes appareils », crée un code et tape-le ici.</p>${joinF()}<p class="note" id="esMsg2" role="status"></p></div></div>`;return}
- box.innerHTML=`<div class="subtabs">${[['dash','Tableau de bord'],['prof','Mon profil'],['her','Mes héros'],['equ','Mon équipement'],['ani','Mes animaux'],['exp','Mes experts'],['imp','Importer du jeu'],['dev','Mes appareils']].map(([k,l])=>`<button type="button" data-et2="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>`+(tab==='dash'?dash():tab==='prof'?form():tab==='her'?HE.html():tab==='equ'?EQ.html():tab==='ani'?AN.html():tab==='exp'?EX.html():tab==='imp'?IM.html():devs())}
+ if(!d){box.innerHTML=vide('Créer mon espace')+(tab!=='prof'?'':`<div class="calc">${form()}<div class="card"><h3>Déjà un espace ?</h3><p class="note" style="margin:6px 0 14px">Si tu as créé ton espace sur un autre appareil, ne le recrée pas ici. Sur l'autre appareil, ouvre « Mes appareils », crée un code et tape-le ici.</p>${joinF()}<p class="note" id="esMsg2" role="status"></p></div></div>`);return}
+ box.innerHTML=barre(T)+vers()+(tab==='dash'?dash():tab==='prof'?form():tab==='her'?HE.html():tab==='equ'?EQ.html():tab==='ani'?AN.html():tab==='exp'?EX.html():tab==='imp'?IM.html():tab==='dev'?devs():'')}
 const fail=x=>/permission/i.test(String(x&&x.code||x))?"Refusé par la base. Recharge la page. Si le problème continue, parle à un officier.":/resource|quota/i.test(String(x&&x.code||x))?'La base du QG a atteint sa limite pour aujourd\'hui. Réessaie plus tard.':"L'envoi a échoué. Réessaie dans un moment.";
 const tell=(t,id)=>{const m=$(id||'esMsg');if(m)m.textContent=t};
 async function run(b,f,id){if(busy)return;busy=true;if(b)b.disabled=true;tell('',id);try{await f()}catch(x){console.warn('espace',x);tell(fail(x),id)}finally{busy=false;if(b&&b.isConnected)b.disabled=false}}
 // Google : la fenêtre doit s'ouvrir dans le clic, donc sans rien attendre avant
 async function goog(b,f){if(busy)return;busy=true;b.disabled=true;tell('');try{await f()}catch(x){console.warn('google',x);tell(LI.dit(x))}finally{busy=false;if(b.isConnected)b.disabled=false}}
-box.addEventListener('click',ev=>{const t=ev.target.closest('[data-et2]');if(t){if(busy)return;tab=t.dataset.et2;msg='';resc=null;ids=null;render();return}
+box.addEventListener('click',ev=>{const c=ev.target.closest('[data-pcv]');if(c){if(busy)return;tab='cal';CA.ouvre(c.dataset.pcv);render();box.scrollIntoView({block:'start'});return}
+ const t=ev.target.closest('[data-et2]');if(t){if(busy)return;tab=t.dataset.et2;msg='';resc=null;ids=null;render();return}
  const b=ev.target.closest('button');if(!b)return;
  if(b.dataset.go){location.hash=b.dataset.go;return}
  if(b.id==='esNew')run(b,async()=>{await LI.qrLib().catch(()=>{});code=await DB.newCode();msg='';render()});
@@ -84,7 +94,7 @@ box.addEventListener('click',ev=>{const t=ev.target.closest('[data-et2]');if(t){
  if(b.id==='elGo')goog(b,async()=>{const x=await LI.relier();if(x.r==='ok'){msg='Compte Google relié. Tu peux maintenant retrouver ton espace partout.';render();return}
   if(!confirm("Ce compte Google ouvre déjà un autre espace. Ouvrir cet autre espace ici ? Celui de cet appareil ne s'ouvrira plus. Si tu n'en veux plus, annule et supprime-le d'abord."))return;await LI.passer(x.cred);location.reload()});
  if(b.id==='elOub'&&confirm('Ne plus relier ce compte Google ? Tes données restent, mais tu ne pourras plus les retrouver avec Google.'))goog(b,async()=>{await LI.oublier();msg='Compte Google retiré.';render()});
- if(b.id==='esExp'){const u=URL.createObjectURL(new Blob([JSON.stringify({pseudo:DB.name(),maj:day(DB.st.data.at),profil:prof(),heros:HE.lisible(),equipement:EQ.lisible(),animaux:AN.lisible(),experts:EX.lisible()},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='mon-espace-sparta.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1000)}
+ if(b.id==='esExp'){const u=URL.createObjectURL(new Blob([JSON.stringify({pseudo:DB.name(),maj:day(DB.st.data.at),profil:prof(),heros:HE.lisible(),equipement:EQ.lisible(),animaux:AN.lisible(),experts:EX.lisible(),reserves:CA.lisible()},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='mon-espace-sparta.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1000)}
  if(b.id==='esDel'&&confirm('Supprimer ton espace et toutes ses données ? Tu ne pourras pas revenir en arrière.'))run(b,async()=>{razl();await DB.wipe();tab='dash';msg='';code=null;render()});
  if(b.id==='esIds')run(b,async()=>{ids=await DB.idList();render()});
  if(b.id==='erOk')run(b,async()=>{RE.reprendre();await DB.envoi();render()});
@@ -100,9 +110,9 @@ box.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,b=f.que
 let was=null,key=()=>(DB.allowed()?1:0)+'|'+FB.uid()+'|'+(FB.who?FB.who.oid:'');
 async function open(){const k=key();if(k===was)return;was=k;msg='';razl();if(!DB.allowed()){render();return}
  box.innerHTML='<p class="note">Ouverture de ton espace…</p>';
- try{await DB.load();render()}catch(x){console.warn('espace',x);was=null;box.innerHTML=`<div class="card"><h3>Ton espace ne s'ouvre pas</h3><p class="note" style="margin:6px 0 14px">${e(fail(x))}</p><button type="button" class="ghost" id="esRetry">Réessayer</button></div>`;$('esRetry').addEventListener('click',open)}}
+ try{await DB.load();render()}catch(x){console.warn('espace',x);was=null;box.innerHTML=`<div class="card"><h3>Ton espace ne s'ouvre pas</h3><p class="note" style="margin:6px 0 14px">${e(fail(x))}</p><button type="button" class="ghost" id="esRetry">Réessayer</button></div>`;$('esRetry').addEventListener('click',open);window.ESP_SEUL()}}
 window.ESPACE={open,onglet(t){tab=t;msg='';if(DB.st)render()}};
 // L'état d'accès arrive parfois après la page : on revérifie tant que la page est affichée
 for(let i=0;i<20&&!window.__ACC;i++)await new Promise(r=>setTimeout(r,150));
-await open();setInterval(()=>{if(location.hash==='#espace'&&!busy)open()},3000);
+await open();setInterval(()=>{if(/^#(espace|compte)$/.test(location.hash)&&!busy)open()},3000);
 })();
