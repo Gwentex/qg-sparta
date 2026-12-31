@@ -392,6 +392,54 @@ service cloud.firestore {
       allow get: if chef() || (id == 'index' && ok());
       allow list, write: if false;
     }
+    // ---------- Invités du SvS : joueurs de la région hors de SPARTA (invites.js) ----------
+    // Un code par invité (invites/<code>), lié à son pseudo, valable de deb à fin (ms), coupé quand actif = false, 2 appareils au plus (app).
+    // Un invité ne passe jamais par open() ni member() : il ne lit que ce qui est écrit ici, et n'écrit rien d'autre que le lien de son appareil.
+    function iCode(c) { return /databases/$(database)/documents/invites/$(c); }
+    function iVal(v) { return v.actif == true && request.time.toMillis() < v.fin; }
+    function guest() {
+      let c = get(/databases/$(database)/documents/invsess/$(request.auth.uid)).data.code;
+      let v = get(iCode(c)).data;
+      return iVal(v) && request.time.toMillis() >= v.deb && request.auth.uid in v.app;
+    }
+    match /invites/{code} {
+      // Lisible seulement en connaissant le code ; la liste est réservée aux officiers
+      allow get: if request.auth != null;
+      allow list: if ok();
+      allow create: if ok() && code.matches('SVS-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}')
+        && request.resource.data.keys().hasOnly(['n','deb','fin','actif','app','by','at'])
+        && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 40
+        && request.resource.data.deb is int && request.resource.data.fin is int && request.resource.data.fin > request.resource.data.deb
+        && request.resource.data.fin - request.resource.data.deb <= 604800000
+        && request.resource.data.actif == true && request.resource.data.app == []
+        && request.resource.data.by == 'o_' + sess().oid && request.resource.data.at is int;
+      // Officier : couper, réactiver, libérer les appareils. Le pseudo et les dates ne changent plus.
+      allow update: if ok() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['actif','app'])
+        && request.resource.data.actif is bool && (request.resource.data.app == resource.data.app || request.resource.data.app == []);
+      // Invité : ajoute son appareil, avec sa session dans le même envoi
+      allow update: if request.auth != null && iVal(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['app'])
+        && !(request.auth.uid in resource.data.app) && resource.data.app.size() < 2
+        && request.resource.data.app == resource.data.app.concat([request.auth.uid])
+        && getAfter(/databases/$(database)/documents/invsess/$(request.auth.uid)).data.code == code;
+      allow delete: if ok();
+    }
+    match /invsess/{uid} {
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code','at']) && request.resource.data.at is int
+        && request.resource.data.code is string && request.resource.data.code.matches('SVS-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}')
+        && request.auth.uid in getAfter(iCode(request.resource.data.code)).data.app;
+    }
+    // Stats de la région ennemie, copiées par .github/invites.mjs avec le compte de service
+    match /invstats/{id} {
+      allow read: if guest() || ok();
+      allow write: if false;
+    }
+    // Onglets SvS et État 782 : adversaire, âge de la région, carte, occupation des bâtiments
+    match /evtplan/{id} {
+      allow get: if id in ['svs','state','smap','occ'] && guest();
+    }
     match /{col}/{id} {
       allow read: if (open() && col in ['events','fplan','bplan','carte','shops','evtplan','fimg']) || (col == 'recrues' && ok());
       allow create, update: if ok() && col in ['events','fplan','bplan','carte','shops','evtplan','fimg','recrues'];

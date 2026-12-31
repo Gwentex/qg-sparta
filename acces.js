@@ -6,10 +6,13 @@ const FB=window.__FB;if(!FB)return;await FB.ready;
 const {F,fs}=FB;
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
+await window.__INV?.ready;
 let locked=false,my=await FB.myAccess(),reqs={},unReq=null,unMy=null;
 window.__ACC={get my(){return my},get locked(){return locked},preview:()=>{showGate(false);const x=document.createElement('button');x.type='button';x.className='primary';x.textContent="Fermer l'aperçu";x.style.cssText='position:fixed;top:12px;right:12px;z-index:950';x.addEventListener('click',()=>{x.remove();refresh()});document.body.appendChild(x)}};
 const isOff=()=>!!FB.who;
-const allowed=()=>isOff()||(my&&my.st==='ok');
+// Invité du SvS (invites.js) : son code ouvre trois pages, les règles de la base décident de ce qu'il lit
+const inv=()=>!!(window.__INV&&window.__INV.ok);
+const allowed=()=>isOff()||(my&&my.st==='ok')||inv();
 // ---------- entrée (gate) ----------
 const gate=document.createElement('div');gate.id='gate';gate.hidden=true;document.body.appendChild(gate);
 const IDTXT="Facultatif. Si tu le donnes, le QG réclame pour toi chaque nouveau code cadeau sur le site officiel du jeu : les récompenses arrivent toutes seules dans ta boîte aux lettres du jeu, en général le jour où le code sort. Ton ID est sur ton profil dans le jeu (touche ton avatar).";
@@ -70,7 +73,7 @@ function bindGate(){
  gate.querySelectorAll('[data-rl]').forEach(b=>b.addEventListener('click',()=>{const l=b.dataset.rl;try{localStorage.setItem('qg-lang',l)}catch{}const u=new URL(location.href);u.searchParams.set('lang',l);location.replace(u.href);setTimeout(()=>location.reload(),50)}));
 }
 function alertMsg(form,t){let p=form.querySelector('.gerr');if(!p){p=document.createElement('p');p.className='gerr';form.appendChild(p)}p.textContent=t}
-const needName=()=>!isOff()&&!my&&!entry();
+const needName=()=>!isOff()&&!my&&!entry()&&!inv();
 function entry(){try{return JSON.parse(localStorage.getItem('qg-entry')||'null')}catch{return null}}
 function refresh(keep){
  if(isRec()){if(!gateOpen||!recOn)showGate(false,false,true);badge();return}
