@@ -1,8 +1,8 @@
-// Carte tactique du château (Batailles > Château SvS) : vraies cases du jeu, limites, et points posés à la main par les officiers.
+// Carte tactique du château (Batailles > Château SvS) : vraies cases du jeu, limites, et points posés à la main par les officiers et les invités du SvS.
 // Relevé dans le jeu le 31/12/2026 (région 782), case par case. Le X/Y d'un bâtiment est sa case la plus basse à l'écran ;
 // une ville fait 2×2 cases (X à X+1, Y à Y+1). 0,0 est en bas de l'écran : X monte vers la droite, Y monte vers la gauche.
-// Points : document Firestore evtplan/chpts {id:'chpts', p:{<clé>:{k:'j'|'r',x,y,n,ro,note,at,by,d}}}. d:1 = supprimé.
-// Aucune place n'est jamais proposée ni remplie d'avance : seul un officier pose et nomme un point.
+// Points : document Firestore evtplan/chpts {id:'chpts', p:{<clé>:{k:'j'|'r',x,y,n,ro,note,at,by,d}}, last:<clé modifiée>}. d:1 = supprimé.
+// Aucune place n'est jamais proposée ni remplie d'avance : seul un officier ou un invité pose et nomme un point.
 (()=>{
 const box=document.getElementById('chMap');if(!box)return;
 const CAST={x:597,y:597,s:6,n:'Château solaire',img:'img/chateau.webp'};
@@ -14,7 +14,9 @@ const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const XY=(x,y)=>[(x-y)*U,-(x+y-1200)*U*K];
 const INV=(sx,sy)=>{const a=sx/U,b=1200-sy/(U*K);return [(a+b)/2,(b-a)/2]};
 const poly=(x,y,w,h=w)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(p=>XY(...p).join(',')).join(' ');
-const lev=()=>(window.__QG&&window.__QG.lvl)||0;
+// Officiers, et invités du SvS pendant la durée de leur code (règles : evtplan/chpts)
+const gst=()=>window.__INV&&window.__INV.ok?window.__INV:null;
+const lev=()=>(window.__QG&&window.__QG.lvl)||(gst()?1:0);
 let P={},mode='',sel='',vb=null,msg='',undo=null,cur=null,drag=null,view='cas',dirty=false;
 const isTel=()=>innerWidth<700;
 const ratio=()=>isTel()?.85:.6;
@@ -30,11 +32,11 @@ function bad(k,x,y,id){const s=k==='r'?1:2;
  const o=pts().find(p=>p.id!==id&&p.k!=='r'&&hit({x,y},2,p,2));if(o)return 'Cette place touche une autre ville déjà posée.';
  return ''}
 const zone=(x,y,s)=>{const inn=([a,b])=>x+s-1>=a&&x<=b&&y+s-1>=a&&y<=b;return inn(RED)?'Zone rouge':'Hors de la zone rouge'};
-async function write(id,p,ok){P={...P,[id]:{...(P[id]||{}),...p}};msg='Enregistrement…';render();
- try{const FB=window.__FB;await FB.F.setDoc(FB.F.doc(FB.fs,'evtplan/chpts'),{id:'chpts',p:{[id]:p},upd:Date.now()},{merge:true});msg=ok}catch{msg="Échec de l'enregistrement. Recharge la page avant de continuer."}
+async function write(id,p,ok){p={...p,by:who()};P={...P,[id]:{...(P[id]||{}),...p}};msg='Enregistrement…';render();
+ try{const FB=window.__FB;await FB.F.setDoc(FB.F.doc(FB.fs,'evtplan/chpts'),{id:'chpts',p:{[id]:p},last:id,upd:Date.now()},{merge:true});msg=ok}catch{msg="Échec de l'enregistrement. Recharge la page avant de continuer."}
  render()}
 const nid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const who=()=>String((window.__FB&&window.__FB.who&&window.__FB.who.name)||'').slice(0,MAXN);
+const who=()=>String((gst()&&gst().d.n)||(window.__FB&&window.__FB.who&&window.__FB.who.name)||'').slice(0,MAXN);
 // 'cas' : château, tourelles et places autour ; 'red' : toute la zone rouge
 function fitView(v){view=v;const n=v==='red'?28:20,r=ratio(),W=Math.max(n*2*U*(v==='red'?1.12:1),n*2*U*K*(v==='red'?1.24:1.06)/r);vb={x:-W/2,y:-W*r/2-(v==='red'?0:12),w:W,h:W*r}}
 function clampVb(){vb.w=Math.max(260,Math.min(1900,vb.w));vb.h=vb.w*ratio();const m=620;vb.x=Math.max(-m-vb.w/2,Math.min(m-vb.w/2,vb.x));vb.y=Math.max(-m*K-vb.h/2,Math.min(m*K-vb.h/2,vb.y))}
