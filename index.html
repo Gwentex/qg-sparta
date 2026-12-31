@@ -2079,6 +2079,7 @@ if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector(
     </select></label>
   </div>
   <label>Consignes<textarea id="evNote" rows="3" placeholder="Ex. Rallye ouvert par les R4, tout le monde en Infanterie"></textarea></label>
+  <label id="evKeepL">Garder dans le diaporama après sa date, jusqu'au (facultatif)<input id="evKeep" type="date"></label>
   <div class="drow">
     <button type="button" class="ghost del" id="evDel" hidden>Supprimer</button>
     <button type="button" class="ghost" data-close>Annuler</button>
@@ -2213,6 +2214,10 @@ function autoEvents(){if(cal.off.all)return[];const w1=wall(CAL_W1,'00:00')+(+ca
 const repDays=e=>e.auto?e.rep:(+e.rep||0);
 // ---------- render: hero + planning ----------
 function upcoming(from,to){const list=[];for(const e of [...events,...autoEvents()])for(const t of occ(e,from,to))list.push({e,t});return list.sort((x,y)=>x.t-y.t)}
+// Événement passé que l'on garde à l'affiche avec sa vraie date : e.keep = dernier jour d'affichage (AAAA-MM-JJ), seulement sans répétition
+const evFin=e=>wall(e.date,e.time)+(+e.dur||0)*6e4;
+function kept(now){return events.filter(e=>e.keep&&!+e.rep&&e.date&&evFin(e)<now&&now<wall(e.keep,'00:00')+DAY).map(e=>({e,t:wall(e.date,e.time),old:true,more:[]})).sort((x,y)=>y.t-x.t)}
+const agoJ=t=>Math.max(1,Math.round((wall(ymd(parisNow()),'00:00')-wall(ymd(t),'00:00'))/DAY));
 function evName(e){return e.name?e.name:(T[e.type]||T.autre).n}
 let heroIdx=0,heroAt=0,heroPause=0,lastHero=null;let gcodes={id:'codes',list:[]};
 function activeCodes(){const today=ymd(parisNow());return (gcodes.list||[]).filter(c=>c.code&&(!c.until||c.until>=today))}
@@ -2323,24 +2328,24 @@ const setT=(el,t)=>{if(el._t!==t){el._t=t;el.textContent=t}},setH=(el,h)=>{if(el
 // Un événement = une seule diapositive (les autres dates de la semaine sont écrites dessous)
 const famKey=e=>['ours','joe','chant','fonderie','svs'].includes(e.type)?'t:'+e.type:(e.same||e.id);
 function renderHero(){const now=parisNow();if(nxVis===null)nxVis=!!$('nextBox').offsetParent;setT($('clock'),'UTC · '+dayLabel(now)+' · '+hm0(now));
- const up=upcoming(now,now+60*DAY);const vu=new Map(),wk=[];for(const o of upcoming(now,now+7*DAY)){const f=famKey(o.e),g=vu.get(f);if(g){if(!g.more.some(x=>x.e.id===o.e.id&&x.t===o.t))g.more.push(o);continue}const x={...o,more:[]};vu.set(f,x);wk.push(x)}if(!heroAt)heroAt=now;const first=up.find(o=>!o.e.auto||o.e.dur)||up[0];
- const AC=activeCodes(),gs=AC.length?[{gift:AC,e:{id:'gc_'+AC.map(c=>c.code).join('_'),name:'Codes cadeaux'},t:0}]:[];const sl=wk.length+gs.length>1?[...wk.slice(0,1),...gs,...wk.slice(1)]:[];if(sl.length){if(nxVis&&heroPause<Date.now()&&now-heroAt>=feteDuree(sl[heroIdx%sl.length])){heroIdx=(heroIdx+1)%sl.length;heroAt=now}heroIdx%=sl.length}
- const n=sl.length?sl[heroIdx]:first;setT($('nxK'),n&&n.gift?'Codes cadeaux · '+(heroIdx+1)+' sur '+sl.length:sl.length?'Cette semaine · '+(heroIdx+1)+' sur '+sl.length+(heroIdx===0?' · le prochain':''):'Prochain événement');
+ const up=upcoming(now,now+60*DAY);const vu=new Map(),wk=[];for(const o of upcoming(now,now+7*DAY)){const f=famKey(o.e),g=vu.get(f);if(g){if(!g.more.some(x=>x.e.id===o.e.id&&x.t===o.t))g.more.push(o);continue}const x={...o,more:[]};vu.set(f,x);wk.push(x)}const kp=kept(now);if(!heroAt)heroAt=now;const first=kp[0]||up.find(o=>!o.e.auto||o.e.dur)||up[0];
+ const AC=activeCodes(),gs=AC.length?[{gift:AC,e:{id:'gc_'+AC.map(c=>c.code).join('_'),name:'Codes cadeaux'},t:0}]:[];const sl=kp.length+wk.length+gs.length>1?[...kp,...wk.slice(0,1),...gs,...wk.slice(1)]:[];if(sl.length){if(nxVis&&heroPause<Date.now()&&now-heroAt>=feteDuree(sl[heroIdx%sl.length])){heroIdx=(heroIdx+1)%sl.length;heroAt=now}heroIdx%=sl.length}
+ const n=sl.length?sl[heroIdx]:first;setT($('nxK'),n&&n.gift?'Codes cadeaux · '+(heroIdx+1)+' sur '+sl.length:sl.length?(n.old?'À la une · ':'Cette semaine · ')+(heroIdx+1)+' sur '+sl.length+(heroIdx===kp.length&&wk.length?' · le prochain':''):n&&n.old?'À la une':'Prochain événement');
  setH($('nxDots'),sl.map((o,i)=>`<button type="button" data-nx="${i}"${o.gift?' class="gc"':''} aria-label="${esc(o.gift?'Codes cadeaux':evName(o.e))}"${i===heroIdx?' aria-current="true"':''}></button>`).join(''));
  const SK=sl.length?sceneKeys(sl):[],sk=sl.length?SK[heroIdx]:'';if(!nxMeas&&nxVis){nxScene(n,sk);if(sl.length>1){const nk=SK[(heroIdx+1)%sl.length];if(nk&&nk[0]!=='g'&&nk!==sceneNxt){sceneNxt=nk;new Image().src=sceneSrc(nk)}}}nxFete(n);nxVs(n);nxGift(n&&n.gift?sk:'');{const ART={ours:'ours',joe:'joe',svs:'capitale',chateau:'chateau',fonderie:'fonderie',canyon:'citadelle',mobil:'mobile',forteresse:'forteresse',tyran:'dragonite'};const k=n?(n.gift?'cadeau':ART[n.e.type]||''):'';const src=k?'img/'+k+'.webp':'';if(($('nxImg').getAttribute('src')||'')!==src){if(src)$('nxImg').setAttribute('src',src);else $('nxImg').removeAttribute('src')}$('nxImg').hidden=!src;$('nextBox').classList.toggle('gift',!!(n&&n.gift));$('nxGlow').style.setProperty('--gc',n&&n.gift?'#ffcf9e':(T[n?.e?.type]||T.autre).c)}
  const hk=n?n.e.id+'@'+n.t:'';if(hk!==lastHero&&!nxMeas){lastHero=hk;$('nextBox').classList.remove('swap');void $('nextBox').offsetWidth;$('nextBox').classList.add('swap')}
  $('nxC').classList.toggle('gcode',!!(n&&n.gift));if(n&&n.gift){const G=n.gift;setT($('nxT'),G.length>1?'Codes cadeaux à échanger':'Code cadeau à échanger');$('nxT').title='';$('nxT').style.color='#ffcf9e';const key=G.map(c=>c.code).join('|');if($('nxC').dataset.gc!==key){$('nxC').dataset.gc=key;let i=0;$('nxC').innerHTML=G.map(g=>`<button type="button" class="gcx" data-gc="${esc(g.code)}" title="Cliquer pour copier"><b>${[...g.code].map(ch=>`<span style="--i:${i++}">${esc(ch)}</span>`).join('')}</b>${g.txt?`<small>${esc(g.txt)}</small>`:''}${g.until?`<em>jusqu'au ${esc(dayLabel(wall(g.until,'12:00')))}</em>`:''}</button>`).join('')}$('nxC').title='';setT($('nxW'),'Clique sur un code pour le copier · inscrit au QG avec ton ID : '+(G.length>1?'ils arrivent tout seuls':'il arrive tout seul')+' dans ta boîte aux lettres du jeu')}
- else if(n){$('nxC').title='';delete $('nxC').dataset.gc;const ty=T[n.e.type]||T.autre;const nm=evName(n.e),mm=/^(.*?)\s*\((.*)\)$/.exec(nm);const title=(mm?mm[1]:nm).replace(/\s*:\s*/,' : ');setT($('nxT'),title);$('nxT').title=nm;$('nxT').style.color=ty.c;$('nxC').textContent=cdTxt(n.t-now);setT($('nxW'),dayLabel(n.t)+' à '+hm(n.t)+(mm?' · '+mm[2]:'')+(n.e.note?' · '+n.e.note:'')+(n.more&&n.more.length?' · ensuite '+n.more.slice(0,2).map(o=>{const a=evName(o.e).replace(/\s*\(.*\)$/,''),d=a!==(mm?mm[1]:nm)?' ('+(a.split(/\s*:\s*/)[1]||a)+')':'';return dayLabel(o.t)+(o.e.dur?' à '+hm(o.t):'')+d}).join(', ')+(n.more.length>2?'…':''):''))}
+ else if(n){$('nxC').title='';delete $('nxC').dataset.gc;const ty=T[n.e.type]||T.autre;const nm=evName(n.e),mm=/^(.*?)\s*\((.*)\)$/.exec(nm);const title=(mm?mm[1]:nm).replace(/\s*:\s*/,' : ');setT($('nxT'),title);$('nxT').title=nm;$('nxT').style.color=ty.c;{const j=n.old?agoJ(n.t):0;$('nxC').textContent=n.old?(j>1?'Il y a '+j+' jours':'Hier'):cdTxt(n.t-now)};setT($('nxW'),dayLabel(n.t)+' à '+hm(n.t)+(mm?' · '+mm[2]:'')+(n.e.note?' · '+n.e.note:'')+(n.more&&n.more.length?' · ensuite '+n.more.slice(0,2).map(o=>{const a=evName(o.e).replace(/\s*\(.*\)$/,''),d=a!==(mm?mm[1]:nm)?' ('+(a.split(/\s*:\s*/)[1]||a)+')':'';return dayLabel(o.t)+(o.e.dur?' à '+hm(o.t):'')+d}).join(', ')+(n.more.length>2?'…':''):''))}
  else{setT($('nxT'),'Aucun événement prévu');$('nxT').style.color='';$('nxC').textContent='—';setT($('nxW'),"Ajoute un événement dans l'onglet Planning.")}
- const soon=upcoming(now,now+7*DAY).slice(0,4);
- setH($('soonList'),soon.length?soon.map(o=>{const ty=T[o.e.type]||T.autre;return `<div class="srow" style="--ec:${ty.c}">${evImg(o.e)}<div><b>${esc(evName(o.e))}</b><small>${dayLabel(o.t)} · ${hm(o.t)}</small></div><span class="in">${inTxt(o.t-now)}</span></div>`}).join(''):'<div class="empty" >Rien d\'autre de prévu.</div>')}
+ const soon=[...kp,...upcoming(now,now+7*DAY)].slice(0,4);
+ setH($('soonList'),soon.length?soon.map(o=>{const ty=T[o.e.type]||T.autre;return `<div class="srow" style="--ec:${ty.c}">${evImg(o.e)}<div><b>${esc(evName(o.e))}</b><small>${dayLabel(o.t)} · ${hm(o.t)}</small></div><span class="in">${o.old?'il y a '+agoJ(o.t)+' j':inTxt(o.t-now)}</span></div>`}).join(''):'<div class="empty" >Rien d\'autre de prévu.</div>')}
 function renderWeek(){const now=parisNow();const d0=wall(ymd(now),'00:00');let h='';
  for(let i=0;i<7;i++){const a=d0+i*DAY,b=a+DAY-1;const it=upcoming(a,b).filter(o=>o.t>=a);
   h+=`<div class="day${i?'':' today'}"><h3>${i?dayLabel(a):"Aujourd'hui"}</h3>${it.length?it.map(o=>{const ty=T[o.e.type]||T.autre;return `<button class="ev${o.e.auto?' auto':''}" ${o.e.auto?'data-cal':'data-ev'}="${esc(o.e.id)}" style="--ec:${ty.c}">${evImg(o.e)}${o.e.dur||!o.e.auto?`<i>${hm(o.t)}</i>`:''}<b>${esc(evName(o.e))}</b>${o.e.note?`<span>${esc(o.e.note)}</span>`:''}</button>`}).join(''):'<div class="empty">Libre</div>'}</div>`}
  setH($('week'),h);
  const REP={0:'une fois',1:'tous les jours',2:'tous les 2 jours',7:'chaque semaine',14:'toutes les 2 semaines'};
  const rows=events.map(e=>({e,n:occ(e,now,now+400*DAY)[0]})).sort((x,y)=>(x.n??9e15)-(y.n??9e15));
- $('evList').innerHTML=rows.length?rows.map(({e,n})=>{const ty=T[e.type]||T.autre;return `<div class="lrow"><span class="d" style="background:${ty.c}"></span><div><b>${esc(evName(e))}</b> <small>· ${esc(ty.n)} · ${REP[e.rep||0]||''}</small><br><small>${n?'Prochain : '+dayLabel(n)+' à '+hm(n):'Terminé'}${e.dur?' · '+esc(e.dur)+' min':''}</small></div><div class="acts"><button data-ev="${esc(e.id)}">Modifier</button></div></div>`}).join(''):'<p class="empty">Aucun événement pour l\'instant. Commence par l\'Ours ou Crazy Joe avec le bouton Ajouter.</p>'}
+ $('evList').innerHTML=rows.length?rows.map(({e,n})=>{const ty=T[e.type]||T.autre;return `<div class="lrow"><span class="d" style="background:${ty.c}"></span><div><b>${esc(evName(e))}</b> <small>· ${esc(ty.n)} · ${REP[e.rep||0]||''}</small><br><small>${n?'Prochain : '+dayLabel(n)+' à '+hm(n):'Terminé'}${!n&&e.keep&&!+e.rep&&now<wall(e.keep,'00:00')+DAY?" · à la une jusqu'au "+dayLabel(wall(e.keep,'00:00')):''}${e.dur?' · '+esc(e.dur)+' min':''}</small></div><div class="acts"><button data-ev="${esc(e.id)}">Modifier</button></div></div>`}).join(''):'<p class="empty">Aucun événement pour l\'instant. Commence par l\'Ours ou Crazy Joe avec le bouton Ajouter.</p>'}
 
 // ---------- render: members ----------
 let sortK='power',sortD=-1;
@@ -2435,10 +2440,11 @@ document.querySelector('.homeln')?.addEventListener('click',()=>setTimeout(()=>s
 $('evType').innerHTML=TYPES.map(t=>`<option value="${t.k}">${t.n}</option>`).join('');
 $('legend').innerHTML=TYPES.map(t=>`<span><i style="background:${t.c}"></i>${t.n}</span>`).join('');
 let editEv=null;
+const evKeepMaj=()=>{$('evKeepL').hidden=$('evRep').value!=='0'};$('evRep').addEventListener('change',evKeepMaj);
 function openEv(id){const e=events.find(x=>x.id===id);editEv=e||null;const now=parisNow();
  $('evTitle').textContent=e?"Modifier l'événement":'Nouvel événement';
  $('evType').value=e?.type||'ours';$('evName').value=e?.name||'';$('evDate').value=e?.date||ymd(now);$('evTime').value=e?.time||'21:00';
- $('evDur').value=e?.dur??30;$('evRep').value=String(e?.rep??0);$('evNote').value=e?.note||'';$('evDel').hidden=!e;$('evDlg').showModal()}
+ $('evDur').value=e?.dur??30;$('evRep').value=String(e?.rep??0);$('evNote').value=e?.note||'';$('evKeep').value=e?.keep||'';evKeepMaj();$('evDel').hidden=!e;$('evDlg').showModal()}
 
 function calRowsHtml(){return AUTO.filter(a=>!a.same).map(a=>{const ty=T[a.type]||T.autre;return `<div class="calrow"><span class="d" style="background:${ty.c}"></span><span>${esc(a.name.replace(/ \(.*\)$/,''))}<small>${a.rep===2?'tous les 2 jours':a.date?'toutes les 8 semaines':a.wk?(AUTO.some(x=>x.same===a.id)?'semaines '+a.wk+' et '+AUTO.find(x=>x.same===a.id).wk:'semaine '+a.wk)+' du cycle':'chaque semaine'}</small></span><input type="time" data-calh="${a.id}" value="${esc(cal.hours[a.id]||a.t)}" aria-label="Heure ${esc(a.name)}"><label class="calchk"><input type="checkbox" data-calon="${a.id}"${cal.off[a.id]?'':' checked'}> Afficher</label></div>`}).join('')}
 function openCal(){$('calShift').value=String(+cal.shift||0);$('calAll').checked=!!cal.off.all;$('calRows').innerHTML=calRowsHtml();$('calDlg').showModal()}
@@ -2454,7 +2460,7 @@ try{const lc=JSON.parse(localStorage.getItem('qg-evt-cal')||'null');if(lc)cal={.
 try{const lg=JSON.parse(localStorage.getItem('qg-evt-codes')||'null');if(lg)gcodes={...gcodes,...lg};$('gcTxt').value=gcText()}catch{}renderCodes();
 $('addEv').addEventListener('click',()=>openEv());
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ev]');if(b)openEv(b.dataset.ev);const m=ev.target.closest('[data-mb]');if(m)openMb(m.dataset.mb);if(ev.target.matches('[data-close]'))ev.target.closest('dialog').close()});
-$('evForm').addEventListener('submit',async ev=>{ev.preventDefault();const item={id:editEv?.id||uid(),type:$('evType').value,name:$('evName').value.trim(),date:$('evDate').value,time:$('evTime').value,dur:Math.max(0,+$('evDur').value||0),rep:+$('evRep').value,note:$('evNote').value.trim()};
+$('evForm').addEventListener('submit',async ev=>{ev.preventDefault();const item={id:editEv?.id||uid(),type:$('evType').value,name:$('evName').value.trim(),date:$('evDate').value,time:$('evTime').value,dur:Math.max(0,+$('evDur').value||0),rep:+$('evRep').value,note:$('evNote').value.trim()};if($('evKeep').value&&!item.rep)item.keep=$('evKeep').value;
  $('evDlg').close();try{await save('events',item)}catch(e){setSync("Échec de l'enregistrement")}});
 $('evDel').addEventListener('click',async()=>{if(!editEv)return;$('evDlg').close();try{await remove('events',editEv.id)}catch(e){setSync('Échec de la suppression')}});
 
