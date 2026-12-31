@@ -396,7 +396,7 @@ dialog{background:#261910;border-radius:10px;border-color:rgba(255,176,102,.27)}
 .nxchips i.todo{background:none;border-style:dashed;color:#d4b596}
 @media(max-width:760px){.nxtip{grid-template-columns:1fr}.nxtip img{display:none}}
 .nxcta{display:flex;align-items:center;justify-content:flex-end;gap:4px;font:700 14px 'Barlow Condensed',sans-serif;color:var(--ember);letter-spacing:.02em}.nxcta svg{transition:transform .2s}
-.nxvr{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:8px;align-items:center;font-size:13px}.nxvr>small{color:#d4b596;white-space:nowrap}.nxvr b{font:600 17px/1.1 'Barlow Condensed',sans-serif;overflow-wrap:anywhere}.nxvr .vu{color:var(--us);text-align:right}.nxvr .vt{color:var(--them)}.nxvr .vs{font:800 13px 'Barlow Condensed',sans-serif;color:var(--ember)}.nxvr b.w::after{content:' ✓';color:#7fe0a0;font-size:12px}
+.nxvr{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:8px;align-items:center;font-size:13px}.nxvr>small{color:#d4b596;white-space:nowrap}.nxvr b{font:600 17px/1.1 'Barlow Condensed',sans-serif;overflow-wrap:anywhere}.nxvr .vu{color:var(--us);text-align:right}.nxvr .vt{color:var(--them)}.nxvr .qvs{margin:-5px 0}.nxvr b.w::after{content:' ✓';color:#7fe0a0;font-size:12px}
 .nxvb{height:5px;border-radius:99px;background:var(--them);overflow:hidden;grid-column:1/-1}.nxvb i{display:block;height:100%;background:var(--us)}.nxvx{font-size:12px;color:#e5d2c0;display:flex;flex-wrap:wrap;gap:4px 12px}.nxvx em{font-style:normal;color:#d4b596}.nxvx b{font-weight:600}.nxvx .vu{color:var(--us)}.nxvx .vt{color:var(--them)}
 .chest{position:absolute;inset:4% 0;display:none;align-items:center;justify-content:center}#nextBox.gift .chest{display:flex}#nextBox.gift #nxImg{display:none}
 .chest img{position:absolute;max-height:92%;max-width:100%;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.6))}
@@ -854,15 +854,16 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
 .crin b{font:900 italic 21px/1 'Barlow Condensed',sans-serif!important;color:#fff!important;text-shadow:0 0 8px var(--g),0 2px 0 #000!important;margin-top:-10%;letter-spacing:.5px}.crin b{display:block!important;margin:0 0 14%!important;text-align:center;overflow:visible!important}
 .crin .emb{width:72%;height:auto;margin-top:-6%;filter:drop-shadow(0 2px 2px #0008)}.crin b.embt{font-size:12px!important;margin:-2px 0 16%!important;letter-spacing:.3px}.crest.sm .crin b.embt{display:none!important}.crest.sm .crin .emb{width:70%}.crest.sm{width:50px;height:57px}.crest.sm .crin{inset:4px 4px 5px}.crest.sm .crin b{font-size:14px!important}
 @media(max-width:700px){.crest{width:52px;height:60px}.crest .crin b{font-size:15px!important}}
-/* VS épique (SvS, Fonderie, historique, diaporama) */
-@media(max-width:700px){}
-.nxvr .vs,.hvs>span{font:900 italic 17px/1 'Barlow Condensed',sans-serif!important;color:transparent!important;background:linear-gradient(180deg,#fff3c0,#ffb02e 50%,#e2401a);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:.6px #3b1404;filter:drop-shadow(0 0 6px rgba(255,140,40,.7));display:inline-block;transform:skewX(-8deg)}
-.hvs>span{font-size:24px!important}
-@keyframes vsin{0%{opacity:0;transform:skewX(-8deg) scale(2.2)}55%{opacity:1;transform:skewX(-8deg) scale(.9) rotate(-3deg)}75%{transform:skewX(-8deg) scale(1.06) rotate(2deg)}100%{transform:skewX(-8deg) scale(1)}}
-@keyframes vsbeat{0%,70%,100%{transform:skewX(-8deg) scale(1)}78%{transform:skewX(-8deg) scale(1.12)}86%{transform:skewX(-8deg) scale(.97)}}
-@keyframes vsbolt{0%,68%,100%{opacity:.35}76%{opacity:1}90%{opacity:.5}}
-@keyframes vsglow{0%,68%,100%{opacity:.55;transform:scale(.9)}78%{opacity:1;transform:scale(1.15)}}
-@media(prefers-reduced-motion:reduce){}
+/* « VS » des affrontements : qgVS(). Grand = calques animés une seule fois à l'affichage ; petit = une image fixe. */
+.qvs{position:relative;display:block;flex:none;width:var(--vw,150px);aspect-ratio:480/350;pointer-events:none}.qvs img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.qvs.mini{--vw:42px;aspect-ratio:150/106}
+@media(max-width:600px){.qvs.mini{--vw:34px}.nxvr{gap:5px}.nxvr b{font-size:16px}}
+.qvs:not(.mini) .v{animation:qvv .55s cubic-bezier(.3,0,.2,1) both}.qvs:not(.mini) .s{animation:qvs .55s cubic-bezier(.3,0,.2,1) both}.qvs .f{animation:qvf .5s .3s ease-out both}.qvs .e{animation:qve .9s .32s ease-out both}
+@keyframes qvv{0%{opacity:0;transform:translateX(-90%) rotate(-14deg) scale(1.3)}60%{opacity:1;transform:translateX(5%) scale(1)}80%{transform:translateX(-2%)}100%{transform:none}}
+@keyframes qvs{0%{opacity:0;transform:translateX(90%) rotate(14deg) scale(1.3)}60%{opacity:1;transform:translateX(-5%) scale(1)}80%{transform:translateX(2%)}100%{transform:none}}
+@keyframes qvf{0%{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.08)}100%{transform:none}}
+@keyframes qve{0%{opacity:0}8%{opacity:1}20%{opacity:.1}32%{opacity:1}46%{opacity:.35}60%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.qvs img{animation:none!important}}
 .smwrap{position:relative;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#3c271a,#0f0a06 75%);border:1px solid var(--line)}.smwrap svg{display:block;width:100%;height:auto;aspect-ratio:2520/1380;touch-action:none;cursor:grab;user-select:none}.smwrap svg:active{cursor:grabbing}.smwrap .smpin{cursor:pointer}.smwrap .smpin:hover circle{stroke:#fff;stroke-width:1.5px}
 @media(max-width:700px){.smwrap svg{aspect-ratio:1/1}}
 .smzoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}.smzoom button{width:38px;height:38px;padding:0;font-size:20px;background:rgba(15,10,7,.8)}
@@ -895,7 +896,7 @@ dialog.pldlg{width:min(640px,95vw);max-height:92vh;overflow:auto;padding:0;backg
 .hcard{border:1px solid var(--line);border-left:4px solid #aa8261;border-radius:12px;padding:12px 14px;margin:0 0 12px;background:rgba(15,10,7,.55)}.hcard.w{border-left-color:#5fd08a}.hcard.l{border-left-color:#ff5a6c}.hcard.d{border-left-color:#c9a35b}
 .hcard header{display:flex;gap:12px;align-items:center}.hcard header>div{flex:1;min-width:0}.hcard header b{display:block;font:700 17px/1.2 'Barlow Condensed',sans-serif}.hcard header small{color:#d4b596}
 .hres{font:800 13px 'Barlow Condensed',sans-serif;padding:4px 10px;border-radius:99px;background:#3e281b;color:#e5d2c0;white-space:nowrap}.hres.w{background:rgba(95,208,138,.18);color:#8ff0b0}.hres.l{background:rgba(255,90,108,.18);color:#ff8f9c}.hres.d{background:rgba(201,163,91,.2);color:#e8c98a}
-.hvs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:10px 0}.hvs>span{font:800 15px 'Barlow Condensed',sans-serif;color:var(--ember)}.hvs small{display:block;color:#d4b596;font-size:11.5px}.hvs b{display:block;font:700 18px/1.15 'Barlow Condensed',sans-serif}.hvs .us{color:#5cb4ff;text-align:right}.hvs .them{color:#ff5a6c}.hvs span:not(:first-child){font-size:12px;color:#e5d2c0}.hvs em{display:block;font:700 22px 'Barlow Condensed',sans-serif;font-style:normal}
+.hvs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:10px 0}.hvs .qvs{--vw:104px}.hvs small{display:block;color:#d4b596;font-size:11.5px}.hvs b{display:block;font:700 18px/1.15 'Barlow Condensed',sans-serif}.hvs .us{color:#5cb4ff;text-align:right}.hvs .them{color:#ff5a6c}.hvs .them>span,.hop2 span{font-size:12px;color:#e5d2c0}.hvs em{display:block;font:700 22px 'Barlow Condensed',sans-serif;font-style:normal}
 .hstats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}.hstats small{display:block;color:#d4b596;font-size:11.5px}.hstats .u{color:#5cb4ff;font-style:normal}.hstats .t{color:#ff5a6c;font-style:normal}.hnote{margin:8px 0 0;font-size:13.5px;color:#e5d2c0;white-space:pre-line}
 /* Bilan de participation (bilan.js) */
 .bilt,.bilf{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:0 0 14px}.bilt .note{margin:0;align-self:center}.bilf label{min-width:180px}
@@ -908,7 +909,7 @@ dialog.pldlg{width:min(640px,95vw);max-height:92vh;overflow:auto;padding:0;backg
 .hop2{margin-top:8px;padding-top:6px;border-top:1px dashed var(--line);color:#ffb08a}.hop2 em{font-size:18px!important}
 .habs{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}.habs small{color:#d4b596}.habs>div{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.habs span{font-size:12.5px;padding:2px 9px;border-radius:99px;background:rgba(255,90,108,.12);border:1px solid rgba(255,90,108,.35);color:#ffc2c9}
 .habsf{border:1px solid var(--line);border-radius:10px;padding:8px 12px}.habsl{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:2px 10px;max-height:220px;overflow:auto}
-@media(max-width:760px){.hfil{margin-left:0;width:100%}.hvs b{font-size:16px}}
+@media(max-width:760px){.hfil{margin-left:0;width:100%}.hvs b{font-size:16px}.hvs .qvs{--vw:84px}}
 .fmedit{margin:0 0 14px;padding:10px 14px;border-radius:10px;border:1px dashed var(--line);background:#20150e}.fmedit summary{cursor:pointer;font-weight:600;color:var(--brass)}.fmeg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}.fmeg input{width:100%}
 @media(max-width:760px){}.salr{min-height:34px;line-height:1.25}
 .svtops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}.stop{padding:10px 12px;border-radius:10px;background:#20150e;border:1px solid var(--line);min-width:0}.stop.us{border-left:3px solid var(--us)}.stop.them{border-right:3px solid var(--them);text-align:right}
@@ -2293,7 +2294,7 @@ function feteDuree(o){if(!o||o.gift||!estFete(o.e))return 5000;const v=$('nxFete
 function nxScene(n,kk){const k=n&&!n.gift?(kk||sceneBase(n.e)||'champ'):'';if(k===sceneCur)return;sceneCur=k;const L=$('nxScene').children;L[sceneI].classList.remove('on');sceneI^=1;const e=L[sceneI];if(k){e.style.setProperty('--im',`url(${sceneSrc(k)})`);sceneFx(e,k);e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}else sceneFx(null);$('nextBox').classList.toggle('scene',!!k)}
 // Résumé « nous contre eux » sur les diapositives des batailles (Fonderie, SvS), avec les données des pages Batailles.
 function nxVs(n){const el=$('nxVs');if(!el)return;let h='',bv='';const ty=n&&!n.gift?n.e.type:'';const nb=v=>(+v).toLocaleString('fr-FR');
- const row=(lab,a,b,fa,fb)=>{const w=a>b?'u':b>a?'t':'';return `<div class="nxvr"><small>${lab}</small><b class="vu${w==='u'?' w':''}">${fa}</b><span class="vs">VS</span><b class="vt${w==='t'?' w':''}">${fb}</b>${a+b>0?`<div class="nxvb"><i style="width:${Math.round(a/(a+b)*1000)/10}%"></i></div>`:''}</div>`};
+ const row=(lab,a,b,fa,fb)=>{const w=a>b?'u':b>a?'t':'';return `<div class="nxvr"><small>${lab}</small><b class="vu${w==='u'?' w':''}">${fa}</b>${qgVS(1)}<b class="vt${w==='t'?' w':''}">${fb}</b>${a+b>0?`<div class="nxvb"><i style="width:${Math.round(a/(a+b)*1000)/10}%"></i></div>`:''}</div>`};
  if(ty==='fonderie'){bv='fonderie';for(const L of ['1','2']){const p=fplan['leg'+L]||{},G=p.game||{};if(!G.us&&!G.op)continue;h+=row('Légion '+L,+G.us||0,+G.op||0,G.us?nb(G.us):'—',G.op?nb(G.op):'—')+`<div class="nxvx"><span><em>Joueurs</em> <b class="vu">${G.usN||'—'}</b> contre <b class="vt">${G.opN||'—'}</b></span><span><em>Adversaire</em> ${esc(p.opp||'???')}</span>${p.time?`<span><em>Horaire</em> ${esc(p.time)}</span>`:''}</div>`}
   if(h)h+=`<div class="nxvx"><em>Chiffres affichés dans le jeu · détails dans Batailles › Fonderie</em></div>`}
  if(ty==='svs'&&window.svsData){const S=svsData(),a=S.ours,b=S.enemy;if(S.state&&a&&b&&String(b.state)===String(S.state)){bv='chateau';const sm=x=>(x.players||[]).reduce((s,y)=>s+(+y.p||0),0),s10=x=>(x.players||[]).slice(0,10).reduce((s,y)=>s+(+y.p||0),0);
@@ -2508,6 +2509,8 @@ window.qgEmb=s=>{s=s||'wait';const I=(n,c='')=>`<img src="img/bataille/${n}.webp
  else{const k='emb'+(++embN),T='M57 78Q117 88 178 78Q190 112 168 142Q142 172 124 204V212H111V204Q93 172 67 142Q45 112 57 78Z',B='M111 206H124V212Q142 246 168 276Q190 306 176 340Q117 350 59 340Q45 306 67 276Q93 246 111 212Z';v=` style="--d:-${Date.now()%14000}ms"`;
   x=G('#ffb45a88')+O('sab',`<svg viewBox="0 0 235 420"><defs><clipPath id="${k}t"><path d="${T}"/></clipPath><clipPath id="${k}b"><path d="${B}"/></clipPath></defs><path d="${T}${B}" fill="#1a0f08" fill-opacity=".55"/><g clip-path="url(#${k}t)"><g class="s1"><path d="M40 104Q117 122 196 104V330H40Z" fill="#eda648"/><path d="M40 104Q117 122 196 104" fill="none" stroke="#fff0bd" stroke-width="4"/></g></g><g clip-path="url(#${k}b)"><path class="gr" d="M117.5 200V342" stroke="#ffd98c" stroke-width="5"/><g class="s2"><path d="M30 268Q80 262 117 236Q155 262 206 268V460H30Z" fill="#eda648"/><path d="M30 268Q80 262 117 236Q155 262 206 268" fill="none" stroke="#fff0bd" stroke-width="4"/></g></g></svg>`+I('sablier'))}
  return `<div class="emb0" aria-hidden="true" translate="no"${v}><div>${x}</div></div>`};
+// « VS » partout sur le QG : qgVS() = grand, animé ; qgVS(1) = petit
+window.qgVS=m=>{const I=(n,c)=>`<img class="${c}" src="img/vs/${n}.webp" alt="" decoding="async">`;return `<span class="qvs${m?' mini':''}" role="img" aria-label="VS">${m?I('mini','m'):I('fond','f')+I('v','v')+I('s','s')+I('eclair','e')}</span>`};
 // Fiche « champ de bataille » commune aux batailles. o : us/them {t,s,cr} (HTML déjà échappé), seal, res, when, bar [nous, eux, libellé, % nous, écart], pl [[libellé, valeur, détail]], ft
 window.qgChamp=o=>{const cp=(c,x)=>`<div class="chcp ${c}"><div class="chsh">${x.cr}</div><small>${c==='us'?'Nous':'Adversaire'}</small><b${x.t.replace(/<[^>]*>/g,'').length>10?' class="lg"':''}>${x.t}</b><span>${x.s||''}</span></div>`;
  return `<section class="chp"><div class="chfr"><div class="chin"><div class="chsc"><div class="chvs">${cp('us',o.us)}<div class="chm">${qgEmb(o.seal)}${o.res?`<b>${o.res}</b>`:''}${o.when?`<span>${o.when}</span>`:''}</div>${cp('them',o.them)}</div>${o.bar?`<div class="chln" style="--pc:${o.bar[3]}%"><b>${o.bar[0]}</b><div class="chbar"></div><b class="t">${o.bar[1]}</b></div><div class="chgap"><span>${o.bar[2]}</span>${o.bar[4]?`<b>${o.bar[4]}</b>`:''}</div>`:''}</div>${o.pl&&o.pl.length?`<div class="chpl">${o.pl.map(p=>`<div><small>${p[0]}</small><b>${p[1]}</b>${p[2]?`<span>${p[2]}</span>`:''}</div>`).join('')}</div>`:''}${o.ft?`<div class="chft">${o.ft}</div>`:''}</div></div></section>`};
@@ -3289,9 +3292,9 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="bstrat.js?v=6"></script>
 <script src="ministeres.js?v=1"></script>
 <script src="bilan.js?v=1"></script>
-<script src="hist.js?v=7"></script>
+<script src="hist.js?v=8"></script>
 <script src="cadeaux.js?v=5"></script><script src="offreq.js?v=3"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
-<script src="joueur.js?v=24"></script><script src="ennemis.js?v=6"></script>
+<script src="joueur.js?v=24"></script><script src="ennemis.js?v=7"></script>
 <script>try{localStorage.removeItem('qg-gros')}catch{}</script>
 <script>// Mon Espace Sparta : fichiers chargés seulement quand la page est ouverte, ou quand une page a besoin des héros du joueur
 (()=>{let on=0,base=null;const add=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.body.appendChild(s)});
