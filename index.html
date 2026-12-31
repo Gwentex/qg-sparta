@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=71"></script>
+<script src="i18n.js?v=72"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#261910;--ink:#ffffff;--mute:#e5d2be;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#ffcf9e;--steel:#b57c45;--amber:#da9b3d}
@@ -1145,7 +1145,21 @@ nav.tabs{--or:#e9b872}nav.tabs a,.tbar button{color:#ecd5bb}
 [data-bv=fonderie]{--ic:url(img/scene/t/fonderie.webp)}[data-bv=canyon]{--ic:url(img/scene/t/forteresse.webp)}[data-bv=chateau]{--ic:url(img/scene/t/svs.webp)}[data-bv=hist]{--ic:url(img/scene/t/champ.webp)}
 [data-pc=four]{--ic:url(img/obj/cristal.webp)}[data-pc=trp]{--ic:url(img/nav/batailles.webp)}[data-pc=gear]{--ic:url(img/obj/eq-manteau.webp)}[data-pc=charm]{--ic:url(img/obj/mat-tal-inf.webp)}[data-pc=hero]{--ic:url(img/heros/jeronimo.webp);--iz:cover}[data-pc=forge]{--ic:url(img/obj/exp.webp)}[data-pc=pet]{--ic:url(img/obj/marque.webp)}[data-pc=exp]{--ic:url(img/nav/experts.webp)}[data-pc=vip]{--ic:url(img/obj/cle-or.webp)}
 [data-et=bear]{--ic:url(img/nav/evts.webp)}[data-et=joe]{--ic:url(img/scene/t/joe2.webp)}[data-et=chant]{--ic:url(img/scene/t/chant.webp)}[data-et=mine]{--ic:url(img/obj/cristal.webp)}
-#evTabs [data-et=joe]::before,#evTabs [data-et=chant]::before{--iz:cover;width:58px}
+/* Tutos SvS, Fonderie, Canyon (tutos.js) */
+.tujt button{min-width:84px}.tujt .now::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ember);margin-left:8px}
+.tuno{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:var(--glass2);line-height:1.45}.tuno b{color:var(--gold)}
+.tubo .r b{font-size:19px;text-align:right}
+.tukeep th:not(:first-child),.tukeep td:not(:first-child){text-align:center;width:13%}.tukeep i{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--gold);vertical-align:middle}.tuJc{display:none}
+@media(max-width:600px){.tuJl{display:none}.tuJc{display:inline}.tukeep{font-size:15px}.tukeep th,.tukeep td{padding:10px 6px}}
+.tubat .card{display:grid;grid-template-rows:auto 1fr}.tubat img{height:128px;object-fit:contain;padding:12px 12px 0;box-sizing:border-box}.tubat small+small{margin-top:6px;color:var(--ink)}
+.tubat figcaption{align-content:start}.tuno b{display:block}.tucmp{margin-top:16px}
+.tutop{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:center}.tutop>div>h3{margin:0}.tutop>div:first-child h3{font-size:clamp(26px,3vw,36px);line-height:1.05;margin:0 0 10px;text-wrap:balance}.tutop p{margin:0 0 12px;max-width:60ch;line-height:1.5}
+@media(max-width:860px){.tutop{grid-template-columns:minmax(0,1fr);gap:8px}}@media(max-width:600px){.tuto .mitl li{grid-template-columns:62px minmax(0,1fr);padding-inline:0}}
+@media(min-width:601px){#et-fond .tubat{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tuvoie{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr) 60px minmax(0,1fr);align-items:center;text-align:center}.tuvoie img{display:block;height:96px;max-width:100%;object-fit:contain;margin:0 auto 8px}.tuvoie b,.tuvoie span{display:block}.tuvoie b{font:700 24px/1.1 "Barlow Condensed",sans-serif}.tuvoie span{color:var(--mute);line-height:1.35;margin-top:4px}.tuvoie i{height:4px;border-radius:2px;background:var(--gold)}.tuvoie i.x{background:repeating-linear-gradient(90deg,var(--mute) 0 8px,transparent 8px 14px)}.tuvoie .c img{filter:grayscale(1);opacity:.55}
+@media(max-width:600px){.tubat .card{display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:auto}.tubat img{height:100px;padding:8px}.tuvoie{grid-template-columns:1fr;gap:10px;justify-items:center}.tuvoie i{width:4px;height:28px}.tuvoie i.x{background:repeating-linear-gradient(var(--mute) 0 8px,transparent 8px 14px)}}
+[data-et=svs]{--ic:url(img/scene/t/svs.webp)}[data-et=fond]{--ic:url(img/scene/t/fonderie.webp)}[data-et=cany]{--ic:url(img/scene/t/forteresse.webp)}
+#evTabs :is([data-et=joe],[data-et=chant],[data-et=svs],[data-et=fond],[data-et=cany])::before{--iz:cover;width:58px}
 [data-st=time]{--ic:url(img/nav/planning.webp)}[data-st=rec]{--ic:url(img/nav/membres.webp)}[data-st=map]{--ic:url(img/nav/liens.webp)}[data-st=forts]{--ic:url(img/nav/etat.webp)}
 [data-calc]{--ic:url(img/nav/calculs.webp)}[data-calc=svs]{--ic:url(img/nav/etat.webp)}[data-calc=duel]{--ic:url(img/nav/batailles.webp)}[data-calc=mobil]{--ic:url(img/nav/membres.webp)}
 #pcTabs button svg,#pcTabs button img{margin:0}
@@ -1208,7 +1222,7 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
  .ev,.ev.auto{display:grid;grid-template-columns:104px minmax(0,1fr);align-content:center}.ev img{grid-row:1/9;height:100%;min-height:64px;border-bottom:0;border-right:3px solid var(--ec,var(--feu))}.ev i,.ev b,.ev>span{grid-column:2}.ev i{padding:8px 10px 0}.ev b,.ev.auto b{padding:3px 10px 9px}.ev>img+b{padding-top:9px;align-self:center}
  .subtabs{gap:8px;margin-bottom:18px}.subtabs button{min-height:46px;padding:4px 12px;font-size:17px;gap:7px}
  #pcTabs,#bTabs,#evTabs,#stTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#pcTabs button,#bTabs button,#evTabs button,#stTabs button{justify-content:flex-start;text-align:left}
- #bTabs button::before{width:52px;height:38px}#evTabs [data-et=joe]::before,#evTabs [data-et=chant]::before{width:38px}
+ #bTabs button::before{width:52px;height:38px}#evTabs :is([data-et=joe],[data-et=chant],[data-et=svs],[data-et=fond],[data-et=cany])::before{width:38px}
  .tablee{grid-template-columns:minmax(0,1fr)}.lead h3{font-size:32px}#podium{gap:8px}#podium button{padding:14px 6px 12px}#podium .plav{width:74px;height:74px}#podium b{font-size:20px}#podium span:not(.plav){font-size:19px}
  .stat .n{font-size:32px}.pcsum .r.hi b{font-size:42px}
  #fMap{border-width:5px}
@@ -1399,6 +1413,7 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
     <div class="bar">
       <div><h2>Bataille de la Fonderie</h2><div class="note">Compose les légions, place chaque joueur sur un bâtiment et partage le plan avec les officiers.</div></div>
       <div class="tools" style="align-items:end">
+        <button type="button" class="ghost" data-tuto="fonderie">Voir le tuto</button>
         <label>Légion<select id="fLeg"><option value="1">Légion 1</option><option value="2">Légion 2</option></select></label>
       </div>
     </div>
@@ -1464,6 +1479,7 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
     <div class="bar">
       <div><h2 id="bTitle"></h2><div class="note" id="bIntro"></div></div>
       <div class="tools" style="align-items:end">
+        <button type="button" class="ghost" data-tuto>Voir le tuto</button>
         <label id="bTerrW" style="display:none">Notre territoire<select id="bTerr"><option value="">Pas encore connu</option><option value="S">Tempête (haut gauche)</option><option value="F">Flamme (haut droite)</option><option value="I">Glace (bas)</option></select></label>
         <label id="bLegW">Légion<select id="bLeg"><option value="1">Légion 1</option><option value="2">Légion 2</option></select></label>
         <label>Date et heure<input id="bTime" placeholder="Ex. jeu. 21h00"></label>
@@ -1539,7 +1555,7 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
 
   <section class="view" id="v-evts" hidden>
     <header class="xhero room" id="evBan" style="--py:18%"><img loading="lazy" decoding="async" src="img/scene/ours.webp" srcset="img/scene/m/ours.webp 960w, img/scene/ours.webp 1600w" sizes="(max-width:760px) 480px, 1200px" alt="" width="1600" height="900"><div><h2>On part toujours bien préparés</h2><p>Choisis l'événement : tes formations, tes horaires et les bons conseils sont ici.</p></div></header>
-    <div class="subtabs" id="evTabs"><button type="button" data-et="bear" aria-pressed="true">Piège à Ours</button><button type="button" data-et="joe" aria-pressed="false">Crazy Joe</button><button type="button" data-et="chant" aria-pressed="false">Chant guerrier</button><button type="button" data-et="mine" aria-pressed="false">Mine Givrefeu</button></div>
+    <div class="subtabs" id="evTabs"><button type="button" data-et="bear" aria-pressed="true">Piège à Ours</button><button type="button" data-et="joe" aria-pressed="false">Crazy Joe</button><button type="button" data-et="chant" aria-pressed="false">Chant guerrier</button><button type="button" data-et="mine" aria-pressed="false">Mine Givrefeu</button><button type="button" data-et="svs" aria-pressed="false">Préparation SvS</button><button type="button" data-et="fond" aria-pressed="false">Fonderie</button><button type="button" data-et="cany" aria-pressed="false">Canyon</button></div>
     <div id="et-bear">
       <p style="margin:0 0 14px"><button type="button" class="primary" id="ogVoir">Voir l'exemple</button></p>
       <!-- Minuteur de rallyes retiré le 28/12 à la demande de l'Admin (enlever hidden pour le remettre) -->
@@ -1556,6 +1572,8 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
       </div>
       <div class="card oggen" id="oursGen"></div>
     </div>
+    <!-- Tutos remplis par tutos.js -->
+    <div id="et-svs" class="tuto" hidden></div><div id="et-fond" class="tuto" hidden></div><div id="et-cany" class="tuto" hidden></div>
     <div id="et-joe" hidden>
       <div class="card evnext"><h3>Prochains passages</h3><div id="joeNext"></div><p class="note" style="margin:8px 0 0">Le jeu ouvre Crazy Joe du mardi 00h00 au vendredi 00h00 UTC. Un R4 ou un R5 choisit l'heure. Aussi dans le <a href="#planning">planning</a>.</p><button type="button" class="primary" id="joeGo" style="margin-top:12px">Voir le tuto</button></div>
       <div class="card evmoi" id="joeMoi" hidden></div>
@@ -2332,7 +2350,7 @@ async function purgeGone(){if(purging||!db||lvl<1)return;try{await cutGone()}cat
 setInterval(purgeGone,10*60*1000);setInterval(()=>{try{cutGone()}catch{}},60*1000);
 function seenTxt(m){const t=+m.seen;const btn=`<button type="button" class="seenb" data-seen="${esc(m.id)}" title="Marquer vu aujourd'hui" aria-label="Marquer ${esc(m.name)} vu aujourd'hui">✓</button>`;if(!t)return `<span class="seen none">—</span>${btn}`;const d=Math.floor((Date.now()-t)/864e5);const c=d<=2?'ok':d<=6?'mid':'old';return `<span class="seen ${c}">${d<1?"aujourd'hui":d===1?'hier':'il y a '+d+' j'}</span>${btn}`}
 // Prochaines dates sur les pages Ours et Crazy Joe
-function renderEvNext(){const now=parisNow();for(const[id,k]of[['joeNext','joe'],['chantNext','chant']]){const L=upcoming(now,now+30*DAY).filter(o=>o.e.type===k).slice(0,4);
+function renderEvNext(){const now=parisNow();for(const[id,k]of[['joeNext','joe'],['chantNext','chant'],['tuSvN','svs'],['tuFoN','fonderie'],['tuCaN','canyon']]){if(!$(id))continue;const L=upcoming(now,now+30*DAY).filter(o=>o.e.type===k).slice(0,4);
  $(id).innerHTML=L.length?L.map(o=>`<div class="srow"><span class="dot" style="background:${T[k].c}"></span><div><b>${esc(evName(o.e))}</b><small>${dayLabel(o.t)} · ${hm(o.t)}${o.e.note?' · '+esc(o.e.note):''}</small></div><span class="in">${inTxt(o.t-now)}</span></div>`).join(''):'<p class="empty">Aucune date prévue.</p>'}}
 function render(){renderEvNext();renderHero();nxLock();renderWeek();renderMembers();renderCalInfo();renderRanks()}
 
@@ -2716,7 +2734,7 @@ const BBAN={fonderie:['fonderie',42],canyon:['forteresse',38],chateau:['svs',26]
 function banScene(id,[s,y]){const i=$(id).firstElementChild,u=`img/scene/${s}.webp`;if(i.getAttribute('src')===u)return;$(id).style.setProperty('--py',y+'%');i.srcset=`img/scene/m/${s}.webp 960w, ${u} 1600w`;i.src=u}
 function batBan(){banScene('bBan',BBAN[curBv]||BBAN.fonderie)}
 // Image du haut de la page Événements : [scène, cadrage vertical]
-const EBAN={bear:['ours',18],joe:['joe2',45],chant:['chant2',40],mine:['mine',8]};
+const EBAN={bear:['ours',18],joe:['joe2',45],chant:['chant2',40],mine:['mine',8],svs:['svs',26],fond:['fonderie',42],cany:['forteresse',38]};
 function renderBat(){if(!$('bList'))return;batBan();document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));$('fBody').hidden=curBv!=='fonderie';$('bBody').hidden=curBv==='fonderie'||curBv==='hist';$('hBody').hidden=curBv!=='hist';$('svsEn').hidden=curBv!=='chateau';if($('rstBar'))$('rstBar').hidden=curBv==='hist'||!(mode!=='db'||lvl>=1);if(curBv==='hist'){if(window.histRender)histRender();return}if(curBv==='fonderie')return;const E=bEv(),L=curBL,pk=curBv+'_leg'+L,pl=bplan[pk]||{};
  document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));
  renderBMatch(E,L,pl);$('bTitle').textContent=E.n;$('bIntro').textContent=E.intro;$('bLegend').textContent=E.legend;$('bsTitle').textContent="Je m'inscris : "+E.n;
@@ -2921,7 +2939,7 @@ for(const[b,t]of[['chGo','chTuto'],['joeGo','joeTuto']])$(b).addEventListener('c
  const go=()=>{clearInterval(tm);if(run&&vis)tm=setInterval(step,3600);$('chPlay').textContent=calm?'Combat suivant':run?'Pause':'Lecture'};
  $('chPlay').addEventListener('click',()=>{if(calm)return step();run=!run;if(run)step();go()});
  new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()}).observe($('chFight'));step();go()}
-$('evTabs').addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(!b)return;document.querySelectorAll('[data-et]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('et-bear').hidden=b.dataset.et!=='bear';$('et-joe').hidden=b.dataset.et!=='joe';$('et-chant').hidden=b.dataset.et!=='chant';$('et-mine').hidden=b.dataset.et!=='mine';banScene('evBan',EBAN[b.dataset.et])});
+$('evTabs').addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(!b)return;document.querySelectorAll('#evTabs [data-et]').forEach(x=>{x.setAttribute('aria-pressed',x===b);$('et-'+x.dataset.et).hidden=x!==b});banScene('evBan',EBAN[b.dataset.et])});
 try{const lb=JSON.parse(localStorage.getItem('qg-evt-plan')||'null');if(lb)bear=lb;const lj=JSON.parse(localStorage.getItem('qg-evt-joe')||'null');if(lj)joe=lj}catch{}
 renderBear();renderJoe();
 
@@ -3101,6 +3119,8 @@ const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur
  window.__needCols=v=>{for(const c of (VCOL[v]||[]))if(!on[c]){on[c]=1;try{LIS[c]()}catch{}}};__needCols(curView());
 }catch(e){clearTimeout(timer);localMode('Données gardées sur cet appareil seulement')}})();
 window.avHtmlX=m=>avHtml(m,'plav');
+// Données pour les tutos (tutos.js)
+window.QG_EV={svs:C.svs.days,now:parisNow,dates:renderEvNext,bat:()=>curBv,prep(){const n=parisNow(),o=upcoming(n-6*DAY,n+30*DAY).find(o=>o.e.id==='a-svsp');return o?o.t:null},calc(i){curCalc='svs';curDay=i;renderCalc();location.hash='#calculs'}};
 window.__QG={get members(){return members},fOf,saveSign,savePlan,FBk,get curLeg(){return curLeg},get fplan(){return fplan},pow,setSync,get lvl(){return lvl},bOf,saveBS,saveBP,BEV,get curBv(){return curBv},get curBL(){return curBL},get bplan(){return bplan},renderBat,bsOf:(ev,m)=>bsign[ev+'_'+m.id],fimg:()=>fimg,bImg,baseK,dn,tLabel,atP,postsOf,teamCol,bTeams,teamsOf,shownWho};
 }
 </script>
@@ -3118,7 +3138,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(Object.hasO
 const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>envoi('voeux-lecture','Vidéo des vœux : lancée',1));v.addEventListener('ended',()=>envoi('voeux-fin','Vidéo des vœux : vue en entier',1))}
 })()</script>
 <script src="experts.js?v=2"></script>
-<script src="ours.js?v=16"></script><script src="mine.js?v=1"></script>
+<script src="ours.js?v=16"></script><script src="mine.js?v=1"></script><script src="tutos.js?v=1"></script>
 <script src="svs.js?v=12"></script>
 <script src="smap.js?v=13"></script>
 <script src="forts.js?v=1"></script>
