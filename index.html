@@ -3129,7 +3129,7 @@ const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur
  window.__needCols=v=>{for(const c of (VCOL[v]||[]))if(!on[c]){on[c]=1;try{LIS[c]()}catch{}}};__needCols(curView());
 }catch(e){clearTimeout(timer);localMode('Données gardées sur cet appareil seulement')}})();
 window.avHtmlX=m=>avHtml(m,'plav');
-window.__QG={get members(){return members},fOf,saveSign,savePlan,FBk,get curLeg(){return curLeg},get fplan(){return fplan},pow,setSync,get lvl(){return lvl},bOf,saveBS,saveBP,BEV,get curBv(){return curBv},get curBL(){return curBL},get bplan(){return bplan},renderBat,bsOf:(ev,m)=>bsign[ev+'_'+m.id],fimg:()=>fimg,bImg,baseK,dn,tLabel,atP,postsOf,teamCol,bTeams,teamsOf,shownWho};
+window.__QG={get rappels(){return {AUTO,W1:CAL_W1,cal,events,fplan}},get members(){return members},fOf,saveSign,savePlan,FBk,get curLeg(){return curLeg},get fplan(){return fplan},pow,setSync,get lvl(){return lvl},bOf,saveBS,saveBP,BEV,get curBv(){return curBv},get curBL(){return curBL},get bplan(){return bplan},renderBat,bsOf:(ev,m)=>bsign[ev+'_'+m.id],fimg:()=>fimg,bImg,baseK,dn,tLabel,atP,postsOf,teamCol,bTeams,teamsOf,shownWho};
 }
 </script>
 <!-- Statistiques anonymes (GoatCounter, sans cookie) : visites, onglets ouverts, lectures de la vidéo. N'envoie que des noms fixes, jamais de pseudo, de code ni l'adresse complète.
@@ -3154,7 +3154,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="connexions.js?v=1"></script><script src="enligne.js?v=1"></script>
 <script src="acces.js?v=19"></script>
 <script src="disc.js?v=6"></script>
-<script src="fstrat.js?v=20"></script>
+<script src="fstrat.js?v=21"></script>
 <script src="bstrat.js?v=6"></script>
 <script src="hist.js?v=6"></script>
 <script src="cadeaux.js?v=5"></script><script src="offreq.js?v=3"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
