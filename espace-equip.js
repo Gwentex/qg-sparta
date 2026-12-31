@@ -8,7 +8,8 @@ const TY=['l','i','t'],TN={l:'Lanciers',i:'Infanterie',t:'Tireurs'},HP=['Casque'
 const num=s=>s===''||s===undefined?null:+s,nf=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:2});
 const equ=()=>DB.st&&DB.st.data&&DB.st.data.equ||{};
 const chef=i=>{const [g,...t]=String(equ()['c'+i]||',,,').split(',').map(num);return{g,t:[t[0]??null,t[1]??null,t[2]??null]}};
-const hero=(c,j)=>{const [q,a,f]=String(equ()['h'+c+j]||',,').split(',').map(num);return{q,a,f}};
+// « 1,0,0 » (épique, rien d'amélioré) venait de l'ancien pré-remplissage, pas du joueur : compté comme pas renseigné (31/12/2026)
+const hero=(c,j)=>{const s=equ()['h'+c+j],[q,a,f]=String(s&&s!=='1,0,0'?s:',,').split(',').map(num);return{q,a,f}};
 const putC=(i,d)=>DB.put('equ','c'+i,[d.g??'',...d.t.map(x=>x??'')].join(','));
 const putH=(c,j,d)=>DB.put('equ','h'+c+j,[d.q??'',d.a??'',d.f??''].join(','));
 const SIX=[0,1,2,3,4,5];
@@ -35,7 +36,7 @@ function calc(){let v={};try{v=JSON.parse(localStorage.getItem('qg-pc-gear')||'{
 function html(){const n=calc().length;
  return `${n?`<div class="ehi"><p>Tu as déjà donné des niveaux dans le calculateur d'équipement sur cet appareil.</p><button type="button" class="primary" id="eeC">Reprendre ces niveaux</button></div>`:''}<div class="calc"><div class="card"><h3>Équipement du chef et talismans</h3><p class="note" style="margin:6px 0 14px">Touche une pièce, puis donne son niveau et celui de ses 3 talismans. Tout s'enregistre tout seul.</p><div class="eq" id="eeP">${poupee()}</div><div id="eeF">${piece()}</div><p class="note" data-ehm role="status"></p></div>
  <div class="card"><h3>Bonus par type de troupes</h3><p class="note" style="margin:6px 0 10px">Pièces et talismans seulement. Un « ? » veut dire qu'il manque une valeur.</p><div id="eeB">${bilan()}</div>
- <h3 style="margin-top:24px">Équipement des héros</h3><p class="note" style="margin:6px 0 14px">Donne ton meilleur ensemble pour chaque type de troupes. L'arme exclusive se règle dans la fiche de chaque héros.</p><div id="eeH">${heros()}</div></div></div>
+ <h3 style="margin-top:24px">Équipement des héros</h3><p class="note" style="margin:6px 0 14px">Donne ton meilleur ensemble pour chaque type de troupes. L'arme exclusive se règle dans la fiche de chaque héros.</p>${DB.st&&DB.st.info?'<p class="note" style="margin:-6px 0 14px">Le relevé ne voit que l\'équipement porté par tes héros d\'arène. Si tu as mieux ailleurs, corrige ici.</p>':''}<div id="eeH">${heros()}</div></div></div>
  <p class="note">Paliers et bonus relevés en décembre 2026 dans des guides, à vérifier dans le jeu.</p>`}
 const maj=()=>{$('eeP').innerHTML=poupee();$('eeB').innerHTML=bilan()};
 const montre=()=>{maj();$('eeF').innerHTML=piece()};
