@@ -1318,7 +1318,7 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
 #nextBox.spDay :is(#nxK,#nxC,#nxT,#nxW,#nxDots){z-index:3;max-width:60%;text-shadow:none}
 #nextBox.spDay #nxK{color:#ffdc91;letter-spacing:2px;font-size:12px}
 #nextBox.spDay #nxT{font-size:clamp(23px,3vw,40px);color:#fff2df!important;animation:spIn .65s both}
-#nextBox.spDay #nxC{font:italic 900 clamp(42px,6.1vw,80px)/1.17 Georgia,serif;letter-spacing:-.05em;background:linear-gradient(110deg,#ffbf5b 20%,#fffac9 36%,#ffb747 45%,#fff5b9 65%,#ffb84a 80%) 0 0/250% 100%;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #892a31);animation:spShine 4s infinite linear,spIn .75s .2s both;padding-right:.15em}
+#nextBox.spDay #nxC{font:italic 900 clamp(34px,6.1vw,72px)/1.17 Georgia,serif;white-space:nowrap;letter-spacing:-.05em;background:linear-gradient(110deg,#ffbf5b 20%,#fffac9 36%,#ffb747 45%,#fff5b9 65%,#ffb84a 80%) 0 0/250% 100%;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #892a31);animation:spShine 4s infinite linear,spIn .75s .2s both;padding-right:.15em}
 #nextBox.spDay #nxW{color:#ffe7dc;font-size:clamp(14px,1.45vw,18px);line-height:1.28;animation:spIn .7s .75s both}
 #spParty svg{position:absolute;right:0;top:3%;height:94%;width:41%;filter:drop-shadow(0 6px 9px #390c29);animation:spIn .9s both}
 #spParty i{position:absolute;width:4px;height:7px;top:-10px;animation:spRain 5s infinite linear;opacity:.72}
@@ -2366,7 +2366,7 @@ function renderHero(){const now=parisNow();if(nxVis===null)nxVis=!!$('nextBox').
  $('nxC').title=$('nxT').title='';
  setT($('nxK'),'GRC SPARTA  ✦  782');
  setT($('nxT'),'Joyeux anniversaire,');
- setT($('nxC'),'Spouki !');
+ if($('nxC').textContent!=='Spouki !')$('nxC').textContent='Spouki !';
  setT($('nxW'),'Aujourd’hui, on se rallie autour de ton gâteau. Toute l’alliance t’embrasse !')
  }
  else if(n){$('nxC').title='';delete $('nxC').dataset.gc;const ty=T[n.e.type]||T.autre;const nm=evName(n.e),mm=/^(.*?)\s*\((.*)\)$/.exec(nm);const title=(mm?mm[1]:nm).replace(/\s*:\s*/,' : ');setT($('nxT'),title);$('nxT').title=nm;$('nxT').style.color=ty.c;$('nxC').textContent=cdTxt(n.t-now);setT($('nxW'),dayLabel(n.t)+' à '+hm(n.t)+(mm?' · '+mm[2]:'')+(n.e.note?' · '+n.e.note:'')+(n.more&&n.more.length?' · ensuite '+n.more.slice(0,2).map(o=>{const a=evName(o.e).replace(/\s*\(.*\)$/,''),d=a!==(mm?mm[1]:nm)?' ('+(a.split(/\s*:\s*/)[1]||a)+')':'';return dayLabel(o.t)+(o.e.dur?' à '+hm(o.t):'')+d}).join(', ')+(n.more.length>2?'…':''):''))}
