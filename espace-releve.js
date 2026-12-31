@@ -47,5 +47,13 @@ function html(day){const r=R();
  ${N.length?`<div class="ehi"><p>Le relevé peut remplir ton espace. Vérifie ensuite, et complète le reste.</p><button type="button" class="primary" id="erOk">Reprendre ces informations</button></div><div class="pcsum">${N.map(([l,n])=>`<div class="r"><span>${l}</span><b translate="no">+${n}</b></div>`).join('')}</div>`:'<p class="note">Ton espace contient déjà tout ce que le relevé donne.</p>'}
  <details class="esd"><summary>Détail de ta puissance</summary><div class="pcsum">${S.map(([k,l])=>`<div class="r"><span>${l}</span><b translate="no">${e(big(+r.s[k][0]))}</b></div>`).join('')}</div></details>
  <p class="note">${r.gh?'Ton équipement du chef est caché dans le jeu, le relevé ne le voit pas. ':''}Aucune source ne donne tes autres héros, ni le niveau de chaque animal et de chaque expert : le jeu ne les montre qu'à toi.</p></div>`}
-const reprendre=()=>nouveau().forEach(x=>x[2]());
-return{html,profil,reprendre,nouveau,get info(){return R()}}})();
+// Renvoie ce qui a été repris, pour le montrer au joueur : [[libellé, combien]]
+const reprendre=()=>{const N=nouveau();N.forEach(x=>x[2]());return N.map(([l,n])=>[l,n])};
+// Haut de l'onglet « Mettre à jour mon compte via le jeu » : les infos publiques en un seul bouton, sans IA. fait = ce que le bouton vient de reprendre
+function maj(day,fait){const r=R(),liste=(N,s)=>N.length?`<div class="pcsum">${N.map(([l,n])=>`<div class="r"><span>${l}</span><b translate="no">${s}${n}</b></div>`).join('')}</div>`:'',N=r?nouveau():[];
+ const titre='<h3>Tes infos publiques</h3><p class="note" style="margin:6px 0 12px">Fourneau, puissance, troupes et héros de ta défense d\'arène. Le QG les reprend pour toi, sans IA. Une valeur que tu as déjà donnée n\'est jamais baissée, sauf ta puissance.</p>';
+ const etat=fait&&fait.length?`<p><b>Voici ce que le QG a repris :</b></p>${liste(fait,'+')}<p class="note" role="status" data-ehm>${e(DB.etat)}</p>`
+  :!r?`<p role="status">${DB.st.gid?"Le QG n'a pas encore de relevé pour ton compte. Il est refait chaque jour.":'Un officier doit d\'abord confirmer ton ID de joueur. Demande-le-lui, puis reviens ici.'}</p>`
+  :N.length?liste(N,'+'):'<p role="status">Ton espace contient déjà tout ce que le relevé donne.</p>';
+ return `<div class="card esr">${titre}${etat}<p class="esq"><button type="button" class="${N.length?'primary':'ghost'}" id="erMaj">${N.length?'Mettre à jour mes infos':'Vérifier à nouveau'}</button></p><p class="note" id="esMsg" role="status"></p>${r?`<p class="note"><span>Relevé du</span> <span translate="no">${e(day(Date.parse(r.at||r.sat)||r.le))}</span></p>`:''}</div>`}
+return{html,maj,profil,reprendre,nouveau,get info(){return R()}}})();

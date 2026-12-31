@@ -25,6 +25,8 @@ async function load(){
  // Officier : son code ouvre ensuite le même espace sur ses autres appareils
  if(u&&off()&&!o)try{await wait(F.setDoc(D('espliens/'+off()),{eid,at:Date.now()}));st.offLink=eid}catch{}
  return st}
+// Le relevé du jour peut arriver pendant que la page est ouverte : on le relit quand le joueur demande une mise à jour
+async function relire(){if(!st)return;const r=await releve();if(r.gid||!st.gid)Object.assign(st,r)}
 // Ce que les officiers voient : prêt ou pas prêt, jamais le contenu
 const PRET=['dep','fc','pw','gen'],ev=d=>({profil:PRET.every(k=>d.prof&&d.prof[k]!==undefined),heros:!!(window.ESPHER&&ESPHER.pret()),equip:!!(window.ESPEQU&&ESPEQU.pret()),anim:!!(window.ESPANI&&ESPANI.pret()),exper:!!(window.ESPEXP&&ESPEXP.pret())});
 async function save(prof){
@@ -86,4 +88,4 @@ async function idList(){const docs=async c=>(await F.getDocs(F.collection(fs,c))
  return ac.filter(a=>a.st==='ok'&&!deja.has(a.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name)))}
 async function idOk(to,gid,txt){const t=Date.now(),id=t+'_'+Math.random().toString(36).slice(2,7),b=F.writeBatch(fs);
  b.set(D('espids/'+to),{gid,at:t,by:off()});b.set(D('log/'+id),{id,t,by:off(),col:'espids',doc:to,op:'lien',txt:String(txt).slice(0,140)});await b.commit()}
-return{load,idList,idOk,save,put,envoi,vide,get etat(){return etat},newCode,voir,join,wipe,rescueList,rescue,allowed,name,acc,get st(){return st}}})();
+return{load,relire,idList,idOk,save,put,envoi,vide,get etat(){return etat},newCode,voir,join,wipe,rescueList,rescue,allowed,name,acc,get st(){return st}}})();

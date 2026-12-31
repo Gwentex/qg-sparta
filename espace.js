@@ -13,7 +13,7 @@ const GMAX=17;
 // Champs du profil : [clé, libellé, vide ?]
 const F=[['dep','Profil de dépense'],['fc','Fourneau'],['pw','Puissance (en millions)'],['gen','Dernière génération de héros de ton État'],['trp','Palier de troupes le plus haut'],['mar','Capacité d\'une marche'],['nbm','Nombre de marches'],['obj','Objectif principal'],['pid','ID de joueur']];
 const razl=()=>{DB.vide();HE.reset();EX.reset();IM.reset()};
-let tab=window.ESP_TAB||'dash',msg='',busy=false,code=null,resc=null,ids=null;
+let tab=window.ESP_TAB||'dash',msg='',busy=false,code=null,resc=null,ids=null,fait=null;// fait : ce que le bouton des infos publiques vient de reprendre
 const prof=()=>DB.st&&DB.st.data&&DB.st.data.prof||{};
 const has=(p,k)=>p[k]!==undefined&&p[k]!==''&&p[k]!==null;
 const pct=p=>Math.round(F.filter(([k])=>has(p,k)).length/F.length*100);
@@ -82,14 +82,14 @@ function dessin(){
  if(!DB.allowed()){box.innerHTML=vide('Mon espace')+(tab!=='prof'?'':'<div class="card"><h3>Réservé aux joueurs validés</h3><p class="note" style="margin:6px 0 0">Demande ton accès au QG. Dès qu\'un officier t\'a validé, ton espace s\'ouvre ici.</p></div>');return}
  const st=DB.st,d=st&&st.data;
  if(!d){box.innerHTML=vide('Créer mon espace')+(tab!=='prof'?'':`<div class="calc">${form()}<div class="card"><h3>Déjà un espace ?</h3><p class="note" style="margin:6px 0 14px">Si tu as créé ton espace sur un autre appareil, ne le recrée pas ici. Sur l'autre appareil, ouvre « Mes appareils », crée un code et tape-le ici.</p>${joinF()}<p class="note" id="esMsg2" role="status"></p></div></div>`);return}
- box.innerHTML=barre(T)+(tab==='imp'?'<div class="esmt"><h3>Mettre à jour mon compte via le jeu</h3><p>Trois étapes : copie le texte, donne-le à ton IA, colle sa réponse. Tu vérifies tout avant d\'enregistrer.</p></div>':'')+vers()+(tab==='dash'?dash():tab==='prof'?form():tab==='her'?HE.html():tab==='equ'?EQ.html():tab==='ani'?AN.html():tab==='exp'?EX.html():tab==='imp'?IM.html():tab==='dev'?devs():'')}
+ box.innerHTML=barre(T)+(tab==='imp'?'<div class="esmt"><h3>Mettre à jour mon compte via le jeu</h3><p>Le QG reprend d\'abord tes infos publiques. Ton IA lit ensuite le reste dans le jeu.</p></div>':'')+vers()+(tab==='dash'?dash():tab==='prof'?form():tab==='her'?HE.html():tab==='equ'?EQ.html():tab==='ani'?AN.html():tab==='exp'?EX.html():tab==='imp'?RE.maj(day,fait)+'<div class="esmt"><h3>Le reste, avec ton IA</h3><p>Trois étapes : copie le texte, donne-le à ton IA, colle sa réponse. Tu vérifies tout avant d\'enregistrer.</p></div>'+IM.html():tab==='dev'?devs():'')}
 const fail=x=>/permission/i.test(String(x&&x.code||x))?"Refusé par la base. Recharge la page. Si le problème continue, parle à un officier.":/resource|quota/i.test(String(x&&x.code||x))?'La base du QG a atteint sa limite pour aujourd\'hui. Réessaie plus tard.':"L'envoi a échoué. Réessaie dans un moment.";
 const tell=(t,id)=>{const m=$(id||'esMsg');if(m)m.textContent=t};
 async function run(b,f,id){if(busy)return;busy=true;if(b)b.disabled=true;tell('',id);try{await f()}catch(x){console.warn('espace',x);tell(fail(x),id)}finally{busy=false;if(b&&b.isConnected)b.disabled=false}}
 // Google : la fenêtre doit s'ouvrir dans le clic, donc sans rien attendre avant
 async function goog(b,f){if(busy)return;busy=true;b.disabled=true;tell('');try{await f()}catch(x){console.warn('google',x);tell(LI.dit(x))}finally{busy=false;if(b.isConnected)b.disabled=false}}
 box.addEventListener('click',ev=>{const c=ev.target.closest('[data-pcv]');if(c){if(busy)return;tab='cal';CA.vise(c.dataset.pcv,c.dataset.pcq);render();box.scrollIntoView({block:'start'});return}
- const t=ev.target.closest('[data-et2]');if(t){if(busy)return;tab=t.dataset.et2;msg='';resc=null;ids=null;render();return}
+ const t=ev.target.closest('[data-et2]');if(t){if(busy)return;tab=t.dataset.et2;msg='';fait=null;resc=null;ids=null;render();return}
  const b=ev.target.closest('button');if(!b)return;
  if(b.dataset.go){location.hash=b.dataset.go;return}
  if(b.id==='esNew')run(b,async()=>{await LI.qrLib().catch(()=>{});code=await DB.newCode();msg='';render()});
@@ -100,6 +100,7 @@ box.addEventListener('click',ev=>{const c=ev.target.closest('[data-pcv]');if(c){
  if(b.id==='esExp'){const u=URL.createObjectURL(new Blob([JSON.stringify({pseudo:DB.name(),maj:day(DB.st.data.at),profil:prof(),heros:HE.lisible(),equipement:EQ.lisible(),animaux:AN.lisible(),experts:EX.lisible(),reserves:CA.lisible()},null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='mon-espace-sparta.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1000)}
  if(b.id==='esDel'&&confirm('Supprimer ton espace et toutes ses données ? Tu ne pourras pas revenir en arrière.'))run(b,async()=>{razl();await DB.wipe();tab='dash';msg='';code=null;render()});
  if(b.id==='esIds')run(b,async()=>{ids=await DB.idList();render()});
+ if(b.id==='erMaj')run(b,async()=>{await DB.relire();fait=RE.reprendre();await DB.envoi();render()});
  if(b.id==='erOk')run(b,async()=>{RE.reprendre();await DB.envoi();render()});
  if(b.id==='esRes')run(b,async()=>{resc=await DB.rescueList();render()})});
 box.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,b=f.querySelector('button[type=submit]');
