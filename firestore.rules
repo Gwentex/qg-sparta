@@ -162,6 +162,16 @@ service cloud.firestore {
         && request.resource.data.p is string && request.resource.data.p.size() <= 20
         && request.resource.data.m is bool && request.resource.data.at is int;
     }
+    // En ligne maintenant : pseudos des joueurs connectés, pour les membres validés. Rien d'autre que le pseudo,
+    // et seulement les passages des 10 dernières minutes : personne ne peut y lire quand un joueur est venu.
+    match /enligne/{uid} {
+      allow read: if eMbr() && resource.data.at > request.time.toMillis() - 600000;
+      allow create, update: if eMbr() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['n','at'])
+        && request.resource.data.n == (ok() ? get(/databases/$(database)/documents/officers/$(sess().oid)).data.name : myAcc().name)
+        && request.resource.data.at is int && request.resource.data.at > request.time.toMillis() - 600000 && request.resource.data.at < request.time.toMillis() + 300000;
+      allow delete: if owner();
+    }
     // Historique des connexions : une fiche par visite, écrite par l'appareil lui-même, lue par l'Admin seul (pas l'Aide admin).
     // Le pseudo, l'état de l'accès et le nom d'officier doivent être les vrais.
     function cxAcc() { return exists(/databases/$(database)/documents/acces/$(request.auth.uid)); }

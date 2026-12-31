@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=65"></script>
+<script src="i18n.js?v=66"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#261910;--ink:#ffffff;--mute:#e5d2be;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#ffcf9e;--steel:#b57c45;--amber:#da9b3d}
@@ -869,7 +869,7 @@ h1{white-space:nowrap}h1 .casque{display:inline-block;height:1.02em;width:auto;m
 .smtk text{fill:rgba(220,240,255,.45);font-size:16px}.smbd{cursor:pointer}.smbd image{filter:drop-shadow(0 6px 6px rgba(0,0,0,.55))}.smbd:hover image,.smbd:focus image{filter:drop-shadow(0 0 10px rgba(255,222,140,.9))}.smbd:focus{outline:none}.smsel{fill:rgba(255,222,140,.25);stroke:#ffde8c;stroke-width:3}
 .smpill text{font-family:'Barlow Condensed',sans-serif;font-weight:700;fill:#0f0a07}.smpill rect{stroke:rgba(15,10,7,.7);stroke-width:1.5}
 .smcard{margin:10px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:rgba(22,14,9,.7)}.smi{margin:0 0 8px;line-height:1.7}.tg{display:inline-block;padding:0 8px;border-radius:6px;color:#0f0a07;font-weight:700}
-.livet{width:100%;border-collapse:collapse}.livet th,.livet td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.smap{max-width:860px;margin:0 auto}.smap svg{width:100%;aspect-ratio:1;display:block;background:#140d09;border-radius:8px}.smap text{fill:rgba(220,235,245,.5)}.smap .sml{fill:#fff;stroke:#0f0a07;paint-order:stroke;font-weight:700}.smn{font-family:"Barlow Condensed",sans-serif;font-weight:600;pointer-events:none}.smal{pointer-events:none}.smal text{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.02em}
+.enl{display:flex;flex-wrap:wrap;gap:8px;margin:0}.enlp{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border:1px solid var(--line);border-radius:99px;font-size:15px}.enlp::before{content:"";width:8px;height:8px;border-radius:50%;background:#6fd08a}.livet{width:100%;border-collapse:collapse}.livet th,.livet td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.smap{max-width:860px;margin:0 auto}.smap svg{width:100%;aspect-ratio:1;display:block;background:#140d09;border-radius:8px}.smap text{fill:rgba(220,235,245,.5)}.smap .sml{fill:#fff;stroke:#0f0a07;paint-order:stroke;font-weight:700}.smn{font-family:"Barlow Condensed",sans-serif;font-weight:600;pointer-events:none}.smal{pointer-events:none}.smal text{font-family:"Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.02em}
 .smleg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.smleg button,.smleg span{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--line);background:#20150e;color:inherit;font:inherit;font-size:13px;cursor:pointer}.smleg span{cursor:default}.smleg button.on{border-color:var(--ember);background:#2a2018}.smleg i{width:10px;height:10px;border-radius:50%;display:inline-block}.smleg i.sq{border-radius:2px}.smleg i.tri{width:0;height:0;border-radius:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid #c9a35b}.smb text{fill:#eee2d6;font-weight:700}
 /* Fiche joueur et carte d'alliance (joueur.js) */
 .plk{all:unset;cursor:pointer;font-weight:700;color:inherit;border-bottom:1px dotted rgba(201,163,91,.7)}.plk:hover{color:var(--brass)}.plk:focus-visible{outline:2px solid var(--sky);outline-offset:2px;border-radius:3px}
@@ -1322,6 +1322,7 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
   <section class="view" id="v-membres" hidden>
     <header class="xhero room" style="--py:30%"><img loading="lazy" decoding="async" src="img/salles/banquet.webp" srcset="img/salles/banquet-1000.webp 1000w, img/salles/banquet.webp 2000w" sizes="(max-width:760px) 330px, 1200px" alt="" width="2000" height="858"><div><h2>Ici, chacun a sa place à table</h2><p>Puissance, Fourneau et progression sont relevés automatiquement par le QG.</p></div></header>
     <div class="tablee"><div id="leadCard"></div><div id="podium" aria-label="Les trois membres les plus puissants"></div></div>
+    <div class="card" id="enLigne" style="margin-bottom:14px" hidden></div>
     <div class="stats">
       <div class="stat"><div class="n" id="sCount">0</div><div class="l">membres sur 100</div></div>
       <div class="stat"><div class="n" id="sTotal">0</div><div class="l">puissance totale</div></div>
@@ -3071,7 +3072,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="smap.js?v=13"></script>
 <script src="forts.js?v=1"></script>
 <script src="presence.js?v=6"></script>
-<script src="connexions.js?v=1"></script>
+<script src="connexions.js?v=1"></script><script src="enligne.js?v=1"></script>
 <script src="acces.js?v=19"></script>
 <script src="disc.js?v=6"></script>
 <script src="fstrat.js?v=20"></script>
