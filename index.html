@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=64"></script>
+<script src="i18n.js?v=65"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#261910;--ink:#ffffff;--mute:#e5d2be;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#ffcf9e;--steel:#b57c45;--amber:#da9b3d}
@@ -1183,7 +1183,7 @@ nav.tabs{--or:#e9b872}nav.tabs a,.tbar button{color:#ecd5bb}
 @media(max-width:760px){#espBox .ehf{grid-template-columns:repeat(2,minmax(0,1fr))}#ehG .ogg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){#espBox .esg{grid-template-columns:minmax(0,1fr)}}
 /* mon compte */
-#v-compte .card>h3{font-size:28px}
+.pc h3{font-size:28px}.pch{margin:20px 0 8px;font:700 21px/1.1 "Barlow Condensed",sans-serif;color:#fff}.pcr{color:var(--feu);margin:0 0 10px}#pcZone .pcm{margin:0 0 4px;color:var(--mute)}.pcz2{margin:-8px 0 16px}.pcd{margin-bottom:20px}.pcg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:12px}.pcg button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 12px;align-content:start;text-align:left;padding:12px 14px;border:1px solid var(--braise);border-radius:12px;background:linear-gradient(#35231a,#22160f);color:var(--creme);font:500 15px/1.35 Barlow,sans-serif}.pcg button:hover{border-color:var(--feu)}.pcg b{font:700 20px/1.1 "Barlow Condensed",sans-serif;color:#fff;align-self:end}.pcg .pci{grid-row:1/3;width:44px;height:44px;border-radius:8px;background:var(--ic) center/var(--iz,contain) no-repeat}.pcg .pcn{color:var(--feu);font-weight:600}.pcg small{grid-column:1/-1;font-size:14px;color:var(--mute)}.pcg small:first-of-type{margin-top:6px}.pcg .miss{color:#ff9a8f}.pcg .ok{color:#7dffb5}.pcz2 .esq{margin:0}
 .pcsum .r{padding:10px 0;font-size:17px}.pcsum .r b{color:#fff;font-size:24px}.pcsum .r.hi b{font-size:50px;line-height:1;color:var(--feu)}.pcsum .r.hi{align-items:baseline;font-size:19px;padding-bottom:14px}
 .total{color:var(--feu)}
 #pcIn>h3:first-child,#pcIn>*>h3:first-child{margin-top:0}
@@ -1715,19 +1715,17 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
     <p class="note">Effets relevés dans le jeu le 26 déc. 2026, au niveau indiqué. Ils augmentent avec le niveau de la compétence.</p>
   </section>
 
-  <section class="view" id="v-compte" hidden>
-    <header class="xhero room" style="--py:30%"><img loading="lazy" decoding="async" src="img/salles/atelier.webp" srcset="img/salles/atelier-1000.webp 1000w, img/salles/atelier.webp 2000w" sizes="(max-width:760px) 330px, 1200px" alt="" width="2000" height="858"><div><h2>Ton prochain niveau se prépare ici</h2><p>Dis où tu en es et où tu veux aller : tu sais tout de suite ce qu'il te manque. Tes saisies restent sur ton appareil.</p></div></header>
-    <a class="card esin" href="#espace"><img src="img/nav/compte.webp" alt="" width="128" height="128" loading="lazy" decoding="async"><span><b>Mon Espace Sparta</b><span class="note">Ton profil privé, enregistré une seule fois et retrouvé sur tes appareils.</span></span><span class="esgo">Ouvrir</span></a>
+  <section class="view" id="v-espace" hidden>
+    <header class="xhero room" style="--py:36%;--px:34%"><img loading="lazy" decoding="async" src="img/salles/livres.webp" srcset="img/salles/livres-1000.webp 1000w, img/salles/livres.webp 2000w" sizes="(max-width:760px) 330px, 1200px" alt="" width="2000" height="858"><div><h2>Mon Espace Sparta</h2><p>Tes niveaux, tes réserves et ce qu'il te manque pour la suite. Visible par toi seul.</p></div></header>
+    <div id="espBox"><p class="note">Ouverture de ton espace…</p></div>
+    <div id="pcGift" class="card" hidden></div>
+    <div id="pcZone" hidden>
     <div class="subtabs" id="pcTabs"><button type="button" data-pc="four" aria-pressed="true">Fourneau</button><button type="button" data-pc="trp" aria-pressed="false">Troupes</button><button type="button" data-pc="gear" aria-pressed="false">Équipement du chef</button><button type="button" data-pc="charm" aria-pressed="false">Talismans</button><button type="button" data-pc="hero" aria-pressed="false">Héros</button><button type="button" data-pc="forge" aria-pressed="false">Forge des héros</button><button type="button" data-pc="pet" aria-pressed="false">Animaux</button><button type="button" data-pc="exp" aria-pressed="false">Experts</button><button type="button" data-pc="vip" aria-pressed="false">VIP</button></div>
     <div class="calc">
       <div class="card" id="pcIn"></div>
       <div class="card" style="position:sticky;top:64px"><div class="note" id="pcSumT">Total</div><div id="pcSum" class="pcsum"></div><p class="note" id="pcSrc" style="margin:12px 0 0"></p></div>
     </div>
-  </section>
-
-  <section class="view" id="v-espace" hidden>
-    <header class="xhero room" style="--py:36%;--px:34%"><img loading="lazy" decoding="async" src="img/salles/livres.webp" srcset="img/salles/livres-1000.webp 1000w, img/salles/livres.webp 2000w" sizes="(max-width:760px) 330px, 1200px" alt="" width="2000" height="858"><div><h2>Mon Espace Sparta</h2><p>Ton profil de joueur, visible par toi seul.</p></div></header>
-    <div id="espBox"><p class="note">Ouverture de ton espace…</p></div>
+    </div>
   </section>
 
   <section class="view" id="v-etat" hidden>
@@ -2309,7 +2307,10 @@ function navOpen(on){const n=document.querySelector('nav.tabs');if(n.classList.c
 $('tMore').addEventListener('click',()=>navOpen(!document.querySelector('nav.tabs').classList.contains('open')));$('tBack').addEventListener('click',()=>navOpen(false));
 $('tAll').addEventListener('click',e=>{if(e.target.closest('a'))navOpen(false)});addEventListener('keydown',e=>{if(e.key==='Escape')navOpen(false)});
 function curView(){const h=location.hash.slice(1);return h==='fonderie'?'batailles':h}
-function route(){if(location.hash==='#fonderie'){history.replaceState(null,'','#batailles');setTimeout(()=>{curBv='fonderie';renderBat()})}const v=['planning','membres','batailles','codes','ministeres','calculs','evts','experts','compte','espace','etat','liens','ennemis','admin'].includes(location.hash.slice(1))?location.hash.slice(1):'planning';document.documentElement.dataset.v=v;
+function route(){
+ // Mon compte = Mon Espace Sparta : une seule page, les deux adresses marchent
+ const ici=location.hash==='#compte'?'espace':location.hash.slice(1);
+ if(location.hash==='#fonderie'){history.replaceState(null,'','#batailles');setTimeout(()=>{curBv='fonderie';renderBat()})}const v=['planning','membres','batailles','codes','ministeres','calculs','evts','experts','espace','etat','liens','ennemis','admin'].includes(ici)?ici:'planning';document.documentElement.dataset.v=v;
  document.querySelectorAll('section.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(window.__needCols)__needCols(v);if(window.__adminView)__adminView(v==='admin');
  document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===(v==='espace'?'compte':v))&&a.setAttribute('aria-current','page'));document.querySelector('nav.tabs').classList.toggle('more',!document.querySelector('.tbar a[aria-current]'));navOpen(false)}
 addEventListener('hashchange',()=>{const nv=document.querySelector('nav.tabs'),tel=getComputedStyle(nv).position==='fixed',stuck=!tel&&nv.getBoundingClientRect().top<=1;route();if(tel)scrollTo(0,0);
@@ -2823,143 +2824,7 @@ $('v-calculs').addEventListener('input',e=>{if(e.target.closest('.calc'))calc()}
 $('calcReset').addEventListener('click',()=>{LSs(ckey(),{});renderCalc()});
 renderCalc();renderSlots();
 
-// ---------- mon compte (calculateurs perso) ----------
-// Sources des valeurs (déc. 2026) : guides heaven-guardian.com (Fourneau, équipement du chef) et fiches troupes wostools.net/wiki. À vérifier en jeu.
 const FR=(n,d=0)=>(+n).toLocaleString('fr-FR',{maximumFractionDigits:d});
-const big=n=>n>=1e9?FR(n/1e9,2)+' Md':n>=1e6?FR(n/1e6,1)+' M':n>=1e4?FR(n/1e3,1)+' k':FR(n);
-const dur=sec=>{sec=Math.round(sec);const d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60);return d?`${d} j ${h} h`:h?`${h} h ${m} min`:m?`${m} min`:`${sec} s`};
-// Fourneau : [niveau de départ, FC, FC raffinés, viande M, bois M, charbon M, fer M, jours] pour 5 étapes, ou étapes détaillées
-const FUR=[['30',660,0,335,335,65,16.5,35],['FC1',790,0,360,360,70,18,45],['FC2',1190,0,395,395,75,19.5,55],['FC3',1400,0,410,410,80,20.5,60],['FC4',1675,0,420,420,80,21,70],['FC5',900,60,480,480,95,24,75],['FC6',1080,90,500,500,105,27,90],['FC7',1080,120,650,650,130,33,100],
- ['FC8',null,null,null,null,null,null,null,[[280,30,140,140,29,7.2,13],[280,30,140,140,29,7.2,13],[280,30,140,140,29,7.2,13],[280,30,140,140,29,7.2,13],[140,60,140,140,29,7.2,13]]],
- ['FC9',null,null,null,null,null,null,null,[[350,70,160,160,33,8.4,20],[350,70,160,160,33,8.4,20],[350,70,160,160,33,8.4,20],[350,70,160,160,33,8.4,20],[175,140,160,160,33,8.4,20]]]];
-const FSTEPS=[{n:'Niveau 30',c:null}];
-FUR.forEach((r,i)=>{const nx=i<9?'FC'+(i+1):'FC10',st=r[8]||Array.from({length:5},()=>r.slice(1,8).map(x=>x/5));
- st.forEach((c,j)=>FSTEPS.push({n:j<4?`${r[0]==='30'?'Niveau 30':r[0]}-${j+1}`:nx,c,est:!r[8]}))});
-const TRD={inf:{n:'Infanterie',t:[[36,27,7,2,12,3],[58,44,10,3,17,4],[92,69,17,4,24,6],[120,90,21,5,32,9],[156,117,27,6,44,13],[186,140,33,7,60,20],[279,210,49,11,83,28],[558,419,98,21,113,38],[1394,1046,244,51,131,50],[2788,2091,488,102,152,66],[6970,5228,1220,253,180,80]]},
- lan:{n:'Lanciers',t:[[32,30,7,2,12,3],[51,48,10,3,17,4],[81,76,16,4,24,6],[105,99,21,5,32,9],[136,129,27,7,44,13],[163,154,32,8,60,20],[244,231,48,11,83,28],[488,461,95,22,113,38],[1220,1151,237,55,131,50],[2440,2301,474,109,152,66],[6099,5751,1185,271,180,80]]},
- mar:{n:'Tireurs',t:[[23,34,6,2,12,3],[36,54,9,4,17,4],[58,86,15,5,24,6],[75,111,19,6,32,9],[97,144,24,8,44,13],[117,173,29,10,60,20],[175,258,44,14,83,28],[349,516,87,28,113,38],[872,1290,217,70,131,50],[1743,2579,433,140,152,66],[4357,6448,1081,349,180,80]]}};
-// Équipement du chef : [nom, alliage, solution de polissage, plans, ambre lunaire, puissance]
-const GEAR=[['Vert ★0',1500,15,0,0,224400],['Vert ★1',3800,40,0,0,306000],['Bleu ★0',7000,70,0,0,408000],['Bleu ★1',9700,95,0,0,510000],['Bleu ★2',0,0,45,0,612000],['Bleu ★3',0,0,50,0,714000],['Violet ★0',0,0,60,0,816000],['Violet ★1',0,0,70,0,885360],['Violet ★2',6500,65,40,0,954720],['Violet ★3',8000,80,50,0,1024080],
- ['Violet P1 ★0',10000,95,60,0,1093440],['Violet P1 ★1',11000,110,70,0,1162800],['Violet P1 ★2',13000,130,85,0,1232160],['Violet P1 ★3',15000,160,100,0,1301520],['Or ★0',22000,220,40,0,1362720],['Or ★1',23000,230,40,0,1423920],['Or ★2',25000,250,45,0,1485120],['Or ★3',26000,260,45,0,1546320],
- ['Or P1 ★0',28000,280,45,0,1607520],['Or P1 ★1',30000,300,55,0,1668720],['Or P1 ★2',32000,320,55,0,1729920],['Or P1 ★3',35000,340,55,0,1791120],['Or P2 ★0',38000,390,55,0,1852320],['Or P2 ★1',43000,430,75,0,1913520],['Or P2 ★2',45000,460,80,0,1974720],['Or P2 ★3',48000,500,85,0,2040000],
- ['Légendaire ★0',50000,530,85,10,2142000],['Légendaire ★1',52000,560,90,10,2244000],['Légendaire ★2',54000,590,95,10,2346000],['Légendaire ★3',56000,620,100,10,2448000],['Légendaire P1 ★0',59000,670,110,15,2550000],['Légendaire P1 ★1',61000,700,115,15,2652000],['Légendaire P1 ★2',63000,730,120,15,2754000],['Légendaire P1 ★3',65000,760,125,15,2856000],
- ['Légendaire P2 ★0',68000,810,135,20,2958000],['Légendaire P2 ★1',70000,840,140,20,3060000],['Légendaire P2 ★2',72000,870,145,20,3162000],['Légendaire P2 ★3',74000,900,150,20,3264000],['Légendaire P3 ★0',77000,950,160,25,3366000],['Légendaire P3 ★1',80000,990,165,25,3468000],['Légendaire P3 ★2',83000,1030,170,25,3570000],['Légendaire P3 ★3',86000,1070,180,25,3672000],
- ['Légendaire P4 ★0',120000,1500,250,40,3876000],['Légendaire P4 ★1',140000,1650,275,40,4080000],['Légendaire P4 ★2',160000,1800,300,40,4284000],['Légendaire P4 ★3',180000,1950,325,40,4488000],['Légendaire P5 ★0',200000,2100,350,60,4692000],['Légendaire P5 ★1',220000,2250,375,60,4896000],['Légendaire P5 ★2',240000,2400,400,60,5100000],['Légendaire P5 ★3',260000,2550,425,60,5304000],['Légendaire P6 ★0',280000,2700,450,80,5508000],['Légendaire P6 ★1',300000,2850,475,80,5712000],['Légendaire P6 ★2',320000,3000,500,80,5916000],['Légendaire P6 ★3',340000,3150,525,80,6120000]];
-
-// Talismans : coût de chaque niveau [guides, plans, secrets, bonus %, puissance]
-const CHARM=[[5,5,0,9,205700],[40,15,0,12,288000],[60,40,0,16,370000],[80,100,0,19,452000],[100,200,0,25,576000],[120,300,0,30,700000],[140,400,0,35,824000],[200,400,0,40,948000],[300,400,0,45,1072000],[420,420,0,50,1196000],[560,420,0,55,1320000],[580,450,15,64,1536000],[580,450,30,73,1752000],[600,500,45,82,1968000],[600,500,70,91,2184000],[650,550,100,100,2400000],[765,630,135,109,2616000],[1300,1130,180,118,2832000]];
-// Héros : fragments par étape [étape 1..6][étoile 1..5]
-const HSH=[[1,5,15,40,100],[1,5,15,40,100],[2,5,15,40,100],[2,5,15,40,100],[2,5,15,40,100],[2,15,40,100,100]];
-const HSTEPS=[{n:'0 étoile',c:0}];for(let st=1;st<=5;st++)for(let t=1;t<=6;t++)HSTEPS.push({n:t<6?`${st-1}★ et ${t}/6`:`${st}★`,c:HSH[t-1][st-1]});
-// Animaux : par tranche de 10 niveaux [nourriture, manuels, potions, sérums]
-const PETR={c:{n:'Commun (max 50)',t:[[1715,15,0,0],[3180,30,0,0],[5010,45,10,0],[7660,60,20,0],[11310,90,30,10]]},
- n:{n:'Peu commun (max 60)',t:[[2530,20,0,0],[5360,40,0,0],[9020,60,10,0],[14320,90,20,0],[21620,130,30,10],[30920,175,50,20]]},
- r:{n:'Rare (max 70)',t:[[3795,25,0,0],[8040,50,0,0],[13530,75,10,0],[21480,100,20,0],[32430,155,30,10],[46380,200,50,20],[63300,255,80,40]]},
- sr:{n:'Épique (max 80)',t:[[5060,30,0,0],[10720,60,0,0],[18040,95,10,0],[28640,125,20,0],[43240,190,30,10],[61840,250,50,20],[84400,310,80,40],[108480,380,100,60]]},
- ssr:{n:'Mythique (max 100)',t:[[6325,35,0,0],[13400,70,0,0],[22550,110,15,0],[35800,145,35,0],[54050,220,50,10],[77300,290,65,20],[105500,365,85,40],[135600,440,100,60],[172000,585,115,80],[212100,730,135,100]]}};
-const EXPS=[['Cyrille','Chasse à l\'ours',275,21150],['Agnes','Économie de la ville',275,21000],['Holger','Arène',440,81000],['Romulus','Militaire',1820,413500],['Baldur','Événements d\'alliance',330,63000],['Fabian','Bataille de la Fonderie',660,156500],['Valeria','Combat SvS',1100,345000],['Ronne','Route commerciale',440,108000],['Kathy','Mines',550,126000],['Gareth','Survie des troupes',2730,1313500],['Justus','Croissance des experts',440,73500]];
-const FORGE=Array.from({length:20},(_,i)=>[(i+1)*10,i>=10?i-9:0]);
-const VIPP=[0,2500,5000,12500,30000,40000,60000,100000,350000,600000,1200000,2400000];
-const PIECES=['Chapeau','Montre','Manteau','Pantalon','Bague','Bâton'];
-// Noms relevés dans le jeu (apparence Légendaire P5 et P6)
-const EQI=['chapeau','montre','manteau','pantalon','bague','baton'],EQN=['Couronne Polaris','Marque Éternelle','Aube Enneigée','Sentier de Météore','Serment de Lumière','Éclat Majestueux'],EQT=[['lancier','Lanciers'],['inf','Infanterie'],['tireur','Tireurs']];
-const EQC={Vert:['#3f8f45','#6fd077','#a9e0a4'],Bleu:['#2a5ea8','#62aef5','#9ccdf2'],Violet:['#6d2bb8','#b27bff','#cfaef0'],Or:['#a3561f','#ff9a5a','#f2c49b'],'Légendaire':['#a8303a','#ff7f84','#eda9a6']};
-const ICO={'Alliage durci':'alliage','Solution de polissage':'solution','Plans de conception':'plans','Ambre lunaire':'ambre','Guides de talisman':'guide','Plans de talisman':'plan-tal','Secrets de talisman':'secret'};
-// Lus aussi par Mon Espace Sparta (espace-equip.js)
-window.QG_EQ={GEAR,CHARM,PIECES,EQI,EQN,EQT,EQC};window.QG_PET=PETR;
-let curEq=0;
-function eqUI(){const lv=i=>+$('gA'+i).value,inf=i=>{const n=lv(i);if(n<0)return null;const m=/^(\S+?)(?: P(\d))? ★(\d)$/.exec(GEAR[n][0]);return {c:EQC[m[1]],p:m[2],s:+m[3],n}};
- const slot=i=>{const q=inf(i);return `<button type="button" class="eqs${q?'':' no'}" data-eq="${i}" aria-pressed="${i===curEq}" aria-label="${PIECES[i]}"${q?` style="--ra:${q.c[0]};--rb:${q.c[1]};--rc:${q.c[2]}"`:''}><span class="f"><img src="img/obj/eq-${EQI[i]}.webp" alt=""></span>${q&&q.p?`<span class="p">P${q.p}</span>`:''}${q&&q.s?`<span class="s">${'★'.repeat(q.s)}</span>`:''}<span class="t">${`<img src="img/obj/mat-tal-${EQT[i>>1][0]}.webp" alt="">`.repeat(3)}</span></button>`};
- const q=inf(curEq),pw=q?GEAR[q.n][5]:0;
- $('eqBox').innerHTML=`<div class="eqc">${[0,2,4].map(slot).join('')}</div><div class="eqm"><img class="g" src="img/obj/eq-${EQI[curEq]}.webp" alt=""><b>${q&&pw>=4692000?EQN[curEq]:PIECES[curEq]}</b><span>${q?GEAR[q.n][0]:'Pas encore renseigné'}</span>${q?`<span class="pw">${FR(pw)}</span>`:''}<span class="st">${EQT[curEq>>1][1]}</span>${q?`<span class="st">Attaque et défense +${FR(pw/24000,2)} %</span>`:''}</div><div class="eqc">${[1,3,5].map(slot).join('')}</div>`;
- document.querySelectorAll('[data-eqr]').forEach(e=>e.classList.toggle('on',+e.dataset.eqr===curEq))}
-let curPc='four';
-const pv=()=>LSv('qg-pc-'+curPc,{});
-const sel=(id,opts,cur)=>`<select id="${id}">${opts.map(([v,t])=>`<option value="${v}"${String(cur)===String(v)?' selected':''}>${t}</option>`).join('')}</select>`;
-const num=(id,cur,ph='')=>`<input id="${id}" type="number" min="0" inputmode="numeric" value="${cur??''}" placeholder="${ph}">`;
-const row=(l,v,stock,hi)=>{const miss=stock!=null&&stock!==''?v-(+stock):null;return `<div class="r${hi?' hi':''}"><span>${l}</span><b>${v}${''}</b></div>`};
-function sumRow(l,need,fmt,stock,hi){const st=stock===''||stock==null?null:+stock;const m=st==null?'':(need>st?`<span class="miss">il manque ${fmt(need-st)}</span>`:`<span class="ok">tu as assez</span>`);
- return `<div class="r${hi?' hi':''}"><span>${ICO[l]?`<img class="mi" src="img/obj/mat-${ICO[l]}.webp" alt="">`:''}${l}</span><div><b>${fmt(need)}</b>${m}</div></div>`}
-function renderPc(){document.querySelectorAll('[data-pc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pc===curPc));const v=pv();let h='';
- if(curPc==='four'){const o=FSTEPS.map((x,i)=>[i,x.n]);
-  h=`<h3>Fourneau</h3><p class="note" style="margin:0 0 10px">Du niveau 30 à FC10, étape par étape. L'Ambassade doit être au même niveau, plus un camp de troupes selon le palier.</p>
-  <div class="g2"><label>Niveau actuel${sel('pA',o,v.pA??0)}</label><label>Objectif${sel('pB',o,v.pB??FSTEPS.length-1)}</label></div>
-  <div class="g2" style="margin-top:12px"><label>Bonus de vitesse de construction (%)${num('pSp',v.pSp,'Ex. 85')}</label><label>Mes cristaux de feu${num('pFc',v.pFc)}</label></div>
-  <div class="g2" style="margin-top:12px"><label>Mes cristaux de feu raffinés${num('pRf',v.pRf)}</label><div></div></div>`}
- else if(curPc==='trp'){const ty=Object.entries(TRD).map(([k,t])=>[k,t.n]),ti=Array.from({length:11},(_,i)=>[i,'T'+(i+1)]);
-  h=`<h3>Entraîner</h3><div class="g3"><label>Type${sel('tT',ty,v.tT??'inf')}</label><label>Niveau${sel('tL',ti,v.tL??9)}</label><label>Nombre${num('tN',v.tN,'Ex. 5000')}</label></div>
-  <h3>Promouvoir</h3><div class="g3"><label>Du niveau${sel('tA',ti,v.tA??8)}</label><label>Au niveau${sel('tB',ti,v.tB??9)}</label><label>Nombre${num('tP',v.tP)}</label></div>
-  <div class="g2" style="margin-top:12px"><label>Bonus de vitesse d'entraînement (%)${num('tSp',v.tSp,'Ex. 120')}</label><div></div></div>
-  <p class="note">Une promotion coûte la différence entre les deux niveaux. Le type choisi en haut sert aussi pour la promotion.</p>`}
- else if(curPc==='charm'){const o=Array.from({length:19},(_,i)=>[i,'Niveau '+i]);
-  h=`<h3>Talismans du chef</h3><div class="taltop">${EQT.map(e=>`<figure><img src="img/obj/mat-tal-${e[0]}.webp" alt=""><figcaption>${e[1]}</figcaption></figure>`).join('')}</div><p class="note" style="margin:0 0 10px">Chaque pièce d'équipement porte 3 talismans, soit 18 au total. Calcule pour un groupe de talismans au même niveau.</p>
-  <div class="g3"><label>Nombre de talismans${num('cN',v.cN??3)}</label><label>Niveau actuel${sel('cA',o,v.cA??0)}</label><label>Objectif${sel('cB',o,v.cB??10)}</label></div>
-  <div class="g3" style="margin-top:12px"><label>Mes guides${num('cS1',v.cS1)}</label><label>Mes plans de talisman${num('cS2',v.cS2)}</label><label>Mes secrets de talisman${num('cS3',v.cS3)}</label></div>`}
- else if(curPc==='hero'){const o=HSTEPS.map((x,i)=>[i,x.n]);
-  h=`<h3>Étoiles d'un héros</h3><p class="note" style="margin:0 0 10px">Chaque étoile se monte en 6 étapes. La plupart des héros se débloquent avec 10 fragments.</p>
-  <div class="g3"><label>Niveau actuel${sel('hA',o,v.hA??0)}</label><label>Objectif${sel('hB',o,v.hB??30)}</label><label>Mes fragments${num('hS',v.hS)}</label></div>`}
- else if(curPc==='forge'){const o=Array.from({length:21},(_,i)=>[i,'Niveau '+i]);
-  h=`<h3>Forge de maîtrise</h3><p class="note" style="margin:0 0 10px">Pour l'équipement mythique des héros. À partir du niveau 11, chaque niveau demande aussi des copies de l'équipement mythique.</p>
-  <div class="g3"><label>Nombre de pièces${num('fN',v.fN??1)}</label><label>Niveau actuel${sel('fA',o,v.fA??0)}</label><label>Objectif${sel('fB',o,v.fB??10)}</label></div>
-  <div class="g2" style="margin-top:12px"><label>Mes pierres d'essence${num('fS1',v.fS1)}</label><label>Mes équipements mythiques en double${num('fS2',v.fS2)}</label></div>`}
- else if(curPc==='pet'){const ra=Object.entries(PETR).map(([k,x])=>[k,x.n]),R=PETR[v.pR||'ssr'],o=Array.from({length:R.t.length+1},(_,i)=>[i*10,'Niveau '+(i*10||1)]);
-  h=`<h3>Animaux</h3><p class="note" style="margin:0 0 10px">Les coûts se comptent par tranche de 10 niveaux.</p>
-  <div class="g3"><label>Rareté${sel('pR',ra,v.pR||'ssr')}</label><label>Niveau actuel${sel('pL',o,v.pL??0)}</label><label>Objectif${sel('pM',o,v.pM??R.t.length*10)}</label></div>
-  <div class="g2" style="margin-top:12px"><label>Ma nourriture${num('pS1',v.pS1)}</label><label>Mes manuels de dressage${num('pS2',v.pS2)}</label><label>Mes potions énergisantes${num('pS3',v.pS3)}</label><label>Mes sérums de renforcement${num('pS4',v.pS4)}</label></div>`}
- else if(curPc==='exp'){h=`<h3>Experts</h3><p class="note" style="margin:0 0 10px">Coche les experts que tu veux monter au maximum. Le calcul donne le coût total de zéro au maximum.</p>`+
-  EXPS.map((x,i)=>`<label class="chk"><input type="checkbox" id="eX${i}"${v['eX'+i]==='1'?' checked':''}><span><b>${x[0]}</b> · ${x[1]}</span><small>${FR(x[2])} sceaux · ${big(x[3])} livres</small></label>`).join('')+
-  `<div class="g2" style="margin-top:12px"><label>Mes sceaux${num('eS1',v.eS1)}</label><label>Mes livres de savoir${num('eS2',v.eS2)}</label></div>`}
- else if(curPc==='vip'){const o=Array.from({length:12},(_,i)=>[i+1,'VIP '+(i+1)]);
-  h=`<h3>Niveau VIP</h3><div class="g3"><label>Niveau actuel${sel('vA',o,v.vA??1)}</label><label>Points déjà gagnés dans ce niveau${num('vP',v.vP,'Ex. 12000')}</label><label>Objectif${sel('vB',o,v.vB??12)}</label></div>`}
- else{const o=[[-1,'Aucun'],...GEAR.map((g,i)=>[i,g[0]])];
-  h=`<h3>Équipement du chef</h3><p class="note" style="margin:0 0 10px">Touche une pièce, puis choisis son niveau actuel et celui que tu vises.</p>
-  <div class="eq" id="eqBox"></div>
-  <div class="gearrow"><small>Pièce</small><small>Actuel</small><small>Objectif</small></div>`+PIECES.map((p,i)=>`<div class="gearrow" data-eqr="${i}"><b>${p}</b>${sel('gA'+i,o,v['gA'+i]??-1)}${sel('gB'+i,o,v['gB'+i]??-1)}</div>`).join('')+
-  `<div class="g2" style="margin-top:12px"><label>Mon alliage durci${num('gS1',v.gS1)}</label><label>Ma solution de polissage${num('gS2',v.gS2)}</label><label>Mes plans de conception${num('gS3',v.gS3)}</label><label>Mon ambre lunaire${num('gS4',v.gS4)}</label></div>`}
- $('pcIn').innerHTML='<div class="pc">'+h+'</div>';calcPc()}
-function calcPc(){const g=id=>$(id)?.value??'',v={};$('pcIn').querySelectorAll('input,select').forEach(e=>v[e.id]=e.value);LSs('qg-pc-'+curPc,v);let h='',src='';
- if(curPc==='four'){const a=+g('pA'),b=+g('pB'),sp=+g('pSp')||0;const t=[0,0,0,0,0,0,0];let est=false;
-  for(let i=a+1;i<=b;i++){FSTEPS[i].c.forEach((x,j)=>t[j]+=x);if(FSTEPS[i].est)est=true}
-  $('pcSumT').textContent=b>a?`De ${FSTEPS[a].n} à ${FSTEPS[b].n} · ${b-a} étape${b-a>1?'s':''}`:'Choisis un objectif plus haut que ton niveau';
-  h=sumRow('Cristaux de feu',Math.round(t[0]),FR,g('pFc'),true)+sumRow('Cristaux raffinés',Math.round(t[1]),FR,g('pRf'))+sumRow('Viande',t[2]*1e6,big)+sumRow('Bois',t[3]*1e6,big)+sumRow('Charbon',t[4]*1e6,big)+sumRow('Fer',t[5]*1e6,big)+
-   sumRow('Temps de construction',t[6]*86400/(1+sp/100),dur);
-  src=(est?'Pour les paliers FC1 à FC8, le coût de chaque étape est une moyenne du palier. ':'')+'Valeurs de base relevées en décembre 2026, à vérifier en jeu.'}
- else if(curPc==='trp'){const T=TRD[g('tT')].t,n=+g('tN')||0,L=+g('tL'),pa=+g('tA'),pb=+g('tB'),pn=+g('tP')||0,sp=+g('tSp')||0;
-  const r=[0,0,0,0,0,0];for(let j=0;j<6;j++)r[j]=n*T[L][j]+(pb>pa?pn*(T[pb][j]-T[pa][j]):0);
-  $('pcSumT').textContent=`${TRD[g('tT')].n} · ${FR(n)} à entraîner${pn&&pb>pa?' et '+FR(pn)+' à promouvoir':''}`;
-  h=sumRow('Viande',r[0],big)+sumRow('Bois',r[1],big)+sumRow('Charbon',r[2],big)+sumRow('Fer',r[3],big)+sumRow("Temps d'entraînement",r[4]/(1+sp/100),dur,null,true)+sumRow('Puissance gagnée',r[5],big);
-  src='Coût et temps de base par soldat, relevés en décembre 2026. Les bonus de réduction de coût ne sont pas comptés.'}
- else if(curPc==='charm'){const n=+g('cN')||0,a=+g('cA'),b=+g('cB');const t=[0,0,0];for(let k=a+1;k<=b;k++)CHARM[k-1].slice(0,3).forEach((x,j)=>t[j]+=x*n);
-  const pw=b>a?n*(CHARM[b-1][4]-(a?CHARM[a-1][4]:0)):0;
-  $('pcSumT').textContent=b>a?`${n} talisman${n>1?'s':''} du niveau ${a} au niveau ${b}`:'Choisis un objectif plus haut';
-  h=sumRow('Guides de talisman',t[0],FR,g('cS1'),true)+sumRow('Plans de talisman',t[1],FR,g('cS2'))+sumRow('Secrets de talisman',t[2],FR,g('cS3'))+sumRow('Bonus par talisman',b?CHARM[b-1][3]:0,x=>FR(x)+' %')+sumRow('Puissance gagnée',pw,big);
-  src='Coûts relevés en décembre 2026. Les niveaux 17 et 18 demandent que l\'État ait débloqué les héros de génération 8.'}
- else if(curPc==='hero'){const a=+g('hA'),b=+g('hB');let t=0;for(let k=a+1;k<=b;k++)t+=HSTEPS[k].c;
-  $('pcSumT').textContent=b>a?`De ${HSTEPS[a].n} à ${HSTEPS[b].n}`:'Choisis un objectif plus haut';
-  h=sumRow('Fragments du héros',t,FR,g('hS'),true);src='Un héros complet demande 1 065 fragments après son déblocage. Jeronimo et Natalia n\'acceptent que leurs propres fragments.'}
- else if(curPc==='forge'){const n=+g('fN')||0,a=+g('fA'),b=+g('fB');let e=0,m=0;for(let k=a+1;k<=b;k++){e+=FORGE[k-1][0]*n;m+=FORGE[k-1][1]*n}
-  $('pcSumT').textContent=b>a?`${n} pièce${n>1?'s':''} du niveau ${a} au niveau ${b}`:'Choisis un objectif plus haut';
-  h=sumRow("Pierres d'essence",e,FR,g('fS1'),true)+sumRow('Équipements mythiques',m,FR,g('fS2'));src='Monter une pièce de 0 à 20 demande 2 100 pierres et 55 équipements mythiques. Coûts relevés en décembre 2026.'}
- else if(curPc==='pet'){const R=PETR[g('pR')],a=Math.min(+g('pL'),R.t.length*10),b=Math.min(+g('pM'),R.t.length*10);const t=[0,0,0,0];for(let k=a/10;k<b/10;k++)R.t[k].forEach((x,j)=>t[j]+=x);
-  $('pcSumT').textContent=b>a?`${R.n.split(' (')[0]} · niveau ${a||1} à ${b}`:'Choisis un objectif plus haut';
-  h=sumRow('Nourriture',t[0],FR,g('pS1'),true)+sumRow('Manuels de dressage',t[1],FR,g('pS2'))+sumRow('Potions énergisantes',t[2],FR,g('pS3'))+sumRow('Sérums de renforcement',t[3],FR,g('pS4'));
-  src='Coûts par tranche de 10 niveaux, relevés en décembre 2026.'}
- else if(curPc==='exp'){const t=[0,0];let n=0;EXPS.forEach((x,i)=>{const c=$('eX'+i).checked;v['eX'+i]=c?'1':'';if(c){t[0]+=x[2];t[1]+=x[3];n++}});LSs('qg-pc-exp',v);
-  $('pcSumT').textContent=n?`${n} expert${n>1?'s':''} à monter au maximum`:'Coche au moins un expert';
-  h=sumRow('Sceaux',t[0],FR,g('eS1'),true)+sumRow('Livres de savoir',t[1],big,g('eS2'));src='Totaux de zéro au maximum, relevés en décembre 2026. Les cadeaux d\'affinité ne sont pas comptés.'}
- else if(curPc==='vip'){const a=+g('vA'),b=+g('vB'),pp=+g('vP')||0;let t=0;for(let k=a;k<b;k++)t+=VIPP[k];t=Math.max(0,t-pp);
-  $('pcSumT').textContent=b>a?`De VIP ${a} à VIP ${b}`:'Choisis un objectif plus haut';
-  h=sumRow('Points VIP à gagner',t,FR,null,true)+(b>a?sumRow('Pour le prochain niveau',Math.max(0,VIPP[a]-pp),FR):'');src='Points par niveau relevés en décembre 2026. Aller de VIP 1 à VIP 12 demande 4 800 000 points.'}
- else{eqUI();const t=[0,0,0,0,0];let n=0;PIECES.forEach((_,i)=>{const a=+g('gA'+i),b=+g('gB'+i);for(let k=a+1;k<=b;k++){GEAR[k].slice(1,5).forEach((x,j)=>t[j]+=x);n++}
-   if(b>a)t[4]+=GEAR[b][5]-(a>=0?GEAR[a][5]:0)});
-  $('pcSumT').textContent=n?`${n} amélioration${n>1?'s':''} à faire`:'Choisis un objectif pour au moins une pièce';
-  h=sumRow('Alliage durci',t[0],FR,g('gS1'),true)+sumRow('Solution de polissage',t[1],FR,g('gS2'))+sumRow('Plans de conception',t[2],FR,g('gS3'))+sumRow('Ambre lunaire',t[3],FR,g('gS4'))+sumRow('Puissance gagnée',t[4],big);
-  src='Coûts relevés en décembre 2026 et contrôlés dans le jeu sur trois niveaux P5 et P6.'}
- $('pcSum').innerHTML=h;$('pcSrc').textContent=src}
-$('pcTabs').addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(b){curPc=b.dataset.pc;renderPc()}});
-$('pcIn').addEventListener('click',e=>{const b=e.target.closest('[data-eq]');if(b){curEq=+b.dataset.eq;eqUI()}});
-$('pcIn').addEventListener('input',calcPc);$('pcIn').addEventListener('change',e=>{calcPc();if(e.target.id==='pR')renderPc()});
-renderPc();
 
 // ---------- événements ----------
 let bear={id:'plan',start:'20:05:00',wait:300,gap:10,caps:[]},joe={id:'joe',note:''};
@@ -3212,7 +3077,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="fstrat.js?v=20"></script>
 <script src="bstrat.js?v=6"></script>
 <script src="hist.js?v=6"></script>
-<script src="cadeaux.js?v=4"></script><script src="offreq.js?v=3"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
+<script src="cadeaux.js?v=5"></script><script src="offreq.js?v=3"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
 <script src="joueur.js?v=22"></script><script src="ennemis.js?v=5"></script>
 <script>try{localStorage.removeItem('qg-gros')}catch{}</script>
 <script>// Mon Espace Sparta : fichiers chargés seulement quand la page est ouverte, ou quand une page a besoin des héros du joueur
@@ -3222,8 +3087,9 @@ let lien=null;window.ESP_LIEN=()=>lien||(lien=window.ESP_BASE().then(()=>add('es
 // Ce que le joueur a enregistré, pour les événements : {prof, heros}, ou null s'il n'est pas validé ou n'a pas d'espace. Lu une fois, puis gardé en mémoire avec ses changements.
 let lu=null;window.ESP_LIRE=async()=>{const FB=window.__FB;if(!FB)return null;await FB.ready;const ok=()=>FB.who||window.__ACC&&__ACC.my&&__ACC.my.st==='ok';for(let i=0;i<40&&!ok();i++)await new Promise(r=>setTimeout(r,150));if(!ok())return null;
  await window.ESP_BASE();if(!ESPDB.st)await(lu||(lu=ESPDB.load().finally(()=>{lu=null})));const d=ESPDB.st&&ESPDB.st.data;return d?{prof:d.prof||{},heros:ESPHER.mes()}:null};
-const go=()=>{if(location.hash!=='#espace'||on)return;on=1;
-window.ESP_BASE().then(()=>add('espace-equip.js?v=6')).then(()=>Promise.all([add('wos/animaux.js?v=2'),add('wos/experts.js?v=1')])).then(()=>Promise.all([add('espace-animaux.js?v=5'),add('espace-experts.js?v=2'),add('espace-releve.js?v=2')])).then(()=>add('espace-import.js?v=1')).then(()=>window.ESP_LIEN()).then(()=>add('espace.js?v=7')).catch(()=>{on=0;document.getElementById('espBox').innerHTML='<p class="note">Ton espace ne se charge pas. Recharge la page.</p>'})};addEventListener('hashchange',go);go()})()</script>
+const zone=()=>{document.getElementById('pcZone').hidden=false;if(window.ESPCAL)ESPCAL.ouvre()};window.ESP_SEUL=zone;
+const go=()=>{if(!/^#(espace|compte)$/.test(location.hash)||on)return;on=1;
+add('espace-calcul.js?v=1').then(()=>window.ESP_BASE()).then(()=>add('espace-equip.js?v=7')).then(()=>Promise.all([add('wos/animaux.js?v=2'),add('wos/experts.js?v=1')])).then(()=>Promise.all([add('espace-animaux.js?v=5'),add('espace-experts.js?v=2'),add('espace-releve.js?v=2')])).then(()=>add('espace-import.js?v=2')).then(()=>window.ESP_LIEN()).then(()=>add('espace.js?v=8')).catch(()=>{on=0;document.getElementById('espBox').innerHTML='<p class="note">Ton espace ne se charge pas. Recharge la page. Les calculateurs marchent quand même.</p>';zone()})};addEventListener('hashchange',go);go()})()</script>
 <script>
 // Fenêtres : un clic à côté ferme la fenêtre. Si du texte a été tapé sans être enregistré, le 1er clic à côté prévient, le 2e ferme.
 (()=>{let downOut=null;const out=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
@@ -3248,6 +3114,6 @@ window.ESP_BASE().then(()=>add('espace-equip.js?v=6')).then(()=>Promise.all([add
 </script>
 <script>(()=>{const b=document.getElementById('gcAutoB');if(!b)return;
 const st=()=>{const my=window.__ACC&&window.__ACC.my;const has=!!(my&&my.mid);b.textContent=has?'Voir mes cadeaux reçus':my?'Ajouter mon ID':"M'inscrire";b.classList.toggle('done',has)};st();setInterval(st,3000);
-b.addEventListener('click',()=>{const my=window.__ACC&&window.__ACC.my;if(!my){const a=document.getElementById('accBtn');if(a){a.click();setTimeout(()=>{const f=document.getElementById('gName');if(f)f.focus()},300)}return}location.hash='#compte';setTimeout(()=>{const g=document.getElementById('pcGiftB');if(g){if(g.getAttribute('aria-pressed')!=='true')g.click();g.scrollIntoView({behavior:'smooth',block:'center'})}},400)})})()</script>
+b.addEventListener('click',()=>{const my=window.__ACC&&window.__ACC.my;if(!my){const a=document.getElementById('accBtn');if(a){a.click();setTimeout(()=>{const f=document.getElementById('gName');if(f)f.focus()},300)}return}window.ESP_TAB='cad';if(window.ESPACE)ESPACE.onglet('cad');location.hash='#compte'})})()</script>
 </body>
 </html>

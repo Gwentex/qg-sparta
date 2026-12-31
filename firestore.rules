@@ -250,14 +250,20 @@ service cloud.firestore {
         && x.keys().join(';').matches('([a-z]{2,20}(;|$))*')
         && x.values().join(';').matches('([01]?,[0-9]{0,3}(,[0-9]{0,2}){4}(;|$))*');
     }
+    // Réserves : { clé de 3 lettres : nombre écrit en texte }, voir espace-calcul.js
+    function eRes(r) {
+      return r is map && r.size() <= 40
+        && r.keys().join(';').matches('([a-z]{3}(;|$))*')
+        && r.values().join(';').matches('([0-9]{0,10}([.][0-9]{1,2})?(;|$))*');
+    }
     match /espaces/{eid} {
       allow get: if eMbr() && eMine(eid);
       allow list: if false;
       allow create, update: if eMbr() && eMineW(eid)
-        && request.resource.data.keys().hasOnly(['v','at','prof','her','equ','ani','exp'])
+        && request.resource.data.keys().hasOnly(['v','at','prof','her','equ','ani','exp','res'])
         && request.resource.data.v is int && request.resource.data.at is int
         && eProf(request.resource.data.prof) && eHer(request.resource.data.get('her', {})) && eEqu(request.resource.data.get('equ', {}))
-        && eAni(request.resource.data.get('ani', {})) && eExp(request.resource.data.get('exp', {}));
+        && eAni(request.resource.data.get('ani', {})) && eExp(request.resource.data.get('exp', {})) && eRes(request.resource.data.get('res', {}));
       // Le joueur supprime ses données. L'Admin peut supprimer l'espace d'un joueur parti, sans pouvoir le lire.
       allow delete: if (eMbr() && eMine(eid)) || chef();
     }
