@@ -6,6 +6,7 @@ const DB=window.ESPDB,W=window.WOS_HEROS,L=W.liste,$=id=>document.getElementById
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CLS={i:['Infanterie','M12 2 4 5v6c0 5 3.4 9 8 11 4.6-2 8-6 8-11V5z'],l:['Lanciers','M21 3l-8 2.5 2 2L3 19.5 4.500 21l12-12 2 2z'],t:['Tireurs','M5 3c9 1 15 7 16 16l-2-.5C17.500 11 13 6.500 5.500 5zM3 19.500 14 8.500 15.500 10 4.500 21z']};
 const RAR={r:'Rare',e:'Épique',m:'Mythique'};
+const QL={r:'ql2',e:'ql3',m:'ql4'};// couleur du texte selon la rareté, dans index.html
 // Héros sans portrait dans img/heros : emblème du type
 const SANS=new Set(['hank','estrella','viveca','seigel','ursar','aisling','aiden','bertha','eleanor']);
 const ico=c=>`<svg class="ogi ${c}" viewBox="0 0 24 24" role="img" aria-label="${CLS[c][0]}"><path d="${CLS[c][1]}"/></svg>`;
@@ -32,7 +33,7 @@ function mod(h,d){DB.put('her',h.id,ecrire(d));carte(h);compte()}
 const gen=()=>DB.st.data.prof&&DB.st.data.prof.gen;
 const vus=()=>L.filter(h=>(!flt.g||(flt.g==='moi'?h.g<=gen():h.g===+flt.g))&&(!flt.c||h.c===flt.c)&&(!flt.r||h.r===flt.r)&&(!flt.o||(flt.o==='oui')===get(h).o));
 const tuile=h=>{const d=get(h),t=[d.niv!==null?`<span>Niveau ${d.niv}</span>`:'',d.pas!==null?`<span>${etoiles(d.pas)}</span>`:''].filter(Boolean).join(' · ');
- return `<div class="ogt eht${d.o?' on':''}" data-eht="${h.id}"><button type="button" class="ogn" data-eh="${h.id}">${pic(h)}<span><b translate="no">${e(h.n)}</b><small>${d.o?t||'<span>À compléter</span>':`<span>${RAR[h.r]}</span>`}</small></span></button><button type="button" class="eho" data-eo="${h.id}" aria-pressed="${d.o}" aria-label="Je possède ce héros"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7"/></svg></button></div>`};
+ return `<div class="ogt eht${d.o?' on':''}" data-eht="${h.id}"><button type="button" class="ogn" data-eh="${h.id}">${pic(h)}<span><b translate="no">${e(h.n)}</b><small>${d.o?t||'<span>À compléter</span>':`<span class="${QL[h.r]}">${RAR[h.r]}</span>`}</small></span></button><button type="button" class="eho" data-eo="${h.id}" aria-pressed="${d.o}" aria-label="Je possède ce héros"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7"/></svg></button></div>`};
 function carte(h){const o=document.querySelector(`[data-eht="${h.id}"]`);if(!o)return;const f=document.activeElement,k=o.contains(f)?(f.dataset.eo?'data-eo':'data-eh'):'';o.outerHTML=tuile(h);if(k){const n=document.querySelector(`[${k}="${h.id}"]`);if(n)n.focus()}}
 const compte=()=>{const n=$('ehN');if(n)n.textContent=mes().length+' / '+L.length;const l=$('ehL');if(l&&!l.contains(document.activeElement))l.innerHTML=lot()};
 function grille(){const v=vus(),G=[...new Set(v.map(h=>h.g))].sort((a,b)=>b-a);
@@ -66,7 +67,7 @@ let dlg=null;
 function fiche(h){cur=h;const d=get(h);if(!dlg){dlg=document.createElement('dialog');dlg.id='ehDlg';dlg.setAttribute('aria-labelledby','ehT');document.body.appendChild(dlg);
   dlg.addEventListener('change',lit);dlg.addEventListener('submit',ev=>ev.preventDefault());dlg.addEventListener('close',()=>DB.envoi());
   dlg.addEventListener('click',ev=>{const b=ev.target.closest('button');if(ev.target===dlg||b&&b.id==='ehX')dlg.close();else if(b&&b.id==='ehS'){const v=vus();let i=v.indexOf(cur);fiche(v[(i+1)%v.length]||cur)}})}
- dlg.innerHTML=`<form><div class="ehd">${pic(h)}<div><h3 id="ehT" translate="no">${e(h.n)}</h3><p class="note"><span>${CLS[h.c][0]}</span> · <span>${h.g?'Génération '+h.g:'Début de jeu'}</span> · <span>${RAR[h.r]}</span></p></div></div>
+ dlg.innerHTML=`<form><div class="ehd">${pic(h)}<div><h3 id="ehT" translate="no">${e(h.n)}</h3><p class="note"><span>${CLS[h.c][0]}</span> · <span>${h.g?'Génération '+h.g:'Début de jeu'}</span> · <span class="${QL[h.r]}">${RAR[h.r]}</span></p></div></div>
  <label class="ehp"><input type="checkbox" data-ehs="o"${d.o?' checked':''}><span>Je possède ce héros</span></label>
  <div class="g2 ehq"><label>Niveau<input type="number" inputmode="numeric" min="1" max="${W.nMax}" step="1" data-ehs="niv" value="${d.niv??''}"></label><label>Étoiles<select data-ehs="pas"><option value="">À renseigner</option>${Array.from({length:W.pas},(_,i)=>W.pas-1-i).map(p=>`<option value="${p}"${d.pas===p?' selected':''}>${etoiles(p)}</option>`).join('')}</select></label><label>Fragments en réserve<input type="number" inputmode="numeric" min="0" max="9999" step="1" data-ehs="frag" value="${d.frag??''}"></label>${h.r==='m'?`<label>Arme exclusive<select data-ehs="arme"><option value="">À renseigner</option>${Array.from({length:W.eqMax+1},(_,i)=>W.eqMax-i).map(n=>`<option value="${n}"${d.arme===n?' selected':''}>${n?'Niveau '+n:'Pas débloquée'}</option>`).join('')}</select></label>`:''}</div>
  <div id="ehK">${comps(h,d)}</div>${h.av?'<p class="note">Cette fiche vient d\'une seule source, pas encore vérifiée dans le jeu. Les noms des compétences sont en anglais.</p>':''}
