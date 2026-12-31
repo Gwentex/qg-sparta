@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: '17 8 * * *' # après la remise à zéro du quota Firestore : minuit heure du Pacifique = 08:00 UTC l'hiver, 07:00 UTC l'été
   workflow_dispatch:
+    inputs:
+      copie_seule:
+        description: Refaire seulement la copie des invités du SvS, sans nouveau relevé
+        type: boolean
+        default: false
 permissions:
   contents: read
   id-token: write
@@ -30,7 +35,12 @@ jobs:
           workload_identity_provider: projects/211292780171/locations/global/workloadIdentityPools/github/providers/qg-sparta
           service_account: publication-github@qg-sparta.iam.gserviceaccount.com
           token_format: access_token
-      - run: node .github/stats.mjs
+      - if: ${{ !inputs.copie_seule }}
+        run: node .github/stats.mjs
         env:
           WOS_API_KEY: ${{ secrets.WOS_API_KEY }}
+          FS_TOKEN: ${{ steps.google.outputs.access_token }}
+      # Stats de la région ennemie pour les invités du SvS (collection invstats)
+      - run: node .github/invites.mjs
+        env:
           FS_TOKEN: ${{ steps.google.outputs.access_token }}

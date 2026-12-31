@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=83"></script>
+<script src="i18n.js?v=84"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#261910;--ink:#ffffff;--mute:#e5d2be;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#ffcf9e;--steel:#b57c45;--amber:#da9b3d}
@@ -3098,7 +3098,7 @@ renderShop();renderMap();$('mpNames').addEventListener('change',renderMap);$('mp
 const COLS=['events','members','fonderie','fplan','bsign','bplan','slots','carte','recrues','shops','evtplan','fimg','intel'];
 // Sauvegardes : les données partagées et l'historique des batailles (même liste dans .github/sauvegarde.mjs)
 const BCOLS=[...COLS,'hist','histp'];
-const CNAME={events:'Planning',members:'Membres',fonderie:'Fonderie · inscription',fplan:'Fonderie · plan',bsign:'Bataille · poste',bplan:'Bataille · plan',slots:'Ministères',carte:'Carte',recrues:'Recrues',shops:'Boutiques',evtplan:'Événements',fimg:'Image de bâtiment',acces:'Accès au site',hist:'Historique des batailles',histp:'Absents des batailles',intel:'Rapport sur un ennemi'};
+const CNAME={events:'Planning',members:'Membres',fonderie:'Fonderie · inscription',fplan:'Fonderie · plan',bsign:'Bataille · poste',bplan:'Bataille · plan',slots:'Ministères',carte:'Carte',recrues:'Recrues',shops:'Boutiques',evtplan:'Événements',fimg:'Image de bâtiment',acces:'Accès au site',invites:'Invités du SvS',hist:'Historique des batailles',histp:'Absents des batailles',intel:'Rapport sur un ennemi'};
 const lastLog={};
 function logLabel(col,id,v){const mb=x=>(members.find(m=>m.id===x)||{}).name;
  if(col==='evtplan'&&id==='backup')return 'Sauvegarde téléchargée';if(col==='evtplan'&&id==='restore')return 'Sauvegarde restaurée';
@@ -3112,7 +3112,7 @@ function wrapDb(d){return {collection:p=>d.collection(p),doc:p=>{const r=d.doc(p
  set:async(v,o)=>{const x=await r.set(v,o);logW(p,'set',v);return x},update:async(v)=>{const x=await r.update(v);logW(p,'set',v);return x},delete:async()=>{const old=p.startsWith('members/')?members.find(m=>'members/'+m.id===p):null;const x=await r.delete();logW(p,'del',old);return x}}}}}
 const ROLEN={chef:'Admin',aide:'Aide admin',ca:"Chef d'alliance",r4:'Officier R4'};
 function lvlName(){const r=window.__FB&&window.__FB.who&&window.__FB.who.role;return r&&ROLEN[r]?ROLEN[r]:lvl>=2?'Admin':lvl===1?'Officier R4':'Joueur'}
-function applyLvl(){if(window.qgEnnemis)setTimeout(()=>{try{qgEnnemis()}catch{}});document.querySelectorAll('.offonly').forEach(e=>e.style.display=lvl<1?'none':'');if(lvl>=1)setTimeout(()=>{try{purgeGone()}catch{}},15000);if(window.QGDisc)QGDisc.refresh();if($('fTeams'))$('fTeams').hidden=lvl<1;if($('bTeams'))$('bTeams').hidden=lvl<1;if(window.bstratLvl)bstratLvl();if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAdm();if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;$('navEnn').hidden=lvl<1;if(window.qgEnnemis)qgEnnemis();renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&(location.hash==='#admin'||location.hash==='#ennemis'))location.hash='#planning';
+function applyLvl(){if(window.qgEnnemis)setTimeout(()=>{try{qgEnnemis()}catch{}});document.querySelectorAll('.offonly').forEach(e=>e.style.display=lvl<1?'none':'');if(lvl>=1)setTimeout(()=>{try{purgeGone()}catch{}},15000);if(window.QGDisc)QGDisc.refresh();if($('fTeams'))$('fTeams').hidden=lvl<1;if($('bTeams'))$('bTeams').hidden=lvl<1;if(window.bstratLvl)bstratLvl();if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAdm();if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;$('navEnn').hidden=lvl<1;if(window.qgEnnemis)qgEnnemis();renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&(location.hash==='#admin'||(location.hash==='#ennemis'&&!(window.__INV&&__INV.ok))))location.hash='#planning';
  $('admLvl').innerHTML=`Ton niveau : <span class="lvbadge">${lvlName()}</span>`;$('bkOwner').hidden=lvl<2;$('logClean').hidden=lvl<2;if($('logPanel'))$('logPanel').hidden=window.__FB?!window.__FB.logr:lvl<1;$('admHow').hidden=lvl<2;renderLog();renderSlots();if(window.minLvl)minLvl()}
 async function renderLog(){if(!$('logBody'))return;const f=$('logF').value;const L=logs.filter(x=>!f||x.col===f).sort((a,b)=>b.t-a.t).slice(0,300);
  const cols=[...new Set(logs.map(x=>x.col))];const cur=$('logF').value;$('logF').innerHTML='<option value="">Tout</option>'+cols.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(CNAME[c]||c)}</option>`).join('');
@@ -3256,6 +3256,7 @@ const timer=setTimeout(()=>{if(!db)localMode('Hors ligne : données gardées sur
  window.__needCols=v=>{for(const c of (VCOL[v]||[]))if(!on[c]){on[c]=1;try{LIS[c]()}catch{}}};__needCols(curView());
 }catch(e){clearTimeout(timer);localMode('Données gardées sur cet appareil seulement')}})();
 window.avHtmlX=m=>avHtml(m,'plav');
+window.setStAge=d=>{stAge=d;renderTl()};// âge de la région, pour un invité du SvS (invites.js)
 window.__MIN={get slots(){return slots},get cal(){return cal},POS,slMoi,wall,ymd,dayLabel,esc,logW,CAL_W1};
 // Données pour les tutos (tutos.js)
 window.QG_EV={svs:C.svs.days,now:parisNow,dates:renderEvNext,bat:()=>curBv,prep(){const n=parisNow(),o=upcoming(n-6*DAY,n+30*DAY).find(o=>o.e.id==='a-svsp');return o?o.t:null},calc(i){curCalc='svs';curDay=i;renderCalc();location.hash='#calculs'}};
@@ -3282,7 +3283,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="forts.js?v=1"></script>
 <script src="presence.js?v=7"></script>
 <script src="connexions.js?v=2"></script><script src="suivi.js?v=1"></script><script src="enligne.js?v=1"></script>
-<script src="acces.js?v=19"></script>
+<script src="invites.js?v=1"></script><script src="acces.js?v=20"></script>
 <script src="disc.js?v=6"></script>
 <script src="fstrat.js?v=21"></script>
 <script src="bstrat.js?v=6"></script>
@@ -3290,7 +3291,7 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="bilan.js?v=1"></script>
 <script src="hist.js?v=7"></script>
 <script src="cadeaux.js?v=5"></script><script src="offreq.js?v=3"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=5"></script>
-<script src="joueur.js?v=23"></script><script src="ennemis.js?v=5"></script>
+<script src="joueur.js?v=24"></script><script src="ennemis.js?v=6"></script>
 <script>try{localStorage.removeItem('qg-gros')}catch{}</script>
 <script>// Mon Espace Sparta : fichiers chargés seulement quand la page est ouverte, ou quand une page a besoin des héros du joueur
 (()=>{let on=0,base=null;const add=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.body.appendChild(s)});
