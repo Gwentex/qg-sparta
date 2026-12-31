@@ -62,3 +62,18 @@ const fix=(u,uid,log,extra={})=>{const d=db(u),b=writeBatch(d),id='L'+Math.rando
 test('dépannage : Admin seulement, avec une ligne au journal',async()=>{await no(fix('adm','a2',false));await no(fix('r1','a2',true));await no(fix('adm','a2',true,{eid:'zz'}));await yes(fix('adm','a2',true));await yes(getDoc(doc(db('a2'),'espaces/a1')))});
 // ----- résumé -----
 test('résumé : officiers et joueur seulement, pseudo non falsifiable',async()=>{await yes(getDocs(collection(db('r1'),'esprep')));for(const u of [null,'b1','w1']){await no(getDoc(doc(db(u),'esprep/a1')));await no(getDocs(collection(db(u),'esprep')))}await yes(setDoc(doc(db('a1'),'esprep/a1'),REP('a1','Alice')));await no(setDoc(doc(db('a1'),'esprep/a1'),REP('a1','Bob')));await no(setDoc(doc(db('b1'),'esprep/a1'),REP('a1','Bob')));await no(setDoc(doc(db('a1'),'esprep/a1'),{...REP('a1','Alice'),prof:PROF}))});
+// ----- historique des connexions -----
+const AIDE=()=>env.withSecurityRulesDisabled(async c=>{const d=c.firestore();await setDoc(doc(d,'keys/C3'),{oid:'oS',role:'aide'});await setDoc(doc(d,'officers/oS'),{id:'oS',name:'Sam',role:'aide',active:true});await setDoc(doc(d,'sessions/aid'),{code:'C3',oid:'oS',role:'aide'});await setDoc(doc(d,'keys/C4'),{oid:'oK',role:'ca'});await setDoc(doc(d,'officers/oK'),{id:'oK',name:'Kim',role:'ca',active:true});await setDoc(doc(d,'sessions/ca'),{code:'C4',oid:'oK',role:'ca'});await setDoc(doc(d,'connex/v0'),{id:'v0',uid:'a1',s:1,at:2})});
+const CX=(uid,x={})=>({id:'v1',uid,n:'',st:'',o:'',r:'',s:now()-1000,at:now(),pg:['planning'],sys:'Android',nav:'Chrome',app:false,lg:'fr',...x});
+const cx=(u,d)=>setDoc(doc(db(u),'connex/v1'),d);
+test("connexions : l'Admin seul lit et efface",async()=>{await AIDE();for(const u of [null,'x','a1','w1','r1','ca','aid']){await no(getDoc(doc(db(u),'connex/v0')));await no(getDocs(collection(db(u),'connex')));await no(deleteDoc(doc(db(u),'connex/v0')))}
+ await yes(getDocs(collection(db('adm'),'connex')));await yes(deleteDoc(doc(db('adm'),'connex/v0')))});
+test('connexions : chacun écrit sa visite, sous son vrai nom',async()=>{await AIDE();const A={n:'Alice',st:'ok'};const d=CX('a1',A);await yes(cx('a1',d));await yes(cx('a1',{...d,at:now(),pg:['planning','membres']}));
+ for(const x of [{n:'Bob'},{n:''},{st:'attente'},{o:'Admin',r:'chef'},{uid:'b1'},{s:d.s-5},{z:1},{pg:'x'},{sys:'x'.repeat(21)}])await no(cx('a1',{...d,...x}));
+ await no(cx('b1',CX('b1',{n:'Bob',st:'ok',s:d.s})));await no(cx(null,CX('')))});
+test("connexions : officiers, demande en attente, visiteur sans demande",async()=>{await AIDE();const w=(u,x)=>setDoc(doc(db(u),'connex/v-'+u),{...CX(u,x),id:'v-'+u});
+ await yes(w('r1',{o:'Ruth',r:'r4'}));await yes(w('aid',{o:'Sam',r:'aide'}));await yes(w('adm',{o:'Admin',r:'chef'}));await yes(w('w1',{n:'Attente',st:'attente'}));await yes(w('x',{}));await no(w('ca',{}))});
+test("Aide admin : ne peut pas se donner l'accès de l'Admin",async()=>{await AIDE();const d=db('aid'),S=(p,v)=>setDoc(doc(d,p),v);
+ await no(S('keys/N1',{oid:'oA',role:'chef'}));await no(S('keys/N1',{oid:'oA',role:'aide'}));await no(S('keys/N1',{oid:'oS',role:'chef'}));await no(S('officers/oN',{id:'oN',name:'N',role:'chef',active:true}));await no(S('officers/oN',{id:'oN',name:'N',active:true}));await no(setDoc(doc(d,'officers/oS'),{role:'chef'},{merge:true}));
+ for(const [r,i] of [['r4',1],['ca',2],['aide',3]]){await yes(S('officers/n'+i,{id:'n'+i,name:'N',role:r,active:true}));await yes(S('keys/K'+i,{oid:'n'+i,role:r}))}
+ const m=db('adm');await yes(setDoc(doc(m,'officers/nA'),{id:'nA',name:'N',role:'r4',active:true}));await yes(setDoc(doc(m,'keys/KA'),{oid:'nA',role:'r4'}))});
