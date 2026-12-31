@@ -28,8 +28,8 @@ let W=null,WP=null,J=null,JP=null,R8=null,R8P=null;
 const loadJ=()=>JP||(JP=fetch('data/joueurs.json?v='+VER).then(r=>r.ok?r.json():null).then(d=>J=d).catch(()=>null));
 // Stats détaillées (relevé du jour, .github/stats.mjs) : dans la base, collection wstats, lisibles par les officiers seulement (firestore.rules).
 // Le relevé est coupé en morceaux ; on ne garde que ceux d'un même relevé, et rien n'est mémorisé en cas d'échec ou sans code officier.
-const loadW=()=>WP||(WP=(async()=>{const B=window.__FB;if(!B)return null;await B.ready;if(!B.who)return null;
- const q=await B.F.getDocs(B.F.collection(B.fs,'wstats'));const D=q.docs.map(d=>d.data()).filter(d=>typeof d.s==='string');if(!D.length)return null;
+const loadW=()=>WP||(WP=(async()=>{const B=window.__FB;if(!B)return null;await B.ready;const col=B.who?'wstats':window.__INV&&window.__INV.ok?'invstats':'';if(!col)return null;
+ const q=await B.F.getDocs(B.F.collection(B.fs,col));const D=q.docs.map(d=>d.data()).filter(d=>typeof d.s==='string');if(!D.length)return null;
  const at=Math.max(...D.map(d=>d.at)),L=D.filter(d=>d.at===at).sort((x,y)=>x.i-y.i);
  return L.length===L[0].n?JSON.parse(L.map(d=>d.s).join('')):null})().catch(()=>null).then(d=>{W=d;if(!d)WP=null;return d}));
 const loadR=()=>R8P||(R8P=fetch('data/r876.json?v='+VER).then(r=>r.ok?r.json():null).then(d=>R8=d).catch(()=>null));
@@ -176,6 +176,8 @@ document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.clos
  const b=ev.target.closest&&ev.target.closest('[data-amap]');if(b){ev.preventDefault();openA(b.dataset.amap)}});
 // Totaux comparés de deux régions (SvS) : même nombre de joueurs de chaque côté, les plus puissants d'abord
 window.qgStatsCmp=async(us,them)=>{await Promise.all([loadJ(),loadW()]);const P=(J&&J.p)||{},w=(W&&W.p)||{};
+ // Invité du SvS : sa copie ne contient que des totaux tout faits
+ if(W&&'cmp' in W)return W.cmp&&W.st===String(them)?{n:W.cmp.n,rows:SP.filter(([k])=>W.cmp.v[k]).map(([k,l])=>[l,W.cmp.v[k][0]/1e6,W.cmp.v[k][1]/1e6,k.replace('_power','')])}:null;
  const L=st=>Object.keys(P).filter(k=>String(P[k].st)===String(st)&&P[k].p&&w[k]&&w[k].s).sort((x,y)=>P[y].p-P[x].p);
  const A=L(us),B=L(them),n=Math.min(100,A.length,B.length);if(n<20)return null;
  const S=(l,k)=>l.slice(0,n).reduce((t,i)=>t+((w[i].s[k]||[0])[0]||0),0);

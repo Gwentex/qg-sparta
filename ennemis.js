@@ -6,6 +6,8 @@ const box=document.getElementById('enBox');
 if(box){
 const D=window.qgFiche,e=D.e,fmt=D.fmt,dt=D.dt,dd=D.dd;
 const lv=()=>{try{return (window.__QG&&window.__QG.lvl)>=1}catch{return false}};
+// Invité du SvS (invites.js) : les fiches ennemies seulement, sans les rapports des officiers ni les stats de SPARTA
+const G=()=>!!(window.__INV&&window.__INV.ok)&&!lv();
 const SCN='url(img/scene/salle.webp)';
 const css=document.createElement('style');css.textContent=`
 #v-ennemis{--foe:#ff4f42;--us:#3da5ff;--pan:linear-gradient(#553724,#301f14);--pb:#a8713f}
@@ -110,7 +112,7 @@ async function load(){
  L.concat(U).forEach(x=>x.idx=50*x.tr/MAX.tr+50*x.fo/MAX.fo);L.sort((a,b)=>b.idx-a.idx).forEach((x,i)=>x.rk=i+1);
  R=r&&String(r.state)===ST?r:null;return true}
 
-async function loadRep(){try{if(!db)return;const s=await db.collection('intel').get();reps=s.docs.map(d=>d.data()).sort((a,b)=>b.at-a.at);repOk=true}catch{repOk=false}}
+async function loadRep(){if(G())return;try{if(!db)return;const s=await db.collection('intel').get();reps=s.docs.map(d=>d.data()).sort((a,b)=>b.at-a.at);repOk=true}catch{repOk=false}}
 const repsOf=x=>reps.filter(r=>r.pid===x.id);
 
 // ---------- équipement d'un joueur ----------
@@ -138,12 +140,12 @@ function radar(){const sm=box.clientWidth<620,W=sm?400:720,H=400,l=sm?34:54,b=44
  // Noms des quatre premiers : la première place libre autour du point
  const fs=sm?14:16,bx=[[X(mt)+10,18,X(mt)+(sm?130:160),38]].concat(L.slice(0,4).map(x=>[X(x.tr)-10,Y(x.fo)-10,X(x.tr)+10,Y(x.fo)+10]));
  const labs=L.slice(0,4).map(x=>{const cx=X(x.tr),cy=Y(x.fo),w=x.n.length*fs*.58;for(const [px,py] of [[cx+14,cy+5],[cx-14-w,cy+5],[cx-w/2,cy-15],[cx-w/2,cy+26],[cx-14-w,cy+22],[cx+14,cy+22]]){const B=[px,py-fs,px+w,py+4];if(B[0]<l||B[2]>W-4||bx.some(o=>B[0]<o[2]&&B[2]>o[0]&&B[1]<o[3]&&B[3]>o[1]))continue;bx.push(B);return `<text x="${px}" y="${py}" fill="#fff" font-size="${fs}" font-weight="700" stroke="#180f0a" stroke-width="4" paint-order="stroke" pointer-events="none" translate="no">${e(x.n)}</text>`}return ''}).join('');
- return `<div class="enrad"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Troupes et force de combat de chaque chef ennemi et des membres de SPARTA"><rect x="${X(mt)}" y="14" width="${W-14-X(mt)}" height="${Y(mf)-14}" fill="#ff4f4218"/><rect x="${X(mt)}" y="${Y(mf)}" width="${W-14-X(mt)}" height="${H-b-Y(mf)}" fill="#5ed47718"/><path d="M${l} 14V${H-b}H${W-14}" fill="none" stroke="#d4b596"/><path d="M${X(mt)} 14V${H-b}M${l} ${Y(mf)}H${W-14}" stroke="#7fa8cf66" stroke-dasharray="4 5"/>
+ return `<div class="enrad"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Troupes et force de combat de chaque chef ennemi${U.length?' et des membres de SPARTA':''}"><rect x="${X(mt)}" y="14" width="${W-14-X(mt)}" height="${Y(mf)-14}" fill="#ff4f4218"/><rect x="${X(mt)}" y="${Y(mf)}" width="${W-14-X(mt)}" height="${H-b-Y(mf)}" fill="#5ed47718"/><path d="M${l} 14V${H-b}H${W-14}" fill="none" stroke="#d4b596"/><path d="M${X(mt)} 14V${H-b}M${l} ${Y(mf)}H${W-14}" stroke="#7fa8cf66" stroke-dasharray="4 5"/>
  <text x="${X(mt)+10}" y="34" fill="#ffb3aa" font-size="${sm?14:17}" font-weight="700">Les plus dangereux</text><text x="${W-22}" y="${H-b-12}" text-anchor="end" fill="#9df0b1" font-size="${sm?14:17}" font-weight="700">Grosse armée, peu équipée</text><text x="${(l+W)/2}" y="${H-10}" text-anchor="middle" fill="#faeee1" font-size="${sm?14:17}">Puissance des troupes →</text><text transform="translate(${sm?20:26} ${H/2}) rotate(-90)" text-anchor="middle" fill="#faeee1" font-size="${sm?14:17}">Force de combat →</text>
  ${U.map(x=>d(x,'ud',sm?4:5)).join('')}${L.slice().reverse().map(x=>d(x,'fd',x.rk<=4?(sm?8:10):sm?5.5:7)).join('')}${labs}</svg>
- <div class="enleg"><span><i style="background:#ff5a4d"></i>Chefs de la région #${e(ST)}</span><span><i style="background:#3da5ff"></i>SPARTA</span><span>Touche un point pour ouvrir la fiche.</span></div></div>`}
+ <div class="enleg"><span><i style="background:#ff5a4d"></i>Chefs de la région #${e(ST)}</span>${U.length?'<span><i style="background:#3da5ff"></i>SPARTA</span>':''}<span>Touche un point pour ouvrir la fiche.</span></div></div>`}
 function build(){const al=[...new Set(L.map(x=>x.at).filter(Boolean))].map(t=>[t,L.filter(x=>x.at===t).length]).sort((a,b)=>b[1]-a[1]);const at=L.map(x=>x.w.sat||x.w.at).filter(Boolean).sort().pop();
- box.innerHTML=`<header class="xhero room" style="--py:30%;--px:24%"><img src="img/salles/rempart.webp" srcset="img/salles/rempart-1000.webp 1000w, img/salles/rempart.webp 2000w" sizes="(max-width:760px) 330px, 1200px" alt="" width="2000" height="858"><div><h2>Salle des opérations</h2><p>Tout ce qu'on sait sur la région #${e(ST)} : ${L.length} chefs analysés un par un. Relevé du ${e(dt(at))}. Page réservée aux officiers.</p></div></header><div class="envs card" id="enVs"></div>
+ box.innerHTML=`<header class="xhero room" style="--py:30%;--px:24%"><img src="img/salles/rempart.webp" srcset="img/salles/rempart-1000.webp 1000w, img/salles/rempart.webp 2000w" sizes="(max-width:760px) 330px, 1200px" alt="" width="2000" height="858"><div><h2>Salle des opérations</h2><p>Tout ce qu'on sait sur la région #${e(ST)} : ${L.length} chefs analysés un par un. Relevé du ${e(dt(at))}.${G()?'':' Page réservée aux officiers.'}</p></div></header><div class="envs card" id="enVs"></div>
  <div class="enh"><h3>Les 4 plus dangereux</h3><small>Indice de menace : moitié troupes, moitié force de combat, 100 = le maximum de leur région. C'est un calcul du QG.</small></div>
  <div class="enpod">${L.slice(0,4).map(x=>{const g=gearOf(x);return `<button type="button" class="enp" data-en="${e(x.id)}"><span class="rk">N° ${x.rk}</span><div class="im">${av(x)}</div><div class="bd"><b class="n" translate="no">${e(x.n)}</b><dl><div><dt>[${e(x.at||'?')}]</dt><dd>${e(fmt(x.pw))}</dd></div><div class="enq"><dt>Équipement</dt><dd>${g.seen||g.full?'':'≈ '}${e(tn(g.avg))}</dd></div><div><dt>Tués</dt><dd>${e(fmt(x.k))}</dd></div></dl><div class="enidx"><i style="width:${x.idx.toFixed(0)}%"></i></div></div></button>`}).join('')}</div>
  <div class="enh"><h3>Carte des forces</h3><small>Force de combat = recherche, héros, équipements, talismans, animaux et experts.</small></div>${radar()}
@@ -154,7 +156,7 @@ function build(){const al=[...new Set(L.map(x=>x.at).filter(Boolean))].map(t=>[t
  window.qgStatsCmp('782',ST).then(c=>{const v=$('enVs');if(!c||!v)return;const T=c.rows.slice();const fo=T.slice(1);T.splice(1,0,['Force de combat',fo.reduce((s,r)=>s+r[1],0),fo.reduce((s,r)=>s+r[2],0)]);
   v.innerHTML=`<div class="h"><b>#782</b><i>VS</i><b>#${e(ST)}</b></div>${T.slice(0,2).concat(T.filter(r=>/chef/i.test(r[0]))).map(r=>{const a=r[1],b=r[2],p=a+b?a/(a+b)*100:50;return `<div class="enbar" title="${e(r[0])}"><i style="width:${p.toFixed(1)}%"></i><i></i><span><b>${e(fmt(a*1e6))}</b><b>${e(r[0])}</b><b>${e(fmt(b*1e6))}</b></span></div>`}).join('')}<small style="color:#ffe9d3">Total des ${c.n} plus puissants de chaque région.</small>`}).catch(()=>{});
  list();built=true}
-async function render(force){if(!lv()){box.innerHTML='<div class="card"><h2>Page réservée aux officiers</h2><p class="note">Connecte-toi avec ton code officier pour voir les fiches ennemies.</p></div>';built=false;return}
+async function render(force){if(!lv()&&!G()){box.innerHTML='<div class="card"><h2>Page réservée aux officiers</h2><p class="note">Connecte-toi avec ton code officier pour voir les fiches ennemies.</p></div>';built=false;return}
  if(location.hash!=='#ennemis'||busy||(built&&!force))return;busy=true;if(!built)box.innerHTML='<header class="xhero room" style="--py:30%;--px:24%"><img src="img/salles/rempart.webp" srcset="img/salles/rempart-1000.webp 1000w, img/salles/rempart.webp 2000w" sizes="(max-width:760px) 330px, 1200px" alt="" width="2000" height="858"><div><h2>Salle des opérations</h2><p>Ouverture des dossiers…</p></div></header>';
  try{const [ok]=await Promise.all([load(),loadRep()]);if(!ok)box.innerHTML='<div class="enhero"><h2>Salle des opérations</h2><p>Les dossiers ne sont pas disponibles pour le moment. Réessaie dans quelques minutes.</p><button type="button" class="primary" id="enRe" style="align-self:start">Réessayer</button></div>',document.getElementById('enRe').onclick=()=>render(true);else build()}finally{busy=false}}
 
@@ -173,7 +175,7 @@ function sheet(id){const x=L.find(y=>y.id===id);if(!x)return;cur=x;vs=null;const
  d.innerHTML=`<div class="enx"><b>Profil du chef ennemi</b><button type="button" class="encl" aria-label="Fermer">×</button></div>
  <div class="enhall"><div class="enqp"><div class="col">${SLOT.slice(0,3).map((s,i)=>piece(s,i,g)).join('')}</div><div class="enchef">${av(x,'av')}<h2 id="enN" translate="no">${e(x.n)}</h2><p>[${e(x.at||'?')}] ${e(p.an||'')}<br>Région #${e(ST)} · ID ${e(p.gid||x.w.gid||'')}</p><div class="enrib">Menace n° ${x.rk} · ${Math.round(x.idx)}/100</div></div><div class="col">${SLOT.slice(3).map((s,i)=>piece(s,i+3,g)).join('')}</div></div>
  <p class="enn">${note}</p><div class="en3"><div><span>Puissance</span><b>${e(fmt(x.pw))}</b></div><div><span>Ennemis tués</span><b>${e(fmt(x.k))}</b></div><div><span>Fourneau</span><b>${e(D.fc(p.hq||x.w.hq).replace(/ \(.*/,''))}</b></div></div></div>
- <div class="entabs" role="tablist">${[['hero','Héros et troupes'],['force','Bonus et force'],['duel','Duel'],['pos','Position et passé'],['rep','Rapports'+(nr?' ('+nr+')':'')]].map(([k,l])=>`<button type="button" role="tab" data-et="${k}">${l}</button>`).join('')}</div><div class="enpan" id="enPan" role="tabpanel"></div>`;
+ <div class="entabs" role="tablist">${[['hero','Héros et troupes'],['force','Bonus et force'],['duel','Duel'],['pos','Position et passé'],['rep','Rapports'+(nr?' ('+nr+')':'')]].filter(([k])=>!G()||(k!=='duel'&&k!=='rep')).map(([k,l])=>`<button type="button" role="tab" data-et="${k}">${l}</button>`).join('')}</div><div class="enpan" id="enPan" role="tabpanel"></div>`;
  if(!d.open)d.showModal();d.scrollTop=0;tab('hero')}
 function tab(k){const x=cur,P=document.getElementById('enPan');dl.querySelectorAll('[data-et]').forEach(b=>b.setAttribute('aria-selected',b.dataset.et===k));P.innerHTML=({hero:tHero,force:tForce,duel:tDuel,pos:tPos,rep:tRep})[k](x)}
 const st5=v=>{const m=/^(\d)\D*(?:Tier (\d))?/.exec(String(v||''));if(!m)return '';return `<span class="ens5" role="img" aria-label="${m[1]} étoiles${m[2]?' et '+m[2]+' paliers':''}">${'★'.repeat(+m[1])}<i>${'★'.repeat(5-m[1])}</i>${m[2]?`<small> +${m[2]}</small>`:''}</span>`};
@@ -220,6 +222,6 @@ async function showImg(b){b.disabled=true;try{const s=await db.doc('intelimg/'+b
 
 document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('[data-en]');if(a&&L)sheet(a.dataset.en)});
 // Un pseudo ennemi touché ailleurs sur le QG ouvre aussi ce profil, pour les officiers. Rend false si ce chef n'a pas de stats.
-window.qgFoe=async key=>{if(!lv()||!/^n:/.test(key))return false;const [,s,...n]=key.split(':');if(s==='782')return false;if(!L&&!await load())return false;if(s!==ST)return false;const x=L.find(y=>nm(y.n)===nm(n.join(':')));if(!x)return false;if(!repOk)await loadRep();sheet(x.id);return true};
+window.qgFoe=async key=>{if(!(lv()||G())||!/^n:/.test(key))return false;const [,s,...n]=key.split(':');if(s==='782')return false;if(!L&&!await load())return false;if(s!==ST)return false;const x=L.find(y=>nm(y.n)===nm(n.join(':')));if(!x)return false;if(!repOk)await loadRep();sheet(x.id);return true};
 window.qgEnnemis=()=>render();window.addEventListener('hashchange',()=>render());render();
 }}
