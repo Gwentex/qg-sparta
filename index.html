@@ -107,7 +107,7 @@ td a{color:#fff;text-decoration:none;font-weight:700}td a:hover{color:var(--gold
 .ms .ok{color:#7dffb5;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .chips span{background:rgba(255,255,255,.14);border-radius:12px;padding:3px 10px;font-size:13px}
-.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bkl{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px;max-height:340px;overflow:auto}.bkl li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.bkl span{flex:1 1 150px}.bkl small{display:block;color:var(--mute)}.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.slot.mine{outline:3px solid var(--gold);outline-offset:-3px}.slmsg{margin:0 0 12px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(26,17,11,.55);font-weight:700}#slName[readonly]{opacity:.75}
 .slot{text-align:left;border-radius:12px;padding:8px 10px;min-height:56px;background:rgba(26,17,11,.45);border:1px solid var(--line);font-weight:600;backdrop-filter:none}
 .slot b{display:block;font-size:15px}.slot span{font-size:13px;color:var(--mute);font-weight:500}
 .slot.taken{background:rgba(255,222,70,.18);border-color:var(--gold)}
@@ -1516,16 +1516,17 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
     </div>
   </section>
   <section class="view" id="v-ministeres" hidden>
-    <header class="xhero room" style="--py:36%"><img loading="lazy" decoding="async" src="img/salles/conseil.webp" srcset="img/salles/conseil-1000.webp 1000w, img/salles/conseil.webp 2000w" sizes="(max-width:760px) 330px, 1200px" alt="" width="2000" height="858"><div><h2>Réserve ta place au conseil</h2><p>Réserve un créneau de bonus (heure UTC). Les R4 le valident ensuite en jeu. Partagé avec tous les officiers.</p></div></header>
+    <header class="xhero room" style="--py:36%"><img loading="lazy" decoding="async" src="img/salles/conseil.webp" srcset="img/salles/conseil-1000.webp 1000w, img/salles/conseil.webp 2000w" sizes="(max-width:760px) 330px, 1200px" alt="" width="2000" height="858"><div><h2>Réserve ta place au conseil</h2><p>Touche un créneau libre pour le réserver (heure UTC). Tu peux libérer le tien à tout moment. Les R4 donnent ensuite le poste en jeu.</p></div></header>
     <div class="bar">
       <h3>Inscriptions aux ministères</h3>
       <div class="tools" style="align-items:end">
         <label>Jour<input id="slDate" type="date"></label>
-        <label>Durée d'un créneau<select id="slLen"><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option></select></label>
+        <label class="offonly" style="display:none">Durée d'un créneau<select id="slLen"><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option></select></label>
       </div>
     </div>
     <div class="subtabs" id="posTabs"></div>
     <p class="note" id="posInfo"></p>
+    <p class="slmsg" id="slMsg" role="status" hidden></p>
     <div class="slots" id="slots"></div>
   </section>
 
@@ -1852,7 +1853,9 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
           <input type="file" id="bkFile" accept="application/json,.json">
           <p class="note" id="bkRes"></p>
         </div>
-        <p class="note" style="margin-top:14px">Une copie des données est aussi gardée deux fois par jour dans l'historique du site GitHub.</p>
+        <h3 style="margin-top:18px">Copies automatiques</h3>
+        <p class="note">Le QG copie les données partagées deux fois par jour et garde les 14 dernières copies. Les espaces privés des joueurs n'y sont pas.</p>
+        <div id="bkAuto"></div>
       </div>
     </div>
     <div class="panel" id="accPanel" style="margin-top:18px" hidden></div>
@@ -1989,7 +1992,7 @@ if(!vu())addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector(
   <h3 id="slTitle">Réserver</h3>
   <label>Pseudo<input id="slName" list="mbList" required autocomplete="off"></label>
   <datalist id="mbList"></datalist>
-  <label>Note (facultatif)<input id="slNote" placeholder="Ex. 200 M de vitesses prêtes"></label>
+  <label>Note (facultatif)<input id="slNote" maxlength="100" placeholder="Ex. 200 M de vitesses prêtes"></label>
   <div class="drow"><button type="button" class="ghost del" id="slDel" hidden>Libérer le créneau</button><button type="button" class="ghost" data-close>Annuler</button><button type="submit" class="primary">Réserver</button></div>
 </form></dialog>
 
@@ -2820,24 +2823,35 @@ let slots=[],curPos='vp',editSlot=null;
 const LSv=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 $('slDate').value=ymd(parisNow());$('slLen').value=String(LSv('qg-sllen',30));
 $('posTabs').innerHTML=POS.map(p=>`<button type="button" data-pos="${p.k}">${p.n}</button>`).join('');
-function renderSlots(){const d=$('slDate').value,len=+$('slLen').value,p=POS.find(x=>x.k===curPos),now=parisNow();
+// Un joueur (sans code officier) réserve à son pseudo validé et ne touche qu'à son créneau : mêmes limites que firestore.rules
+const slMoi=()=>{const a=window.__FB&&lvl<1&&window.__ACC&&window.__ACC.my;return a&&a.st==='ok'?String(a.name||''):''};
+const slLen=()=>lvl<1?30:+$('slLen').value;
+// L'accès du joueur (acces.js) arrive un peu après la page : son créneau est alors mis en valeur
+(async()=>{for(let i=0;i<80&&!slMoi();i++)await new Promise(r=>setTimeout(r,250));if(slMoi())renderSlots()})();
+function slSay(t){$('slMsg').textContent=t;$('slMsg').hidden=!t}
+function renderSlots(){const d=$('slDate').value,len=slLen(),moi=slMoi(),p=POS.find(x=>x.k===curPos),now=parisNow();
  document.querySelectorAll('[data-pos]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pos===curPos));
  $('posInfo').textContent=p.n+' : '+p.b+'.';
  $('mbList').innerHTML=members.map(m=>`<option value="${esc(m.name)}">`).join('');
  let out='';for(let t=0;t<1440;t+=len){const hh=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');const e=String(Math.floor((t+len)/60)%24).padStart(2,'0')+':'+String((t+len)%60).padStart(2,'0');
   const s=slots.find(x=>x.date===d&&x.pos===curPos&&x.t===hh);const past=d&&wall(d,hh)+len*6e4<now;
-  out+=`<button type="button" class="slot${s?' taken':''}${past?' past':''}" data-slot="${hh}"><b>${hh} – ${e}</b><span>${s?esc(s.name)+(s.note?' · '+esc(s.note):''):'Libre'}</span></button>`}
+  out+=`<button type="button" class="slot${s?' taken':''}${s&&moi&&s.name===moi?' mine':''}${past?' past':''}" data-slot="${hh}"><b>${hh} – ${e}</b><span>${s?esc(s.name)+(s.note?' · '+esc(s.note):''):'Libre'}</span></button>`}
  $('slots').innerHTML=out}
-$('posTabs').addEventListener('click',e=>{const b=e.target.closest('[data-pos]');if(b){curPos=b.dataset.pos;renderSlots()}});
-$('slDate').addEventListener('change',renderSlots);$('slLen').addEventListener('change',()=>{LSs('qg-sllen',+$('slLen').value);renderSlots()});
-$('slots').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(!b)return;const d=$('slDate').value,t=b.dataset.slot;
- editSlot={id:(d+'_'+curPos+'_'+t).replace(/:/g,''),date:d,pos:curPos,t};const s=slots.find(x=>x.id===editSlot.id);
- $('slTitle').textContent=(POS.find(x=>x.k===curPos).n)+' · '+t;$('slName').value=s?.name||'';$('slNote').value=s?.note||'';$('slDel').hidden=!s;$('slDlg').showModal()});
+$('posTabs').addEventListener('click',e=>{const b=e.target.closest('[data-pos]');if(b){curPos=b.dataset.pos;slSay('');renderSlots()}});
+$('slDate').addEventListener('change',()=>{slSay('');renderSlots()});$('slLen').addEventListener('change',()=>{LSs('qg-sllen',+$('slLen').value);renderSlots()});
+$('slots').addEventListener('click',e=>{const b=e.target.closest('[data-slot]');if(!b)return;const d=$('slDate').value,t=b.dataset.slot;if(!d)return;
+ const id=(d+'_'+curPos+'_'+t).replace(/:/g,''),s=slots.find(x=>x.id===id),joueur=!!window.__FB&&lvl<1,moi=slMoi();slSay('');
+ if(joueur){if(!moi){slSay("Ton accès au QG doit d'abord être validé par un officier.");return}
+  if(s&&s.name!==moi){slSay('Ce créneau est déjà pris. Choisis-en un autre.');return}
+  if(wall(d,t)+slLen()*6e4<parisNow()){slSay('Ce créneau est déjà passé.');return}}
+ editSlot={id,date:d,pos:curPos,t};
+ $('slTitle').textContent=(POS.find(x=>x.k===curPos).n)+' · '+t;$('slName').value=s?.name||moi;$('slName').readOnly=joueur;$('slNote').value=s?.note||'';$('slDel').hidden=!s;$('slDlg').showModal()});
+const slErr=(e,t)=>{slSay(e&&e.code==='permission-denied'&&lvl<1?"Ce créneau vient d'être pris, ou ton accès n'est plus validé.":t);setSync(t)};
 $('slForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('slName').value.trim();if(!name||!editSlot)return;$('slDlg').close();
  const it={...editSlot,name,note:$('slNote').value.trim(),at:Date.now()};
- try{if(db)await db.doc('slots/'+it.id).set(it);else{slots=slots.filter(x=>x.id!==it.id).concat(it);LSs('qg-slots',slots);renderSlots()}}catch{setSync("Échec de l'enregistrement")}});
+ try{if(db)await db.doc('slots/'+it.id).set(it);else{slots=slots.filter(x=>x.id!==it.id).concat(it);LSs('qg-slots',slots);renderSlots()}slSay('Créneau réservé.')}catch(e){slErr(e,"Échec de l'enregistrement")}});
 $('slDel').addEventListener('click',async()=>{if(!editSlot)return;$('slDlg').close();const id=editSlot.id;
- try{if(db)await db.doc('slots/'+id).delete();else{slots=slots.filter(x=>x.id!==id);LSs('qg-slots',slots);renderSlots()}}catch{setSync('Échec de la suppression')}});
+ try{if(db)await db.doc('slots/'+id).delete();else{slots=slots.filter(x=>x.id!==id);LSs('qg-slots',slots);renderSlots()}slSay('Créneau libéré.')}catch(e){slErr(e,'Échec de la suppression')}});
 
 // ---------- calculateurs ----------
 const SP=['1 min de vitesse','min'];
@@ -3007,7 +3021,9 @@ renderShop();renderMap();$('mpNames').addEventListener('change',renderMap);$('mp
 
 // ---------- admin : niveaux, journal, sauvegarde ----------
 const COLS=['events','members','fonderie','fplan','bsign','bplan','slots','carte','recrues','shops','evtplan','fimg','intel'];
-const CNAME={events:'Planning',members:'Membres',fonderie:'Fonderie · inscription',fplan:'Fonderie · plan',bsign:'Bataille · poste',bplan:'Bataille · plan',slots:'Ministères',carte:'Carte',recrues:'Recrues',shops:'Boutiques',evtplan:'Événements',fimg:'Image de bâtiment',acces:'Accès au site',hist:'Historique des batailles',intel:'Rapport sur un ennemi'};
+// Sauvegardes : les données partagées et l'historique des batailles (même liste dans .github/sauvegarde.mjs)
+const BCOLS=[...COLS,'hist','histp'];
+const CNAME={events:'Planning',members:'Membres',fonderie:'Fonderie · inscription',fplan:'Fonderie · plan',bsign:'Bataille · poste',bplan:'Bataille · plan',slots:'Ministères',carte:'Carte',recrues:'Recrues',shops:'Boutiques',evtplan:'Événements',fimg:'Image de bâtiment',acces:'Accès au site',hist:'Historique des batailles',histp:'Absents des batailles',intel:'Rapport sur un ennemi'};
 const lastLog={};
 function logLabel(col,id,v){const mb=x=>(members.find(m=>m.id===x)||{}).name;
  if(col==='evtplan'&&id==='backup')return 'Sauvegarde téléchargée';if(col==='evtplan'&&id==='restore')return 'Sauvegarde restaurée';
@@ -3022,7 +3038,7 @@ function wrapDb(d){return {collection:p=>d.collection(p),doc:p=>{const r=d.doc(p
 const ROLEN={chef:'Admin',aide:'Aide admin',ca:"Chef d'alliance",r4:'Officier R4'};
 function lvlName(){const r=window.__FB&&window.__FB.who&&window.__FB.who.role;return r&&ROLEN[r]?ROLEN[r]:lvl>=2?'Admin':lvl===1?'Officier R4':'Joueur'}
 function applyLvl(){if(window.qgEnnemis)setTimeout(()=>{try{qgEnnemis()}catch{}});document.querySelectorAll('.offonly').forEach(e=>e.style.display=lvl<1?'none':'');if(lvl>=1)setTimeout(()=>{try{purgeGone()}catch{}},15000);if(window.QGDisc)QGDisc.refresh();if($('fTeams'))$('fTeams').hidden=lvl<1;if($('bTeams'))$('bTeams').hidden=lvl<1;if(window.bstratLvl)bstratLvl();if(window.fstratLvl)fstratLvl();if(window.fstratAdm)fstratAdm();if(window.svsRender)svsRender();if(window.smapRender)smapRender();$('navAdmin').hidden=lvl<1;$('navEnn').hidden=lvl<1;if(window.qgEnnemis)qgEnnemis();renderCodes();rsShow();if(window.__FB){renderOff();$('admHow').hidden=lvl<2}if(lvl<1&&(location.hash==='#admin'||location.hash==='#ennemis'))location.hash='#planning';
- $('admLvl').innerHTML=`Ton niveau : <span class="lvbadge">${lvlName()}</span>`;$('bkOwner').hidden=lvl<2;$('logClean').hidden=lvl<2;if($('logPanel'))$('logPanel').hidden=window.__FB?!window.__FB.logr:lvl<1;$('admHow').hidden=lvl<2;renderLog()}
+ $('admLvl').innerHTML=`Ton niveau : <span class="lvbadge">${lvlName()}</span>`;$('bkOwner').hidden=lvl<2;$('logClean').hidden=lvl<2;if($('logPanel'))$('logPanel').hidden=window.__FB?!window.__FB.logr:lvl<1;$('admHow').hidden=lvl<2;renderLog();renderSlots()}
 async function renderLog(){if(!$('logBody'))return;const f=$('logF').value;const L=logs.filter(x=>!f||x.col===f).sort((a,b)=>b.t-a.t).slice(0,300);
  const cols=[...new Set(logs.map(x=>x.col))];const cur=$('logF').value;$('logF').innerHTML='<option value="">Tout</option>'+cols.map(c=>`<option value="${esc(c)}"${c===cur?' selected':''}>${esc(CNAME[c]||c)}</option>`).join('');
  const ids=[...new Set(L.map(x=>x.by).filter(Boolean))];let ps={};try{if(uapi&&ids.length)ps=await uapi.profiles(ids)}catch{}
@@ -3034,17 +3050,29 @@ $('logClean').addEventListener('click',async()=>{if(lvl<2||!rawDb)return;let old
 nameCombo($('whoName'));
 $('whoForm').addEventListener('submit',async e=>{e.preventDefault();const v=norm($('whoName').value);const m=members.find(x=>norm(x.name)===v);if(!m){$('whoName').setCustomValidity('Pseudo introuvable');$('whoName').reportValidity();return}$('whoName').setCustomValidity('');
  if(!rawDb||!me||!me.id){setSync('Connexion nécessaire');return}try{await rawDb.doc('who/'+me.id).set({id:me.id,mid:m.id,at:Date.now()});setSync('Pseudo enregistré')}catch{setSync("Échec de l'enregistrement")}});
-async function snapshotAll(){const out={app:'qg-sparta',v:1,at:new Date().toISOString(),data:{}};for(const c of COLS){try{const q=await rawDb.collection(c).get();out.data[c]=q.docs.map(x=>({id:x.id,data:x.data()}))}catch{out.data[c]=null}}return out}
+async function snapshotAll(){const out={app:'qg-sparta',v:1,at:new Date().toISOString(),data:{}};for(const c of BCOLS){try{const q=await rawDb.collection(c).get();out.data[c]=q.docs.map(x=>({id:x.id,data:x.data()}))}catch{out.data[c]=null}}return out}
 $('bkDl').addEventListener('click',async()=>{if(!rawDb){setSync('Sauvegarde possible seulement en ligne');return}$('bkInfo').textContent='Préparation…';try{const o=await snapshotAll();const n=Object.values(o.data).reduce((a,b)=>a+(b?b.length:0),0);const dl=await window.claude?.use?.('downloads');const name='qg-sparta-sauvegarde-'+o.at.slice(0,10)+'.json';
  if(!dl){$('bkInfo').textContent='Le téléchargement n\'est pas disponible ici.';return}await dl.save({filename:name,data:JSON.stringify(o)});$('bkInfo').textContent=n+' éléments sauvegardés dans '+name+'.';logW('evtplan/backup','set',null)}catch(e){$('bkInfo').textContent='Téléchargement annulé ou impossible.'}});
 $('bkFile').addEventListener('change',async()=>{const f=$('bkFile').files[0];if(!f||lvl<2||!rawDb)return;let o;try{o=JSON.parse(await f.text())}catch{$('bkRes').textContent='Fichier illisible.';return}
+ await bkRestore(o);$('bkFile').value=''});
+async function bkRestore(o){if(lvl<2||!rawDb)return;
  if(!o||o.app!=='qg-sparta'||!o.data){$('bkRes').textContent="Ce fichier n'est pas une sauvegarde du QG.";return}
- const cnt=Object.entries(o.data).filter(([c,v])=>COLS.includes(c)&&v).map(([c,v])=>(CNAME[c]||c)+' : '+v.length).join(', ');
- if(!confirm('Restaurer la sauvegarde du '+new Date(o.at).toLocaleString('fr-FR',{timeZone:'UTC'})+' ?\n\n'+cnt+'\n\nLes données actuelles seront remplacées.')){$('bkFile').value='';return}
- let done=0,err=0;for(const c of COLS){const arr=o.data[c];if(!arr)continue;const keep=new Set(arr.map(x=>x.id));let cur=[];try{cur=(await rawDb.collection(c).get()).docs.map(x=>x.id)}catch{}
+ const cnt=Object.entries(o.data).filter(([c,v])=>BCOLS.includes(c)&&v).map(([c,v])=>(CNAME[c]||c)+' : '+v.length).join(', ');
+ if(!confirm('Restaurer la sauvegarde du '+new Date(o.at).toLocaleString('fr-FR',{timeZone:'UTC'})+' ?\n\n'+cnt+'\n\nLes données actuelles seront remplacées.'))return;
+ let done=0,err=0;for(const c of BCOLS){const arr=o.data[c];if(!arr)continue;const keep=new Set(arr.map(x=>x.id));let cur=[];try{cur=(await rawDb.collection(c).get()).docs.map(x=>x.id)}catch{}
   for(const x of arr){try{await rawDb.doc(c+'/'+x.id).set(x.data);done++}catch{err++}$('bkRes').textContent='Restauration… '+done+' éléments'}
   for(const id of cur)if(!keep.has(id)){try{await rawDb.doc(c+'/'+id).delete()}catch{err++}}}
- $('bkRes').textContent='Restauration terminée : '+done+' éléments remis'+(err?', '+err+' erreurs':'')+'.';logW('evtplan/restore','set',null);$('bkFile').value=''});
+ $('bkRes').textContent='Restauration terminée : '+done+' éléments remis'+(err?', '+err+' erreurs':'')+'.';logW('evtplan/restore','set',null)}
+// Copies automatiques : sauv/index = liste des dates, sauv/<date>_<i> = morceaux du fichier de sauvegarde
+const bkDate=t=>new Date(t).toLocaleString('fr-FR',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' UTC';
+async function renderAuto(){const box=$('bkAuto'),FB=window.__FB;if(!box||!FB||lvl<1)return;let L;
+ try{const s=await FB.F.getDoc(FB.F.doc(FB.fs,'sauv/index'));L=s.exists()?s.data().list||[]:[]}catch{box.innerHTML='<p class="note">Liste des copies illisible pour le moment.</p>';return}
+ box.innerHTML=L.length?`<ul class="bkl">${L.map(x=>`<li><span><b>${bkDate(x.at)}</b><small>${+x.nb} éléments</small></span>${lvl>=2?`<button type="button" class="ghost" data-bkd="${+x.at}">Télécharger</button><button type="button" class="ghost" data-bkr="${+x.at}">Restaurer</button>`:''}</li>`).join('')}</ul><p class="note" id="bkAutoMsg" role="status"></p>`:'<p class="note">Aucune copie pour le moment.</p>';box._l=L}
+async function bkRead(at){const FB=window.__FB,x=$('bkAuto')._l.find(y=>+y.at===at);const P=await Promise.all(Array.from({length:x.n},(_,i)=>FB.F.getDoc(FB.F.doc(FB.fs,'sauv/'+at+'_'+i))));if(P.some(p=>!p.exists()))throw new Error('copie incomplète');return JSON.parse(P.map(p=>p.data().s).join(''))}
+$('bkAuto').addEventListener('click',async e=>{const b=e.target.closest('[data-bkd],[data-bkr]');if(!b)return;const say=t=>{$('bkAutoMsg').textContent=t};say('Préparation…');
+ let o;try{o=await bkRead(+(b.dataset.bkd||b.dataset.bkr))}catch{say('Copie illisible. Essaie une autre date.');return}say('');
+ if(b.dataset.bkr){$('bkRes').scrollIntoView({block:'center'});await bkRestore(o);return}
+ const dl=await window.claude?.use?.('downloads');if(dl)await dl.save({filename:'qg-sparta-copie-'+o.at.slice(0,16).replace(':','h')+'.json',data:JSON.stringify(o)})});
 async function initAdmin(){try{uapi=await window.claude?.use?.('user')}catch{uapi=null}
  try{me=uapi?await uapi.me():null}catch{me=null}
  let own=false,cw=null;try{own=uapi?await uapi.isOwner():false}catch{}try{cw=uapi?await uapi.can('data.write'):null}catch{}
@@ -3054,7 +3082,7 @@ async function initAdmin(){try{uapi=await window.claude?.use?.('user')}catch{uap
   if(FB&&FB.listen){if(!FB.logr)return;unA.push(FB.listen(FB.F.query(FB.F.collection(FB.fs,'log'),FB.F.orderBy('t','desc'),FB.F.limit(300)),q=>{logs=FB.wrapQ(q).docs.map(x=>x.data());renderLog()},()=>{}))}
   else unA.push(rawDb.collection('log').onSnapshot(s=>{logs=s.docs.map(x=>x.data());if(lvl<1&&cw===null&&uapi&&me&&me.id){lvl=1;applyLvl()}renderLog()},()=>{if(!own&&cw!==true){lvl=0;applyLvl()}}));
   unA.push(rawDb.collection('who').onSnapshot(s=>{whoMap=Object.fromEntries(s.docs.map(x=>[x.data().id,x.data().mid]));const m=me&&me.id&&members.find(x=>x.id===whoMap[me.id]);if(m&&!$('whoName').value)$('whoName').value=m.name;renderLog()},()=>{}))};
- window.__adminView=a=>{if(a)startA();else if(unA.length){unA.forEach(u=>{try{u()}catch{}});unA=[]}};__adminView(curView()==='admin');if(!FB)startA()}
+ window.__adminView=a=>{if(a){startA();renderAuto()}else if(unA.length){unA.forEach(u=>{try{u()}catch{}});unA=[]}};__adminView(curView()==='admin');if(!FB)startA()}
 
 // ---------- remise à zéro d'une bataille ----------
 function rsEntries(){return curBv==='fonderie'?Object.values(fsign):Object.values(bsign).filter(e=>e.ev===curBv)}
