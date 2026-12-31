@@ -33,7 +33,7 @@ document.addEventListener('visibilitychange',()=>{if(vu())note();else if(Date.no
 // ---------- page de l'Admin ----------
 const pan=document.getElementById('cxPanel'),box=document.getElementById('cxBox');if(!pan||!box)return;
 const moi=()=>!!FB.who&&FB.who.role==='chef';
-const PG={planning:'Planning',evts:'Événements',batailles:'Batailles',codes:'Codes cadeaux',compte:'Mon compte',espace:'Mon Espace',experts:'Experts',calculs:'Calculateurs',ministeres:'Ministères',membres:'Membres',etat:'Région 782',liens:'Liens utiles',admin:'Admin',recrutement:'Recrutement',ennemis:'Ennemis'};
+const PG={planning:'Planning',evts:'Événements',batailles:'Batailles',codes:'Codes cadeaux',compte:'Mon compte',espace:'Mon Espace',experts:'Guide des experts',calculs:'Calculateur de points',ministeres:'Ministères',membres:'Membres',etat:'Région 782',liens:'Liens utiles',admin:'Admin',recrutement:'Recrutement',ennemis:'Ennemis'};
 const RO={chef:'Admin',aide:'Aide admin',ca:"Chef d'alliance",r4:'Officier R4'},ST={ok:'Membre validé',attente:'Accès en attente',non:'Accès refusé ou retiré'};
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
