@@ -1,11 +1,11 @@
-// Mon Espace Sparta, onglet « Importer du jeu » : le joueur donne un texte à sa propre IA, puis colle ici la réponse (JSON).
+// Mon Espace Sparta, onglet « Mise à jour via le jeu » : le joueur donne un texte à sa propre IA, puis colle ici la réponse (JSON).
 // Le QG n'appelle aucune IA et n'envoie rien ailleurs. La réponse est contrôlée valeur par valeur, montrée au joueur, puis enregistrée dans son seul espace.
 // Le texte collé n'est pas sûr : il n'est jamais mis dans la page sans e(), et seules les valeurs connues du QG sont gardées.
 window.ESPIMP=(()=>{
 const DB=window.ESPDB,HE=window.ESPHER,EQ=window.ESPEQU,AN=window.ESPANI,EX=window.ESPEXP,CA=window.ESPCAL,Q=window.QG_EQ,W=window.WOS_HEROS,P=window.WOS_ANIMAUX,X=EXPERTS,$=id=>document.getElementById(id),box=$('espBox');
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SEC=[['heros','Mes héros'],['equ','Mon équipement'],['ani','Mes animaux'],['exp','Mes experts'],['res','Mes réserves']],MAX=300000;
-let sec='',mode='pc',brut='',lu=null,dit='';
+let sec='',mode=matchMedia('(pointer:coarse)').matches?'cap':'pc',brut='',lu=null,dit='';
 
 // ----- le texte à donner à l'IA -----
 const noms=l=>l.join(', ');
