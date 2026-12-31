@@ -1,0 +1,32 @@
+# Copie les données partagées du QG deux fois par jour, dans la base elle-même (collection sauv). Rien n'est écrit dans ce dépôt, qui est public.
+name: Copier les données
+on:
+  schedule:
+    - cron: '43 8,20 * * *' # la première après la remise à zéro du quota de lectures (08:00 UTC l'hiver)
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: sauvegarde
+  cancel-in-progress: false
+jobs:
+  copier:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - id: google
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/211292780171/locations/global/workloadIdentityPools/github/providers/qg-sparta
+          service_account: publication-github@qg-sparta.iam.gserviceaccount.com
+          token_format: access_token
+      - run: node .github/sauvegarde.mjs
+        env:
+          FS_TOKEN: ${{ steps.google.outputs.access_token }}
