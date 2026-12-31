@@ -9,6 +9,8 @@ service cloud.firestore {
     // Le rôle vient de la fiche officier (modifiable par l'Admin), sinon du code
     function orole() { return get(/databases/$(database)/documents/officers/$(sess().oid)).data.get('role', sess().role); }
     function chef() { return ok() && orole() in ['chef', 'aide']; }
+    // L'Admin seul (le propriétaire), sans l'Aide admin
+    function owner() { return ok() && orole() == 'chef'; }
     function logr() { return chef() || (ok() && orole() == 'ca'); }
     function initing() { return !exists(/databases/$(database)/documents/meta/init) && existsAfter(/databases/$(database)/documents/meta/init); }
     function notDel() { return request.resource.data.get('_del', false) == false; }
@@ -23,13 +25,16 @@ service cloud.firestore {
     match /keys/{k} {
       allow get: if true;
       allow list: if false;
-      allow create: if chef() || initing();
+      // Un code qui ouvre la fiche de l'Admin ne peut être créé que par l'Admin
+      allow create: if initing() || owner() || (chef() && request.resource.data.get('role', '') in ['r4', 'ca', 'aide']
+        && (!exists(/databases/$(database)/documents/officers/$(request.resource.data.oid))
+          || get(/databases/$(database)/documents/officers/$(request.resource.data.oid)).data.get('role', 'r4') != 'chef'));
       allow update, delete: if false;
     }
     match /officers/{o} {
       // liste des officiers : réservée aux officiers (les règles lisent la fiche avec get(), sans passer par ici)
       allow read: if ok();
-      allow create: if chef() || initing();
+      allow create: if initing() || owner() || (chef() && request.resource.data.get('role', '') in ['r4', 'ca', 'aide']);
       // un seul Admin : personne ne devient « chef », et seul l'Admin touche à la fiche de l'Admin
       allow update: if chef()
         && request.resource.data.get('role', 'r4') in ['r4', 'ca', 'aide', 'chef']
@@ -136,9 +141,9 @@ service cloud.firestore {
     match /histp/{id} {
       allow read, create, update: if ok();
     }
-    // Présence en direct : chaque appareil écrit sa ligne, seul le chef lit
+    // Présence en direct : chaque appareil écrit sa ligne, seul l'Admin lit (pas l'Aide admin)
     match /presence/{id} {
-      allow read, delete: if chef();
+      allow read, delete: if owner();
       allow create, update: if request.resource.data.keys().hasOnly(['id','n','o','r','p','m','at'])
         && request.resource.data.id == id && id.size() <= 30
         && request.resource.data.n is string && request.resource.data.n.size() <= 40
@@ -146,6 +151,26 @@ service cloud.firestore {
         && request.resource.data.r is string && request.resource.data.r.size() <= 5
         && request.resource.data.p is string && request.resource.data.p.size() <= 20
         && request.resource.data.m is bool && request.resource.data.at is int;
+    }
+    // Historique des connexions : une fiche par visite, écrite par l'appareil lui-même, lue par l'Admin seul (pas l'Aide admin).
+    // Le pseudo, l'état de l'accès et le nom d'officier doivent être les vrais.
+    function cxAcc() { return exists(/databases/$(database)/documents/acces/$(request.auth.uid)); }
+    match /connex/{id} {
+      allow read, delete: if owner();
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['id','uid','n','st','o','r','s','at','pg','sys','nav','app','lg'])
+        && request.resource.data.id == id && id.size() <= 30
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.n == (cxAcc() ? myAcc().name : '') && request.resource.data.st == (cxAcc() ? myAcc().st : '')
+        && request.resource.data.o == (ok() ? get(/databases/$(database)/documents/officers/$(sess().oid)).data.name : '')
+        && request.resource.data.r == (ok() ? orole() : '')
+        && request.resource.data.s is int && request.resource.data.at is int && request.resource.data.at >= request.resource.data.s
+        && request.resource.data.at < request.time.toMillis() + 86400000 && request.resource.data.s > request.time.toMillis() - 604800000
+        && request.resource.data.pg is list && request.resource.data.pg.size() <= 20 && request.resource.data.pg.join(',').size() <= 420
+        && request.resource.data.sys is string && request.resource.data.sys.size() <= 20
+        && request.resource.data.nav is string && request.resource.data.nav.size() <= 20
+        && request.resource.data.app is bool && request.resource.data.lg is string && request.resource.data.lg.size() <= 5
+        && (resource == null || (resource.data.uid == request.auth.uid && resource.data.s == request.resource.data.s && resource.data.o == request.resource.data.o));
     }
     // Secrets des officiers (adresse du webhook Discord) : lus par les officiers, écrits par le chef
     match /secret/{id} {
