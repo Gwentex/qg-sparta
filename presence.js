@@ -13,7 +13,7 @@ beat(true);setInterval(()=>beat(true),120000);
 document.addEventListener('visibilitychange',()=>beat(false));addEventListener('hashchange',()=>beat(false));
 // Panneau du Chef
 const box=document.getElementById('liveBox');if(!box)return;
-const PG={planning:'Planning',evts:'Événements',batailles:'Batailles',codes:'Codes cadeaux',compte:'Mon compte',experts:'Experts',calculs:'Calculateurs',ministeres:'Ministères',membres:'Membres',etat:'Région 782',liens:'Liens utiles',admin:'Admin'};
+const PG={planning:'Planning',evts:'Événements',batailles:'Batailles',codes:'Codes cadeaux',compte:'Mon compte',experts:'Guide des experts',calculs:'Calculateur de points',ministeres:'Ministères',membres:'Membres',etat:'Région 782',liens:'Liens utiles',admin:'Admin'};
 let docs={},un=null;
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function draw(){const now=Date.now(),L=Object.values(docs).filter(d=>now-d.at<5*60000).sort((a,b)=>(b.r?1:0)-(a.r?1:0)||b.at-a.at),day=Object.values(docs).filter(d=>now-d.at<864e5).length;
