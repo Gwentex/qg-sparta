@@ -1,0 +1,23 @@
+# Rappels Discord avant le Piège à Ours, la Fonderie et le SvS (voir rappels.js et .github/rappels.mjs).
+# Rien ne part tant que l'Admin n'a pas relié un salon et coché « Rappels activés » dans l'onglet Admin.
+# Lancé chaque heure, 5 heures en avance : un démarrage en retard ou une panne de GitHub de 2 ou 3 heures ne fait pas manquer le rappel.
+name: Rappels Discord
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  rappels:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node .github/rappels.mjs
