@@ -7,7 +7,7 @@
 const box=document.getElementById('chMap');if(!box)return;
 const CAST={x:597,y:597,s:6,n:'Château solaire',img:'img/chateau.webp'};
 const TOUR=[{x:594,y:594,s:2,n:'Tourelle Aile Sud'},{x:594,y:604,s:2,n:'Tourelle Plaine Ouest'},{x:604,y:604,s:2,n:'Tourelle Terre du Nord'},{x:604,y:594,s:2,n:'Tourelle Cour Est'}];
-const BLD=[CAST,...TOUR],RED=[586,613],RUI=[552,647],LIM=[530,669];
+const BLD=[CAST,...TOUR],RED=[586,613],LIM=[578,621];// ruines du jeu : 552 à 647, non dessinées (choix de l'utilisateur)
 const ROLE={lead:['Chef de rallye','#ffd23f'],join:['Rejoint les rallyes','#3fa9ff'],garn:['Renfort garnison','#45e08a'],sub:['Réserve','#c9b8a6'],'':['Sans rôle','#ff9b4a']};
 const U=20,K=.69,MAXN=40;
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -15,7 +15,7 @@ const XY=(x,y)=>[(x-y)*U,-(x+y-1200)*U*K];
 const INV=(sx,sy)=>{const a=sx/U,b=1200-sy/(U*K);return [(a+b)/2,(b-a)/2]};
 const poly=(x,y,w,h=w)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(p=>XY(...p).join(',')).join(' ');
 const lev=()=>(window.__QG&&window.__QG.lvl)||0;
-let P={},mode='',sel='',vb=null,msg='',undo=null,cur=null,drag=null,view='red',dirty=false;
+let P={},mode='',sel='',vb=null,msg='',undo=null,cur=null,drag=null,view='cas',dirty=false;
 const isTel=()=>innerWidth<700;
 const ratio=()=>isTel()?.85:.6;
 const size=p=>p.k==='r'?1:2;
@@ -24,33 +24,31 @@ const pts=()=>Object.entries(P).filter(([,p])=>p&&!p.d&&Number.isFinite(p.x)&&Nu
 const hit=(a,s,b,t)=>a.x<b.x+t&&b.x<a.x+s&&a.y<b.y+t&&b.y<a.y+s;
 // Pourquoi une place est impossible ('' si elle est bonne)
 function bad(k,x,y,id){const s=k==='r'?1:2;
- if(!Number.isInteger(x)||!Number.isInteger(y)||x<LIM[0]||y<LIM[0]||x+s-1>LIM[1]||y+s-1>LIM[1])return 'Cette place est en dehors de la carte du château (X et Y de 530 à 669).';
+ if(!Number.isInteger(x)||!Number.isInteger(y)||x<LIM[0]||y<LIM[0]||x+s-1>LIM[1]||y+s-1>LIM[1])return 'Cette place est en dehors de la carte du château (X et Y de 578 à 621).';
  if(k==='r')return '';
  const b=BLD.find(b=>hit({x,y},2,b,b.s));if(b)return 'Cette place est prise par un bâtiment du jeu.';
  const o=pts().find(p=>p.id!==id&&p.k!=='r'&&hit({x,y},2,p,2));if(o)return 'Cette place touche une autre ville déjà posée.';
  return ''}
-const zone=(x,y,s)=>{const inn=([a,b])=>x+s-1>=a&&x<=b&&y+s-1>=a&&y<=b;return inn(RED)?'Zone rouge':inn(RUI)?'Ruines':'Terre fertile'};
+const zone=(x,y,s)=>{const inn=([a,b])=>x+s-1>=a&&x<=b&&y+s-1>=a&&y<=b;return inn(RED)?'Zone rouge':'Hors de la zone rouge'};
 async function write(id,p,ok){P={...P,[id]:{...(P[id]||{}),...p}};msg='Enregistrement…';render();
  try{const FB=window.__FB;await FB.F.setDoc(FB.F.doc(FB.fs,'evtplan/chpts'),{id:'chpts',p:{[id]:p},upd:Date.now()},{merge:true});msg=ok}catch{msg="Échec de l'enregistrement. Recharge la page avant de continuer."}
  render()}
 const nid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const who=()=>String((window.__FB&&window.__FB.who&&window.__FB.who.name)||'').slice(0,MAXN);
-function fitView(v){view=v;const lo=v==='rui'?RUI[0]:RED[0],hi=v==='rui'?RUI[1]:RED[1],w=(hi-lo+1)*2*U*(v==='rui'?1.08:1.16);const r=ratio();const W=Math.max(w,(hi-lo+1)*2*U*K*1.24/r);vb={x:-W/2,y:-W*r/2,w:W,h:W*r}}
-function clampVb(){vb.w=Math.max(260,Math.min(6200,vb.w));vb.h=vb.w*ratio();const m=1700;vb.x=Math.max(-m-vb.w/2,Math.min(m-vb.w/2,vb.x));vb.y=Math.max(-m*K-vb.h/2,Math.min(m*K-vb.h/2,vb.y))}
+// 'cas' : château, tourelles et places autour ; 'red' : toute la zone rouge
+function fitView(v){view=v;const n=v==='red'?28:20,r=ratio(),W=Math.max(n*2*U*(v==='red'?1.12:1),n*2*U*K*(v==='red'?1.24:1.06)/r);vb={x:-W/2,y:-W*r/2-(v==='red'?0:12),w:W,h:W*r}}
+function clampVb(){vb.w=Math.max(260,Math.min(1900,vb.w));vb.h=vb.w*ratio();const m=620;vb.x=Math.max(-m-vb.w/2,Math.min(m-vb.w/2,vb.x));vb.y=Math.max(-m*K-vb.h/2,Math.min(m*K-vb.h/2,vb.y))}
 const svgEl=()=>box.querySelector('#cqSvg');
 const px=()=>{const s=svgEl();return vb.w/((s&&s.clientWidth)||box.clientWidth||(isTel()?340:1000))};
 function scene(){const u=px(),fs=13*u,out=[];
- const step=u<1.7?1:u<3?5:10,far=u>=2.6;
- const line=(lo,hi,st)=>{let d='';for(let g=lo;g<=hi+1;g+=st){const a=XY(g,lo),b=XY(g,hi+1),c=XY(lo,g),f=XY(hi+1,g);d+=`M${a}L${b}M${c}L${f}`}return d};
- out.push(`<polygon points="${poly(LIM[0],LIM[0],140)}" fill="url(#cqTer)"/><polygon points="${poly(LIM[0],LIM[0],140)}" fill="rgba(20,34,52,.35)"/>`);
- out.push(`<polygon points="${poly(RUI[0],RUI[0],96)}" fill="rgba(12,12,22,.52)" stroke="#e9d9b8" stroke-width="${2*u}" stroke-dasharray="${9*u} ${6*u}"/>`);
+ const line=(lo,hi)=>{let d='';for(let g=lo;g<=hi+1;g++){const a=XY(g,lo),b=XY(g,hi+1),c=XY(lo,g),f=XY(hi+1,g);d+=`M${a}L${b}M${c}L${f}`}return d};
+ out.push(`<polygon points="${poly(LIM[0]-30,LIM[0]-30,LIM[1]-LIM[0]+61)}" fill="url(#cqTer)"/><polygon points="${poly(LIM[0]-30,LIM[0]-30,LIM[1]-LIM[0]+61)}" fill="rgba(16,20,34,.55)"/>`);
  out.push(`<polygon points="${poly(RED[0],RED[0],28)}" fill="rgba(196,30,46,.26)" stroke="#ff4d5e" stroke-width="${3*u}"/>`);
- out.push(`<path d="${step===1?line(RED[0]-8,RED[1]+8,1):line(RUI[0]-2,RUI[1]+1,step)}" fill="none" stroke="rgba(230,238,255,${step===1?.13:.1})" stroke-width="${u}"/>`);
- // coordonnées le long des bords bas : X à droite, Y à gauche
- const tick=(lo,hi,st,c)=>{for(let g=lo;g<=hi;g+=st){const a=XY(g+.5,lo),b=XY(lo,g+.5);out.push(`<text x="${a[0]+5*u}" y="${a[1]+16*u}" style="font-size:${fs}px;fill:${c}">${g}</text><text x="${b[0]-5*u}" y="${b[1]+16*u}" text-anchor="end" style="font-size:${fs}px;fill:${c}">${g}</text>`)}};
- if(!far)tick(RED[0],RED[1],isTel()&&u>2?9:3,'#ffc2c8');tick(RUI[0],RUI[1],far&&isTel()?19:far?10:5,'#e9d9b8');
+ out.push(`<path d="${line(LIM[0],LIM[1])}" fill="none" stroke="rgba(230,238,255,.15)" stroke-width="${u}"/>`);
+ // coordonnées le long des bords bas de la zone rouge : X à droite, Y à gauche
+ const st=u>1.8?9:3;for(let g=RED[0];g<=RED[1];g+=st){const a=XY(g+.5,RED[0]),b=XY(RED[0],g+.5);out.push(`<text x="${a[0]+5*u}" y="${a[1]+16*u}" style="font-size:${fs}px;fill:#ffc2c8">${g}</text><text x="${b[0]-5*u}" y="${b[1]+16*u}" text-anchor="end" style="font-size:${fs}px;fill:#ffc2c8">${g}</text>`)}
  const lab=(x,y,t,c,dy)=>{const [a,b]=XY(x,y);out.push(`<text x="${a}" y="${b+dy*u}" text-anchor="middle" class="cq-z" style="font-size:${14*u}px;fill:${c};stroke-width:${3.5*u}px">${e(t)}</text>`)};
- lab(RED[1]+1,RED[1]+1,'Zone rouge','#ff9aa4',-9);lab(RUI[1]+1,RUI[1]+1,'Ruines','#e9d9b8',-9);
+ lab(RED[1]+1,RED[1]+1,'Zone rouge','#ff9aa4',-9);
  return out.join('')}
 function things(){const u=px(),L=pts(),bl=[],out=[],lb=[];
  const items=[...BLD.map(b=>({b,d:b===CAST?1212:b.x+b.y+b.s})),...L.map((p,i)=>({p,i,d:p.x+p.y+size(p)}))].sort((a,b)=>b.d-a.d);
@@ -76,12 +74,12 @@ function list(){const L=pts();if(!L.length)return `<p class="note" style="margin
 function render(){if(!vb)fitView(view);const o=lev()>=1,L=pts(),nn=L.filter(p=>!p.n).length;if(!o){mode=''}
  const a=document.activeElement,typing=box.contains(a)&&a.matches('input,select')&&dirty;if(typing){draw();const m=box.querySelector('#cqMsg');if(m)m.textContent=msg;return}
  box.innerHTML=`<h3>Carte du château : qui se place où</h3><p class="note" style="margin:6px 0 10px">Les vraies cases du jeu, dans le même sens que sur ton écran. ${o?'Pose tes points, puis touche un point pour lui donner le nom du joueur.':'Touche un point pour voir le joueur et sa consigne.'}</p>
- <div class="tools cq-tools">${o?`<button type="button" class="${mode==='j'?'primary':'ghost'}" data-ca="j" aria-pressed="${mode==='j'}">${mode==='j'?'Terminer la pose':'Poser des joueurs'}</button><button type="button" class="${mode==='r'?'primary':'ghost'}" data-ca="r" aria-pressed="${mode==='r'}">${mode==='r'?'Terminer la pose':'Poser un repère'}</button>`:''}<button type="button" class="ghost" data-ca="red">Zone rouge</button><button type="button" class="ghost" data-ca="rui">Ruines</button>${L.length?'<button type="button" class="ghost" data-ca="copy">Copier la liste</button>':''}</div>
+ <div class="tools cq-tools">${o?`<button type="button" class="${mode==='j'?'primary':'ghost'}" data-ca="j" aria-pressed="${mode==='j'}">${mode==='j'?'Terminer la pose':'Poser des joueurs'}</button><button type="button" class="${mode==='r'?'primary':'ghost'}" data-ca="r" aria-pressed="${mode==='r'}">${mode==='r'?'Terminer la pose':'Poser un repère'}</button>`:''}<button type="button" class="ghost" data-ca="cas">Château et tourelles</button><button type="button" class="ghost" data-ca="red">Toute la zone rouge</button>${L.length?'<button type="button" class="ghost" data-ca="copy">Copier la liste</button>':''}</div>
  <p class="note cq-msg" role="status"><span id="cqMsg">${e(mode==='move'?'Touche la nouvelle case de ce point.':mode==='j'?'Touche chaque case où tu veux une ville. Une ville prend 2 × 2 cases.':mode==='r'?'Touche la case du repère.':msg)}</span>${undo&&!mode?' <button type="button" class="ghost" data-ca="undo">Annuler la suppression</button>':''}${o&&nn?` <span class="cq-nn">${nn>1?nn+' points sans nom':'1 point sans nom'}</span>`:''}</p>
  <div class="smwrap cq-wrap${mode?' put':''}"><svg id="cqSvg" role="group" aria-label="Carte du château, vue comme dans le jeu"><defs><pattern id="cqTer" patternUnits="userSpaceOnUse" width="900" height="620"><image href="img/terrain.webp" width="900" height="620" preserveAspectRatio="none"/></pattern></defs><g id="cqG" class="cq-g"></g><g id="cqT"></g></svg><span class="cq-xy" id="cqXY">X · Y</span><div class="smzoom"><button type="button" class="ghost" data-ca="zi" aria-label="Zoomer">+</button><button type="button" class="ghost" data-ca="zo" aria-label="Dézoomer">−</button></div></div>
  <datalist id="cqDl"></datalist><div id="cqInfo">${form()}</div>${list()}
  <div class="smleg">${Object.values(ROLE).map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>
- <p class="note" style="margin:8px 0 0">Zone rouge : X et Y de 586 à 613. Une tempête y déplace toutes les villes au hasard 2 h avant la fin de la protection du château ; on peut y revenir quand elle s'arrête. Ruines : X et Y de 552 à 647, les marches y sont ralenties. Coordonnées relevées dans le jeu le 31 décembre 2026. Le X et le Y d'une ville sont ceux de sa case du bas.</p>`;
+ <p class="note" style="margin:8px 0 0">Zone rouge : X et Y de 586 à 613. Une tempête y déplace toutes les villes au hasard 2 h avant la fin de la protection du château ; on peut y revenir quand elle s'arrête. Coordonnées relevées dans le jeu le 31 décembre 2026. Le X et le Y d'une ville sont ceux de sa case du bas.</p>`;
  dirty=false;draw();fill()}
 // Pseudos proposés à la saisie : nos membres, puis les autres joueurs connus de notre région
 function fill(){const d=box.querySelector('#cqDl');if(!d||!sel||lev()<1)return;const S=new Set(((window.__QG&&window.__QG.members)||[]).map(m=>m.name).filter(Boolean));const sm=window.SMAP0&&window.SMAP0.data();if(sm&&sm.rows)sm.rows.split('~').forEach(r=>{const n=r.split('|').slice(4).join('|');if(n)S.add(n)});d.innerHTML=[...S].map(n=>`<option value="${e(n)}">`).join('')}
@@ -91,13 +89,13 @@ const at=ev=>{const r=svgEl().getBoundingClientRect();return [vb.x+(ev.clientX-r
 // La case touchée : le milieu de la ville pour un joueur, la case elle-même pour un repère
 const cell=(ev,k)=>{const [x,y]=INV(...at(ev));return k==='r'||!k?[Math.floor(x),Math.floor(y)]:[Math.round(x-1),Math.round(y-1)]};
 const kind=()=>mode==='move'?(P[sel]||{}).k||'j':mode;
-function zoom(f,cx,cy){if(cx==null){cx=vb.x+vb.w/2;cy=vb.y+vb.h/2}const w=Math.max(260,Math.min(6200,vb.w*f)),g=w/vb.w;vb={x:cx-(cx-vb.x)*g,y:cy-(cy-vb.y)*g,w,h:w*ratio()};clampVb();draw()}
+function zoom(f,cx,cy){if(cx==null){cx=vb.x+vb.w/2;cy=vb.y+vb.h/2}const w=Math.max(260,Math.min(1900,vb.w*f)),g=w/vb.w;vb={x:cx-(cx-vb.x)*g,y:cy-(cy-vb.y)*g,w,h:w*ratio()};clampVb();draw()}
 async function put(c){const k=kind(),mv=mode==='move',no=bad(k,c[0],c[1],mv?sel:'');if(no){msg=no;const m=box.querySelector('#cqMsg');if(m)m.textContent=no;return}
  undo=null;if(mv){const id=sel;mode='';await write(id,{x:c[0],y:c[1]},'Point déplacé.');return}
  const p={k,x:c[0],y:c[1],n:'',ro:'',note:'',at:Date.now(),by:who()};await write(nid(),p,'Point posé. Touche-le pour lui donner un nom.')}
 async function act(a){
  if(a==='j'||a==='r'){mode=mode===a?'':a;sel='';cur=null;msg='';render()}
- else if(a==='red'||a==='rui'){fitView(a);draw()}
+ else if(a==='red'||a==='cas'){fitView(a);draw()}
  else if(a==='zi')zoom(.7);else if(a==='zo')zoom(1/.7);
  else if(a==='move'){mode='move';cur=null;dirty=false;render();svgEl().scrollIntoView({block:'nearest',behavior:'smooth'})}
  else if(a==='x'){sel='';dirty=false;msg='';render()}

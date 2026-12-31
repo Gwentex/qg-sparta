@@ -2,6 +2,9 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"Château et tourelles":["Castle and turrets", "Schloss und Türme"],
+"Toute la zone rouge":["Whole red zone", "Ganze rote Zone"],
+"Hors de la zone rouge":["Outside the red zone", "Außerhalb der roten Zone"],
 "Carte du château : qui se place où":["Castle map: who goes where", "Schlosskarte: Wer steht wo"],
 "Les vraies cases du jeu, dans le même sens que sur ton écran. Pose tes points, puis touche un point pour lui donner le nom du joueur.":["The real game tiles, facing the same way as on your screen. Place your points, then tap a point to give it the player's name.", "Die echten Felder des Spiels, so ausgerichtet wie auf deinem Bildschirm. Setze deine Punkte und tippe dann auf einen Punkt, um ihm den Namen des Spielers zu geben."],
 "Les vraies cases du jeu, dans le même sens que sur ton écran. Touche un point pour voir le joueur et sa consigne.":["The real game tiles, facing the same way as on your screen. Tap a point to see the player and their instructions.", "Die echten Felder des Spiels, so ausgerichtet wie auf deinem Bildschirm. Tippe auf einen Punkt, um den Spieler und seine Anweisung zu sehen."],
@@ -28,7 +31,7 @@ const I18N={
 "Déplacer sur la carte":["Move on the map", "Auf der Karte verschieben"],
 "Aucun point pour l'instant. Choisis « Poser des joueurs », puis touche les cases.":["No points yet. Choose “Place players”, then tap the tiles.", "Noch keine Punkte. Wähle „Spieler setzen“ und tippe dann auf die Felder."],
 "Aucun point posé pour l'instant.":["No points placed yet.", "Noch keine Punkte gesetzt."],
-"Cette place est en dehors de la carte du château (X et Y de 530 à 669).":["This spot is outside the castle map (X and Y from 530 to 669).", "Dieser Platz liegt außerhalb der Schlosskarte (X und Y von 530 bis 669)."],
+"Cette place est en dehors de la carte du château (X et Y de 578 à 621).":["This spot is outside the castle map (X and Y from 578 to 621).", "Dieser Platz liegt außerhalb der Schlosskarte (X und Y von 578 bis 621)."],
 "Cette place est prise par un bâtiment du jeu.":["A game building already stands here.", "Hier steht bereits ein Gebäude des Spiels."],
 "Cette place touche une autre ville déjà posée.":["This spot overlaps another city already placed.", "Dieser Platz überschneidet sich mit einer bereits gesetzten Stadt."],
 "Ce joueur a déjà un point en X {0} Y {1}.":["This player already has a point at X {0} Y {1}.", "Dieser Spieler hat bereits einen Punkt bei X {0} Y {1}."],
@@ -40,7 +43,7 @@ const I18N={
 "Échec de l'enregistrement. Recharge la page avant de continuer.":["Saving failed. Reload the page before you go on.", "Speichern fehlgeschlagen. Lade die Seite neu, bevor du weitermachst."],
 "Liste copiée.":["List copied.", "Liste kopiert."],
 "La copie n'est pas possible sur cet appareil.":["Copying isn't possible on this device.", "Kopieren ist auf diesem Gerät nicht möglich."],
-"Zone rouge : X et Y de 586 à 613. Une tempête y déplace toutes les villes au hasard 2 h avant la fin de la protection du château ; on peut y revenir quand elle s'arrête. Ruines : X et Y de 552 à 647, les marches y sont ralenties. Coordonnées relevées dans le jeu le 31 décembre 2026. Le X et le Y d'une ville sont ceux de sa case du bas.":["Red zone: X and Y from 586 to 613. A storm moves every city in it to a random place 2 h before the castle's protection ends; you can go back in once it stops. Ruins: X and Y from 552 to 647, marches are slowed there. Coordinates read in the game on 31 December 2026. A city's X and Y are those of its bottom tile.", "Rote Zone: X und Y von 586 bis 613. 2 Std. vor Ende des Schlossschutzes versetzt ein Sturm alle Städte darin an zufällige Orte; sobald er aufhört, kann man zurück. Ruinen: X und Y von 552 bis 647, Märsche sind dort langsamer. Koordinaten am 31. Dezember 2026 im Spiel abgelesen. X und Y einer Stadt sind die ihres untersten Feldes."],
+"Zone rouge : X et Y de 586 à 613. Une tempête y déplace toutes les villes au hasard 2 h avant la fin de la protection du château ; on peut y revenir quand elle s'arrête. Coordonnées relevées dans le jeu le 31 décembre 2026. Le X et le Y d'une ville sont ceux de sa case du bas.":["Red zone: X and Y from 586 to 613. A storm moves every city in it to a random place 2 h before the castle's protection ends; you can go back in once it stops. Coordinates read in the game on 31 December 2026. A city's X and Y are those of its bottom tile.", "Rote Zone: X und Y von 586 bis 613. 2 Std. vor Ende des Schlossschutzes versetzt ein Sturm alle Städte darin an zufällige Orte; sobald er aufhört, kann man zurück. Koordinaten am 31. Dezember 2026 im Spiel abgelesen. X und Y einer Stadt sind die ihres untersten Feldes."],
 "Château solaire":["Sunfire Castle", "Sonnenfeuerschloss"],
 "Tourelle Aile Sud":["Turret South Wing", "Turm Südflügel"],
 "Aile Sud 594·594":["South Wing 594·594", "Südflügel 594·594"],
