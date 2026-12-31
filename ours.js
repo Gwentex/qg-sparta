@@ -1,5 +1,6 @@
 // Page Événements : générateur de formations du Piège à Ours (#oursGen), ratios (#joeRat) et héros conseillés (#joeHer) de Crazy Joe.
-// Le choix des héros ne sert que pour l'Ours (demande du 29/12/2026). Tout reste sur l'appareil du joueur (clé qg-ours).
+// Le choix des héros ne sert que pour l'Ours (demande du 29/12/2026). Il reste sur l'appareil du joueur (clé qg-ours).
+// Si le joueur a rempli Mon Espace Sparta, ses héros, leurs étoiles et ses marches viennent de là : rien n'est redemandé (demande du 31/12/2026).
 // Textes traduits dans i18n.js. Types : i = infanterie, l = lanciers, t = tireurs.
 {
 const GENS=[ // génération 0, 1, 2...
@@ -46,12 +47,16 @@ const ratios=(L,n)=>L.map(r=>ratio(r,n)).join('<p class="ogou"><span>ou</span></
 const total=(L,r,two)=>{const t=[0,0,0];L.forEach(n=>split(r,n).forEach((x,i)=>t[i]+=x));return t.some(Boolean)?`<p class="ogtot">${two?`<b translate="no">${r.join(' / ')}</b>`:''}<span>Il te faut en tout :</span> ${[...'ilt'].map((c,i)=>t[i]?`<span class="ogtq">${ico(c)}<b>${fmt(t[i])}</b></span>`:'').join('')}</p>`:''};
 const copyB=k=>`<div class="ogbar"><button type="button" class="primary" data-cp="${k}">Copier mes formations</button><span class="note" data-msg="${k}" role="status"></span></div>`;
 // Troupes des autres marches de l'Ours ; 0 = pleine, capacité non renseignée
-const joinCap=()=>S.b===2?S.capM:S.co;
+const joinCap=()=>S.b===2?capM():S.co;
 // Étoiles des héros retirées de l'affichage le 28/12/2026 : remettre true pour tout faire revenir.
 // Les étoiles déjà saisies restent enregistrées dans S.h ; tant que c'est false, tous les héros comptent pareil (4 étoiles).
 const ETOILES=false;
-const st=n=>S.h[n]?(ETOILES?S.h[n]:4):0;
-const own=()=>HEROES.filter(h=>S.h[h.n]);
+// E = données de Mon Espace Sparta : {h:{nom:étoiles, 4 si non renseignées}, s:{nom:étoiles écrites}, cap, nb, vide} ; null = le joueur choisit ses héros ici
+let E=null;
+const has=n=>E?n in E.h:!!S.h[n];
+const st=n=>!has(n)?0:E?E.h[n]:ETOILES?S.h[n]:4;
+const own=()=>HEROES.filter(h=>has(h.n));
+const capM=()=>S.capM||E&&E.cap||0,nbF=()=>!S.nu&&S.n===6&&E&&E.nb||S.n;
 // Un héros à 4 étoiles ou plus passe toujours avant un héros qui en a moins
 const four=h=>st(h.n)>=4,prio=(a,b)=>four(b)-four(a);
 function ranked(c){const o=MAIN[c].split(' ');
@@ -62,19 +67,19 @@ function build(){const main={};
  for(const c of 'ilt'){const L=ranked(c);main[c]=L.find(h=>h.n===S.m[c])||L[0]||null}
  const used=new Set(Object.values(main).filter(Boolean).map(h=>h.n));
  // 1. bons bonus à 4 étoiles et plus, 2. autres héros à 4 étoiles et plus, 3. le reste
- const out=[],good=ok=>{const L=LEAD.flat().map(n=>BY[n]).filter(h=>S.h[h.n]&&!used.has(h.n)&&four(h)===ok).slice(0,S.n-out.length).map(h=>{used.add(h.n);return {lead:h,ok:ok?1:2,rest:[]}});
+ const out=[],good=ok=>{const L=LEAD.flat().map(n=>BY[n]).filter(h=>has(h.n)&&!used.has(h.n)&&four(h)===ok).slice(0,nbF()-out.length).map(h=>{used.add(h.n);return {lead:h,ok:ok?1:2,rest:[]}});
   for(const f of L)for(const c of 'ilt')if(c!==f.lead.c){const h=best(c,used);if(h){f.rest.push(h);used.add(h.n)}}out.push(...L)};
- const trio=need=>{while(out.length<S.n){const p=[...'ilt'].map(c=>best(c,used));if(p.includes(null))break;p.sort((a,b)=>prio(a,b)||force(b)-force(a));if(need&&!four(p[0]))break;p.forEach(h=>used.add(h.n));out.push({lead:p[0],ok:0,rest:p.slice(1)})}};
+ const trio=need=>{while(out.length<nbF()){const p=[...'ilt'].map(c=>best(c,used));if(p.includes(null))break;p.sort((a,b)=>prio(a,b)||force(b)-force(a));if(need&&!four(p[0]))break;p.forEach(h=>used.add(h.n));out.push({lead:p[0],ok:0,rest:p.slice(1)})}};
  good(true);trio(true);good(false);trio(false);
  return {main,join:out,r:ratiosOf()}}
 const force=h=>h.g+st(h.n)*1.5;
 const best=(c,used,skip=[])=>own().filter(h=>h.c===c&&!used.has(h.n)&&!skip.includes(h.n)).sort((a,b)=>prio(a,b)||force(b)-force(a))[0]||null;
-const stars=n=>!ETOILES?'':`<span class="ogst" role="img" aria-label="${S.h[n]} ★">${[1,2,3,4,5].map(i=>`<i class="os${i<=S.h[n]?' f':''}"></i>`).join('')}</span>`;
+const stars=n=>E?(E.s[n]?`<small translate="no">${E.s[n]}</small>`:''):!ETOILES?'':`<span class="ogst" role="img" aria-label="${S.h[n]} ★">${[1,2,3,4,5].map(i=>`<i class="os${i<=S.h[n]?' f':''}"></i>`).join('')}</span>`;
 const chip=(h,first)=>`<div class="ogh${first?' first':''}">${pic(h)}<div><b translate="no">${h.n}</b>${stars(h.n)}</div>${first?'<em>En premier</em>':''}</div>`;
 const tile=h=>{const s=S.h[h.n]||0;return `<div class="ogt${s?' on':''}"><button type="button" class="ogn" data-oh="${h.n}" aria-pressed="${!!s}">${pic(h)}<span translate="no">${h.n}</span></button>${!ETOILES?'':`<div class="ogs" role="group" aria-label="Étoiles">${[1,2,3,4,5].map(i=>`<button type="button" data-os="${h.n}|${i}" aria-label="${i} ★" aria-pressed="${s===i}" ><i class="os${i<=s?' f':''}"></i></button>`).join('')}</div>`}</div>`};
 // Exemple animé : calculé par build() comme si le joueur avait tous les héros jusqu'à la génération choisie, à 4 étoiles, avec six marches
 const DGEN=14,DJOIN=5;
-const demoOf=g=>{const keep=S;S={...S,h:Object.fromEntries(HEROES.filter(h=>h.g<=g).map(h=>[h.n,4])),m:{},n:DJOIN,q:0};try{return build()}finally{S=keep}};
+const demoOf=g=>{const keep=S,kE=E;E=null;S={...S,h:Object.fromEntries(HEROES.filter(h=>h.g<=g).map(h=>[h.n,4])),m:{},n:DJOIN,q:0};try{return build()}finally{S=keep;E=kE}};
 const dhero=(h,first)=>`<span class="ogdo${first?' first':''}">${pic(h)}<small translate="no">${h.n}</small><span class="ogst" role="img" aria-label="4 ★">${[1,2,3,4,5].map(()=>'<i class="os"></i>').join('')}</span>${first?`<em>En premier</em>`:""}</span>`;
 const demoHTML=g=>{const b=demoOf(g),card=(k,t,L,q,ex)=>`<div class="ogdc${k?'':' main'}"><div class="ogdt"><h4>${t}</h4><p class="ogdq"><b>${q}</b></p></div><div class="ogds">${L.map((h,i)=>dhero(h,k&&!i)).join('')}</div><div class="ogdg"><i></i></div>${ex}</div>`;
  return card(0,'Marche principale',['i','l','t'].map(c=>b.main[c]).filter(Boolean),'<span data-dn translate="no">0 %</span> <span>de ta capacité</span>',ratios(b.r,0))+b.join.map((m,k)=>card(k+1,`Renfort ${k+1}`,[m.lead,...m.rest],'<span data-dn translate="no">0</span> <span>troupes</span>',ratios(b.r,OURS1))).join('')};
@@ -94,9 +99,9 @@ box.innerHTML=`<h3>Mes formations pour l'Ours</h3>
 <div class="ogdm" id="ogDM"></div>
 <p class="note"><span>Exemple avec tous les héros jusqu'à cette génération.</span> <span>Tes marches dépendront de tes héros.</span></p>
 <p class="note"><span>Dans un renfort, seule la première compétence du premier héros compte pour le rallye : commence par lui.</span> <span>Jeronimo est un héros payant : sans lui, mets Hector à partir de la génération 5.</span> <span>Les guides ne sont pas tous d'accord : l'un met Hector devant Jeronimo, et Ligeia à la place de Rufus aux générations 12 à 14.</span></p></section>
-<h4 class="ogyou">À toi : renseigne tes héros</h4>
-<p class="note"><span>${ETOILES?"Ajoute tous tes héros, mets leurs vraies étoiles, puis lance l'analyse.":"Ajoute tous tes héros, puis lance l'analyse."}</span> ${ETOILES?'':"<span>Le QG ne connaît pas leurs étoiles : ajoute d'abord ceux qui ont au moins 4 étoiles.</span> "}${PRIV}</p>
-<div data-hslot></div><div id="ogR"></div>
+<h4 class="ogyou" id="ogY">À toi : renseigne tes héros</h4>
+<p class="note" id="ogYn"><span>${ETOILES?"Ajoute tous tes héros, mets leurs vraies étoiles, puis lance l'analyse.":"Ajoute tous tes héros, puis lance l'analyse."}</span> ${ETOILES?'':"<span>Le QG ne connaît pas leurs étoiles : ajoute d'abord ceux qui ont au moins 4 étoiles.</span> "}${PRIV}</p>
+<div id="ogE" class="ehi" hidden></div><div data-hslot></div><div id="ogR"></div>
 <details class="ogrt"><summary><span>Ratios conseillés pour l'Ours</span></summary><p><b>Ces deux ratios valent pour toutes tes marches, la principale comme les autres.</b></p><div class="ogrg">${RATIOS.map(r=>`<div>${ratio(r,0)}</div>`).join('')}</div>
 <p class="note">Avec 1 / 1 / 98, presque toutes tes troupes sont des tireurs. Si tu en manques pour toutes tes marches, prends 10 / 10 / 80.</p>
 <p class="note">Dans l'ordre : infanterie, lanciers, tireurs. Les tireurs font le plus de dégâts à l'Ours.</p>
@@ -106,21 +111,21 @@ el('ogG').value='5';
 function list(){el('ogC').textContent=own().length+' / '+HEROES.length;
  el('ogL').innerHTML=GENS.map((_,g)=>`<h4>Génération ${g}</h4><div class="ogg">${HEROES.filter(h=>h.g===g).map(tile).join('')}</div>`).join('')}
 // Ce que l'analyse retient : héros clés à monter ou à obtenir
-function advice(){const up=[],get=[];LEAD[0].concat('Mia').forEach(n=>{const s=S.h[n];if(!s){if(LEAD[0].includes(n)&&BY[n].g<=Math.max(...own().map(h=>h.g)))get.push(n)}else if(st(n)<4)up.push(n)});
+function advice(){const up=[],get=[];LEAD[0].concat('Mia').forEach(n=>{if(!has(n)){if(LEAD[0].includes(n)&&BY[n].g<=Math.max(...own().map(h=>h.g)))get.push(n)}else if(st(n)<4)up.push(n)});
  const L=(t,a)=>a.length?`<div class="r"><span>${t}</span><b translate="no">${a.join(', ')}</b></div>`:'';
- return L('À monter à 4 étoiles en priorité',up)+L("À obtenir pour rejoindre l'Ours",get)||`<p class="note">${ETOILES?'Tes héros clés sont là, avec au moins 4 étoiles.':'Tes héros clés sont là.'}</p>`}
+ return L('À monter à 4 étoiles en priorité',up)+L("À obtenir pour rejoindre l'Ours",get)||`<p class="note">${ETOILES||E?'Tes héros clés sont là, avec au moins 4 étoiles.':'Tes héros clés sont là.'}</p>`}
 const why=f=>f.ok===2?['Moins de 4 étoiles : son bonus est encore faible.',1]:!f.ok?['Bonus de rallye faible : garde cette formation pour la fin.',1]:[["Parmi les meilleurs bonus pour l'Ours.","Bon bonus pour l'Ours.","Bonus correct pour l'Ours."][LEAD.findIndex(L=>L.includes(f.lead.n))],0];
 function result(){
- const n=own().length;el('ogGo').hidden=!!S.done;el('ogAn').disabled=!n;el('ogGoT').textContent=n?'As-tu bien mis tous tes héros ?':"Ajoute d'abord tes héros.";
- if(!S.done||!n){el('ogR').innerHTML='';return}
+ const n=own().length;el('ogGo').hidden=!!(S.done||E);el('ogAn').disabled=!n;el('ogGoT').textContent=n?'As-tu bien mis tous tes héros ?':"Ajoute d'abord tes héros.";
+ if(!S.done&&!E||!n){el('ogR').innerHTML='';return}
  const B=build(),miss=[...'ilt'].filter(c=>!B.main[c]);
  el('ogR').innerHTML=`<div class="ogbar j"><h4 id="ogT" tabindex="-1" class="ogtt">2. Mes meilleures formations</h4><button type="button" class="ghost" data-ed>Modifier mes héros</button></div><div class="ogbear" role="group" aria-label="Quel Ours ?">${[[1,'Ours 1','150 000 par marche, sauf la principale'],[2,'Ours 2','Toutes les marches pleines']].map(([k,t,n])=>`<button type="button" data-bear="${k}" aria-pressed="${S.b===k}"><b>${t}</b> <small>${n}</small></button>`).join('')}</div>${ETOILES?`<p class="ogtip"><b>À savoir :</b> <span>tes héros à 4 étoiles et plus sont choisis en premier. En dessous, le bonus de rallye reste faible.</span></p>`:''}<section class="ogf ogad"><h4>Résultat de l'analyse</h4><div class="pcsum">${advice()}</div></section><div class="ogtop"><section class="ogf main"><h4><span>Marche principale</span> <span class="ogtag">Pleine</span></h4><p class="note">C'est le rallye que tu lances : envoie le maximum de troupes.</p><div class="ogm">${[...'ilt'].map(c=>{const L=ranked(c);return `<label><span class="ogc">${ico(c)}<span>${CLS[c][0]}</span></span>${L.length?`<span class="ogms">${B.main[c]?pic(B.main[c]):''}<select data-om="${c}" id="ogM${c}">${L.map((h,i)=>`<option value="${h.n}"${h===B.main[c]?' selected':''}>${h.n}${ETOILES?` · ${S.h[h.n]}★`:''}${i?'':' · conseillé'}</option>`).join('')}</select></span>`:'<span class="note">Aucun héros de ce type</span>'}</label>`}).join('')}</div>${miss.length?'<p class="note">Il faut un héros de chaque type pour un rallye complet.</p>':''}</section>
- <section class="ogf"><h4>Répartition des troupes</h4><label class="ogcm">${S.b===2?'Capacité de tes marches':'Capacité de ta marche principale'}<input type="number" id="capM" data-cap="capM" min="0" step="1000" inputmode="numeric" placeholder="Ton maximum" value="${S.capM||''}"></label><label class="ogcm">Ratio pour toutes tes marches<select id="ogQ">${[[0,'Les deux'],[1,'10 / 10 / 80'],[2,'1 / 1 / 98'],[3,'Le mien']].map(([v,t])=>`<option value="${v}"${S.q===v?' selected':''}>${t}</option>`).join('')}</select></label>
- ${S.q===3?`<div class="ogr"><label>Infanterie %<input type="number" id="ogRi" min="0" max="100" value="${B.r[0][0]}"></label><label>Lanciers %<input type="number" id="ogRl" min="0" max="100" value="${B.r[0][1]}"></label><div>Tireurs<b>${B.r[0][2]} %</b></div></div>`:''}${ratios(B.r,S.capM)}</section></div>
- <div class="ogbar j"><h4><span>Tes autres marches</span> <span class="ogtag">${S.b===2?'Pleines':`<span translate="no">${fmt(S.co)}</span>`}</span></h4><span class="ogopt">${S.b===2?'':`<label>Troupes par marche<input type="number" id="capO" data-cap="co" min="0" step="1000" inputmode="numeric" value="${S.co}"></label>`}<label>Nombre de formations<select id="ogN">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${n===S.n?' selected':''}>${n}</option>`).join('')}</select></label></span></div>
+ <section class="ogf"><h4>Répartition des troupes</h4><label class="ogcm">${S.b===2?'Capacité de tes marches':'Capacité de ta marche principale'}<input type="number" id="capM" data-cap="capM" min="0" step="1000" inputmode="numeric" placeholder="Ton maximum" value="${capM()||''}"></label><label class="ogcm">Ratio pour toutes tes marches<select id="ogQ">${[[0,'Les deux'],[1,'10 / 10 / 80'],[2,'1 / 1 / 98'],[3,'Le mien']].map(([v,t])=>`<option value="${v}"${S.q===v?' selected':''}>${t}</option>`).join('')}</select></label>
+ ${S.q===3?`<div class="ogr"><label>Infanterie %<input type="number" id="ogRi" min="0" max="100" value="${B.r[0][0]}"></label><label>Lanciers %<input type="number" id="ogRl" min="0" max="100" value="${B.r[0][1]}"></label><div>Tireurs<b>${B.r[0][2]} %</b></div></div>`:''}${ratios(B.r,capM())}</section></div>
+ <div class="ogbar j"><h4><span>Tes autres marches</span> <span class="ogtag">${S.b===2?'Pleines':`<span translate="no">${fmt(S.co)}</span>`}</span></h4><span class="ogopt">${S.b===2?'':`<label>Troupes par marche<input type="number" id="capO" data-cap="co" min="0" step="1000" inputmode="numeric" value="${S.co}"></label>`}<label>Nombre de formations<select id="ogN">${[1,2,3,4,5,6].map(n=>`<option value="${n}"${n===nbF()?' selected':''}>${n}</option>`).join('')}</select></label></span></div>
  <p class="note">${S.b===2?"Pour l'Ours 2, envoie le maximum de troupes dans chacune de ces marches.":"Pour l'Ours 1, envoie 150 000 troupes dans chacune de ces marches."}</p><p class="note">Place le héros orange en premier : seule sa première compétence compte pour le rallye.</p><p class="note">Avec 1 / 1 / 98, presque toutes tes troupes sont des tireurs. Si tu en manques pour toutes tes marches, prends 10 / 10 / 80.</p>
  <div class="ogj">${B.join.map((f,i)=>`<section class="ogf"><h4>Formation ${i+1}</h4>${chip(f.lead,true)}${f.rest.map(h=>chip(h)).join('')}${ratios(B.r,joinCap())}<p class="${why(f)[1]?'ogw':'note ogy'}">${why(f)[0]}</p>${f.ok===2||f.rest.every(four)?'':`<p class="ogw">Cette marche contient un héros sous 4 étoiles : monte-le en priorité.</p>`}</section>`).join('')||'<p class="empty">Pas assez de héros pour une autre formation.</p>'}</div>
- ${B.r.map(r=>total([S.capM,...B.join.map(joinCap)],r,B.r.length>1)).join('')}${copyB('o')}
+ ${B.r.map(r=>total([capM(),...B.join.map(joinCap)],r,B.r.length>1)).join('')}${copyB('o')}
  <p class="note">Conseils tirés de guides de la communauté, décembre 2026. Les générations 14 et plus sont encore peu testées.</p>`}
 // Ratios et héros de Crazy Joe : visibles sans avoir saisi ses héros
 {const row=(t,L,n,no)=>`<div class="ogjr"><b>${t}</b>${no?' <span class="ognt">Non testé</span>':''}${ratios(L,0)}<p class="note">${n}</p></div>`;
@@ -137,7 +142,7 @@ const draw=()=>{list();result();keep()};
 const refocus=sel=>{const e=document.querySelector(sel);if(e)e.focus({preventScroll:true})};
 // Texte à coller dans le chat de l'alliance
 function copyText(){const T=window.QG_TR||(x=>x),nm=h=>h?h.n:'?',ord=T('Infanterie')+' / '+T('Lanciers')+' / '+T('Tireurs');
- const B=build(),rt=B.r.map(r=>r.join('/')).join(' '+T('ou')+' ');return ['Ours '+S.b].map(T).concat([T('Marche principale')+' ('+(S.capM?fmt(S.capM):T('Pleine'))+'): '+[...'ilt'].map(c=>nm(B.main[c])).join(' + ')+' : '+rt,...B.join.map((f,i)=>(i+1)+'. '+[f.lead,...f.rest].map(nm).join(' + ')+' : '+rt+' · '+(joinCap()?fmt(joinCap()):T('Pleine'))),ord]).join('\n')}
+ const B=build(),rt=B.r.map(r=>r.join('/')).join(' '+T('ou')+' ');return ['Ours '+S.b].map(T).concat([T('Marche principale')+' ('+(capM()?fmt(capM()):T('Pleine'))+'): '+[...'ilt'].map(c=>nm(B.main[c])).join(' + ')+' : '+rt,...B.join.map((f,i)=>(i+1)+'. '+[f.lead,...f.rest].map(nm).join(' + ')+' : '+rt+' · '+(joinCap()?fmt(joinCap()):T('Pleine'))),ord]).join('\n')}
 let clr=0;
 const onClick=async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id!=='ogClr'&&clr){clr=0;el('ogClr').textContent='Tout effacer'}
@@ -147,6 +152,7 @@ const onClick=async e=>{const b=e.target.closest('button');if(!b)return;
  else if(b.id==='ogAll'){const g=+el('ogG').value;HEROES.forEach(h=>{if(h.g<=g&&!S.h[h.n])S.h[h.n]=4});S.done=false;draw()}
  else if(b.id==='ogClr'){if(!clr){clr=1;b.textContent='Confirmer : tout effacer';return}clr=0;b.textContent='Tout effacer';S={...S,h:{},m:{},r:null,q:0,done:false};draw()}
  else if(b.id==='ogAn'){S.done=true;S.m={};el('ogD').open=false;keep();result();el('ogT').focus({preventScroll:true});box.scrollIntoView({block:'start'})}
+ else if('ed' in b.dataset&&E){window.ESP_TAB='her';if(window.ESPACE)ESPACE.onglet('her');location.hash='#espace'}
  else if('ed' in b.dataset){el('ogD').open=true;box.scrollIntoView({block:'start'})}
  else if(b.dataset.cp){const t=copyText(),msg=document.querySelector(`[data-msg="${b.dataset.cp}"]`);
   let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{}
@@ -154,7 +160,7 @@ const onClick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(ok)msg.textContent='Copié.';else{msg.innerHTML='Ce navigateur bloque la copie : sélectionne le texte ci-dessous et copie-le.<textarea class="ogcp" readonly rows="8"></textarea>';const ta=msg.querySelector('textarea');ta.value=t;ta.focus();ta.select()}}};
 const onChange=e=>{const t=e.target;
  if(t.dataset.om){S.m[t.dataset.om]=t.value}
- else if(t.id==='ogN')S.n=+t.value;
+ else if(t.id==='ogN'){S.n=+t.value;S.nu=1}
  else if('cap' in t.dataset)S[t.dataset.cap]=Math.min(5e6,Math.max(0,Math.floor(+t.value)||0));
  else if(t.id==='ogQ')S.q=+t.value;
  else if(t.id==='ogRi'||t.id==='ogRl'){const q=v=>Math.min(100,Math.max(0,Math.round(+v)||0));let a=q(el('ogRi').value),b=q(el('ogRl').value);if(a+b>100){if(t.id==='ogRi')b=100-a;else a=100-b}S.r=[a,b]}
@@ -162,6 +168,14 @@ const onChange=e=>{const t=e.target;
  keep();result();refocus('#'+t.id)};
 box.addEventListener('click',onClick);box.addEventListener('change',onChange);
 el('ogD').open=!S.done;draw();
+// Reprise de Mon Espace Sparta, relu à chaque ouverture de la page
+const reprendre=async()=>{if(location.hash!=='#evts'||!window.ESP_LIRE)return;const D=await ESP_LIRE().catch(()=>null),M=D?D.heros:[];
+ const n=M.length?{h:Object.fromEntries(M.filter(x=>BY[x.h.n]).map(x=>[x.h.n,x.pas===null?4:x.pas/6])),s:Object.fromEntries(M.filter(x=>x.pas!==null).map(x=>[x.h.n,Math.floor(x.pas/6)+'★'+(x.pas%6?' '+x.pas%6+'/6':'')])),cap:+D.prof.mar||0,nb:D.prof.nbm?Math.min(6,Math.max(1,D.prof.nbm-1)):0,vide:M.filter(x=>x.pas===null).length}:null;
+ if(JSON.stringify(n)===JSON.stringify(E))return;E=n;S.m={};
+ for(const i of ['ogD','ogY','ogYn'])el(i).hidden=!!E;el('ogE').hidden=!E;
+ if(E)el('ogE').innerHTML=`<div><p>Tes héros, leurs étoiles et tes marches viennent de Mon Espace Sparta.</p>${E.vide?`<p class="note">${E.vide===1?'Un héros n\'a pas ses étoiles : il compte comme s\'il en avait 4.':`${E.vide} héros n'ont pas leurs étoiles : ils comptent comme s'ils en avaient 4.`}</p>`:''}</div>`;
+ result()};
+addEventListener('hashchange',reprendre);document.addEventListener('DOMContentLoaded',reprendre);
 // Exemple animé : dans chaque marche, les étoiles se remplissent jusqu'à 4, puis les troupes. Joué une fois quand il devient visible.
 {const D=el('ogDemo'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let run=0;
  const say=t=>{el('ogCap').textContent=t},wait=ms=>new Promise(r=>setTimeout(r,ms)),cards=()=>[...D.querySelectorAll('.ogdc')];

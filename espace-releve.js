@@ -14,7 +14,8 @@ function profil(){const r=R();if(!r)return{};const p={},f=four(r.hq),t=Math.max(
 const FCN=v=>/^FC/.test(v)?30+ +v.slice(2):+v;
 const pas=s=>{const m=/^(\d)\D*(?:Tier (\d))?/.exec(String(s??''));return m?Math.min(30,+m[1]*6+(+m[2]||0)):null};
 const plus=(a,b)=>b!==null&&b!==undefined&&(a===null||a===undefined||b>a);
-const QU={legendary:3,mythic:2,epic:1,rare:1},SL=['Helmet','Gloves','Armor','Boots'],CG=['Helmet','Charm','Chest','Legs','Accessory','Weapon'];
+const QU={legendary:3,mythic:2},SL=['Helmet','Gloves','Armor','Boots'],CG=['Helmet','Charm','Chest','Legs','Accessory','Weapon'];
+// Le relevé ne voit que ce que portent les 5 héros d'arène ce jour-là. Une pièce épique ou moins y est souvent posée en attendant : elle n'est pas reprise.
 // Une pièce légendaire est notée 100 de plus dans le relevé (+99 dans le jeu = 199)
 const piece=g=>{const q=QU[g[3]]||null;return q?{q,a:Math.min(100,q===3?Math.max(0,g[1]-100):g[1]),f:g[2]}:null};
 const note=x=>x?x.q*1000+(x.a||0)+(x.f||0)/100:-1;

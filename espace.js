@@ -13,7 +13,7 @@ const GMAX=17;
 // Champs du profil : [clé, libellé, vide ?]
 const F=[['dep','Profil de dépense'],['fc','Fourneau'],['pw','Puissance (en millions)'],['gen','Dernière génération de héros de ton État'],['trp','Palier de troupes le plus haut'],['mar','Capacité d\'une marche'],['nbm','Nombre de marches'],['obj','Objectif principal'],['pid','ID de joueur']];
 const razl=()=>{DB.vide();HE.reset();EX.reset()};
-let tab='dash',msg='',busy=false,code=null,resc=null,ids=null;
+let tab=window.ESP_TAB||'dash',msg='',busy=false,code=null,resc=null,ids=null;
 const prof=()=>DB.st&&DB.st.data&&DB.st.data.prof||{};
 const has=(p,k)=>p[k]!==undefined&&p[k]!==''&&p[k]!==null;
 const pct=p=>Math.round(F.filter(([k])=>has(p,k)).length/F.length*100);
@@ -98,7 +98,7 @@ let was=null,key=()=>(DB.allowed()?1:0)+'|'+FB.uid()+'|'+(FB.who?FB.who.oid:'');
 async function open(){const k=key();if(k===was)return;was=k;msg='';razl();if(!DB.allowed()){render();return}
  box.innerHTML='<p class="note">Ouverture de ton espace…</p>';
  try{await DB.load();render()}catch(x){console.warn('espace',x);was=null;box.innerHTML=`<div class="card"><h3>Ton espace ne s'ouvre pas</h3><p class="note" style="margin:6px 0 14px">${e(fail(x))}</p><button type="button" class="ghost" id="esRetry">Réessayer</button></div>`;$('esRetry').addEventListener('click',open)}}
-window.ESPACE={open};
+window.ESPACE={open,onglet(t){tab=t;msg='';if(DB.st)render()}};
 // L'état d'accès arrive parfois après la page : on revérifie tant que la page est affichée
 for(let i=0;i<20&&!window.__ACC;i++)await new Promise(r=>setTimeout(r,150));
 await open();setInterval(()=>{if(location.hash==='#espace'&&!busy)open()},3000);

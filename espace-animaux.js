@@ -3,17 +3,18 @@
 window.ESPANI=(()=>{
 const DB=window.ESPDB,L=window.WOS_ANIMAUX,COUT=window.QG_PET,$=id=>document.getElementById(id),box=$('espBox');
 const RAR={c:'Commun',n:'Peu commun',r:'Rare',sr:'Épique',ssr:'Mythique'},AFF=['Commun','Peu commun','Rare','Épique','Mythique'];
+const QL={c:0,n:1,r:2,sr:3,ssr:4};// couleur du texte selon la qualité : ql0 à ql5, dans index.html
 const num=s=>s===''||s===undefined?null:+s,nf=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:2});
 const ani=()=>DB.st&&DB.st.data&&DB.st.data.ani||{};
 const get=a=>{const [n,f]=String(ani()[a.id]||',').split(',').map(num);return{n,f:f??null}};
 const put=(a,d)=>DB.put('ani',a.id,[d.n??'',d.f??''].join(','));
 const etat=()=>({nb:L.filter(a=>get(a).n!==null).length,deb:L.filter(a=>get(a).n>0).length,max:L.filter(a=>get(a).n===a.max).length,total:L.length});
 const pret=()=>etat().nb===L.length;
-const opt=(O,v)=>'<option value="">À renseigner</option>'+O.map(([k,l])=>`<option value="${k}"${v===k?' selected':''}>${l}</option>`).join('');
+const opt=(O,v)=>'<option value="">À renseigner</option>'+O.map(([k,l,c])=>`<option value="${k}"${v===k?' selected':''}${c===undefined?'':` class="ql${c}"`}>${l}</option>`).join('');
 // Effet de la compétence au dernier avancement fait
 const effets=(a,n)=>{const r=Math.floor((n||0)/10);return r?a.eff.map(([l,g,v,u])=>({l,t:g+nf(v[r-1])+u})):[]};
 const comp=(a,d)=>{const E=effets(a,d.n);return `<p class="note eac"><b>${a.c}</b>${d.n===null?'':d.n===0?' <span>Pas débloqué</span>':E.length?E.map(x=>` <span>${x.l}</span> <b translate="no">${x.t}</b>`).join(''):' <span>Se débloque au niveau 10</span>'}${a.d&&E.length?` <small translate="no">${a.d}</small>`:''}</p>`};
-const ligne=a=>{const d=get(a);return `<div class="eea" data-eal="${a.id}"><h4><span>${a.n}</span> <small>${RAR[a.r]}</small></h4><label>Niveau<select data-ea="${a.id}n">${opt([...Array.from({length:a.max},(_,i)=>[a.max-i,a.max-i]),[0,'Pas débloqué']],d.n)}</select></label><label>Affinage<select data-ea="${a.id}f"${d.n?'':' disabled'}>${opt(AFF.map((x,i)=>[i,x]).reverse(),d.f)}</select></label>${comp(a,d)}</div>`};
+const ligne=a=>{const d=get(a);return `<div class="eea" data-eal="${a.id}"><h4 class="ql${QL[a.r]}"><span>${a.n}</span> <small>${RAR[a.r]}</small></h4><label>Niveau<select data-ea="${a.id}n">${opt([...Array.from({length:a.max},(_,i)=>[a.max-i,a.max-i]),[0,'Pas débloqué']],d.n)}</select></label><label>Affinage<select data-ea="${a.id}f"${d.f===null?'':` class="ql${d.f}"`}${d.n?'':' disabled'}>${opt(AFF.map((x,i)=>[i,x,i]).reverse(),d.f)}</select></label>${comp(a,d)}</div>`};
 // Coût restant jusqu'au maximum, pour les animaux débloqués. Une dizaine commencée est comptée en entier
 function reste(){const t=[0,0,0,0];let ok=0;for(const a of L){const n=get(a).n;if(!n)continue;ok++;for(let k=Math.floor(n/10);k<a.max/10;k++)COUT[a.r].t[k].forEach((x,i)=>t[i]+=x)}return ok?t:null}
 const r=(l,v)=>`<div class="r"><span>${l}</span><b translate="no">${v}</b></div>`;
