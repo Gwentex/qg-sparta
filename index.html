@@ -2831,6 +2831,8 @@ function renderBat(){if(!$('bList'))return;batBan();document.querySelectorAll('#
   `<select data-b="role" aria-label="Rôle">${s2.legion?'':opt('','','—')}${E.roles.map(([k,t],i)=>opt(k,s2.legion?(s2.role||E.roles[0][0]):'x',t)).join('')}</select>`+
   `<select data-b="post" aria-label="Poste">${opt('',s2.post,'—')}${E.graph?postCC(E,opt,s2.post):E.B.map(b=>opt(b.k,s2.post,b.n)).join('')}</select></div>`}).join('')||'<p class="empty">Aucun joueur.</p>';
  $('bWho').innerHTML=whoHtml(E.B,b=>inL.filter(m=>atP(bOf(m),b.k)&&bOf(m).role!=='sub'),pl.bnotes||{},teamsOf('bb'));
+ // Château : la carte aux vraies cases (chmap.js) remplace l'ancien plan et son point de rassemblement ; « Qui va où » reste
+ const plan=curBv!=='chateau';$('bMap').hidden=$('bLegend').hidden=!plan;if(!plan){rallyMode=false;$('bMap').innerHTML='';$('bRallyBar').style.display='none';$('bTerrW').style.display='none';return}
  if(E.graph){renderCC(E,inL,pl);return}
  $('bMap').classList.remove('cc');$('bTerrW').style.display='none';
  const mainB=E.B.find(b=>b.main)||E.B[0];
