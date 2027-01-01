@@ -25,7 +25,7 @@ let P={},mode='',sel='',vb=null,msg='',undo=null,cur=null,drag=null,view='cas',d
 const isTel=()=>innerWidth<700;
 // Hauteur de la carte : elle tient toujours à l'écran avec la barre des choix (et, au téléphone, le haut de la fiche)
 const nav=document.querySelector('nav.tabs'),navH=()=>nav&&getComputedStyle(nav).position==='sticky'?nav.offsetHeight:0;
-let R=0;const mesure=()=>{const w=Math.max(260,(box.clientWidth||innerWidth)-36);R=isTel()?Math.max(.6,Math.min(.85,(innerHeight-360)/w)):Math.max(.36,Math.min(.6,(innerHeight-navH()-96)/w));return R};
+let R=0;const mesure=()=>{const w=Math.max(260,(box.clientWidth||innerWidth)-36);R=isTel()?Math.max(.6,Math.min(.85,(innerHeight-(lev()>=1?408:360))/w)):Math.max(.36,Math.min(.6,(innerHeight-navH()-96)/w));return R};
 const ratio=()=>R||mesure();
 // Dessin des zones sans superposition : chaque case n'est peinte qu'une fois. La zone la plus petite passe devant ;
 // les zones de même couleur qui se touchent ou se croisent forment une seule forme, sans trait à l'intérieur.
@@ -70,10 +70,11 @@ async function many(k,ids,d,rz,ok){if(busy)return;busy=true;undo=null;msg='Enreg
 async function vider(k){const ids=tas(k).map(p=>p.id),av=RZ&&Date.now()-RZ.at<6e4?old(k):[];ask='';sel='';mode='';dirty=false;if(ids.length)await many(k,ids,1,[...new Set([...av,...ids])].slice(-500),rzT[k][3]);else render()}
 async function remettre(k){const J=tas('j'),ids=[],no=[];for(const id of old(k)){const p=P[id];if(p.k==='j'){if(J.some(q=>hit(p,2,q,2))){no.push(id);continue}J.push(p)}ids.push(id)}
  await many(k,ids,0,no,no.length?'Joueurs remis, sauf ceux dont la place est prise depuis.':rzT[k][4])}
-function barre(L,o,nn){const K=['j','z'],b=(a,t)=>`<button type="button" class="ghost" data-ca="${a}"${busy?' disabled':''}>${t}</button>`;
- const B=o&&!ask?K.map(k=>(tas(k).length?b('raz'+k,rzT[k][0]):'')+(old(k).length?b('rzu'+k,rzT[k][1]):'')).join(''):'';if(!L.length&&!B)return '';const n=ask?tas(ask).length:0;
- return `<div class="tools cq-lt">${L.length?b('copy','Copier la liste'):''}${B}${o&&nn?`<span class="cq-nn">${nn>1?nn+' points sans nom':'1 point sans nom'}</span>`:''}</div>`
- +(o&&n?`<div class="cq-ask" role="alertdialog" aria-labelledby="cqAsk"><p id="cqAsk"><b>${rzT[ask][2]}</b> <span>${ask==='j'?(n>1?n+' joueurs':'1 joueur'):(n>1?n+' zones':'1 zone')}</span> · <span>Le retrait vaut pour tout le monde. Tu pourras les remettre ensuite.</span></p><div class="tools"><button type="button" class="primary" data-ca="razo">Oui, retirer</button><button type="button" class="ghost" data-ca="razn">Annuler</button></div></div>`:'')}
+const rb=(a,t)=>`<button type="button" class="ghost" data-ca="${a}"${busy?' disabled':''}>${t}</button>`;
+// En haut : retirer, ou remettre quand il n'y a plus rien à retirer. Sous la carte : remettre, si de nouveaux points ont été posés depuis
+const retraits=()=>['j','z'].map(k=>tas(k).length?rb('raz'+k,rzT[k][0]):old(k).length?rb('rzu'+k,rzT[k][1]):'').join('');
+function confirme(){const n=ask&&lev()>=1?tas(ask).length:0;return n?`<div class="cq-ask" role="alertdialog" aria-labelledby="cqAsk"><p id="cqAsk"><b>${rzT[ask][2]}</b> <span>${ask==='j'?(n>1?n+' joueurs':'1 joueur'):(n>1?n+' zones':'1 zone')}</span> · <span>Le retrait vaut pour tout le monde. Tu pourras les remettre ensuite.</span></p><div class="tools"><button type="button" class="primary" data-ca="razo">Oui, retirer</button><button type="button" class="ghost" data-ca="razn">Annuler</button></div></div>`:''}
+function barre(L,o,nn){return L.length?`<div class="tools cq-lt">${rb('copy','Copier la liste')}${o?['j','z'].map(k=>tas(k).length&&old(k).length?rb('rzu'+k,rzT[k][1]):'').join(''):''}${o&&nn?`<span class="cq-nn">${nn>1?nn+' points sans nom':'1 point sans nom'}</span>`:''}</div>`:''}
 const inZ=z=>pts().filter(p=>p.k==='j'&&p.x<z.x+z.w&&z.x<p.x+2&&p.y<z.y+z.h&&z.y<p.y+2);
 // Numéros des joueurs seulement : une zone ne prend pas de numéro
 const nums=()=>{const m={};let i=0;for(const p of pts())if(p.k==='j')m[p.id]=++i;return m};
@@ -137,8 +138,8 @@ const bt=(a,on,t1,t2)=>`<button type="button" class="${on?'primary':'ghost'}" da
 function render(){if(zs&&svgEl()){svgEl().querySelector('#cqT').innerHTML=things();return}if(!vb)fitView(view);const o=lev()>=1,L=pts(),nn=L.filter(p=>p.k!=='z'&&!p.n).length;if(!o){mode=''}
  const a=document.activeElement,fid=box.contains(a)&&/^cq/.test(a.id)?a.id:'',typing=box.contains(a)&&a.matches('input,select')&&dirty;if(typing){draw();const m=box.querySelector('#cqMsg');if(m)m.textContent=msg;return}
  box.innerHTML=`<h3>Carte du château : qui se place où</h3><p class="note" style="margin:6px 0 10px">Les vraies cases du jeu, dans le même sens que sur ton écran. ${o?'Pose tes points, puis touche un point pour lui donner le nom du joueur.':'Touche un point pour voir le joueur et sa consigne.'}</p>
- <div class="cq-stage" style="--cqt:${navH()}px"><div class="tools cq-tools">${o?`${bt('j',mode==='j','Terminer la pose','Poser des joueurs')}${mode==='move'?bt('stop',1,'Annuler le déplacement'):bt('z',mode==='z','Arrêter le tracé','Tracer une zone')}`:''}<button type="button" class="ghost" data-ca="cas">Château et tourelles</button><button type="button" class="ghost" data-ca="red">Toute la zone rouge</button></div>
- <div class="cq-mz"><div class="smwrap cq-wrap${mode?' put':''}"><svg id="cqSvg" role="group" aria-label="Carte du château, vue comme dans le jeu"><defs><pattern id="cqTer" patternUnits="userSpaceOnUse" width="900" height="620"><image href="img/terrain.webp" width="900" height="620" preserveAspectRatio="none"/></pattern></defs><g id="cqG" class="cq-g"></g><g id="cqT"></g></svg><span class="cq-xy" id="cqXY">X · Y</span><div class="smzoom"><button type="button" class="ghost" data-ca="zi" aria-label="Zoomer">+</button><button type="button" class="ghost" data-ca="zo" aria-label="Dézoomer">−</button></div>
+ <div class="cq-stage" style="--cqt:${navH()}px"><div class="tools cq-tools">${o?`${bt('j',mode==='j','Terminer la pose','Poser des joueurs')}${mode==='move'?bt('stop',1,'Annuler le déplacement'):bt('z',mode==='z','Arrêter le tracé','Tracer une zone')}`:''}<button type="button" class="ghost" data-ca="cas">Château et tourelles</button><button type="button" class="ghost" data-ca="red">Toute la zone rouge</button>${o?retraits():''}</div>
+ <div class="cq-mz">${confirme()}<div class="smwrap cq-wrap${mode?' put':''}"><svg id="cqSvg" role="group" aria-label="Carte du château, vue comme dans le jeu"><defs><pattern id="cqTer" patternUnits="userSpaceOnUse" width="900" height="620"><image href="img/terrain.webp" width="900" height="620" preserveAspectRatio="none"/></pattern></defs><g id="cqG" class="cq-g"></g><g id="cqT"></g></svg><span class="cq-xy" id="cqXY">X · Y</span><div class="smzoom"><button type="button" class="ghost" data-ca="zi" aria-label="Zoomer">+</button><button type="button" class="ghost" data-ca="zo" aria-label="Dézoomer">−</button></div>
  <p class="cq-msg" role="status"><span id="cqMsg">${e(mode==='move'?((P[sel]||{}).k==='z'?'Touche le milieu de la nouvelle place.':'Touche la nouvelle case de ce point.'):mode==='j'?'Touche chaque case où tu veux une ville. Une ville prend 2 × 2 cases.':mode==='z'?(msg||TZ):msg)}</span>${undo&&!mode?' <button type="button" class="ghost" data-ca="undo">Annuler la suppression</button>':''}</p></div>
  <datalist id="cqDl"></datalist><div id="cqInfo">${mode?'':form()}</div></div></div>
  ${barre(L,o,nn)}${list()}
@@ -168,7 +169,7 @@ async function act(a){
  else if(a==='red'||a==='cas'){fitView(a);draw()}
  else if(a==='zi')zoom(.7);else if(a==='zo')zoom(1/.7);
  else if(a==='move'){mode='move';cur=null;dirty=false;render();scene1()}
- else if(a==='razj'||a==='razz'){ask=a[3];sel='';mode='';dirty=false;msg='';render();const b=box.querySelector('[data-ca=razn]');if(b){b.focus({preventScroll:true});b.closest('.cq-ask').scrollIntoView({block:'center'})}}
+ else if(a==='razj'||a==='razz'){ask=a[3];sel='';mode='';dirty=false;msg='';render();const b=box.querySelector('[data-ca=razn]');if(b){b.focus({preventScroll:true});scene1()}}
  else if(a==='razn'){ask='';render()}
  else if(a==='razo'&&ask&&lev()>=1){await vider(ask);scene1()}
  else if((a==='rzuj'||a==='rzuz')&&lev()>=1){await remettre(a[3]);scene1()}
