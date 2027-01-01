@@ -13,8 +13,10 @@ const rk=x=>{const r=+x.rank,o=+x.of||3;if(!r)return null;return [r+(r===1?'er':
 const kind=x=>{const k=rk(x);return k?k[1]:(RES[x.res||'']||RES[''])[1]};
 const dfmt=d=>{if(!d)return '';const [y,m,j]=d.split('-');return `${j}/${m}/${y}`};
 function start(){const FB=window.__FB;if(!FB||!FB.listen)return;
- if(!unH)unH=FB.listen(FB.F.collection(FB.fs,'hist'),q=>{H={};FB.wrapQ(q).docs.forEach(d=>{H[d.id]=d.data()});hPret=true;render();window.qgBatRefresh&&qgBatRefresh()},()=>{});
- if(lvl()>=1&&!unP)unP=FB.listen(FB.F.collection(FB.fs,'histp'),q=>{P={};FB.wrapQ(q).docs.forEach(d=>{P[d.id]=d.data()});pPret=true;pErr=false;render()},()=>{pErr=true;render()});}
+ if(!unH)unH=FB.listen(FB.F.collection(FB.fs,'hist'),q=>{H={};FB.wrapQ(q).docs.forEach(d=>{H[d.id]=d.data()});hPret=true;render();window.presRender&&presRender();window.qgBatRefresh&&qgBatRefresh()},()=>{});
+ if(lvl()>=1&&!unP)unP=FB.listen(FB.F.collection(FB.fs,'histp'),q=>{P={};FB.wrapQ(q).docs.forEach(d=>{P[d.id]=d.data()});pPret=true;pErr=false;render();window.presRender&&presRender()},()=>{pErr=true;render()});}
+// Présences passées, pour la vue des officiers (presences.js)
+window.histCharge=start;window.histPres=()=>({H,P,ok:hPret&&pPret});
 function signedFor(ev,L){const M=Q().members||[];
  if(ev==='fonderie')return M.filter(m=>Q().fOf(m).legion===L).map(m=>({id:m.id,n:m.name,sub:Q().fOf(m).role==='sub'}));
  const k=ev==='svs'?'chateau':ev,g=m=>(Q().bsOf&&Q().bsOf(k,m))||{};return M.filter(m=>{const s=g(m);return s.legion===L||(s.legion&&!L)}).map(m=>({id:m.id,n:m.name,sub:g(m).role==='sub'}))}
