@@ -9,7 +9,7 @@ const box=document.getElementById('chMap');if(!box)return;
 const CAST={x:597,y:597,s:6,n:'Château solaire',img:'img/chateau.webp'};
 const TOUR=[{x:594,y:594,s:2,n:'Tourelle Aile Sud'},{x:594,y:604,s:2,n:'Tourelle Plaine Ouest'},{x:604,y:604,s:2,n:'Tourelle Terre du Nord'},{x:604,y:594,s:2,n:'Tourelle Cour Est'}];
 const BLD=[CAST,...TOUR],RED=[586,613],LIM=[578,621];// ruines du jeu : 552 à 647, non dessinées (choix de l'utilisateur)
-const ROLE={lead:['Chef de rallye','#ffd23f'],join:['Rejoint les rallyes','#3fa9ff'],garn:['Renfort garnison','#45e08a'],sub:['Réserve','#c9b8a6'],'':['Sans rôle','#ff9b4a']};
+const ROLE={lead:['Chef de rallye','#ffd23f'],join:['Rejoint les rallyes','#c58bff'],garn:['Renfort garnison','#45e08a'],sub:['Réserve','#c9b8a6'],'':['Sans rôle','#3fa9ff']};
 const ZC={v:['Vert','#3ee04f'],b:['Bleu','#4db4ff'],j:['Jaune','#ffd23f'],o:['Orange','#ff9b4a'],p:['Violet','#c58bff'],w:['Blanc','#ffffff']};
 const U=20,K=.69,MAXN=40;
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
