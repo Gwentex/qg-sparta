@@ -467,6 +467,11 @@ service cloud.firestore {
       return v.keys().hasOnly(['id','p','upd','last']) && v.id == 'chpts' && v.upd is int && v.p is map && v.p.size() <= 500
         && v.last is string && v.last.matches('p[a-z0-9]{4,20}') && v.last in v.p && cPt(v.p[v.last]);
     }
+    // Dernier retrait de tous les joueurs (j) ou de toutes les zones (z) : seulement la liste des clés, pour pouvoir les remettre
+    function cRaz(v) {
+      return v.keys().hasOnly(['id','j','z','at','by']) && v.id == 'chrz' && v.at is int && v.by == gName()
+        && v.get('j', []) is list && v.get('j', []).size() <= 500 && v.get('z', []) is list && v.get('z', []).size() <= 500;
+    }
     // Rallyes synchronisés (rallye.js), un seul document rallye/svs : l = chefs et temps de marche, p = ordre et réglages, v = vague en cours.
     // Un membre validé ou un invité n'écrit que sa propre ligne de chef, sous son vrai pseudo ; une fois chef, il peut régler l'ordre et lancer une vague.
     function rQui() { return member() ? myAcc().name : gName(); }
@@ -497,7 +502,8 @@ service cloud.firestore {
       allow update: if id == 'svs' && (ok() || ((member() || guest()) && rDoc(request.resource.data, resource.data)));
     }
     match /evtplan/{id} {
-      allow get: if id in ['svs','state','smap','occ','chpts'] && guest();
+      allow get: if id in ['svs','state','smap','occ','chpts','chrz'] && guest();
+      allow create, update: if id == 'chrz' && guest() && cRaz(request.resource.data);
       allow create: if id == 'chpts' && guest() && cDoc(request.resource.data) && request.resource.data.p.size() == 1;
       allow update: if id == 'chpts' && guest() && cDoc(request.resource.data)
         && request.resource.data.p.diff(resource.data.p).affectedKeys().hasOnly([request.resource.data.last]);
