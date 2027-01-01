@@ -2136,6 +2136,8 @@ const I18N={
 "Inscrit dans le jeu":["Signed up in the game","Im Spiel angemeldet"],
 "Noter sa réponse":["Record their answer","Antwort eintragen"],
 "Copier les pseudos":["Copy the names","Namen kopieren"],
+"Masquer la liste":["Hide the list","Liste ausblenden"],
+"Voir la liste":["Show the list","Liste anzeigen"],
 "Pseudos copiés.":["Names copied.","Namen kopiert."],
 "La copie a échoué sur cet appareil.":["Copying failed on this device.","Kopieren auf diesem Gerät fehlgeschlagen."],
 "Personne dans cette liste.":["Nobody in this list.","Niemand in dieser Liste."],
