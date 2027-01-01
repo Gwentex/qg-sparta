@@ -26,7 +26,7 @@ const nav=document.querySelector('nav.tabs'),navH=()=>nav&&getComputedStyle(nav)
 let R=0;const mesure=()=>{const w=Math.max(260,(box.clientWidth||innerWidth)-36);R=isTel()?Math.max(.6,Math.min(.85,(innerHeight-360)/w)):Math.max(.36,Math.min(.6,(innerHeight-navH()-96)/w));return R};
 const ratio=()=>R||mesure();
 // Dessin des zones sans superposition : chaque case n'est peinte qu'une fois. La zone la plus petite passe devant ;
-// les zones de même couleur qui se touchent ou se croisent forment une seule forme, avec un trait fin entre elles.
+// les zones de même couleur qui se touchent ou se croisent forment une seule forme, sans trait à l'intérieur.
 function trace(own,is,X0,Y0,W,H){const E=new Map(),on=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&is(own[y*W+x]),ad=(a,b,c,d)=>{const k=a+','+b;(E.get(k)||E.set(k,[]).get(k)).push([c,d])};
  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(on(x,y)){if(!on(x,y-1))ad(x,y,x+1,y);if(!on(x+1,y))ad(x+1,y,x+1,y+1);if(!on(x,y+1))ad(x+1,y+1,x,y+1);if(!on(x-1,y))ad(x,y+1,x,y)}
  let d='';for(const k0 of E.keys())while(E.get(k0).length){const L=[];let c=k0.split(',').map(Number);do{L.push(c);c=E.get(c.join()).pop()}while(c.join()!==k0);
@@ -34,9 +34,8 @@ function trace(own,is,X0,Y0,W,H){const E=new Map(),on=(x,y)=>x>=0&&y>=0&&x<W&&y<
  return d}
 function zones(Z,u){if(!Z.length)return '';const X0=LIM[0],Y0=LIM[0],W=LIM[1]-X0+1,H=W,own=new Int16Array(W*H).fill(-1);
  Z.map((z,i)=>i).sort((a,b)=>Z[b].w*Z[b].h-Z[a].w*Z[a].h||a-b).forEach(i=>{const z=Z[i];for(let y=Math.max(0,z.y-Y0);y<Math.min(H,z.y-Y0+z.h);y++)for(let x=Math.max(0,z.x-X0);x<Math.min(W,z.x-X0+z.w);x++)own[y*W+x]=i});
- let seam='',n=0;const cut=(a,b,p,q)=>{if(a!==b&&a>=0&&b>=0&&col(Z[a])===col(Z[b]))seam+=`M${XY(p[0]+X0,p[1]+Y0)}L${XY(q[0]+X0,q[1]+Y0)}`};
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=own[y*W+x];if(x)cut(own[y*W+x-1],o,[x,y],[x,y+1]);if(y)cut(own[(y-1)*W+x],o,[x,y],[x+1,y])}
- return `<g pointer-events="none">${[...new Set(Z.map(col))].map(c=>{const d=trace(own,i=>i>=0&&col(Z[i])===c,X0,Y0,W,H),id='cqC'+n++;return d?`<clipPath id="${id}"><path d="${d}" clip-rule="evenodd"/></clipPath><path d="${d}" clip-path="url(#${id})" fill="${c}" fill-opacity=".24" fill-rule="evenodd" stroke="${c}" stroke-width="${5*u}" stroke-linejoin="round"/>`:''}).join('')}<path d="${seam}" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="${1.2*u}"/></g>`}
+ let n=0;
+ return `<g pointer-events="none">${[...new Set(Z.map(col))].map(c=>{const d=trace(own,i=>i>=0&&col(Z[i])===c,X0,Y0,W,H),id='cqC'+n++;return d?`<clipPath id="${id}"><path d="${d}" clip-rule="evenodd"/></clipPath><path d="${d}" clip-path="url(#${id})" fill="${c}" fill-opacity=".24" fill-rule="evenodd" stroke="${c}" stroke-width="${5*u}" stroke-linejoin="round"/>`:''}).join('')}</g>`}
 const size=p=>p.k==='r'?1:2,wh=p=>p.k==='z'?[p.w||1,p.h||1]:[size(p),size(p)];
 const span=(x,y,w,h)=>`X\u00a0${x}${w>1?'-'+(x+w-1):''} · Y\u00a0${y}${h>1?'-'+(y+h-1):''}`;
 const col=p=>p.k==='z'?(ZC[p.c]||ZC.v)[1]:p.k==='r'?'#ffffff':(ROLE[p.ro]||ROLE[''])[1];
@@ -86,16 +85,16 @@ function things(){const u=px(),A=pts(),L=A.filter(p=>p.k!=='z'),Z=A.filter(p=>p.
  const used=[],names=lb.sort((a,b)=>b[3]-a[3]).map(([p,x,y,on])=>{const t=p.n||(on?'Sans nom':'');if(!t)return '';const f=12.5*u,w=t.length*f*.56+f,h=f*1.45;if(!on&&used.some(q=>Math.abs(q[0]-x)<(q[2]+w)/2&&Math.abs(q[1]-y)<h))return '';used.push([x,y,w]);
   return `<g pointer-events="none"><rect x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" rx="${f*.4}" fill="rgba(15,10,7,.88)" stroke="${col(p)}" stroke-width="${1.2*u}"/><text x="${x}" y="${y-h*.28}" text-anchor="middle" class="cq-l" style="font-size:${f}px" translate="no">${e(t)}</text></g>`}).join('');
  const bn=BLD.map(b=>{const f=12*u,[x,y]=XY(b.x,b.y);if(u>2.6&&b!==CAST)return '';const t=b===CAST?b.n:isTel()&&u>1.5?`${b.x}·${b.y}`:b.n.replace('Tourelle ','')+` ${b.x}·${b.y}`;return `<text x="${x}" y="${b===CAST?y-U*3.2:y-b.s*2*U*1.18-3*u}" text-anchor="middle" class="cq-z" pointer-events="none" style="font-size:${f}px;fill:${b===CAST?'#ffe9a8':'#ffc9a3'};stroke-width:${3*u}px">${e(t)}</text>`}).join('');
- const nz=zs&&!zs.id?{...rect(zs),k:'z',c:'v'}:null,box4=(z,c)=>`<polygon pointer-events="none" points="${poly(z.x,z.y,z.w,z.h)}" fill="none" stroke="${c}" stroke-width="${3*u}" stroke-linejoin="round"/>`;
+ const nz=zs&&!zs.id?{...rect(zs),k:'z',c:'v'}:null,box4=z=>`<polygon pointer-events="none" points="${poly(z.x,z.y,z.w,z.h)}" fill="none" stroke="${col(z)}" stroke-width="${4.5*u}" stroke-linejoin="round"/>`;
  const zt=[...Z].sort((a,b)=>b.w*b.h-a.w*a.h).map(z=>`<g class="cq-p cq-zone" data-cp="${e(z.id)}" tabindex="0" role="button" aria-label="${e((z.n||'Zone sans nom')+' '+span(z.x,z.y,z.w,z.h))}"><title>${e(z.n||'Zone sans nom')} · ${span(z.x,z.y,z.w,z.h)}</title><polygon points="${poly(z.x,z.y,z.w,z.h)}" fill="transparent" stroke-width="${3*u}"/></g>`).join('');
- const zo=Z.find(z=>z.id===sel),zg=zones(nz?[...Z,nz]:Z,u)+zt+(zo&&!nz?box4(zo,'#fff'):'');
+ const zo=Z.find(z=>z.id===sel),zg=zones(nz?[...Z,nz]:Z,u)+zt+(zo&&!nz?box4(zo):'');
  // Nom d'une zone : au milieu, sinon vers un bout, sinon à un coin, pour ne pas couvrir le nom d'un joueur
  const zl=Z.map(z=>{const t=z.n||(z.id===sel?'Zone sans nom':'');if(!t)return '';const f=13*u,w=t.length*f*.56+f*1.2,h=f*1.5,at=(i,j)=>{const q=XY(z.x+z.w*i,z.y+z.h*j);return [q[0],q[1]+h/2]};
   const c=[[.5,.5],[.5,.25],[.5,.75],[.25,.5],[.75,.5],[0,0],[1,1],[0,1],[1,0]].map(a=>at(...a)),free=q=>!used.some(o=>Math.abs(o[0]-q[0])<(o[2]+w)/2&&Math.abs(o[1]-q[1])<h)&&!L.some(p=>{const m=XY(p.x+size(p)/2,p.y+size(p)/2);return Math.abs(m[0]-q[0])<w/2+9*u&&Math.abs(m[1]-q[1]+h/2)<h/2+9*u}),[x,y]=c.find(free)||c[0];used.push([x,y,w]);
   return `<g pointer-events="none"><rect x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" rx="${f*.3}" fill="${col(z)}" stroke="#14100c" stroke-width="${1.2*u}"/><text x="${x}" y="${y-h*.3}" text-anchor="middle" class="cq-l" style="font-size:${f}px;fill:#14100c" ${z.n?'translate="no"':''}>${e(t)}</text></g>`}).join('');
  // Zone choisie : quatre coins à tirer pour l'agrandir ou la réduire
  const zsl=lev()>=1&&!mode&&Z.find(z=>z.id===sel),hd=zsl?[[0,0],[1,0],[1,1],[0,1]].map(([i,j],n)=>{const [x,y]=XY(zsl.x+zsl.w*i,zsl.y+zsl.h*j);return `<g class="cq-h" data-ch="${n}"><circle cx="${x}" cy="${y}" r="${20*u}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${8*u}" fill="#fff" stroke="${col(zsl)}" stroke-width="${3.5*u}"/></g>`}).join(''):'';
- if(zs&&!zs.id)return zg+bl.join('')+bn+out.join('')+names+zl+box4(nz,'#fff');
+ if(zs&&!zs.id)return zg+bl.join('')+bn+out.join('')+names+zl+box4(nz);
  let gh='';if(mode&&mode!=='z'&&cur){const k=mode==='move'?(P[sel]||{}).k:mode,[s,t]=mode==='move'?wh(P[sel]||{}):k==='r'?[1,1]:[2,2],no=bad(k,cur[0],cur[1],mode==='move'?sel:'',s,t);gh=`<polygon pointer-events="none" points="${poly(cur[0],cur[1],s,t)}" fill="${no?'rgba(255,60,70,.4)':'rgba(120,255,170,.4)'}" stroke="#fff" stroke-width="${2*u}"/>`}
  return zg+bl.join('')+bn+out.join('')+names+zl+hd+gh}
 function draw(){const s=svgEl();if(!s)return;s.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);s.style.aspectRatio='1/'+ratio();s.querySelector('#cqG').innerHTML=scene();s.querySelector('#cqT').innerHTML=things()}
