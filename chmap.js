@@ -21,7 +21,10 @@ const gst=()=>window.__INV&&window.__INV.ok?window.__INV:null;
 const lev=()=>(window.__QG&&window.__QG.lvl)||(gst()?1:0);
 let P={},mode='',sel='',vb=null,msg='',undo=null,cur=null,drag=null,view='cas',dirty=false,zs=null;// zs : zone en cours de tracé {a:[x,y],b:[x,y],id}
 const isTel=()=>innerWidth<700;
-const ratio=()=>isTel()?.85:.6;
+// Hauteur de la carte : elle tient toujours à l'écran avec la barre des choix (et, au téléphone, le haut de la fiche)
+const nav=document.querySelector('nav.tabs'),navH=()=>nav&&getComputedStyle(nav).position==='sticky'?nav.offsetHeight:0;
+let R=0;const mesure=()=>{const w=Math.max(260,(box.clientWidth||innerWidth)-36);R=isTel()?Math.max(.6,Math.min(.85,(innerHeight-360)/w)):Math.max(.36,Math.min(.6,(innerHeight-navH()-96)/w));return R};
+const ratio=()=>R||mesure();
 const size=p=>p.k==='r'?1:2,wh=p=>p.k==='z'?[p.w||1,p.h||1]:[size(p),size(p)];
 const span=(x,y,w,h)=>`X\u00a0${x}${w>1?'-'+(x+w-1):''} · Y\u00a0${y}${h>1?'-'+(y+h-1):''}`;
 const col=p=>p.k==='z'?(ZC[p.c]||ZC.v)[1]:p.k==='r'?'#ffffff':(ROLE[p.ro]||ROLE[''])[1];
@@ -95,20 +98,26 @@ function form(){const p=P[sel];if(!sel||!p||p.d)return '';const o=lev()>=1,rn=(R
 function list(){const A=pts(),N=nums(),L=[...A.filter(p=>p.k!=='z'),...A.filter(p=>p.k==='z')];if(!L.length)return `<p class="note" style="margin:12px 0 0">${lev()>=1?"Aucun point pour l'instant. Choisis « Poser des joueurs », puis touche les cases.":"Aucun point posé pour l'instant."}</p>`;
  return `<div class="cq-list">${L.map(p=>`<button type="button" data-cl="${e(p.id)}"${p.id===sel?' class="on"':''}><i style="background:${col(p)}${p.k==='z'?';border-radius:6px':''}">${p.k==='z'?'':p.k==='r'?'⚑':N[p.id]}</i><span>${p.n?`<b translate="no">${e(p.n)}</b>`:`<b class="nn">${p.k==='z'?'Zone sans nom':'Sans nom'}</b>`}<small>${p.k==='z'?span(p.x,p.y,...wh(p)):`X ${p.x} · Y ${p.y}`}</small></span></button>`).join('')}</div>`}
 const TZ="Glisse d'un coin à l'autre de la zone.";
+const bt=(a,on,t1,t2)=>`<button type="button" class="${on?'primary':'ghost'}" data-ca="${a}" aria-pressed="${!!on}">${on?t1:t2}</button>`;
 function render(){if(zs&&svgEl()){svgEl().querySelector('#cqT').innerHTML=things();return}if(!vb)fitView(view);const o=lev()>=1,L=pts(),nn=L.filter(p=>p.k!=='z'&&!p.n).length;if(!o){mode=''}
  const a=document.activeElement,fid=box.contains(a)&&/^cq/.test(a.id)?a.id:'',typing=box.contains(a)&&a.matches('input,select')&&dirty;if(typing){draw();const m=box.querySelector('#cqMsg');if(m)m.textContent=msg;return}
  box.innerHTML=`<h3>Carte du château : qui se place où</h3><p class="note" style="margin:6px 0 10px">Les vraies cases du jeu, dans le même sens que sur ton écran. ${o?'Pose tes points, puis touche un point pour lui donner le nom du joueur.':'Touche un point pour voir le joueur et sa consigne.'}</p>
- <div class="tools cq-tools">${o?`<button type="button" class="${mode==='j'?'primary':'ghost'}" data-ca="j" aria-pressed="${mode==='j'}">${mode==='j'?'Terminer la pose':'Poser des joueurs'}</button><button type="button" class="${mode==='z'?'primary':'ghost'}" data-ca="z" aria-pressed="${mode==='z'}">${mode==='z'?'Arrêter le tracé':'Tracer une zone'}</button>`:''}<button type="button" class="ghost" data-ca="cas">Château et tourelles</button><button type="button" class="ghost" data-ca="red">Toute la zone rouge</button>${L.length?'<button type="button" class="ghost" data-ca="copy">Copier la liste</button>':''}</div>
- <p class="note cq-msg" role="status"><span id="cqMsg">${e(mode==='move'?((P[sel]||{}).k==='z'?'Touche le milieu de la nouvelle place.':'Touche la nouvelle case de ce point.'):mode==='j'?'Touche chaque case où tu veux une ville. Une ville prend 2 × 2 cases.':mode==='z'?(msg||TZ):msg)}</span>${undo&&!mode?' <button type="button" class="ghost" data-ca="undo">Annuler la suppression</button>':''}${o&&nn?` <span class="cq-nn">${nn>1?nn+' points sans nom':'1 point sans nom'}</span>`:''}</p>
- <div class="smwrap cq-wrap${mode?' put':''}"><svg id="cqSvg" role="group" aria-label="Carte du château, vue comme dans le jeu"><defs><pattern id="cqTer" patternUnits="userSpaceOnUse" width="900" height="620"><image href="img/terrain.webp" width="900" height="620" preserveAspectRatio="none"/></pattern></defs><g id="cqG" class="cq-g"></g><g id="cqT"></g></svg><span class="cq-xy" id="cqXY">X · Y</span><div class="smzoom"><button type="button" class="ghost" data-ca="zi" aria-label="Zoomer">+</button><button type="button" class="ghost" data-ca="zo" aria-label="Dézoomer">−</button></div></div>
- <datalist id="cqDl"></datalist><div id="cqInfo">${form()}</div>${list()}
+ <div class="cq-stage" style="--cqt:${navH()}px"><div class="tools cq-tools">${o?`${bt('j',mode==='j','Terminer la pose','Poser des joueurs')}${mode==='move'?bt('stop',1,'Annuler le déplacement'):bt('z',mode==='z','Arrêter le tracé','Tracer une zone')}`:''}<button type="button" class="ghost" data-ca="cas">Château et tourelles</button><button type="button" class="ghost" data-ca="red">Toute la zone rouge</button></div>
+ <div class="cq-mz"><div class="smwrap cq-wrap${mode?' put':''}"><svg id="cqSvg" role="group" aria-label="Carte du château, vue comme dans le jeu"><defs><pattern id="cqTer" patternUnits="userSpaceOnUse" width="900" height="620"><image href="img/terrain.webp" width="900" height="620" preserveAspectRatio="none"/></pattern></defs><g id="cqG" class="cq-g"></g><g id="cqT"></g></svg><span class="cq-xy" id="cqXY">X · Y</span><div class="smzoom"><button type="button" class="ghost" data-ca="zi" aria-label="Zoomer">+</button><button type="button" class="ghost" data-ca="zo" aria-label="Dézoomer">−</button></div>
+ <p class="cq-msg" role="status"><span id="cqMsg">${e(mode==='move'?((P[sel]||{}).k==='z'?'Touche le milieu de la nouvelle place.':'Touche la nouvelle case de ce point.'):mode==='j'?'Touche chaque case où tu veux une ville. Une ville prend 2 × 2 cases.':mode==='z'?(msg||TZ):msg)}</span>${undo&&!mode?' <button type="button" class="ghost" data-ca="undo">Annuler la suppression</button>':''}</p></div>
+ <datalist id="cqDl"></datalist><div id="cqInfo">${mode?'':form()}</div></div></div>
+ ${L.length?`<div class="tools cq-lt"><button type="button" class="ghost" data-ca="copy">Copier la liste</button>${o&&nn?`<span class="cq-nn">${nn>1?nn+' points sans nom':'1 point sans nom'}</span>`:''}</div>`:''}${list()}
  <div class="smleg">${Object.values(ROLE).map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>
  <p class="note" style="margin:8px 0 0">Zone rouge : X et Y de 586 à 613. Une tempête y déplace toutes les villes au hasard 2 h avant la fin de la protection du château ; on peut y revenir quand elle s'arrête. Coordonnées relevées dans le jeu le 31 décembre 2026. Le X et le Y d'une ville sont ceux de sa case du bas.</p>`;
  dirty=false;draw();fill();const fe=fid&&box.querySelector('#cqF #'+fid);if(fe)fe.focus({preventScroll:true})}
 // Pseudos proposés à la saisie : nos membres, puis les autres joueurs connus de notre région
 function fill(){const d=box.querySelector('#cqDl');if(!d||!sel||lev()<1)return;const S=new Set(((window.__QG&&window.__QG.members)||[]).map(m=>m.name).filter(Boolean));const sm=window.SMAP0&&window.SMAP0.data();if(sm&&sm.rows)sm.rows.split('~').forEach(r=>{const n=r.split('|').slice(4).join('|');if(n)S.add(n)});d.innerHTML=[...S].map(n=>`<option value="${e(n)}">`).join('')}
-function open(id,focus){sel=id;mode='';dirty=false;render();const i=box.querySelector('#cqInfo');if(i&&id){i.scrollIntoView({block:'nearest',behavior:'smooth'});const n=box.querySelector('#cqN');if(focus&&n)n.focus({preventScroll:true})}}
-function center(p){const [w,h]=wh(p),[x,y]=XY(p.x+w/2,p.y+h/2);if(x<vb.x||x>vb.x+vb.w||y<vb.y||y>vb.y+vb.h){vb.x=x-vb.w/2;vb.y=y-vb.h/2;clampVb()}}
+// Ramène à l'écran la barre des choix, la carte et le début de la fiche
+function scene1(){const st=box.querySelector('.cq-stage');if(!st)return;const q=st.getBoundingClientRect(),h=navH(),bas=innerHeight-(h?0:nav?nav.offsetHeight:0);if(q.top<h-1||q.bottom>bas)scrollBy({top:q.top-h-4,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function open(id,focus){sel=id;mode='';dirty=false;msg='';if(P[id])center(P[id]);render();if(id){scene1();const n=box.querySelector('#cqN');if(focus&&n)n.focus({preventScroll:true})}}
+// Garde le point ou la zone visible, à gauche de la fiche quand elle est posée sur la carte (ordinateur)
+function center(p){const [w,h]=wh(p),[x,y]=XY(p.x+w/2,p.y+h/2);if(x<vb.x||x>vb.x+vb.w||y<vb.y||y>vb.y+vb.h){vb.x=x-vb.w/2;vb.y=y-vb.h/2;clampVb()}
+ if(!isTel()){const lim=vb.x+vb.w-380*px(),d=XY(p.x+w,p.y)[0]-lim;if(d>0){vb.x+=d;clampVb()}}}
 const at=ev=>{const r=svgEl().getBoundingClientRect();return [vb.x+(ev.clientX-r.left)/r.width*vb.w,vb.y+(ev.clientY-r.top)/r.height*vb.h]};
 // La case touchée : le milieu de la ville pour un joueur, la case elle-même pour un repère
 const cell=(ev,k)=>{const [x,y]=INV(...at(ev));if(k==='z'){const [w,h]=wh(P[sel]||{});return [Math.round(x-w/2),Math.round(y-h/2)]}return k==='r'||!k?[Math.floor(x),Math.floor(y)]:[Math.round(x-1),Math.round(y-1)]};
@@ -119,20 +128,21 @@ async function put(c){const k=kind(),mv=mode==='move',no=bad(k,c[0],c[1],mv?sel:
  undo=null;if(mv){const id=sel;mode='';await write(id,{x:c[0],y:c[1]},k==='z'?'Zone déplacée.':'Point déplacé.');return}
  const p={k,x:c[0],y:c[1],n:'',ro:'',note:'',at:Date.now(),by:who()};await write(nid(),p,'Point posé. Touche-le pour lui donner un nom.')}
 async function act(a){
- if(a==='j'||a==='z'){mode=mode===a?'':a;sel='';cur=null;msg='';render()}
+ if(a==='j'||a==='z'){mode=mode===a?'':a;sel='';cur=null;msg='';dirty=false;render();if(mode)scene1()}
+ else if(a==='stop'){mode='';cur=null;msg='';render()}
  else if(a==='red'||a==='cas'){fitView(a);draw()}
  else if(a==='zi')zoom(.7);else if(a==='zo')zoom(1/.7);
- else if(a==='move'){mode='move';cur=null;dirty=false;render();svgEl().scrollIntoView({block:'nearest',behavior:'smooth'})}
+ else if(a==='move'){mode='move';cur=null;dirty=false;render();scene1()}
  else if(a==='x'){sel='';dirty=false;msg='';render()}
  else if(a==='del'){const id=sel;sel='';dirty=false;undo=id;await write(id,{d:1},P[id].k==='z'?'Zone supprimée.':'Point supprimé.')}
  else if(a==='undo'){const id=undo;undo=null;const p=P[id];if(p&&p.k==='j'&&bad(p.k,p.x,p.y,id)){msg='Impossible : une autre ville occupe déjà cette place.';render()}else await write(id,{d:0},p&&p.k==='z'?'Zone remise.':'Point remis.')}
  else if(a==='copy'){const t=pts().map(p=>`${p.n||'?'} ${p.k==='z'?span(p.x,p.y,...wh(p)):`X:${p.x} Y:${p.y}`}${p.note?' · '+p.note:''}`).join('\n');try{await navigator.clipboard.writeText(t);msg='Liste copiée.'}catch{msg="La copie n'est pas possible sur cet appareil."}render()}}
-box.addEventListener('click',ev=>{const b=ev.target.closest('[data-ca]');if(b){act(b.dataset.ca);return}const l=ev.target.closest('[data-cl]');if(l&&P[l.dataset.cl]){center(P[l.dataset.cl]);open(l.dataset.cl,false)}});
+box.addEventListener('click',ev=>{const b=ev.target.closest('[data-ca]');if(b){act(b.dataset.ca);return}const l=ev.target.closest('[data-cl]');if(l&&P[l.dataset.cl]){open(l.dataset.cl,false)}});
 box.addEventListener('input',ev=>{if(ev.target.closest('#cqF'))dirty=true});
 box.addEventListener('submit',async ev=>{if(ev.target.id!=='cqF')return;ev.preventDefault();const g=i=>box.querySelector('#'+i),p=P[sel],x=Number(g('cqX').value),y=Number(g('cqY').value),n=g('cqN').value.trim().slice(0,MAXN);
  const Zn=p.k==='z',x2=Zn&&Number(g('cqX2').value),y2=Zn&&Number(g('cqY2').value),X=Zn?Math.min(x,x2):x,Y=Zn?Math.min(y,y2):y,W=Zn?Math.abs(x2-x)+1:0,H=Zn?Math.abs(y2-y)+1:0;
- const m=g('cqMsg'),no=bad(p.k,X,Y,sel,W,H);if(no){msg=m.textContent=no;m.scrollIntoView({block:'nearest'});return}
- const dup=p.k==='j'&&n&&pts().find(q=>q.id!==sel&&q.k==='j'&&(q.n||'').toLowerCase()===n.toLowerCase());if(dup){msg=m.textContent=`Ce joueur a déjà un point en X ${dup.x} Y ${dup.y}.`;m.scrollIntoView({block:'nearest'});return}
+ const m=g('cqMsg'),no=bad(p.k,X,Y,sel,W,H);if(no){msg=m.textContent=no;return}
+ const dup=p.k==='j'&&n&&pts().find(q=>q.id!==sel&&q.k==='j'&&(q.n||'').toLowerCase()===n.toLowerCase());if(dup){msg=m.textContent=`Ce joueur a déjà un point en X ${dup.x} Y ${dup.y}.`;return}
  const v={x:X,y:Y,n,note:g('cqC').value.trim().slice(0,120),by:who()};if(g('cqR'))v.ro=g('cqR').value;if(Zn){v.w=W;v.h=H;v.c=(box.querySelector('[name=cqK]:checked')||{}).value||'v'}const id=sel;sel='';dirty=false;undo=null;await write(id,v,'Enregistré.')});
 // Glisser, pincer, molette ; un appui court pose ou ouvre un point
 const PT=new Map();let pin=null;const inS=ev=>ev.target.closest&&ev.target.closest('#cqSvg');
@@ -153,7 +163,8 @@ const end=ev=>{PT.delete(ev.pointerId);if(pin){if(!PT.size)pin=null;drag=null;re
 box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
 box.addEventListener('wheel',ev=>{if(!inS(ev)||!(ev.ctrlKey||mode||document.activeElement&&box.contains(document.activeElement)))return;ev.preventDefault();zoom(ev.deltaY>0?1.15:1/1.15,...at(ev))},{passive:false});
 box.addEventListener('keydown',ev=>{const g=ev.target.closest&&ev.target.closest('[data-cp]');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();open(g.dataset.cp,true)}else if(ev.key==='Escape'&&mode){mode='';render()}});
-let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!vb||box.hidden||!box.clientWidth)return;if(Math.abs(vb.h/vb.w-ratio())>.01)fitView(view);draw()},80)}).observe(box);
+// La largeur compte toujours ; la hauteur seulement sur ordinateur (au téléphone elle bouge avec la barre d'adresse et le clavier)
+let rz,lw=0;const taille=()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!vb||box.hidden||!box.clientWidth)return;const a=document.activeElement;if(box.clientWidth===lw&&(isTel()||box.contains(a)&&a.matches('input,select')))return;lw=box.clientWidth;const r0=R;mesure();const st=box.querySelector('.cq-stage');if(st)st.style.setProperty('--cqt',navH()+'px');if(Math.abs(r0-R)>.005||Math.abs(vb.h/vb.w-R)>.005)fitView(view);draw()},80)};new ResizeObserver(taille).observe(box);addEventListener('resize',taille);
 window.chmapSet=d=>{P={...(d.p||{})};if(sel&&(!P[sel]||P[sel].d))sel='';render()};
 window.chmapRender=render;
 render();
