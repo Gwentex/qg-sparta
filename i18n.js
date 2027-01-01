@@ -92,6 +92,7 @@ const I18N={
 "Y de fin":["Y to", "Y bis"],
 "Ex. Rallyes tourelle Sud":["E.g. South turret rallies", "Z. B. Rallyes Südturm"],
 "Ex. garder ces places pour les chefs de rallye":["E.g. keep these spots for rally leaders", "Z. B. Plätze für Rallye-Leiter freihalten"],
+"Échap retire la sélection, Suppr la supprime.":["Esc clears the selection, Delete removes the item.", "Esc hebt die Auswahl auf, Entf löscht sie."],
 "Tire un coin blanc sur la carte pour changer la taille.":["Drag a white corner on the map to change the size.", "Ziehe eine weiße Ecke auf der Karte, um die Größe zu ändern."],
 "Joueurs dans la zone :":["Players in the zone:", "Spieler in der Zone:"],
 "Touche le milieu de la nouvelle place.":["Tap the middle of the new spot.", "Tippe auf die Mitte des neuen Platzes."],
