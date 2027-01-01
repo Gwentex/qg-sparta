@@ -7,3 +7,4 @@ Ces fichiers ne sont pas publiés (voir `firebase.json`). Ils utilisent l'émula
 3. Rappels Discord : `node --test tests/rappels.test.mjs`, depuis la racine du dépôt (ni réseau, ni module, ni émulateur).
 4. Bilan de participation : `node --test tests/bilan.test.mjs` (sans émulateur ni module).
 5. Copie des stats pour les invités du SvS : `node --test tests/invites.test.mjs` (sans émulateur ni module).
+6. Calculs des rallyes synchronisés : `node --test tests/rallye.test.mjs` (sans émulateur ni module).

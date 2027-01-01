@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=89"></script>
+<script src="i18n.js?v=90"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#261910;--ink:#ffffff;--mute:#e5d2be;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#ffcf9e;--steel:#b57c45;--amber:#da9b3d}
@@ -1511,6 +1511,7 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
     <div id="hBody" class="hbody" hidden></div>
     <div id="bBody" hidden>
     <div class="card" id="svsEn" hidden style="margin-bottom:16px"></div>
+    <div class="card" id="rallye" hidden style="margin-bottom:16px"></div>
     <div class="card" id="chMap" hidden style="margin-bottom:16px"></div>
     <div class="card fmatch" id="bMatch" hidden></div>
     <div class="bar">
@@ -2792,7 +2793,7 @@ function banScene(id,[s,y]){const i=$(id).firstElementChild,u=`img/scene/${s}.we
 function batBan(){banScene('bBan',BBAN[curBv]||BBAN.fonderie)}
 // Image du haut de la page Événements : [scène, cadrage vertical]
 const EBAN={bear:['ours',18],joe:['joe2',45],chant:['chant2',40],mine:['mine',8],svs:['svs',26],fond:['fonderie',42],cany:['forteresse',38]};
-function renderBat(){if(!$('bList'))return;window.presRender&&presRender();batBan();document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));$('fBody').hidden=curBv!=='fonderie';$('bBody').hidden=curBv==='fonderie'||curBv==='hist';$('hBody').hidden=curBv!=='hist';$('svsEn').hidden=$('chMap').hidden=curBv!=='chateau';if($('rstBar'))$('rstBar').hidden=curBv==='hist'||!(mode!=='db'||lvl>=1);if(curBv==='hist'){if(window.histRender)histRender();return}if(curBv==='fonderie')return;const E=bEv(),L=curBL,pk=curBv+'_leg'+L,pl=bplan[pk]||{};
+function renderBat(){if(!$('bList'))return;window.presRender&&presRender();batBan();document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));$('fBody').hidden=curBv!=='fonderie';$('bBody').hidden=curBv==='fonderie'||curBv==='hist';$('hBody').hidden=curBv!=='hist';$('svsEn').hidden=$('chMap').hidden=curBv!=='chateau';if(window.rallyeRender)rallyeRender();if($('rstBar'))$('rstBar').hidden=curBv==='hist'||!(mode!=='db'||lvl>=1);if(curBv==='hist'){if(window.histRender)histRender();return}if(curBv==='fonderie')return;const E=bEv(),L=curBL,pk=curBv+'_leg'+L,pl=bplan[pk]||{};
  document.querySelectorAll('#bTabs [data-bv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bv===curBv));
  renderBMatch(E,L,pl);$('bTitle').textContent=E.n;$('bIntro').textContent=E.intro;$('bLegend').textContent=E.legend;
  const multi=E.legs.length>1;$('bLegW').style.display=multi?'':'none';$('bColL').textContent=multi?'Légion':'Inscrit';
@@ -3270,11 +3271,11 @@ const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>env
 <script src="forts.js?v=1"></script>
 <script src="presence.js?v=7"></script>
 <script src="connexions.js?v=2"></script><script src="suivi.js?v=1"></script><script src="enligne.js?v=1"></script>
-<script src="invites.js?v=2"></script><script src="acces.js?v=20"></script>
+<script src="invites.js?v=3"></script><script src="acces.js?v=20"></script>
 <script src="disc.js?v=6"></script>
 <script src="fstrat.js?v=21"></script>
 <script src="bstrat.js?v=6"></script>
-<script src="presences.js?v=2"></script><script src="ministeres.js?v=1"></script>
+<script src="presences.js?v=2"></script><script src="rallye.js?v=1"></script><script src="ministeres.js?v=1"></script>
 <script src="bilan.js?v=1"></script>
 <script src="hist.js?v=9"></script>
 <script src="cadeaux.js?v=5"></script><script src="offreq.js?v=3"></script><script src="vendor/leaflet.js"></script><script src="lmap.js?v=7"></script>

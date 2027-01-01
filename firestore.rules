@@ -467,6 +467,35 @@ service cloud.firestore {
       return v.keys().hasOnly(['id','p','upd','last']) && v.id == 'chpts' && v.upd is int && v.p is map && v.p.size() <= 500
         && v.last is string && v.last.matches('p[a-z0-9]{4,20}') && v.last in v.p && cPt(v.p[v.last]);
     }
+    // Rallyes synchronisés (rallye.js), un seul document rallye/svs : l = chefs et temps de marche, p = ordre et réglages, v = vague en cours.
+    // Un membre validé ou un invité n'écrit que sa propre ligne de chef, sous son vrai pseudo ; une fois chef, il peut régler l'ordre et lancer une vague.
+    function rQui() { return member() ? myAcc().name : gName(); }
+    function rLig(x) {
+      return x.keys().hasOnly(['n','m','at','d']) && x.keys().hasAll(['n','m','at']) && x.n == rQui()
+        && x.m is int && x.m >= 1 && x.m <= 1800 && x.at is int && x.get('d', 0) in [0, 1];
+    }
+    function rPlan(p) {
+      return p.keys().hasOnly(['ord','no','g','gap']) && p.ord is list && p.ord.size() <= 40 && p.no is list && p.no.size() <= 40
+        && p.g in [60, 180, 300, 600] && p.gap is int && p.gap >= 0 && p.gap <= 120;
+    }
+    function rVague(v) {
+      return v.keys().hasOnly(['at','k','g','gap','h','s','ok','by','x']) && v.at is int && v.k in ['att','ctr'] && v.g in [60, 180, 300, 600]
+        && v.gap is int && v.h is int && v.s is list && v.s.size() >= 1 && v.s.size() <= 20 && v.ok is map && v.ok.size() <= 20
+        && v.by is string && v.by.size() <= 40 && v.get('x', 0) in [0, 1];
+    }
+    function rDoc(n, o) {
+      let u = request.auth.uid;
+      let c = n.get('l', {}).diff(o.get('l', {})).affectedKeys();
+      return n.keys().hasOnly(['id','upd','l','p','v']) && n.id == 'svs' && n.upd is int && n.get('l', {}).size() <= 80
+        && c.hasOnly([u]) && (!(u in c) || rLig(n.l[u]))
+        && ((n.get('p', {}) == o.get('p', {}) && n.get('v', {}) == o.get('v', {}))
+          || (u in n.l && n.l[u].get('d', 0) == 0 && (!('p' in n) || rPlan(n.p)) && (!('v' in n) || rVague(n.v))));
+    }
+    match /rallye/{id} {
+      allow get: if id == 'svs' && (eMbr() || guest());
+      allow create: if id == 'svs' && (ok() || ((member() || guest()) && rDoc(request.resource.data, {})));
+      allow update: if id == 'svs' && (ok() || ((member() || guest()) && rDoc(request.resource.data, resource.data)));
+    }
     match /evtplan/{id} {
       allow get: if id in ['svs','state','smap','occ','chpts'] && guest();
       allow create: if id == 'chpts' && guest() && cDoc(request.resource.data) && request.resource.data.p.size() == 1;
