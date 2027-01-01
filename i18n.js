@@ -2,6 +2,7 @@
 // Dictionnaire : I18N[clé française] = [anglais, allemand]. {0} = partie variable, {1?a|b} = a si {1} est rempli, sinon b.
 // Pour ajouter un texte : ajouter une ligne au dictionnaire ci-dessous. Un texte absent s'affiche en français.
 const I18N={
+"Annuler le déplacement":["Cancel the move","Verschieben abbrechen"],
 "Tracer une zone":["Draw a zone", "Zone zeichnen"],
 "Arrêter le tracé":["Stop drawing", "Zeichnen beenden"],
 "Glisse d'un coin à l'autre de la zone.":["Drag from one corner of the zone to the other.", "Ziehe von einer Ecke der Zone zur anderen."],
