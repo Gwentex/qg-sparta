@@ -437,11 +437,16 @@ service cloud.firestore {
       allow write: if false;
     }
     // Onglets SvS et État 782 : adversaire, âge de la région, carte, occupation des bâtiments
-    // Carte du château (chmap.js) : un invité pose, nomme, déplace ou supprime (d: 1) un point à la fois, celui désigné par « last », signé de son pseudo
+    // Carte du château (chmap.js) : un invité pose, nomme, déplace ou supprime (d: 1) un point ou une zone à la fois, celui désigné par « last », signé de son pseudo
     function gName() { return get(iCode(get(/databases/$(database)/documents/invsess/$(request.auth.uid)).data.code)).data.n; }
+    // Zone tracée : un rectangle de w × h cases, d'une des couleurs prévues, qui ne sort pas de la carte
+    function cZone(p) {
+      return p.k == 'z' && p.keys().hasAll(['w','h','c']) && p.w is int && p.h is int && p.w >= 1 && p.h >= 1
+        && p.x + p.w <= 622 && p.y + p.h <= 622 && p.c in ['v','b','j','o','p','w'];
+    }
     function cPt(p) {
-      return p.keys().hasOnly(['k','x','y','n','ro','note','at','by','d']) && p.keys().hasAll(['k','x','y','n','ro','note','at','by'])
-        && p.k in ['j','r'] && p.x is int && p.x >= 578 && p.x <= 621 && p.y is int && p.y >= 578 && p.y <= 621
+      return p.keys().hasOnly(['k','x','y','w','h','c','n','ro','note','at','by','d']) && p.keys().hasAll(['k','x','y','n','ro','note','at','by'])
+        && (p.k in ['j','r'] ? !p.keys().hasAny(['w','h','c']) : cZone(p)) && p.x is int && p.x >= 578 && p.x <= 621 && p.y is int && p.y >= 578 && p.y <= 621
         && p.n is string && p.n.size() <= 40 && p.ro in ['','lead','join','garn','sub']
         && p.note is string && p.note.size() <= 120 && p.at is int && p.get('d', 0) in [0, 1] && p.by == gName();
     }
