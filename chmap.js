@@ -3,6 +3,8 @@
 // une ville fait 2×2 cases (X à X+1, Y à Y+1). 0,0 est en bas de l'écran : X monte vers la droite, Y monte vers la gauche.
 // Une zone (k:'z') est un rectangle de cases : x,y = case du bas, w cases en X, h cases en Y, c = couleur.
 // Points : document Firestore evtplan/chpts {id:'chpts', p:{<clé>:{k:'j'|'r'|'z',x,y,n,ro,note,at,by,d}}, last:<clé modifiée>}. d:1 = supprimé.
+// Carte vidée : evtplan/chrz {id:'chrz', j:[joueurs effacés], z:[zones effacées], at, by}, pour pouvoir les remettre.
+// Un invité n'a le droit que d'un point par écriture (règles) : ses effacements partent l'un après l'autre.
 // Aucune place n'est jamais proposée ni remplie d'avance : seul un officier ou un invité pose et nomme un point.
 (()=>{
 const box=document.getElementById('chMap');if(!box)return;
@@ -19,7 +21,7 @@ const poly=(x,y,w,h=w)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].map(p=>XY(...p).join('
 // Officiers, et invités du SvS pendant la durée de leur code (règles : evtplan/chpts)
 const gst=()=>window.__INV&&window.__INV.ok?window.__INV:null;
 const lev=()=>(window.__QG&&window.__QG.lvl)||(gst()?1:0);
-let P={},mode='',sel='',vb=null,msg='',undo=null,cur=null,drag=null,view='cas',dirty=false,zs=null;// zs : zone en cours de tracé {a:[x,y],b:[x,y],id}
+let P={},mode='',sel='',vb=null,msg='',undo=null,cur=null,drag=null,view='cas',dirty=false,zs=null,RZ=null,ask='',busy=false;// zs : zone en cours de tracé {a:[x,y],b:[x,y],id}
 const isTel=()=>innerWidth<700;
 // Hauteur de la carte : elle tient toujours à l'écran avec la barre des choix (et, au téléphone, le haut de la fiche)
 const nav=document.querySelector('nav.tabs'),navH=()=>nav&&getComputedStyle(nav).position==='sticky'?nav.offsetHeight:0;
@@ -52,6 +54,26 @@ const zone=(x,y,s,t=s)=>{const inn=([a,b])=>x+s-1>=a&&x<=b&&y+t-1>=a&&y<=b;retur
 async function write(id,p,ok){p={...p,by:who()};P={...P,[id]:{...(P[id]||{}),...p}};msg='Enregistrement…';render();
  try{const FB=window.__FB;await FB.F.setDoc(FB.F.doc(FB.fs,'evtplan/chpts'),{id:'chpts',p:{[id]:p},last:id,upd:Date.now()},{merge:true});msg=ok}catch{msg="Échec de l'enregistrement. Recharge la page avant de continuer."}
  render()}
+// Retirer d'un coup tous les joueurs ('j') ou toutes les zones et repères ('z'), ou remettre ce que le dernier retrait a effacé
+const tas=k=>pts().filter(p=>(p.k==='j')===(k==='j'));
+const old=k=>((RZ&&RZ[k])||[]).filter(id=>P[id]&&P[id].d);
+const rzT={j:['Retirer tous les joueurs',"Remettre les joueurs d'avant",'Retirer tous les joueurs de la carte ?','Joueurs retirés.','Joueurs remis.'],z:['Retirer toutes les zones',"Remettre les zones d'avant",'Retirer toutes les zones de la carte ?','Zones retirées.','Zones remises.']};
+async function many(k,ids,d,rz,ok){if(busy)return;busy=true;undo=null;msg='Enregistrement…';render();const by=who();
+ try{const {F,fs}=window.__FB,set=(n,v)=>F.setDoc(F.doc(fs,'evtplan/'+n),{id:n,...v},{merge:true}),note=()=>set('chrz',{[k]:rz,at:Date.now(),by});
+  if(d)await note();
+  const lots=gst()?ids.map(id=>[id]):ids.length?[ids]:[];let n=0;
+  for(const l of lots){await set('chpts',{p:Object.fromEntries(l.map(id=>[id,{d,by}])),last:l[0],upd:Date.now()});for(const id of l)P[id]={...P[id],d,by};n+=l.length;if(lots.length>1){const m=box.querySelector('#cqMsg');if(m)m.textContent=`${n} / ${ids.length}`}}
+  if(!d)await note();
+  RZ={...RZ,[k]:rz,at:Date.now()};msg=ok}catch{msg="Échec de l'enregistrement. Recharge la page avant de continuer."}
+ busy=false;render()}
+// Deux retraits à moins d'une minute (échec au milieu, deux personnes à la fois) se remettent ensemble
+async function vider(k){const ids=tas(k).map(p=>p.id),av=RZ&&Date.now()-RZ.at<6e4?old(k):[];ask='';sel='';mode='';dirty=false;if(ids.length)await many(k,ids,1,[...new Set([...av,...ids])].slice(-500),rzT[k][3]);else render()}
+async function remettre(k){const J=tas('j'),ids=[],no=[];for(const id of old(k)){const p=P[id];if(p.k==='j'){if(J.some(q=>hit(p,2,q,2))){no.push(id);continue}J.push(p)}ids.push(id)}
+ await many(k,ids,0,no,no.length?'Joueurs remis, sauf ceux dont la place est prise depuis.':rzT[k][4])}
+function barre(L,o,nn){const K=['j','z'],b=(a,t)=>`<button type="button" class="ghost" data-ca="${a}"${busy?' disabled':''}>${t}</button>`;
+ const B=o&&!ask?K.map(k=>(tas(k).length?b('raz'+k,rzT[k][0]):'')+(old(k).length?b('rzu'+k,rzT[k][1]):'')).join(''):'';if(!L.length&&!B)return '';const n=ask?tas(ask).length:0;
+ return `<div class="tools cq-lt">${L.length?b('copy','Copier la liste'):''}${B}${o&&nn?`<span class="cq-nn">${nn>1?nn+' points sans nom':'1 point sans nom'}</span>`:''}</div>`
+ +(o&&n?`<div class="cq-ask" role="alertdialog" aria-labelledby="cqAsk"><p id="cqAsk"><b>${rzT[ask][2]}</b> <span>${ask==='j'?(n>1?n+' joueurs':'1 joueur'):(n>1?n+' zones':'1 zone')}</span> · <span>Le retrait vaut pour tout le monde. Tu pourras les remettre ensuite.</span></p><div class="tools"><button type="button" class="primary" data-ca="razo">Oui, retirer</button><button type="button" class="ghost" data-ca="razn">Annuler</button></div></div>`:'')}
 const inZ=z=>pts().filter(p=>p.k==='j'&&p.x<z.x+z.w&&z.x<p.x+2&&p.y<z.y+z.h&&z.y<p.y+2);
 // Numéros des joueurs seulement : une zone ne prend pas de numéro
 const nums=()=>{const m={};let i=0;for(const p of pts())if(p.k==='j')m[p.id]=++i;return m};
@@ -119,7 +141,7 @@ function render(){if(zs&&svgEl()){svgEl().querySelector('#cqT').innerHTML=things
  <div class="cq-mz"><div class="smwrap cq-wrap${mode?' put':''}"><svg id="cqSvg" role="group" aria-label="Carte du château, vue comme dans le jeu"><defs><pattern id="cqTer" patternUnits="userSpaceOnUse" width="900" height="620"><image href="img/terrain.webp" width="900" height="620" preserveAspectRatio="none"/></pattern></defs><g id="cqG" class="cq-g"></g><g id="cqT"></g></svg><span class="cq-xy" id="cqXY">X · Y</span><div class="smzoom"><button type="button" class="ghost" data-ca="zi" aria-label="Zoomer">+</button><button type="button" class="ghost" data-ca="zo" aria-label="Dézoomer">−</button></div>
  <p class="cq-msg" role="status"><span id="cqMsg">${e(mode==='move'?((P[sel]||{}).k==='z'?'Touche le milieu de la nouvelle place.':'Touche la nouvelle case de ce point.'):mode==='j'?'Touche chaque case où tu veux une ville. Une ville prend 2 × 2 cases.':mode==='z'?(msg||TZ):msg)}</span>${undo&&!mode?' <button type="button" class="ghost" data-ca="undo">Annuler la suppression</button>':''}</p></div>
  <datalist id="cqDl"></datalist><div id="cqInfo">${mode?'':form()}</div></div></div>
- ${L.length?`<div class="tools cq-lt"><button type="button" class="ghost" data-ca="copy">Copier la liste</button>${o&&nn?`<span class="cq-nn">${nn>1?nn+' points sans nom':'1 point sans nom'}</span>`:''}</div>`:''}${list()}
+ ${barre(L,o,nn)}${list()}
  <div class="smleg">${Object.values(ROLE).map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>
  <p class="note" style="margin:8px 0 0">Zone rouge : X et Y de 586 à 613. Une tempête y déplace toutes les villes au hasard 2 h avant la fin de la protection du château ; on peut y revenir quand elle s'arrête. Coordonnées relevées dans le jeu le 31 décembre 2026. Le X et le Y d'une ville sont ceux de sa case du bas.</p>`;
  dirty=false;draw();fill();const fe=fid&&box.querySelector('#cqF #'+fid);if(fe)fe.focus({preventScroll:true})}
@@ -146,6 +168,10 @@ async function act(a){
  else if(a==='red'||a==='cas'){fitView(a);draw()}
  else if(a==='zi')zoom(.7);else if(a==='zo')zoom(1/.7);
  else if(a==='move'){mode='move';cur=null;dirty=false;render();scene1()}
+ else if(a==='razj'||a==='razz'){ask=a[3];sel='';mode='';dirty=false;msg='';render();const b=box.querySelector('[data-ca=razn]');if(b){b.focus({preventScroll:true});b.closest('.cq-ask').scrollIntoView({block:'center'})}}
+ else if(a==='razn'){ask='';render()}
+ else if(a==='razo'&&ask&&lev()>=1){await vider(ask);scene1()}
+ else if((a==='rzuj'||a==='rzuz')&&lev()>=1){await remettre(a[3]);scene1()}
  else if(a==='x'){sel='';dirty=false;msg='';render()}
  else if(a==='del'){const id=sel;sel='';dirty=false;undo=id;await write(id,{d:1},P[id].k==='z'?'Zone supprimée.':'Point supprimé.')}
  else if(a==='undo'){const id=undo;undo=null;const p=P[id];if(p&&p.k==='j'&&bad(p.k,p.x,p.y,id)){msg='Impossible : une autre ville occupe déjà cette place.';render()}else await write(id,{d:0},p&&p.k==='z'?'Zone remise.':'Point remis.')}
@@ -184,11 +210,12 @@ box.addEventListener('wheel',ev=>{if(!inS(ev)||!(ev.ctrlKey||mode||document.acti
 box.addEventListener('keydown',ev=>{const g=ev.target.closest&&ev.target.closest('[data-cp]');if(g&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();open(g.dataset.cp,true)}});
 // Échap quitte la pose ou le tracé et retire la sélection ; Suppr supprime la sélection (jamais pendant la saisie d'un texte)
 document.addEventListener('keydown',ev=>{const t=ev.target,ici=box.contains(t);if(!box.offsetParent||!(ici||t===document.body)||ev.defaultPrevented)return;const txt=ici&&t.matches('input,select,textarea');
- if(ev.key==='Escape'){if(!(zs||mode||sel))return;ev.preventDefault();if(txt&&dirty){t.blur();return}zs=null;mode='';sel='';cur=null;dirty=false;msg='';render()}
+ if(ev.key==='Escape'){if(!(zs||mode||sel||ask))return;ev.preventDefault();ask='';if(txt&&dirty){t.blur();return}zs=null;mode='';sel='';cur=null;dirty=false;msg='';render()}
  else if(ev.key==='Delete'&&!ev.repeat&&!zs&&!mode&&sel&&P[sel]&&!P[sel].d&&lev()>=1){if(dirty||txt&&!(t.id==='cqN'&&!t.value))return;ev.preventDefault();act('del')}});
 // La largeur compte toujours ; la hauteur seulement sur ordinateur (au téléphone elle bouge avec la barre d'adresse et le clavier)
 let rz,lw=0;const taille=()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!vb||box.hidden||!box.clientWidth)return;const a=document.activeElement;if(box.clientWidth===lw&&(isTel()||box.contains(a)&&a.matches('input,select')))return;lw=box.clientWidth;const r0=R;mesure();const st=box.querySelector('.cq-stage');if(st)st.style.setProperty('--cqt',navH()+'px');if(Math.abs(r0-R)>.005||Math.abs(vb.h/vb.w-R)>.005)fitView(view);draw()},80)};new ResizeObserver(taille).observe(box);addEventListener('resize',taille);
 window.chmapSet=d=>{P={...(d.p||{})};if(sel&&(!P[sel]||P[sel].d))sel='';render()};
+window.chmapRz=d=>{RZ=d;if(!zs)render()};
 window.chmapRender=render;
 render();
 })();

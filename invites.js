@@ -44,7 +44,7 @@ function ouvrir(d,uid,code){INV.ok=true;document.documentElement.dataset.inv='1'
  const bar=document.createElement('div');bar.id='invBar';bar.innerHTML=`<span><span>Accès invité :</span> <b translate="no">${e(d.n)}</b><br><span>Ouvert jusqu'au</span> <b>${e(quand(d.fin))}</b></span><button type="button" class="ghost" id="invQuit">Quitter</button>`;
  document.querySelector('main').prepend(bar);$('invQuit').addEventListener('click',()=>{poser('');location.reload()});
  const doc=(id,f)=>FB.listen(F.doc(fs,'evtplan/'+id),s=>{if(s.exists()&&!s.data()._del)f(s.data())},()=>{});
- doc('svs',x=>window.svsSet&&svsSet(x));doc('chpts',x=>window.chmapSet&&chmapSet(x));if(window.chmapRender)chmapRender();doc('smap',x=>window.smapSet&&smapSet(x));doc('state',x=>setStAge(x));doc('occ',x=>{if(window.smapOcc)smapOcc(x);if(window.fortsSet)fortsSet(x)});
+ doc('svs',x=>window.svsSet&&svsSet(x));doc('chpts',x=>window.chmapSet&&chmapSet(x));doc('chrz',x=>window.chmapRz&&chmapRz(x));if(window.chmapRender)chmapRender();doc('smap',x=>window.smapSet&&smapSet(x));doc('state',x=>setStAge(x));doc('occ',x=>{if(window.smapOcc)smapOcc(x);if(window.fortsSet)fortsSet(x)});
  // Code coupé, supprimé ou appareil libéré : la page se referme tout de suite
  F.onSnapshot(F.doc(fs,'invites/'+code),s=>{if(!s.metadata.fromCache&&etat(s.exists()?s.data():null,uid)!=='ok')location.reload()},()=>{});
  setTimeout(()=>location.reload(),Math.max(1000,d.fin-Date.now()+500));
