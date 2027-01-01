@@ -130,18 +130,31 @@ service cloud.firestore {
       allow read: if logr();
       allow create, update: if ok() && request.resource.data.by == 'o_' + sess().oid;
     }
-    // Inscriptions : les joueurs s'inscrivent sans code, seuls les officiers placent sur un poste
+    // Présences (presences.js) : chaque joueur validé répond pour lui seul (av, wish, snote). Légion, rôle et poste : officiers seulement.
+    function pMoi(mid) {
+      return member() && exists(/databases/$(database)/documents/members/$(mid))
+        && get(/databases/$(database)/documents/members/$(mid)).data.get('name', '').trim().lower() == myAcc().name.trim().lower();
+    }
+    function pRep(mid) {
+      let d = request.resource.data;
+      return pMoi(mid) && notDel()
+        && d.get('av', '') in ['oui', 'peut-etre', 'non'] && d.get('at', 0) is int
+        && d.get('wish', '') is string && d.get('wish', '').size() <= 20 && d.get('snote', '') is string && d.get('snote', '').size() <= 200
+        && (resource == null || resource.data.get('_del', false) == true
+          ? d.keys().hasOnly(['id','ev','mid','legion','role','post','xp','av','wish','snote','at','_t'])
+            && d.get('legion', '') == '' && d.get('role', '') == '' && d.get('post', '') == '' && d.get('xp', []) == []
+          : d.diff(resource.data).affectedKeys().hasOnly(['av','wish','snote','at','_t']));
+    }
     match /fonderie/{id} {
       allow read: if open();
-      allow create, update: if ok()
-        || (open() && notDel() && request.resource.data.get('post', '') == (resource == null ? '' : resource.data.get('post', ''))
-            && request.resource.data.get('xp', []) == (resource == null ? [] : resource.data.get('xp', [])));
+      allow create, update: if ok() || (request.resource.data.get('id', '') == id && pRep(id));
     }
     match /bsign/{id} {
       allow read: if open();
       allow create, update: if ok()
-        || (open() && notDel() && request.resource.data.get('post', '') == (resource == null ? '' : resource.data.get('post', ''))
-            && request.resource.data.get('xp', []) == (resource == null ? [] : resource.data.get('xp', [])));
+        || (request.resource.data.get('id', '') == id && request.resource.data.get('ev', '') in ['canyon', 'chateau', 'tyran']
+          && request.resource.data.get('mid', '') is string && id == request.resource.data.ev + '_' + request.resource.data.mid
+          && pRep(request.resource.data.mid));
     }
     // Historique des batailles : résultat lisible par tous, inscrits et absents par les officiers seulement
     match /hist/{id} {
