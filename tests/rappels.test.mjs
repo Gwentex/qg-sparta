@@ -4,10 +4,13 @@ import {tourne,calendrier} from '../.github/rappels.mjs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),R=globalThis.QGRap,C=calendrier(html);
 const U=s=>Date.parse(s+'Z'),URLH='https://discord.com/api/webhooks/1/abc';
 function monde(t0,c={},P={}){let t=U(t0),ver=1;const doc={on:true,url:URLH,...c},M=[];
- const B={doc,panne:false,async reglages(){if(B.panne)throw Object.assign(new Error('HTTP 429'),{status:429});return {c:{...doc},v:String(ver)}},
+ const dort=[];let prevu=false;
+ // Horloge commune : quand toutes les exécutions dorment, on saute au premier réveil
+ const reveil=()=>{if(prevu)return;prevu=true;setImmediate(()=>setImmediate(()=>{prevu=false;dort.sort((x,y)=>x.a-y.a);const d=dort.shift();if(!d)return;t=Math.max(t,d.a);monde.apres?.(t,B);d.ok();if(dort.length)reveil()}))};
+ const B={doc,panne:false,async reglages(){if(B.panne||B.lecture)throw Object.assign(new Error('HTTP 429'),{status:429});return {c:{...doc},v:String(ver)}},
   async planning(){return {cal:{},fplan:{},events:[],...P}},
   async ecrire(ch,v){if(B.panne)throw Object.assign(new Error('HTTP 429'),{status:429});if(v!==String(ver))throw Object.assign(new Error('conflit'),{status:400});Object.assign(doc,ch);return String(++ver)}};
- return {B,M,html,now:()=>t,dire(){},sleep:async ms=>{t+=ms;await null;monde.apres?.(t,B)},envoie:async(u,b)=>{M.push([new Date(t).toISOString().slice(0,16),b])}}}
+ return {B,M,html,now:()=>t,dire(){},sleep:ms=>new Promise(ok=>{dort.push({a:t+ms,ok});reveil()}),envoie:async(u,b)=>{M.push([new Date(t).toISOString().slice(0,16),b])}}}
 
 test('même planning que le site',()=>{const deb=html.indexOf('const wall='),occ=/function occ\([\s\S]*?\n\n/.exec(html)[0],auto=/function autoEvents\(\)\{[\s\S]*?\}\)\}/.exec(html)[0];
  const wall=html.slice(deb,html.indexOf('\n',deb)),y=html.indexOf('const ymd='),ymd=html.slice(y,html.indexOf('\n',y));
@@ -26,6 +29,11 @@ test('coupé, salon absent, ou événement décoché : rien',async()=>{for(const
 test('coupé pendant l’attente : rien',async()=>{const W=monde('2027-01-03T16:10');monde.apres=(t,B)=>{if(t>U('2027-01-03T18:00'))B.doc.on=false};await tourne(W);monde.apres=null;assert.equal(W.M.length,0)});
 test('base en panne pendant l’attente : envoyé une fois, noté ensuite',async()=>{const W=monde('2027-01-03T16:10');monde.apres=(t,B)=>{B.panne=t>U('2027-01-03T18:00')&&t<U('2027-01-03T19:50')};await tourne(W);monde.apres=null;
  assert.equal(W.M.length,2);assert.match(W.B.doc.env,/ours_2027-01-03T20:05_avant/)});
+test('limite de lectures atteinte le soir : les deux pièges partent quand même, une fois chacun',async()=>{const W=monde('2027-01-03T16:40');monde.apres=(t,B)=>{B.panne=t>U('2027-01-03T18:30')};
+ const a=tourne(W),b=W.sleep(36e5).then(()=>tourne(W));await Promise.all([a,b]);monde.apres=null;assert.deepEqual(W.M.map(m=>m[0]),['2027-01-03T19:35','2027-01-03T21:35'])});
+test('lectures refusées mais écritures acceptées : le rappel part une fois',async()=>{const W=monde('2027-01-03T16:40');monde.apres=(t,B)=>{B.lecture=t>U('2027-01-03T18:30')};
+ await Promise.all([tourne(W),W.sleep(36e5).then(()=>tourne(W))]);monde.apres=null;assert.deepEqual(W.M.map(m=>m[0].slice(0,15)),['2027-01-03T19:3','2027-01-03T21:3'])});
+test('exécution arrêtée brutalement : une autre reprend son rappel',async()=>{const W=monde('2027-01-03T18:00',{bail:JSON.stringify({'ours_2027-01-03T20:05_avant':['morte',U('2027-01-03T17:50')]})});await tourne(W);assert.equal(W.M[0][0],'2027-01-03T19:35')});
 test('Discord refuse : erreur, et le rappel reste à envoyer',async()=>{const W=monde('2027-01-03T19:36');W.envoie=async()=>{throw new Error('Discord')};await assert.rejects(tourne(W));assert.equal(W.B.doc.env,'{}')});
 test('Fonderie : heure de chaque légion, changement d’année, doublon manuel',()=>{const D={...C,cal:{},events:[{type:'fonderie',date:'2027-01-10',time:'19:00'}],fplan:{leg1:{time:'dim. 10/01 14h00 UTC'},leg2:{time:'27/12 19h00'}}};
  const L=R.rappels(D,{},U('2027-01-09T12:00'),U('2027-01-10T20:00')).filter(r=>r.type==='fonderie');

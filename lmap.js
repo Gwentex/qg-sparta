@@ -7,8 +7,9 @@ const K=.5,COL=['#ff9b4a','#3fa9ff','#ffd23f','#ff4d5e','#45e08a','#b46bff','#ff
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const P=v=>v>=1000?(v/1000).toLocaleString('fr-FR',{maximumFractionDigits:2})+' Md':Math.round(v)+' M';
 // jeu (x,y) -> Leaflet [lat,lng] en vue isométrique (losange comme dans le jeu)
-const LL=(x,y)=>[-(x+y)*K,x-y];
-const ISO=(x,y)=>[x-y,(x+y)*K];
+// Même sens que le jeu : X 0 Y 0 en bas, X 1200 Y 1200 en haut
+const LL=(x,y)=>[(x+y-2400)*K,x-y];
+const ISO=(x,y)=>[x-y,(2400-x-y)*K];
 const CPX='590:328:4 818:718:4 389:718:4 389:487:4 818:487:4 590:868:4 488:868:3 329:568:3 770:328:3 869:667:3 329:868:3 329:328:3 869:328:3 869:868:3 329:667:3 488:328:3 869:568:3 770:868:3 770:1039:2 488:958:2 140:748:2 239:487:2 488:139:2 770:238:2 1070:487:2 959:748:2 740:958:2 539:1039:2 239:769:2 140:538:2 440:268:2 668:139:2 959:439:2 1070:667:2 869:1069:2 440:1069:2 140:868:2 140:439:2 368:139:2 869:139:2 1070:328:2 1070:868:2 668:1069:1 140:1039:1 140:667:1 140:139:1 539:139:1 1070:139:1 1070:568:1 1070:1069:1 539:937:1 239:958:1 269:538:1 239:238:1 668:268:1 959:238:1 938:538:1 959:958:1 269:1069:1 89:667:1 140:238:1 539:88:1 959:139:1 1139:568:1 1070:937:1 638:1138:1 329:1039:1 140:958:1 140:328:1 239:139:1 770:139:1 1070:238:1 1070:748:1 959:1069:1'.split(' ').map(t=>{const [x,y,l]=t.split(':').map(Number);return {x,y,l,kind:'cpx',n:'Complexe niv. '+l}});
 const B=[...CPX,
  ...[[237,828],[237,606],[237,348],[366,237],[588,237],[846,237],[957,348],[957,606],[957,828],[846,957],[606,957],[366,957]].map(([x,y],i)=>({x,y,kind:'fort',n:'Fort n° '+(i+1)})),
@@ -22,10 +23,10 @@ function ground(I){
  // fond dessiné une fois en coordonnées écran isométriques : x de -1200 à 1200, y de 0 à 1200
  const zones=[150,300,450].map((d,i)=>`<rect x="${600-d}" y="${600-d}" width="${2*d}" height="${2*d}" fill="rgba(255,236,190,${.05-i*.012})" stroke="rgba(255,236,190,.16)" stroke-width="2"/>`).join('');
  let grid='';for(let g=100;g<1200;g+=100)grid+=`<line x1="${g}" y1="0" x2="${g}" y2="1200"/><line x1="0" y1="${g}" x2="1200" y2="${g}"/>`;
- const bl=B.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y)).map(b=>{const [cx,cy]=ISO(b.x,b.y),w=SZ[b.kind](b.l||0)*.34;return `<image href="${IMG[b.kind]}" x="${cx+1200-w/2}" y="${cy-w*.72}" width="${w}" height="${w}" opacity=".92"><title>${e(b.n)} · X ${b.gx||b.x} Y ${b.gy||b.y}</title></image>`}).join('');
- const tk=[0,200,400,600,800,1000,1200].map(g=>{const [ax,ay]=ISO(g,0),[bx,by]=ISO(0,g);return `<text x="${ax+1200+12}" y="${ay-6}">${g}</text><text x="${bx+1200-12}" y="${by-6}" text-anchor="end">${g}</text>`}).join('');
+ const bl=B.slice().sort((a,b)=>(b.x+b.y)-(a.x+a.y)).map(b=>{const [cx,cy]=ISO(b.x,b.y),w=SZ[b.kind](b.l||0)*.34;return `<image href="${IMG[b.kind]}" x="${cx+1200-w/2}" y="${cy-w*.72}" width="${w}" height="${w}" opacity=".92"><title>${e(b.n)} · X ${b.gx||b.x} Y ${b.gy||b.y}</title></image>`}).join('');
+ const tk=[0,200,400,600,800,1000,1200].map(g=>{const [ax,ay]=ISO(g,0),[bx,by]=ISO(0,g);return `<text x="${ax+1200+12}" y="${ay+24}">${g}</text><text x="${bx+1200-12}" y="${by+24}" text-anchor="end">${g}</text>`}).join('');
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -40 2400 1280"><defs><pattern id="${I}LTer" patternUnits="userSpaceOnUse" width="400" height="400"><image href="img/terrain.webp" width="400" height="400"/></pattern><radialGradient id="${I}LGl"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7a8" stop-opacity="0"/></radialGradient></defs>
- <g transform="translate(1200 0) matrix(1 ${K} -1 ${K} 0 0)"><rect x="0" y="0" width="1200" height="1200" fill="url(#${I}LTer)"/><rect x="0" y="0" width="1200" height="1200" fill="rgba(10,26,44,.3)" stroke="rgba(220,240,255,.6)" stroke-width="3"/>${zones}<g stroke="rgba(220,240,255,.08)" stroke-width="1.2">${grid}</g><circle cx="600" cy="600" r="260" fill="url(#${I}LGl)"/></g>
+ <g transform="translate(1200 0) matrix(1 ${-K} -1 ${-K} 0 ${2400*K})"><rect x="0" y="0" width="1200" height="1200" fill="url(#${I}LTer)"/><rect x="0" y="0" width="1200" height="1200" fill="rgba(10,26,44,.3)" stroke="rgba(220,240,255,.6)" stroke-width="3"/>${zones}<g stroke="rgba(220,240,255,.08)" stroke-width="1.2">${grid}</g><circle cx="600" cy="600" r="260" fill="url(#${I}LGl)"/></g>
  <g class="lmtk" font-size="22" fill="rgba(220,240,255,.55)" font-family="Barlow,sans-serif">${tk}</g>${bl}</svg>`;
 }
 
