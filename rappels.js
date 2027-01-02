@@ -71,7 +71,7 @@ function rappels(D,c,maintenant,jusqua){const R=[];
   if(e.type!=='ours')add('veille',e.t-J,e.t-3*H);
   add('avant',e.t-g.min*MIN,e.t);
   if(!g.ph)continue;
-  if(e.type==='svs'){add('portails',e.t-3*H,e.t-1.5*H);add('fin',e.t+5*H,e.t+8*H,'');add('triage',e.t+10*H,e.t+22*H,'')}
+  if(e.type==='svs'){add('portails',e.t-3*H,e.t-2*H);add('fin',e.t+5*H,e.t+8*H,'');add('triage',e.t+10*H,e.t+22*H,'')}
   const v=VOTE[e.type];if(v){const j0=Math.floor(e.t/J)*J+8*H,id=new Date(e.t).toISOString().slice(0,10); // un seul message pour les deux légions
    add('vote',j0-v*J,j0-v*J+30*H,'',id);add('inscr',j0-(v-2)*J,j0-(v-2)*J+30*H,'',id)}
   if(e.type==='fonderie')add('centre',e.t+13*MIN,e.t+15*MIN,'');
