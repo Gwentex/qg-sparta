@@ -1,3 +1,10 @@
+// Héros et ratios pour rejoindre au SvS : consignes de Tzuh (R4) du 02/01/2027, infanterie / lanciers / tireurs.
+{const b=document.getElementById('svHer');
+if(b){const h=(f,n,ou)=>`<figure><img src="img/heros/${f}.webp" alt="" width="160" height="160" loading="lazy">${ou?'<small>ou</small>':''}<span translate="no">${n}</span></figure>`,
+r=a=>`<div><div class="shn">${a.map((v,i)=>`<span class="sh${i}">${v}</span>`).join('<i>/</i>')}</div><div class="shb" aria-hidden="true">${a.map((v,i)=>`<i class="sh${i}" style="flex:${v}"></i>`).join('')}</div></div>`;
+b.innerHTML=`<h3>Héros et ratios du SvS</h3><div class="shg"><section class="shp"><h4>Attaque</h4><p>Héros pour rejoindre</p><div class="shh">${h('jessie','Jessie')+h('blanchette','Blanchette')+h('hendrik','Hendrik')+h('elif','Elif')+h('magnus','Magnus')}</div><div class="shr">${r([50,15,35])}<b>ou</b>${r([50,5,45])}</div></section>`
++`<section class="shp d"><h4>Défense</h4><p>Héros pour rejoindre</p><div class="shh">${h('patrick','Patrick')+h('elif','Elif')+h('gatot','Gatot')+h('wu-ming','Wu Ming')+h('ahmose','Ahmose',1)}</div><div class="shr">${r([55,10,35])}</div></section></div>`
++`<div class="shl"><span class="sh0">Infanterie</span><span class="sh1">Lanciers</span><span class="sh2">Tireurs</span></div><p class="note" style="margin:6px 0 0">Consignes de Tzuh.</p>`}}
 // Adversaire du SvS (onglet Batailles > Château du Feu solaire). Données : document Firestore evtplan/svs,
 // rempli depuis les classements publics de wosatlas (100 chefs les plus puissants de chaque région + alliances).
 {
