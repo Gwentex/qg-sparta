@@ -18,9 +18,9 @@ const MAIN={i:'Jeronimo Hector Natalia Flint Magnus',l:'Mia Dominic Karol Sonya 
 const LEAD=['Jessie Jasser Jeronimo Seo-yoon Hervor Rufus','Blanchette Bradley Gwen Magnus Sonya Dominic','Reina Philly Norah Gregory'].map(s=>s.split(' '));
 // Crazy Joe : héros à mettre en premier d'une marche de renfort. A = cités par les guides de l'événement, B = autres bonus de dégâts, C = défensifs (les guides ne sont pas d'accord).
 const JOE=['Jessie Jasser Jeronimo Seo-yoon','Hervor Blanchette Hank Bertha Viveca Bradley Magnus Rufus Gwen Natalia Reina Dominic Sonya Flint Mia Alonso Greg Flora','Patrick Sergey'].map(s=>s.split(' '));
-// Crazy Joe : un seul ratio conseillé par vague, revu le 31/12/2026 sur les sites donnés par le Chef. Seul test chiffré trouvé : villes, difficulté 1 (altema.jp).
-// QG : wostools, woscalc et whiteoutsurvival-community (lanciers à la vague 10, infanterie à la vague 20) contre whiteoutsurvival.wiki, Heaven Guardian et BlueStacks (90/10/0).
-const JR={ville:[[90,10,0]],fin:[[80,20,0]],q10:[[30,70,0]],q20:[[60,40,0]]};
+// Crazy Joe : ratios prouvés par les rapports de bataille de l'alliance du 31/12/2026 (accord du Chef le 02/01/2027).
+// Villes et QG vague 10 : l'infanterie fait presque toutes les victimes (30/70/0 en a fait 3,3 fois moins que 100/0/0). QG vague 20 : 60/40/0, meilleur des ratios envoyés.
+const JR={ville:[[100,0,0]],q10:[[100,0,0]],q20:[[60,40,0]]};
 // Ours : les deux répartitions choisies par l'alliance le 29/12/2026, valables pour toutes les marches
 const RATIOS=[[10,10,80],[1,1,98]];
 const PICS=new Set('ahmose alonso bahiti blanchette bradley cara charlie cloris dominic edith eleonora elif eugene flint flora fred freya gatot gina gisela gordon greg gregory gwen hector hendrik hervor jasser jeronimo jessie karol ligeia ling-xue lloyd logan lumak-bokan lynn magnus mia molly natalia norah patrick philly reina renee rufus seo-yoon sergey smith sonya vulcanus wayne wu-ming xura zinman'.split(' '));
@@ -133,11 +133,10 @@ function result(){
 // Ratios et héros de Crazy Joe : visibles sans avoir saisi ses héros
 const joeRef=()=>{const cap=E&&E.cap||0,row=(t,L,n,no)=>`<div class="ogjr"><b>${t}</b>${no?' <span class="ognt">Non testé</span>':''}${ratios(L,cap)}<p class="note">${n}</p></div>`;
  el('joeRat').innerHTML=`<h3>Les ratios conseillés</h3>${cap?`<p class="note">Nombres de troupes pour une marche de ${fmt(cap)}, la capacité donnée dans ton espace.</p>`:''}
- ${row('Villes, vagues 1 à 9',JR.ville,"L'infanterie se bat en premier et fait presque toutes les victimes. Dans un test chiffré à la difficulté 1, elle rapporte plus de points qu'un mélange équilibré.")}
- ${row('Villes, à partir de la vague 11',JR.fin,"Les vagues deviennent plus dures : quelques lanciers de plus finissent le travail. Si tes villes tiennent sans mal, reste à 90 / 10 / 0.",1)}
- ${row('QG, vague 10',JR.q10,"Cette vague est encore faible : les lanciers y marquent le plus. D'autres guides conseillent 90 / 10 / 0.",1)}
- ${row('QG, vague 20',JR.q20,"L'ennemi frappe beaucoup plus fort : il faut de l'infanterie pour encaisser. D'autres guides conseillent 90 / 10 / 0.",1)}
- <p class="note">Garde le ratio des villes aux vagues 7, 14 et 17. N'envoie pas de tireurs.</p>
+ ${row('Villes, toutes les vagues',JR.ville,"L'infanterie se bat en premier et fait presque toutes les victimes. S'il t'en manque, complète avec des lanciers.")}
+ ${row('QG, vague 10',JR.q10,"Prouvé par nos rapports du 31 décembre. Avec autant de soldats, 30 / 70 / 0 a fait trois fois moins de victimes.")}
+ ${row('QG, vague 20',JR.q20,"C'est le ratio qui a fait le plus de victimes dans nos rapports du 31 décembre. Un lancier y élimine plus qu'un fantassin. Mettre encore plus de lanciers reste à tester.")}
+ <p class="note">N'envoie pas de tireurs.</p>
  <p class="note">Compare tes victimes dans les rapports de bataille : c'est le seul moyen de savoir quel ratio marche le mieux pour toi.</p>
  <p class="note">Dans l'ordre : infanterie, lanciers, tireurs. Si un R4 donne une autre consigne, suis la sienne.</p>`;
 el('joeHer').innerHTML=`<h3>Les meilleurs héros pour renforcer</h3><p class="note">Dans une marche de renfort, seule la première compétence du premier héros compte. Mets donc un héros de dégâts en premier.</p>${E?'<p class="note">En gris : les héros que tu n\'as pas.</p>':''}
