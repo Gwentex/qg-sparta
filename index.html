@@ -9,7 +9,7 @@
 <link rel="icon" href="favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icon-192.png?v=3" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
-<script src="i18n.js?v=92"></script>
+<script src="i18n.js?v=93"></script>
 <meta name="claude:search" content="Outil d'alliance [GRC] SPARTA pour Whiteout Survival : un planning des événements (Ours, Crazy Joe, SvS, Château Soleil, Fonderie) en heure UTC avec compte à rebours, et un registre des membres avec puissance, niveau de Fourneau et troupes. Inclut un plan de Bataille de la Fonderie (légions, postes par bâtiment), des inscriptions partagées aux créneaux de ministres et des calculateurs de points (préparation SvS, Duel d’alliances, Mobilisation). Les officiers ajoutent et modifient les données, partagées entre tous. Style blizzard bleu glacé avec panneaux givrés et accents jaune or, inspiré du jeu.">
 <style>
 :root{color-scheme:dark;--bg:#261910;--ink:#ffffff;--mute:#e5d2be;--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--line:rgba(255,255,255,.22);--gold:#ffde46;--sky:#ffcf9e;--steel:#b57c45;--amber:#da9b3d}
@@ -1613,7 +1613,7 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
           <div class="r"><span>Vagues 10 et 20</span><b>QG</b></div>
           <div class="r"><span>Renfort chez un allié</span><b>50 % des points</b></div>
           <div class="r"><span>Ville percée 2 fois</span><b>n'est plus attaquée</b></div></div>
-          <label style="margin-top:14px">Consignes pour l'alliance<textarea id="joeNote" rows="4" placeholder="Ex. Vague 10 : ZEUS et BLAZED en renfort au QG, 90 % infanterie et 10 % lanciers"></textarea></label>
+          <label style="margin-top:14px">Consignes pour l'alliance<textarea id="joeNote" rows="4" placeholder="Ex. Vague 10 : ZEUS et BLAZED en renfort au QG, 100 % infanterie"></textarea></label>
           <div class="drow"><span class="note" id="joeSaved"></span><button type="button" class="primary" id="joeSave">Enregistrer</button></div></div>
       </div>
       <h3 class="cht" id="joeTuto">Tuto : réussis Crazy Joe en 6 étapes</h3>
@@ -1621,7 +1621,7 @@ footer.credit{background:var(--bois2);border-color:var(--braise)}
       <div class="calc">
         <div class="card"><ol class="chsteps jsteps">
           <li><b>Trouve des partenaires avant le début</b><p>Choisis des joueurs connectés, si possible de ta force. Vous échangez vos troupes : les tiennes défendent leur ville, les leurs défendent la tienne.</p></li>
-          <li><b>Envoie ton infanterie et tes lanciers</b><p>Remplis d'abord avec l'infanterie, puis les lanciers. Laisse les tireurs chez toi : ils ne marquent presque rien dans les villes.</p></li>
+          <li><b>Envoie ton infanterie</b><p>Remplis toute la marche avec l'infanterie. S'il t'en manque, complète avec des lanciers. Laisse les tireurs chez toi : ils ne marquent presque rien dans les villes.</p></li>
           <li><b>Mets un héros de dégâts en premier</b><p>Seul le premier héros de chaque marche de renfort compte. Garde chez toi tes trois héros les plus forts qui ne mènent pas de marche.</p></li>
           <li><b>Répartis tes marches</b><p>Trop de renforts dans une même ville se partagent les mêmes bandits. Vise plusieurs villes, et évite celles déjà percées 2 fois : elles ne sont plus attaquées.</p></li>
           <li><b>Reste connecté aux vagues 7, 14 et 17</b><p>Elles n'attaquent que les joueurs en ligne et rapportent environ deux fois plus. Déconnecté, tu n'as rien sur ces vagues.</p></li>
@@ -3265,7 +3265,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(Object.hasO
 const v=document.getElementById('vxVid');if(v){v.addEventListener('play',()=>envoi('voeux-lecture','Vidéo des vœux : lancée',1));v.addEventListener('ended',()=>envoi('voeux-fin','Vidéo des vœux : vue en entier',1))}
 })()</script>
 <script src="experts.js?v=2"></script>
-<script src="ours.js?v=18"></script><script src="mine.js?v=1"></script><script src="tutos.js?v=1"></script>
+<script src="ours.js?v=19"></script><script src="mine.js?v=1"></script><script src="tutos.js?v=1"></script>
 <script src="svs.js?v=12"></script>
 <script src="smap.js?v=15"></script><script src="chmap.js?v=6"></script>
 <script src="forts.js?v=1"></script>
