@@ -1,10 +1,15 @@
 # Rappels Discord avant le Piège à Ours, la Fonderie et le SvS (voir rappels.js et .github/rappels.mjs).
 # Rien ne part tant que l'Admin n'a pas relié un salon et coché « Rappels activés » dans l'onglet Admin.
-# Lancé chaque heure, 5 heures en avance : un démarrage en retard ou une panne de GitHub de 2 ou 3 heures ne fait pas manquer le rappel.
+# Chaque exécution cherche les rappels des 5 prochaines heures et attend l'heure exacte.
+# GitHub saute des passages programmés (aucun entre 03:33 et 09:58 UTC le 02/01/2027) : on en demande donc trois par heure,
+# et chaque publication du site, relevé de stats ou copie des données lance aussi une vérification (quelques secondes s'il n'y a rien).
 name: Rappels Discord
 on:
   schedule:
-    - cron: '23 * * * *'
+    - cron: '3,23,43 * * * *'
+  workflow_run:
+    workflows: [Publier le site, Relever les stats, Copier les données]
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read
